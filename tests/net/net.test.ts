@@ -110,6 +110,30 @@ describe('host + client qua transport trong bộ nhớ', () => {
     await expect(guest).rejects.toThrow(/Không bắt đầu được trận/);
   });
 
+  it('từ chối bộ có lá tạm rút trước khi hỏi về lá tự tạo hoặc gửi bàn đấu', async () => {
+    const before = deck(1);
+    const guestDeck = { ...before, main: ['ca-ro-cam-dep-lao', ...before.main.slice(1)] };
+    const custom = { ...CARD_DB['vo-tri'], id: 'la-thu', name: 'Lá thử' };
+    let asked = false;
+    for (const opts of [{ guestDeck, guestCustom: [custom] }, { guestCustom: [{ ...custom, id: 'ca-ro-cam-dep-lao' }] }]) {
+      const { host, guest, seen } = await connect({ ...opts, hostConfirm: async () => (asked = true) });
+      for (const result of await Promise.allSettled([host, guest])) {
+        expect(result.status).toBe('rejected');
+        if (result.status === 'rejected') expect(result.reason.message).toMatch(/tạm rút/);
+      }
+      expect(asked).toBe(false);
+      expect(seen.some(m => m.t === 'view')).toBe(false);
+    }
+  });
+
+  it('khách mới từ chối bộ tạm rút do chủ phòng phiên bản cũ gửi', async () => {
+    const [h, g] = memoryPair();
+    const guest = joinGame({ conn: g, me: { name: 'Khách', deck: deck(1), custom: [] }, confirm: yes });
+    h.send({ v: 1, t: 'hello', name: 'Chủ', deck: { ...deck(0), main: ['banh-mi-ten-lua', ...deck(0).main.slice(1)] }, custom: [] });
+    h.send({ v: 1, t: 'error', message: 'Dừng phiên thử.' });
+    await expect(guest).rejects.toThrow(/tạm rút/);
+  });
+
   it('lá tự tạo: chủ phòng từ chối thì trận không bắt đầu', async () => {
     const custom: CardDef = { ...Object.values(CARD_DB).find(c => c.kind === 'monster' && c.monsterType === 'normal')!, id: 'la-tu-tao', name: 'Lá tự tạo' };
     const asked: string[] = [];

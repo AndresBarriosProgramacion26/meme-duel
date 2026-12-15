@@ -1,3 +1,4 @@
+import { HELD } from '../cards/identity';
 import type { CardDef } from '../cards/schema';
 import { shuffle } from './rng';
 import type { DeckList, GameState, PlayerId, PlayerState, Zone } from './types';
@@ -35,10 +36,17 @@ export function newCard(s: GameState, defId: string, owner: PlayerId, zone: Zone
   return uid;
 }
 
+/** Chỉ áp dụng khi mở ván mới. Các định nghĩa cũ vẫn cần để đọc lại lịch sử. */
+export function heldInDeck(deck: DeckList): string | undefined {
+  return deck.main.find(id => HELD.has(id)) ?? deck.extra.find(id => HELD.has(id));
+}
+
 function checkDeck(d: DeckList, db: Record<string, CardDef>, p: PlayerId): void {
   const who = `Người chơi ${p + 1}`;
   if (d.main.length < 40 || d.main.length > 60) throw new DeckError(`${who}: Main Deck phải có 40–60 lá (đang có ${d.main.length}).`);
   if (d.extra.length > 15) throw new DeckError(`${who}: Extra Deck tối đa 15 lá (đang có ${d.extra.length}).`);
+  const held = heldInDeck(d);
+  if (held) throw new DeckError(`${who} cần đổi lá “${db[held]?.name ?? held}” đang tạm rút.`);
   const isExtra = (id: string) => !!db[id] && isExtraDeckMonster(db[id]);
   for (const id of d.main) if (isExtra(id)) throw new DeckError(`${who}: "${db[id].name}" là lá Extra Deck, không được nằm trong Main Deck.`);
   for (const id of d.extra) if (db[id] && !isExtra(id)) throw new DeckError(`${who}: "${db[id].name}" không phải lá Extra Deck.`);

@@ -8,8 +8,9 @@ import manifest from '../../public/cards/_candidates/index.json';
 import { expect, it } from 'vitest';
 import { parseCatalog } from '../../design/data/catalog-md';
 import { buildCatalog } from '../../src/ui/gacha/catalog';
-import { fresh, openPack, parseSave } from '../../src/ui/gacha/gacha';
-import { ownedCopies } from '../../src/ui/gacha/owned';
+import { claimStarter, craft, dismantle, dismantleExtras, fresh, openPack, PACKS, packsFor, parseSave, starterDeck } from '../../src/ui/gacha/gacha';
+import { deckLimit, ownedCopies } from '../../src/ui/gacha/owned';
+import { createGame, DeckError } from '../../src/engine/setup';
 import { CARD_DB, DECKS } from '../../src/game/decks';
 
 const source = import.meta.glob<string>(['../../docs/card-list-v1.md','../../docs/cards/expansion-*.md'], { query: '?raw', import: 'default', eager: true });
@@ -55,6 +56,56 @@ it('giữ các lá chờ đối chứng trong lịch sử, ngừng phát qua gó
   expect(JSON.stringify(save)).toBe(before);
 });
 
+it('giữ nguyên các bản đã sở hữu của lá tạm rút nhưng chặn tạo, phá và thêm vào bộ', () => {
+  for (const c of packs.filter(card => HELD.has(card.id))) {
+    const text = JSON.stringify({ ...fresh(), dust: 1000, cards: { [c.id]: { base: 1, glossy: 1 } } });
+    const save = parseSave(text);
+    const owned = ownedCopies({ getItem: () => text });
+    expect(owned(c.id)).toBe(2);
+    expect(deckLimit(owned, c.id)).toBe(0);
+    expect(craft(save, c)).toBeNull();
+    expect(dismantle(save, c, 'glossy')).toBe(false);
+    expect(parseSave(JSON.stringify(save))).toEqual(JSON.parse(text));
+    save.cards[c.id]!.base = 4;
+    expect(dismantleExtras(save, packs)).toBe(0);
+    expect(save.cards[c.id]).toEqual({ base: 4, glossy: 1 });
+    const replacement = HELD.get(c.id)!;
+    expect(save.cards[replacement]).toBeUndefined();
+    expect(craft(save, packs.find(card => card.id === replacement)!, () => .99)).toBe('base');
+    expect(deckLimit(() => 4, replacement)).toBe(3);
+  }
+});
+
+it('loại lá tạm rút khỏi danh sách có thể mở và không tiêu lượt nhận bộ trống', () => {
+  const held = packs.filter(c => HELD.has(c.id));
+  const offers = [...PACKS, ...packsFor(packs, new Map())];
+  for (const c of held) {
+    expect(offers.some(p => p.filter(c)), c.code).toBe(false);
+    const save = fresh();
+    const before = JSON.stringify(save);
+    const tag = c.tags[0]!;
+    expect(starterDeck(held, tag).size).toBe(0);
+    expect(claimStarter(save, held, tag)).toBe(false);
+    expect(JSON.stringify(save)).toBe(before);
+  }
+});
+
+it('từ chối lá tạm rút cho cả hai ghế trước khi chia, vẫn giữ định nghĩa lịch sử', () => {
+  const valid = DECKS[0]!.list;
+  for (const id of HELD.keys()) {
+    const old = { ...valid, main: [id, ...valid.main.slice(1)] };
+    for (const seat of [0, 1]) {
+      const start = () => createGame({ decks: seat ? [valid, old] : [old, valid], seed: 5, db: CARD_DB });
+      expect(start).toThrow(DeckError);
+      expect(start).toThrow(/tạm rút/);
+    }
+    const extra = { ...valid, extra: [id] };
+    expect(() => createGame({ decks: [extra, valid], seed: 5, db: CARD_DB })).toThrow(/tạm rút/);
+    expect(old.main[0]).toBe(id);
+    expect(CARD_DB[id]?.id).toBe(id);
+  }
+});
+
 it('giữ sáu mã và ID cũ sau khi đặt tên Vũ Công Người Brazil', () => {
   const ids = ['ke-nhay-mua-bi-phong-an', 'tay-phai-cua-ke-nhay-mua', 'tay-trai-cua-ke-nhay-mua',
     'chan-phai-cua-ke-nhay-mua', 'chan-trai-cua-ke-nhay-mua', 'phan-giua-cua-ke-nhay-mua'];
@@ -89,6 +140,18 @@ it('cộng đúng bản cũ, không lẫn hai lá cùng tên hoặc nhân số b
   expect(save.cards['tung-tung-tung-sahur']).toEqual({ base: 2 });
   expect(save.cards['meme-nay-se-lam-ban-thung-thung-thung-thung-sahur']).toEqual({ gold: 1 });
   expect(parseSave(JSON.stringify(save))).toEqual(save);
+});
+
+it('đếm đúng số lá mở được mà vẫn giữ gói của hệ khi chỉ chờ ảnh', () => {
+  const tag = 'test';
+  const ready = packs.filter(c => !PENDING_ART.has(c.code)).slice(0, 11);
+  const pending = packs.find(c => c.code === 'BD12')!;
+  const held = packs.find(c => c.code === 'BR-12')!;
+  const group = [...ready, pending, held].map(c => ({ ...c, tags: [tag] }));
+  const offers = packsFor(group, new Map());
+  expect(offers.map(p => p.id)).toEqual(['all', 'he:test']);
+  for (const p of offers) expect(group.filter(p.filter)).toHaveLength(ready.length);
+  expect(packsFor(group.filter(c => c.id !== pending.id), new Map()).map(p => p.id)).toEqual(['all']);
 });
 
 it('lá chờ ảnh giữ trong kho nhưng không thể rút và gói trống không trừ Like', () => {

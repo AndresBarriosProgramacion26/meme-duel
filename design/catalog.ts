@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 // Trang Kho bài: mọi lá + mọi hệ, đọc thẳng từ docs/ lúc build (thêm file expansion mới là trang tự cập nhật).
+import { HELD } from '../src/cards/identity';
 import { mountNav, h } from './shared';
 import './catalog.css';
 import { renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
@@ -19,7 +20,8 @@ const files = Object.entries(mdFiles)
   .map(([path, md]) => ({ file: path.replace('../', ''), md }))
   // card-list-v1 trước, rồi expansion theo số: bản sau đè bản trước khi trùng tên
   .sort((a, b) => (a.file.includes('card-list') ? -1 : b.file.includes('card-list') ? 1 : a.file.localeCompare(b.file, 'en', { numeric: true })));
-const { systems, cards, problems, overridden } = parseCatalog(files);
+const { systems, cards: allPrints, problems, overridden } = parseCatalog(files);
+const cards = allPrints.filter(c => !HELD.has(c.id));
 
 // Độ hiếm theo ID cố định. Hai phiên bản Sahur trùng tên nhưng khác lá.
 const rarityById = new Map<string, Rarity>();
