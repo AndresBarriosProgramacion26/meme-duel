@@ -2,13 +2,16 @@
 import binascii
 import copy
 import hashlib
+import io
 import json
 import stat
 import sys
 import tempfile
+import unicodedata
 import unittest
 import warnings
 import zipfile
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -50,6 +53,11 @@ class Intake(unittest.TestCase):
         self.assertFalse(self.local.exists())
         if message:
             self.assertIn(message, " ".join(report["errors"]))
+
+    def photo_row(self, no="01", data=PNG):
+        w, h, _ = ingest.decode(data, ".png")
+        return {"no": no, "code": self.cards[no], "file": no + ".png", "bytes": len(data),
+                "crc32": f"{binascii.crc32(data):08x}", "width": w, "height": h}
 
     def test_default_is_dry_and_sparse_manual_zip_round_trips(self):
         self.pack([("ảnh/1_ten.JPEG", JPEG), ("ảnh/03/tuỳ ý.WeBP", WEBP), ("ảnh/04/", b""),
@@ -229,11 +237,7 @@ class Intake(unittest.TestCase):
             self.assert_rejected([("X1.mp4", sample), ("manifest.json", json.dumps(variant))], "manifest")
 
     def test_manifest_must_match_every_field_and_every_image(self):
-        w, h, _ = ingest.decode(PNG, ".png")
-        receipt = {"version": 1, "batch": self.batch, "rows": [{
-            "no": "01", "code": self.cards["01"], "file": "01.png", "bytes": len(PNG),
-            "crc32": f"{binascii.crc32(PNG):08x}", "width": w, "height": h,
-        }]}
+        receipt = {"version": 1, "batch": self.batch, "rows": [self.photo_row()]}
         self.pack([("01.png", PNG), ("manifest.json", json.dumps(receipt))], zipfile.ZIP_STORED)
         report = ingest.inspect_zip(self.archive)
         self.assertTrue(report["ok"], report)
@@ -250,6 +254,132 @@ class Intake(unittest.TestCase):
         self.assert_rejected([("01_replaced.png", PNG), ("manifest.json", json.dumps(receipt))])
         self.assert_rejected([("01.png", PNG), ("manifest.json", b'{"version":1,"version":1}')])
         self.assert_rejected([("01.png", PNG), ("manifest.json", b"{}"), ("a/manifest.json", b"{}")])
+
+    def test_v2_credits_by_photo_in_folders_and_explicit_json_only(self):
+        source = "Tác giả 📷 https://example.org/meme?a=1&b=2"
+        row = self.photo_row()
+        row["credit"] = {"source": " \ufeff" + unicodedata.normalize("NFD", source) + "  ", "atMs": 0}
+        record = {"version": 2, "batch": self.batch, "rows": [self.photo_row("07", OTHER), row]}
+        self.pack([("Album/07/07.png", OTHER), ("Album/01/01.png", PNG),
+                   ("Album/manifest.json", json.dumps(record))], zipfile.ZIP_STORED)
+        report = ingest.inspect_zip(self.archive)
+        self.assertTrue(report["ok"] and report["manifest"], report)
+        self.assertEqual(report["rows"][0]["credit"], {"source": source, "atMs": 0})
+        self.assertNotIn("credit", report["rows"][1])
+        for option in ([], ["--json"]):
+            text = io.StringIO()
+            with patch.object(sys, "argv", ["ingest.py", str(self.archive), *option]), redirect_stdout(text):
+                self.assertEqual(ingest.main(), 0)
+            if option:
+                self.assertEqual(json.loads(text.getvalue()), report)
+            else:
+                self.assertIn("1 ảnh có nguồn", text.getvalue())
+                self.assertNotIn("example.org", text.getvalue())
+                self.assertNotIn("Tác giả", text.getvalue())
+        self.assertFalse(self.local.exists())
+
+    def test_v2_credits_and_original_bytes_survive_separate_stages(self):
+        row = self.photo_row()
+        record = {"version": 2, "batch": self.batch, "rows": [row]}
+        self.pack([("01.png", PNG), ("manifest.json", json.dumps(dict(record, version=1)))])
+        first = ingest.inspect_zip(self.archive, save=True)
+        self.assertTrue(first["ok"], first)
+        original = self.local / "anh-den" / Path(first["staged"]).name
+        v1 = f"01:{row['code']}:{hashlib.sha256(PNG).hexdigest()}"
+        self.assertEqual(original.name, self.batch + "-" + hashlib.sha256(v1.encode()).hexdigest()[:20])
+        self.assertNotIn("credit", first["rows"][0])
+        names = {original}
+        for credit in ({"source": "A"}, {"source": "B"}, {"source": "B", "atMs": 0},
+                       {"source": "B", "atMs": 1}, {"atMs": 359_999_999}, {"source": "📷" * 128}):
+            row["credit"] = credit
+            self.pack([("manifest.json", json.dumps(record)), ("01.png", PNG)])
+            result = ingest.inspect_zip(self.archive, save=True)
+            self.assertTrue(result["ok"], result)
+            folder = self.local / "anh-den" / Path(result["staged"]).name
+            self.assertNotIn(folder, names)
+            names.add(folder)
+            self.assertEqual((folder / "01.png").read_bytes(), PNG)
+            receipt = json.loads((folder / "bao-cao.json").read_text(encoding="utf-8"))
+            self.assertEqual(receipt, result)
+            self.assertEqual(receipt["rows"][0]["credit"], credit)
+        # JSON field order and surrounding whitespace must not create duplicate receipts.
+        row["credit"] = {"atMs": 1, "source": "  B  "}
+        self.pack([("01.png", PNG), ("manifest.json", json.dumps(record))])
+        duplicate = ingest.inspect_zip(self.archive, save=True)
+        self.assertFalse(duplicate["ok"])
+        self.assertIn("đã có", " ".join(duplicate["errors"]))
+        self.assertEqual(set((self.local / "anh-den").iterdir()), names)
+
+    def test_reject_invalid_credits_and_version_confusion(self):
+        base = self.photo_row()
+        data = {"version": 2, "batch": self.batch, "rows": [base]}
+        invalid = [None, False, "", [], {}, 2, {"author": "A"}, {"source": "A", "extra": 1}]
+        invalid += [{"source": value} for value in (
+            None, True, 0, [], {}, "", "  ", "\u00a0\ufeff ", "📷" * 128 + "x", "a" * 513,
+            "E:/Images/photo.png", r"Ảnh C:\Images\test.png", r"\\share\test", "file:///test", "data:image/png",
+            "javascript:void(0)", "https://demo@example.org/image", "https://example.org/?access_token=example",
+            "https://example.org/?a=1&api_key=x", "HTTPS://example.org/?AUTH=example",
+            "\ud800", "\udfff", "X\ud901Y", "a\n", "\tA", "a\u0000b", "\u007f", "\u0085", "\u009f",
+            "X\u2028Y", "X\u2029Y", "\u202a", "\u202e", "\u2066", "\u2069")]
+        invalid += [{"source": "A", "atMs": value} for value in
+                    (None, True, False, -1, 360_000_000, 0.0, 1.5, "123", [], {})]
+        for credit in invalid:
+            with self.subTest(credit=credit):
+                item = dict(data, rows=[dict(base, credit=credit)])
+                self.assert_rejected([("01.png", PNG), ("manifest.json", json.dumps(item))], "manifest")
+        self.assert_rejected([("01.png", PNG), ("manifest.json", json.dumps(data))], "manifest")
+        for version in (1, 3, 2.0, "2", True):
+            item = dict(data, version=version, rows=[dict(base, credit={"atMs": 0})])
+            with self.subTest(version=version):
+                self.assert_rejected([("01.png", PNG), ("manifest.json", json.dumps(item))], "manifest")
+        duplicate = json.dumps(dict(data, rows=[dict(base, credit={"atMs": 1})])).replace(
+            '"atMs": 1', '"atMs": 1, "atMs": 2')
+        self.assert_rejected([("01.png", PNG), ("manifest.json", duplicate)], "manifest")
+
+    def test_credit_is_not_attached_before_all_rows_match(self):
+        row = dict(self.photo_row(), credit={"source": "Tác giả thử nghiệm"})
+        second = dict(self.photo_row("07", OTHER), code=row["code"])
+        data = {"version": 2, "batch": self.batch, "rows": [row, second]}
+        self.pack([("01.png", PNG), ("07.png", OTHER), ("manifest.json", json.dumps(data))])
+        result = ingest.inspect_zip(self.archive, save=True)
+        self.assertFalse(result["ok"] or result["manifest"])
+        self.assertNotIn("Tác giả thử nghiệm", json.dumps(result, ensure_ascii=False))
+        self.assertFalse(self.local.exists())
+
+    def test_credit_signature_tracks_the_photo_not_the_order_of_entries(self):
+        folders = set()
+        for no in ("01", "07"):
+            rows = [self.photo_row(), self.photo_row("07", OTHER)]
+            next(r for r in rows if r["no"] == no)["credit"] = {"source": "e\u0301" * 256}
+            record = {"version": 2, "batch": self.batch, "rows": rows}
+            self.pack([("01.png", PNG), ("07.png", OTHER), ("manifest.json", json.dumps(record))])
+            result = ingest.inspect_zip(self.archive, save=True)
+            self.assertTrue(result["ok"], result)
+            self.assertNotIn(result["staged"], folders)
+            folders.add(result["staged"])
+            self.assertEqual([(r["no"], r["credit"]) for r in result["rows"] if "credit" in r],
+                             [(no, {"source": "é" * 256})])
+            rows.reverse()
+            next(r for r in rows if r["no"] == no)["credit"] = {"source": "é" * 256}
+            self.pack([("07.png", OTHER), ("manifest.json", json.dumps(record)), ("01.png", PNG)])
+            duplicate = ingest.inspect_zip(self.archive, save=True)
+            self.assertFalse(duplicate["ok"])
+            self.assertIn("đã có", " ".join(duplicate["errors"]))
+
+    def test_v2_photo_credits_do_not_change_movie_contract(self):
+        film = b"\0\0\0\x10ftypisom0000\0\0\0\x09moovz\0\0\0\x09mdatk"
+        video = {"file": "X1.mp4", "bytes": len(film), "crc32": f"{binascii.crc32(film):08x}", "impactMs": 300}
+        item = {"version": 2, "batch": self.batch, "rows": [dict(self.photo_row(), credit={"atMs": 0})],
+                "film": video}
+        files = [("01.png", PNG), ("X1.mp4", film)]
+        self.pack([*files, ("manifest.json", json.dumps(item))])
+        report = ingest.inspect_zip(self.archive)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(report["film"]["impactMs"], 300)
+        self.assertNotIn("credit", report["film"])
+        self.assert_rejected([("X1.mp4", film), ("manifest.json", json.dumps(dict(item, rows=[])))], "manifest")
+        video["credit"] = {"source": "X"}
+        self.assert_rejected([*files, ("manifest.json", json.dumps(item))], "manifest")
 
 
 if __name__ == "__main__":

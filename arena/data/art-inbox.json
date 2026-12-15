@@ -6,14 +6,14 @@
       "no": "01",
       "code": "AH-14",
       "title": "Tắt thông báo",
-      "need": "Nếu có đúng bản chế cuộc họp vì nhóm chat báo tin liên tục, giữ cảnh đề nghị tắt thông báo và gửi kèm nguồn. Chưa chốt mẫu.",
+      "need": "Chưa chốt mẫu. Tìm ảnh chế cuộc họp vì nhóm chat báo tin liên tục. Giữ cảnh đề nghị tắt thông báo. Ghi nguồn nếu có.",
       "category": "missing"
     },
     {
       "no": "02",
       "code": "BD12",
       "title": "Tấm Ảnh May Mắn Của Người Hâm Mộ",
-      "need": "Cần đúng ảnh người hâm mộ gặp đội tuyển trên chuyến bay. Gửi kèm nguồn để phân biệt với loạt ảnh ở sân bay Tân Sơn Nhất năm 2019.",
+      "need": "Cần ảnh người hâm mộ gặp đội tuyển trên chuyến bay. Tránh nhầm với loạt ảnh tại sân bay Tân Sơn Nhất năm 2019. Ghi nguồn nếu có.",
       "category": "missing"
     },
     {
@@ -41,7 +41,7 @@
       "no": "06",
       "code": "CK-E5",
       "title": "Anti-fan cứng",
-      "need": "Chưa chốt được mẫu Anti-fan cứng. Cần bản chế có đúng câu đáp và nguồn bài đăng. Ảnh game thủ cầm tay cầm chưa đủ căn cứ.",
+      "need": "Chưa chốt mẫu Anti-fan cứng. Tìm ảnh chế có đúng câu đáp. Ghi nguồn bài đăng nếu có. Ảnh game thủ cầm tay cầm chưa đủ căn cứ.",
       "category": "missing"
     },
     {
@@ -55,7 +55,7 @@
       "no": "08",
       "code": "GS-E2",
       "title": "Thầy Ba Xin Pelu Đừng Phán Nữa",
-      "need": "Tìm lời Thầy Ba xin Pelu đừng phán sau khi Lowkey bốc trúng Damwon năm 2019. Xin ẩn tài khoản và ảnh đại diện ở phần bình luận.",
+      "need": "Tìm ảnh chụp bình luận Thầy Ba xin Pelu đừng phán sau khi Lowkey bốc trúng Damwon năm 2019. Xin ẩn tài khoản và ảnh đại diện.",
       "category": "missing"
     },
     {
@@ -69,7 +69,7 @@
       "no": "10",
       "code": "GS11",
       "title": "Thú Tượng Thạch Trái Cây",
-      "need": "Tìm trận Phong Vũ Buffalo gặp Vega Squadron. Cần khoảnh khắc bình luận viên gọi Thú Tượng Thạch Giáp thành “Thú tượng thạch trái cây”.",
+      "need": "Chọn ảnh trận Phong Vũ Buffalo gặp Vega Squadron lúc bình luận viên gọi Thú Tượng Thạch Giáp là “Thú tượng thạch trái cây”. Ghi nguồn và mốc nếu có.",
       "category": "missing"
     },
     {
@@ -139,21 +139,21 @@
       "no": "20",
       "code": "SV-17",
       "title": "Qua Môn",
-      "need": "Chưa xác định mẫu Qua Môn. Nếu có đúng bản chế sinh viên mừng đỗ, gửi cả nguồn. Xin che tên, ảnh thẻ và số chứng chỉ.",
+      "need": "Chưa xác định mẫu Qua Môn. Tìm ảnh chế sinh viên mừng đỗ. Ghi nguồn nếu có. Xin che tên, ảnh thẻ và số chứng chỉ.",
       "category": "missing"
     },
     {
       "no": "21",
       "code": "TB-E1",
       "title": "Thỏ Bảy Màu Và Én Xanh",
-      "need": "Tìm bản chế ghép nhãn dán Thỏ Bảy Màu và Én Xanh. Cần giữ lời thoại của cả hai. Ảnh bìa cũ có nhiều nhân vật.",
+      "need": "Tìm bản chế ghép nhãn dán Thỏ Bảy Màu và Én Xanh. Chọn một ảnh có đủ lời thoại của cả hai. Ảnh bìa cũ có nhiều nhân vật.",
       "category": "missing"
     },
     {
       "no": "22",
       "code": "TB21",
       "title": "Ai Rồi Cũng Khác",
-      "need": "Cần cặp ảnh ngày ấy và bây giờ cùng dòng “Ai rồi cũng khác”. Giữ đủ hai vế để thấy sự thay đổi.",
+      "need": "Chọn một ảnh chế có đủ hai vế ngày ấy và bây giờ cùng dòng “Ai rồi cũng khác” để thấy rõ sự thay đổi.",
       "category": "missing"
     },
     {
@@ -223,7 +223,7 @@
       "no": "32",
       "code": "CKG1",
       "title": "Đưa Tiền Đây",
-      "need": "Ưu tiên khung có dòng chữ vàng “Đưa tiền đây” của Sangtraan. Giữ nguyên mép chữ, gửi kèm mốc video để kiểm đúng bản.",
+      "need": "Ưu tiên ảnh Sangtraan có trọn dòng chữ vàng “Đưa tiền đây”. Nếu có video gốc, dùng “Ghi nguồn” để thêm liên kết và mốc.",
       "category": "replacement"
     },
     {
@@ -344,7 +344,7 @@
       "no": "49",
       "code": "BD1",
       "title": "Quang Hải Đang Làm Thơ Trên Sân Cỏ",
-      "need": "Tìm bản chế đúng câu “Quang Hải đang làm thơ trên sân cỏ” của Tạ Biên Cương, đã được nhắc từ năm 2015. Nếu có pha bóng, gửi kèm nguồn.",
+      "need": "Tìm ảnh chế câu “Quang Hải đang làm thơ trên sân cỏ” của Tạ Biên Cương, đã được nhắc từ năm 2015. Ghi nguồn pha bóng nếu có.",
       "category": "missing"
     },
     {
@@ -358,7 +358,7 @@
       "no": "51",
       "code": "BD11",
       "title": "Xin Cảm Ơn, Việt Nam Vô Địch",
-      "need": "Tìm khung HLV Kim Sang-sik nói “Xin cảm ơn, Việt Nam vô địch” cuối cuộc phỏng vấn sau bán kết lượt về gặp Malaysia. Gửi kèm nguồn.",
+      "need": "Chọn ảnh HLV Kim Sang-sik nói “Xin cảm ơn, Việt Nam vô địch” cuối cuộc phỏng vấn sau bán kết lượt về gặp Malaysia. Ghi nguồn và mốc nếu có.",
       "category": "missing"
     },
     {
@@ -477,14 +477,14 @@
       "no": "68",
       "code": "CE1-MX-E1",
       "title": "Buổi Live 24 Giờ",
-      "need": "Nếu có bản chế Độ Mixi live liên tục 24 giờ, gửi kèm nguồn để đối chiếu thời lượng buổi phát. Che phần chat và thông tin người xem.",
+      "need": "Tìm ảnh chế Độ Mixi live liên tục 24 giờ. Ghi nguồn buổi phát nếu có để đối chiếu thời lượng. Che phần chat và thông tin người xem.",
       "category": "missing"
     },
     {
       "no": "69",
       "code": "CE1-NG1",
       "title": "Thắng Ngọt Meme P.3",
-      "need": "Tìm bài đăng ghi rõ “Thắng Ngọt Meme P.3” và gửi kèm nguồn có số phần. Chỉ dựa vào áo sọc hay mũ cá cam thì chưa nhận ra P.3.",
+      "need": "Tìm ảnh từ bài đăng ghi rõ “Thắng Ngọt Meme P.3”. Nếu có, ghi nguồn dẫn đến đúng phần 3. Chỉ áo sọc hay mũ cá cam thì chưa nhận ra P.3.",
       "category": "missing"
     },
     {
@@ -526,7 +526,7 @@
       "no": "75",
       "code": "F1-26",
       "title": "Steiner Trượt Băng",
-      "need": "Tìm Guenther Steiner trượt băng cùng Montréal Canadiens trước chặng Canada 2023. Giữ rõ mặt và sân băng. Nếu có bản chế, gửi kèm nguồn.",
+      "need": "Tìm ảnh Guenther Steiner trượt băng cùng Montréal Canadiens trước chặng Canada 2023. Giữ rõ mặt và sân băng. Ghi nguồn bản chế nếu có.",
       "category": "missing"
     },
     {
@@ -568,7 +568,7 @@
       "no": "81",
       "code": "US19",
       "title": "Đảo Nợ Là Stonks",
-      "need": "Tìm biến thể Stonks có Meme Man trước bảng chứng khoán và lời đùa về đảo nợ. Gửi kèm nguồn, tránh ảnh chỉ có đồng hồ nợ công.",
+      "need": "Tìm biến thể Stonks có Meme Man trước bảng chứng khoán và lời đùa về đảo nợ. Tránh ảnh chỉ có đồng hồ nợ công. Ghi nguồn nếu có.",
       "category": "missing"
     },
     {
@@ -582,7 +582,7 @@
       "no": "83",
       "code": "DD16",
       "title": "Rất Mạn Diệu 很曼妙",
-      "need": "Tìm đoạn hỏi về dáng váy có câu đáp “不知道，我的身材很曼妙”. Giữ cả hỏi và đáp, che tên và mã đơn hàng. Tránh bản vẽ lại có dấu Doubao.",
+      "need": "Tìm ảnh có cả câu hỏi về dáng váy và câu đáp “不知道，我的身材很曼妙”. Che tên và mã đơn hàng. Tránh bản vẽ lại có dấu Doubao.",
       "category": "missing"
     },
     {
@@ -596,7 +596,7 @@
       "no": "85",
       "code": "CKG16",
       "title": "Idol Giới Trẻ À",
-      "need": "Nếu có bản chế của cộng đồng Sangtraan với câu “Idol giới trẻ à?”, gửi kèm bài đăng công khai. Tránh ảnh tự chụp trước gương.",
+      "need": "Tìm ảnh chế của cộng đồng Sangtraan có câu “Idol giới trẻ à?”. Ghi liên kết bài đăng công khai nếu có. Tránh ảnh tự chụp trước gương.",
       "category": "missing"
     },
     {
@@ -631,7 +631,7 @@
       "no": "90",
       "code": "LC2",
       "title": "Mèo Của Tổng Tài",
-      "need": "Nếu có bản chế tổng tài lạnh lùng chỉ cười với mèo, gửi kèm nguồn. Giữ cả hai biểu cảm hoặc câu đùa, tránh chân dung mèo ở triển lãm.",
+      "need": "Tìm ảnh chế tổng tài lạnh lùng chỉ cười với mèo. Giữ cả hai biểu cảm hoặc câu đùa. Tránh chân dung mèo ở triển lãm. Ghi nguồn nếu có.",
       "category": "missing"
     },
     {
@@ -666,7 +666,7 @@
       "no": "95",
       "code": "CE1-CKG5",
       "title": "Chuồng Gà",
-      "need": "Nếu có bản chế “Chuồng Gà” trong cộng đồng Trại Gà Ngố của Sangtraan, gửi kèm bài đăng gốc. Tránh ảnh chụp chuồng gà thật.",
+      "need": "Tìm ảnh chế “Chuồng Gà” trong cộng đồng Trại Gà Ngố của Sangtraan. Ghi liên kết bài đăng gốc nếu có. Tránh ảnh chụp chuồng gà thật.",
       "category": "missing"
     },
     {
@@ -785,7 +785,7 @@
       "no": "112",
       "code": "LL9",
       "title": "Demacia!",
-      "need": "Tìm “Garen Demacia ult sound” và bản chế tiếng hô “Demacia!”. Chọn khung có Garen và phụ đề tiếng hô, hoặc gửi mốc video.",
+      "need": "Tra “Garen Demacia ult sound”. Chọn ảnh chế có Garen và phụ đề tiếng hô “Demacia!”. Ghi nguồn và mốc video nếu có.",
       "category": "missing"
     },
     {
@@ -890,7 +890,7 @@
       "no": "127",
       "code": "CE1-F1-4",
       "title": "Rain Master",
-      "need": "Tìm “Hamilton Rain Master British GP 2008”. Đã rõ chặng đua dưới mưa, chưa rõ bản chế. Cần câu đùa hoặc nguồn ảnh gắn với Hamilton.",
+      "need": "Tra “Hamilton Rain Master British GP 2008”. Đã rõ chặng đua dưới mưa, chưa rõ bản chế. Giữ lời đùa. Nếu có, ghi nguồn gắn với Hamilton.",
       "category": "missing"
     },
     {
@@ -904,7 +904,7 @@
       "no": "129",
       "code": "CE1-MM1",
       "title": "Chipi Chipi Chapa Chapa",
-      "need": "Đối chiếu GIF 8b0id2 trên Imgflip. Tìm khung rõ hơn của mèo lắc đầu theo Dubidubidu của Christell, giữ trọn chữ nếu có.",
+      "need": "Đối chiếu GIF 8b0id2 trên Imgflip. Chọn một ảnh tĩnh rõ hơn từ cảnh mèo lắc đầu theo Dubidubidu của Christell. Giữ trọn chữ nếu có.",
       "category": "replacement"
     },
     {
@@ -918,7 +918,7 @@
       "no": "131",
       "code": "PK18",
       "title": "Ditto Biến Hình",
-      "need": "Tìm “Ditto, Transform Into This!”. Giữ ba ô gồm Ditto, hình Dratini trong sách mà Jessie chỉ và cuốn sách có mặt cười của Ditto.",
+      "need": "Tìm “Ditto, Transform Into This!”. Chọn một ảnh đủ ba ô gồm Ditto, hình Dratini trong sách mà Jessie chỉ và cuốn sách có mặt cười của Ditto.",
       "category": "replacement"
     },
     {
@@ -974,7 +974,7 @@
       "no": "139",
       "code": "TN11",
       "title": "Được Rồi Đi Thôi",
-      "need": "Tìm bản chế chuyển trang phục theo đoạn rap của RZ Mas trong Siren. Giữ nhịp chuyển cảnh khi RZ Mas gọi tlinh lên đồ.",
+      "need": "Tìm bản chế đổi trang phục theo bài Siren. Chọn ảnh tĩnh lúc chuyển cảnh theo lời RZ Mas gọi tlinh lên đồ. Ghi nguồn và mốc nếu có.",
       "category": "missing"
     },
     {
@@ -988,7 +988,7 @@
       "no": "141",
       "code": "F1-30",
       "title": "Blue Flags!",
-      "need": "Cần ảnh chế Vettel gọi “Blue flags!” trên radio. Ưu tiên câu lặp hoặc bản ghép thành bài hát. Bảng đèn số 99 chỉ minh họa tín hiệu.",
+      "need": "Tìm ảnh chế Vettel gọi “Blue flags!” trên radio. Ưu tiên chữ lặp hoặc khung có phụ đề từ bản nhạc chế. Tránh ảnh chỉ có bảng đèn số 99.",
       "category": "missing"
     },
     {
@@ -1016,35 +1016,35 @@
       "no": "145",
       "code": "MX13",
       "title": "Vui Vẻ Không Quạu Nha",
-      "need": "Tìm bản chế Độ Mixi với câu “Vui vẻ không quạu nha”. Cần ảnh có nguồn xác nhận tình huống. Chưa rõ ai khởi xướng.",
+      "need": "Tìm ảnh chế Độ Mixi với câu “Vui vẻ không quạu nha”. Ghi nguồn nếu có để xác nhận tình huống. Chưa rõ ai khởi xướng.",
       "category": "missing"
     },
     {
       "no": "146",
       "code": "MX14",
       "title": "Chúng Tôi Không Làm Gì Sai Cả",
-      "need": "Mới thấy “Chúng tôi không làm gì sai cả” trong tuyển tập câu nói. Cần clip Độ Mixi kèm mốc hoặc ảnh chế có nguồn và đúng câu.",
+      "need": "Mới thấy “Chúng tôi không làm gì sai cả” trong tuyển tập câu nói. Chọn ảnh chế hoặc khung Độ Mixi nói đúng câu. Ghi nguồn và mốc nếu có.",
       "category": "missing"
     },
     {
       "no": "147",
       "code": "MX15",
       "title": "Kệ Đi",
-      "need": "Chưa xác minh được cảnh Độ Mixi nói “Kệ đi!”. Cần đoạn dẫn tới câu chốt, kèm mốc phát hoặc bản chế có nguồn.",
+      "need": "Chưa xác minh cảnh Độ Mixi nói “Kệ đi!”. Tìm ảnh chế hoặc khung có câu chốt. Nếu có, ghi nguồn và mốc bắt đầu tình huống.",
       "category": "missing"
     },
     {
       "no": "148",
       "code": "MX16",
       "title": "Nghèo Nhưng Không Hèn",
-      "need": "Câu “Nghèo nhưng không hèn” đã có từ trước. Cần ảnh chế hoặc mốc clip xác nhận đúng ngữ cảnh Độ Mixi và giữ trọn câu.",
+      "need": "Câu “Nghèo nhưng không hèn” đã có từ trước. Tìm ảnh chế hoặc khung hình Độ Mixi có trọn câu. Ghi nguồn và mốc nếu có để đối chiếu.",
       "category": "missing"
     },
     {
       "no": "149",
       "code": "MX17",
       "title": "Âu Mài Gót",
-      "need": "Mới thấy “Âu mài gót!” trong danh sách câu nói. Cần clip Độ Mixi có mốc phản ứng hoặc ảnh chế có lời nhại và nguồn.",
+      "need": "Mới thấy “Âu mài gót!” trong danh sách câu nói. Tìm ảnh phản ứng của Độ Mixi hoặc ảnh chế có lời nhại này. Ghi nguồn và mốc nếu có.",
       "category": "missing"
     },
     {
@@ -1058,7 +1058,7 @@
       "no": "151",
       "code": "F1-8",
       "title": "Plan B",
-      "need": "Tìm đoạn radio Ferrari “We are thinking of Plan B” giữa Riccardo Adami và Carlos Sainz. Giữ lời đề xuất và phản ứng để phân biệt với F1-7.",
+      "need": "Chọn ảnh có câu “We are thinking of Plan B” của Riccardo Adami trên radio Ferrari và phản ứng của Carlos Sainz để phân biệt với F1-7.",
       "category": "missing"
     },
     {
@@ -1107,7 +1107,7 @@
       "no": "158",
       "code": "LK-16",
       "title": "Quay đầu là bờ",
-      "need": "Homer lùi vào bụi cây đã có ở CP44. Chưa xác nhận bản Việt “Quay đầu là bờ”. Cần bản chế có nguồn, thấy hành động rút lui và câu chốt.",
+      "need": "Homer lùi vào bụi cây đã có ở CP44. Chưa xác nhận bản Việt “Quay đầu là bờ”. Tìm ảnh chế có cảnh rút lui và câu chốt. Ghi nguồn nếu có.",
       "category": "replacement"
     },
     {
@@ -1128,14 +1128,14 @@
       "no": "161",
       "code": "RL25",
       "title": "Meme Mà Sẽ Khiến Cho Kênh Bạn Bay Màu (Đúng Theo Nghĩa Đen)",
-      "need": "Đã rõ mẫu Thanos búng tay, chưa rõ bản chế kênh bay màu. Cần ảnh có nguồn cho thấy cả kênh và cú biến mất để phân biệt với CP8.",
+      "need": "Đã rõ mẫu Thanos búng tay, chưa rõ bản chế kênh bay màu. Tìm ảnh có cả kênh và cú biến mất để phân biệt với CP8. Ghi nguồn nếu có.",
       "category": "replacement"
     },
     {
       "no": "162",
       "code": "RL6",
       "title": "Nhà Ráng Tạo Nội Dung",
-      "need": "Cần bài đăng, ảnh chế hoặc khung hình gốc có câu chơi chữ “nhà ráng tạo nội dung”. Giữ chữ ráng và ngữ cảnh, tránh ảnh cá nhân không liên quan.",
+      "need": "Tìm ảnh chụp bài đăng, ảnh chế hoặc khung hình gốc có câu “nhà ráng tạo nội dung”. Giữ chữ ráng và ngữ cảnh. Tránh ảnh cá nhân không liên quan.",
       "category": "missing"
     }
   ]

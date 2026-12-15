@@ -10,8 +10,20 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {reviews, labels} from '../review.mjs';
 import {crc32, zip} from './zip.mjs';
+import {readCredit,printMark} from './credit.mjs';
 import {fileHints, movieContainer, position} from './files.mjs';
 
+for (const [text, ms] of [['00:00', 0],['05:01',301000],['01:05:01,250',3901250],['99:59:59,999',359999999]]) {
+    assert.equal(readCredit('',text).atMs, ms);
+    assert.equal(printMark(ms),text);
+}
+assert.equal(readCredit('  ',' '),undefined);
+assert.deepEqual(readCredit(' A\u0301nh 🎞 ', '1.02'), {source:'Ánh 🎞',atMs:1020});
+for (const invalid of ['-1','60:00','07:61','1h02','24:60:00','2.0009','25:','360000','NaN'])
+    assert.throws(()=>readCredit('',invalid));
+for (const invalid of ['C:\\user\\secret.jpg','https://x:private@site.tld','file:///drive','https://site.tld/?token=no',
+    'x\n','\tx','a\u202eb','\ud800','Đ'.repeat(257)])
+    assert.throws(()=>readCredit(invalid,''));
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const catalog = JSON.parse(readFileSync(join(root, 'arena/data/art-inbox.json'), 'utf8'));
@@ -318,6 +330,7 @@ try {
     await idle();
     assert.deepEqual(await filled(), ['02', '05', '08']);
     await page.reload();
+    await page.evaluate(axeSource);
     await loc('#row-01').waitFor();
     assert.deepEqual(await filled(), []);
     assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
@@ -330,10 +343,39 @@ try {
     await clear();
     await pick([file('03.png')]);
     assert.match(await loc('#row-03 .fileinfo').innerText(), /giữ chỗ/);
+    assert.equal(await loc('#meter').getAttribute('value'), '0');
+    await click('#row-03 .credit');
+    await loc('#credit-source').fill('Kênh mẫu · tập 3');
+    await loc('#credit-stamp').fill('01:60');
+    await click('#confirm');
+    assert(await loc('#dialog').isVisible());
+    assert.match(await loc('#credit-error').innerText(), /phút/);
+    await loc('#credit-stamp').fill('05:01,125');
+    await measure(320, 640, 'credit');
+    await checkA11y('credit');
+    await click('#confirm');
+    await focused('#row-03 .credit');
+    assert.match(await loc('#row-03 .credit-hint').innerText(),/05:01,125/);
     await page.getByRole('button', {name: 'Đổi số ảnh 03', exact: true}).click();
     await loc('#content select').selectOption('01');
     await click('#confirm');
     assert.doesNotMatch(await loc('#row-01 .fileinfo').innerText(), /giữ chỗ/);
+    await click('#row-01 .credit');
+    assert.equal(await loc('#credit-source').inputValue(), 'Kênh mẫu · tập 3');
+    await loc('#credit-stamp').fill('00:09');
+    await page.keyboard.press('Escape');
+    const annotated = join(lab,'annotated.zip');
+    const withCredit = page.waitForEvent('download');
+    await click('#save');
+    await (await withCredit).saveAs(annotated);
+    const note = JSON.parse(py('scripts/arena/ingest.py',annotated,'--json'));
+    assert(note.ok && note.manifest && note.rows[0].no==='01' && note.rows[0].sha256===sha(png));
+    assert.deepEqual(note.rows[0].credit,{source:'Kênh mẫu · tập 3', atMs:301125});
+    await click('#row-01 .credit');
+    await loc('#credit-source').fill('');
+    await loc('#credit-stamp').fill('');
+    await click('#confirm');
+    assert.equal(await loc('#row-01 .credit-hint').count(),0);
     await clear();
     // A number at the start of a title or another card's code is ambiguous.
     // The person preparing the ZIP must decide, even if filenames sort neatly.
@@ -382,6 +424,11 @@ try {
     otherBrand.write('avif', 8);
     assert(!movieContainer(otherBrand));
     const clip = (name = 'X1.mp4', buffer = film) => ({name, buffer, mimeType: 'video/mp4'});
+    await loc('#video').setInputFiles(clip('146.mp4'));
+    await idle();
+    assert(await loc('#save').isDisabled());
+    assert.match(await loc('#queue').innerText(), /khăn đỏ/);
+    await clear();
     await pick([clip('unrelated.mp4'), file('01.png')]);
     assert(await loc('#save').isDisabled());
     assert(await loc('#add-film').isVisible());
@@ -459,7 +506,6 @@ try {
         await click('#mark-film');
         assert.match(await loc('#clock-note').innerText(),/8,200.*3,000.*8,340/);
         await measure(320,740,'clock');
-        await page.evaluate(axeSource);
         await checkA11y('timing');
         await measure(1440,900,'clock');
         await click('#show-timing');
@@ -509,7 +555,24 @@ try {
     assert.ok(complete.rows.find(r=>r.no==='03').warnings.some(x=>x.includes('giữ chỗ')));
     assert.equal(complete.rows.at(-1).no, end);
     assert.equal(complete.rows[99].file,'100.webp');
+    const wanted = catalog.rows.filter(r => r.category !== 'reserved');
+    assert.equal(await loc('#meter').evaluate(x => x.value), wanted.length);
+    assert.equal(await loc('#meter').evaluate(x => x.max), wanted.length);
     assert.deepEqual(complete.rows.map(r => r.code), catalog.rows.map(r => r.code));
+    await clear();
+    const priority = wanted.filter(r=>r.category==='missing');
+    await pick(fixtures.slice(0,priority.length).map((f, i)=>({...f,name:'Anh_' + (i+1) + '.webp'})));
+    await click('#suggest');
+    const proposed = () => loc('.proposals li').evaluateAll(nodes=>nodes.map(el=>el.dataset.no));
+    assert.deepEqual(await proposed(),priority.map(r=>r.no));
+    await loc('#suggest-scope').selectOption('replacement');
+    assert.deepEqual(await proposed(),wanted.filter(r=>r.category==='replacement').map(r=>r.no));
+    await loc('#suggest-scope').selectOption('all');
+    assert.deepEqual(await proposed(),wanted.slice(0,priority.length).map(r=>r.no));
+    await loc('#suggest-scope').selectOption('missing');
+    await click('#confirm');
+    assert.deepEqual(await filled(),priority.map(r=>r.no));
+    assert(await loc('#save').isEnabled());
     await clear();
     // A full camera roll must not instantiate a separate catalog for each file.
     await pick(fixtures.map((f, i) => ({...f, name: 'IMG_' + (1001 + i) + '.webp'})));

@@ -99,9 +99,11 @@ export function writeCredits(out,lib,style){
     const write=(file,page)=>writeFileSync(join(out,file),page);
     write('Can-bo-sung-anh.csv','\ufeff'+[['Số','Mã lá','Tên lá','Tên tệp gợi ý','Ảnh cần tìm'],...pending.map(({o,no,memo})=>[no,o.code,o.name,no+'.jpg',memo])].map(columns).join('\r\n')+'\r\n');
     write('Can-bo-sung-anh.html',frame('Còn '+pending.length+' lá chờ ảnh',
-        `<p>Số nhận ảnh được giữ cố định trong đợt ${safe(inbox.batch)}. Mở <a href="Gom-anh.html">Gom ảnh</a> để chọn nhiều tệp và nén chung. Được phép để trống số chưa có ảnh.</p>
-        <p>Khi có ảnh, mở <b>Kho bài → Chờ ảnh → Căn ảnh</b> trong game. Bấm <b>Chọn tệp…</b> hoặc <b>Dán đường dẫn</b> để nạp ảnh PNG, JPEG hay WebP. Kéo ảnh để căn rồi bấm <b>Lưu ảnh</b>. Dùng tệp gốc đủ khung, tối đa 32 MB, 32 triệu điểm ảnh và 12.000 px mỗi chiều. Khi gửi theo số, hãy giữ phần mở rộng của tệp gốc.</p>
-        <p>Với bình luận, giấy tờ hoặc hóa đơn, chỉ dùng bản đã che thông tin cá nhân. Ảnh được căn trên máy, bản in lưu riêng ở 600 × 600 px. Danh sách này ghi nhận lúc đóng gói.</p>
+        `<p>Để gửi ảnh cho đội Meme Duel, mở <a href="Gom-anh.html">Gom ảnh</a> và gom thành <b>một tệp ZIP</b>. Mỗi số nhận một ảnh tĩnh JPG, JPEG, PNG hoặc WebP, tối đa <b>20 MiB mỗi ảnh</b>. Giữ đúng số của đợt ${safe(inbox.batch)} và đuôi tệp gốc. Số nào chưa có ảnh cứ để trống.</p>
+        <p>Riêng X1, bạn có thể thêm một clip của vũ công đeo khăn đỏ, tên <b>X1.mp4</b>, tối đa 64 MiB. Tổng dung lượng ảnh và clip trong gói tối đa <b>256 MiB</b>.</p>
+        <p>Bấm <b>Ghi nguồn</b> bên từng ảnh để thêm tên tác giả, liên kết công khai hoặc mốc video nếu có. Nếu tự nén ZIP, ghi thông tin này kèm số ảnh trong tin nhắn gửi ZIP. Bạn vẫn gửi được ảnh khi chưa rõ nguồn.</p>
+        <p>Để dùng <b>ảnh riêng trong game</b>, mở <b>Kho bài → Chờ ảnh → Căn ảnh</b>. Bấm <b>Chọn tệp…</b> hoặc <b>Dán đường dẫn</b> để nạp ảnh tối đa <b>32 MiB</b>. Kéo ảnh để căn rồi bấm <b>Lưu ảnh</b>. Bản in 600 × 600 px được lưu riêng trên máy.</p>
+        <p>Cả hai cách đều nhận ảnh tối đa 32 triệu điểm ảnh và 12.000 px mỗi chiều. Giữ đủ khung và che thông tin cá nhân trên bình luận, giấy tờ hoặc hóa đơn. Danh sách này ghi nhận lúc đóng gói.</p>
         <p><a class="action" href="Can-bo-sung-anh.csv" download>Tải bảng CSV</a></p>`,
         head('<th>Gợi ý tên tệp</th><th>Ảnh cần tìm</th>')+pending.map(c=>`<tr>${card(c)}<td>${c.no}.jpg</td><td>${safe(c.memo)}</td></tr>`).join('')+'</tbody></table>',style));
     const tagged=art.filter(c=>c.author).length;

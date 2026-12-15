@@ -1,5 +1,6 @@
 // Inline module. Never persist selected photos, local paths, metadata or account data.
 const $ = id => document.getElementById(id);
+const slots = catalog.rows.filter(r => r.category !== 'reserved');
 const rowsByNo = new Map(catalog.rows.map(r => [r.no, r]));
 const hints = fileHints(catalog.rows);
 const rowsByCode = new Map(catalog.rows.map(r => [r.code, r.no]));
@@ -134,6 +135,7 @@ function refresh(no, next) {
 function dispose(it) {
     if (it.url) URL.revokeObjectURL(it.url);
     it.blob = it.url = null;
+    delete it.credit;
 }
 
 function remove(it) {
@@ -241,6 +243,52 @@ function move(it, opener) {
     select.focus();
 }
 
+function creditDialog(it) {
+    const row = rowsByNo.get(it.no);
+    const box = node('div', 'credit-form');
+    const head = node('div', 'credit-photo');
+    head.append(image(it.url, ''), node('strong', '', row.code + ' · ' + row.title));
+    const source = node('input'), stamp = node('input');
+    function field(el, id, name, example, value) {
+        el.type = 'text';
+        el.autocomplete = 'off';
+        el.spellcheck = false;
+        el.id = id;
+        el.placeholder = example;
+        el.value = value;
+        const label = node('label', '', name);
+        label.htmlFor = id;
+        box.append(label, el);
+    }
+    box.append(head);
+    field(source, 'credit-source', 'Nguồn ảnh hoặc tên tác giả', 'Tên kênh, bài đăng hoặc liên kết công khai', it.credit?.source || '');
+    field(stamp, 'credit-stamp', 'Mốc trong video gốc', '05:01 hoặc 01:05:01,250', printMark(it.credit?.atMs));
+    const message = node('p', 'credit-help',
+        'Có thể bỏ trống. Nguồn và mốc đi theo chính tệp ảnh khi đổi số. Xóa cả hai ô rồi bấm Lưu để bỏ ghi chú. Chỉ ghi thông tin bạn muốn gửi.');
+    message.id = 'credit-help';
+    const error = node('p', 'warning');
+    error.setAttribute('role', 'alert');
+    error.id = 'credit-error';
+    for (const el of [source, stamp]) {
+        el.setAttribute('aria-describedby', 'credit-help credit-error');
+        el.oninput = () => { error.textContent = ''; };
+    }
+    box.append(message, error);
+    const no = it.no;
+    modal('Nguồn ảnh ' + no, box, () => {
+        try { it.credit = readCredit(source.value, stamp.value); }
+        catch (cause) {
+            error.textContent = cause.message;
+            (cause.message.startsWith('Dùng phút') || cause.message.startsWith('Mốc cuối') ? stamp : source).focus();
+            return false;
+        }
+        renderList();
+        announce((it.credit ? 'Đã lưu nguồn hoặc mốc của ảnh ' : 'Đã bỏ ghi chú ở ảnh ') + no + '.');
+        go('row-' + no, '.credit');
+    }, 'Lưu');
+    source.focus({preventScroll: true});
+}
+
 function filebox(it, pending) {
     const box = node('div', 'filebox');
     const detail = node('div', 'fileinfo');
@@ -250,6 +298,11 @@ function filebox(it, pending) {
     const warnings = [...(it.warnings || [])];
     if (reserved(it)) warnings.push('Số giữ chỗ từ đợt trước, chỉ lưu riêng.');
     if (warnings.length) detail.append(node('p', 'warning', warnings.join(' · ')));
+    if (it.credit) {
+        const name = Array.from(it.credit.source || '');
+        const hint = [name.slice(0, 54).join('') + (name.length > 54 ? '…' : ''), printMark(it.credit.atMs)].filter(Boolean);
+        detail.append(node('p', 'credit-hint', hint.join(' · ')));
+    }
     if (pending) {
         const match = duplicate(it);
         const reason = match ? 'Trùng nội dung với ảnh số ' + match.no + '. Chỉ giữ một bản.' : it.reason;
@@ -258,6 +311,7 @@ function filebox(it, pending) {
         detail.append(notice);
     } else {
         detail.append(
+            button(it.credit ? 'Sửa nguồn' : 'Ghi nguồn', (it.credit ? 'Sửa' : 'Ghi') + ' nguồn ảnh số ' + it.no, () => creditDialog(it), 'link credit'),
             moveButton(it),
             button('Bỏ ảnh', 'Bỏ ảnh số ' + it.no, () => remove(it), 'link muted')
         );
@@ -311,6 +365,7 @@ function line(row, it) {
     const copy = node('div');
     copy.append(node('span', 'code', row.code));
     if (row.category === 'reserved') copy.append(node('span', 'category', 'Giữ chỗ · Bỏ qua'));
+    if (row.category === 'missing') copy.append(node('span', 'category priority', 'Chờ ảnh · Ưu tiên'));
     if (row.category === 'replacement') copy.append(node('span', 'category', 'Thay ảnh · Tùy chọn'));
     copy.append(node('h3', '', row.title), node('p', '', row.need));
     if (row.origin) copy.append(button('Gốc meme', 'Gốc meme số ' + row.no + ' · ' + row.title, () => originDialog(row), 'link origin-open'));
@@ -368,8 +423,9 @@ function render() {
     $('film-label').textContent = film ? film.name + ' · ' + (film.blob.size / MIB).toFixed(1) +
         ' MiB · Sẽ gửi nguyên tệp dưới tên X1.mp4. Kiểm tra thông tin cá nhân trước khi gửi.' +
         (film.impactMs ? ' Cú đánh tại ' + timing.time(film.impactMs) + '.' : '') : filmHelp;
-    $('total').textContent = 'Đã chọn ' + ready + ' / ' + catalog.rows.length;
-    $('meter').value = ready;
+    const active = items.filter(it => it.no && !reserved(it)).length;
+    $('total').textContent = 'Đã chọn ' + active + ' / ' + slots.length;
+    $('meter').value = active;
     const capacity = $('capacity');
     capacity.hidden = !full && !pending.length;
     capacity.textContent = remainingSpace(TOTAL_LIMIT - full);
@@ -395,35 +451,54 @@ $('fix').onclick = () => go('pending-title');
 $('back').onclick = () => { $('pick').focus({preventScroll: true}); window.scrollTo(0, 0); };
 
 $('suggest').onclick = () => {
-    const open = catalog.rows.filter(r => r.category !== 'reserved' && !slot(r.no));
-    if (!open.length) return;
+    const open = slots.filter(r => !slot(r.no));
     const picked = waiting().filter(it => it.unnamed && !duplicate(it)).sort((a, b) => cmp.compare(a.name, b.name) || a.id - b.id);
-    const pairs = [];
     const seen = new Set();
-    for (const it of picked) {
-        const fingerprint = it.identity;
-        if (seen.has(fingerprint)) continue;
-        seen.add(fingerprint);
-        pairs.push([it, open[pairs.length]]);
-        if (pairs.length === open.length) break;
-    }
-    if (!pairs.length) return;
+    const unique = picked.filter(it => {
+        if (seen.has(it.identity)) return false;
+        seen.add(it.identity);
+        return true;
+    });
+    if (!open.length || !unique.length) return;
     const info = node('div');
-    info.append(node('p', '', 'Kiểm tra từng ảnh. Trang chỉ xếp theo tên từ nhỏ đến lớn vào các số còn trống, bỏ qua số giữ chỗ. Nếu thiếu số ở giữa, quay lại và tự chọn số.'));
-    if (pairs.length < picked.length) info.append(node('p', 'warning', 'Các tệp còn lại vẫn cần bạn chọn thủ công.'));
-    const list = node('ul', 'proposals');
-    for (const [it, row] of pairs) {
-        const line = node('li'), label = node('div');
-        label.append(node('b', '', it.name), node('strong', '', row.no + ' · ' + row.code + ' · ' + row.title), node('span', '', row.need));
-        line.append(image(it.url, it.name), label);
-        list.append(line);
+    const title = node('label', 'scope-label', 'Xếp theo danh sách nào?');
+    const scope = node('select');
+    title.htmlFor = scope.id = 'suggest-scope';
+    for (const [key, label] of [['missing', 'Chỉ số ưu tiên'], ['all', 'Tất cả số, gồm cả thay ảnh'], ['replacement', 'Chỉ số thay ảnh']]) {
+        const n = open.filter(r => key === 'all' || r.category === key).length;
+        if (n) scope.add(new Option(label + ' · ' + n + ' chỗ trống', key));
     }
-    info.append(list);
+    const explain = node('p', 'scope-hint');
+    explain.setAttribute('role', 'status');
+    const list = node('ul', 'proposals');
+    info.append(title, scope, explain, node('p', '', 'Xếp theo tên tệp từ nhỏ đến lớn, bỏ qua số giữ chỗ và số đã có ảnh. Nếu thiếu số ở giữa, quay lại rồi tự chọn số.'), list);
+    let pairs;
+    function preview() {
+        const available = open.filter(r => scope.value === 'all' || scope.value === r.category);
+        pairs = unique.slice(0, available.length).map((it, index) => [it, available[index]]);
+        const extra = picked.length - pairs.length;
+        explain.textContent = 'Hãy kiểm tra ' + pairs.length + ' cặp trước khi xếp.' + (extra ? ' Còn ' + extra + ' tệp cần xử lý riêng.' : '');
+        $('confirm').textContent = 'Xếp ' + pairs.length + ' ảnh';
+        $('confirm').disabled = !pairs.length;
+        list.replaceChildren();
+        for (const [it, row] of pairs) {
+            const line = node('li'), label = node('div');
+            line.dataset.no = row.no;
+            const category = row.category === 'missing' ? 'Ưu tiên' : 'Thay ảnh';
+            label.append(node('b', '', it.name), node('strong', '', row.no + ' · ' + row.code + ' · ' + row.title), node('span', '', category + ' · ' + row.need));
+            line.append(image(it.url, it.name), label);
+            list.append(line);
+        }
+    }
     modal('Kiểm tra thứ tự theo tên', info, () => {
+        if (!pairs.length) return false;
         for (const [it, row] of pairs) { it.no = row.no; it.unnamed = false; }
         announce('Đã xếp ' + pairs.length + ' ảnh theo thứ tự bạn vừa kiểm tra.');
         refresh(pairs[0][1].no);
-    }, 'Xếp ' + pairs.length + ' ảnh');
+    }, 'Xếp ảnh');
+    scope.onchange = preview;
+    preview();
+    scope.focus({preventScroll:true});
 };
 
 function broken(name, reason) {
@@ -434,8 +509,11 @@ function broken(name, reason) {
 // directory only accepts the reserved name, never an unrelated video.
 async function readFilm({file, path}, explicit) {
     if (film) return broken(file.name, 'Đã có một clip X1. Bỏ clip cũ nếu muốn đổi.');
+    const leading = file.name.match(/^(\d+)(?:[._\s-]|$)/u);
+    if (explicit && leading && rowsByNo.has(String(Number(leading[1])).padStart(2, '0')))
+        return broken(file.name, 'Mỗi số chỉ nhận một ảnh tĩnh. Chỉ đính kèm MP4 của vũ công đeo khăn đỏ. Nếu đúng clip đó, đặt tên X1.mp4.');
     if (!explicit && (!/^x1\.mp4$/i.test(file.name) || path.split('/').slice(0, -1).some(v => /^\d+$/.test(v))))
-        return broken(file.name, 'Chỉ nhận X1.mp4 ngoài các thư mục có số. Bạn cũng có thể dùng nút Đính kèm clip.');
+        return broken(file.name, 'Số ảnh chỉ nhận ảnh tĩnh. MP4 dành riêng cho vũ công đeo khăn đỏ. Đặt X1.mp4 ngoài các thư mục có số.');
     if (!/\.mp4$/i.test(file.name) || file.size < 24 || file.size > 64 * MIB)
         return broken(file.name, 'Cần một MP4 gốc tối đa 64 MiB.');
     if (used() + file.size > TOTAL_LIMIT) return broken(file.name, 'Tổng ảnh và clip vượt 256 MiB.');
@@ -448,9 +526,9 @@ async function readFilm({file, path}, explicit) {
 async function readImage({file, path}, target) {
     const item = broken(file.name, '');
     if (!file.size) return broken(file.name, 'Tệp trống. Hãy chọn lại ảnh gốc.');
-    if (file.size > FILE_LIMIT) return broken(file.name, 'Quá 20 MiB. Hãy gửi riêng ảnh gốc này cho đội.');
+    if (file.size > FILE_LIMIT) return broken(file.name, 'Quá 20 MiB. Chọn lại một tệp nhỏ hơn cho số này.');
     if (used() + file.size > TOTAL_LIMIT)
-        return broken(file.name, 'Gói vượt 256 MiB. Hãy bỏ ảnh này và gửi trong gói tiếp theo.');
+        return broken(file.name, 'Gói vượt 256 MiB. Bỏ bớt ảnh tùy chọn rồi chọn lại tệp này.');
     const suffix = file.name.split('.').pop().toLowerCase();
     if (!file.name.includes('.') || !['jpeg', 'jpg', 'png', 'webp'].includes(suffix))
         return broken(file.name, 'Chỉ nhận ảnh tĩnh JPG, PNG hoặc WebP.');
@@ -660,7 +738,7 @@ $('save').onclick = () => {
         entries.push({name: file, data: it.blob, crc: it.crc});
         rows.push({
             no, code, file, bytes: it.blob.size, width: it.width, height: it.height,
-            crc32: it.crc.toString(16).padStart(8, '0')
+            crc32: it.crc.toString(16).padStart(8, '0'), ...(it.credit ? {credit: it.credit} : {})
         });
     }
     if (entries.length !== items.length) {
@@ -669,7 +747,7 @@ $('save').onclick = () => {
     }
     try {
         const {version, batch} = catalog;
-        const manifest = {version, batch, rows};
+        const manifest = {version: rows.some(r => r.credit) ? 2 : version, batch, rows};
         if (film) {
             entries.push({name: 'X1.mp4', data: film.blob, crc: film.crc});
             manifest.film = {file: 'X1.mp4', bytes: film.blob.size, crc32: film.crc.toString(16).padStart(8, '0')};

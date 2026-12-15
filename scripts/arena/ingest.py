@@ -34,6 +34,14 @@ MAX_PIXELS = 32_000_000
 FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
 UNSAFE = re.compile(r'[\x00-\x1f\x7f\\:*?"<>|\u202a-\u202e\u2066-\u2069]')
 DEVICE = re.compile(r"^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9¹²³])(?:\.|$)", re.I)
+# Mirror inbox/credit.mjs. A source is untrusted text, never a path or URL to open.
+CREDIT_UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ud800-\udfff]")
+CREDIT_PRIVATE = re.compile(
+    r"(?:^|[\s\ufeff])(?:[a-z]:[\\/]|\\\\|file:|data:|javascript:)|https?://[^/\s\ufeff]+@"
+    r"|[?&](?:access_token|token|auth|password|signature|api_key)=")
+# JS trim characters that remain after rejecting forbidden controls.
+CREDIT_EDGES = (" \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008"
+                "\u2009\u200a\u202f\u205f\u3000\ufeff")
 
 
 class Reject(ValueError):
@@ -242,6 +250,27 @@ def check_movie(data):
     require(found == {b"moov", b"mdat"}, error)
 
 
+def photo_credit(value, no):
+    label = f"Ảnh {no} trong manifest.json"
+    require(type(value) is dict and value and value.keys() <= {"source", "atMs"},
+            f"{label} cần nguồn hoặc mốc thời gian hợp lệ.")
+    credit = {}
+    if "source" in value:
+        text = value["source"]
+        require(type(text) is str and not CREDIT_UNSAFE.search(text), f"{label} cần nguồn viết trên một dòng.")
+        text = unicodedata.normalize("NFC", text.strip(CREDIT_EDGES))
+        require(text and len(text.encode("utf-8")) <= 512, f"{label} cần nguồn dài từ 1 đến 512 byte UTF-8.")
+        # JS /iu matches long s but keeps dotless ı and dotted İ distinct from ASCII i.
+        folded = text.lower().replace("\u017f", "s")
+        require(not CREDIT_PRIVATE.search(folded), f"{label} có đường dẫn máy hoặc thông tin riêng cần gỡ.")
+        credit["source"] = text
+    if "atMs" in value:
+        ms = value["atMs"]
+        require(type(ms) is int and 0 <= ms <= 359_999_999, f"{label} có mốc thời gian không hợp lệ.")
+        credit["atMs"] = ms
+    return credit
+
+
 def match_manifest(payload, batch, rows, selected, film):
     try:
         data = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique_keys)
@@ -249,7 +278,7 @@ def match_manifest(payload, batch, rows, selected, film):
         raise Reject("manifest.json không phải JSON hợp lệ.") from None
     required = {"version", "batch", "rows"}
     require(type(data) is dict and set(data) in (required, required | {"film"})
-            and type(data["version"]) is int and data["version"] == 1 and data["batch"] == batch,
+            and type(data["version"]) is int and data["version"] in (1, 2) and data["batch"] == batch,
             "manifest.json sai đợt hoặc phiên bản.")
     require(("film" in data) == (film is not None), "Thông tin clip X1 khác manifest.json.")
     if "film" in data:
@@ -268,14 +297,23 @@ def match_manifest(payload, batch, rows, selected, film):
     require(type(records) is list and len(records) == len(rows), "Số ảnh khác manifest.json.")
     expected = {r["no"]: r for r in rows}
     fields = {"no", "code", "file", "bytes", "crc32", "width", "height"}
+    allowed = (fields, fields | {"credit"}) if data["version"] == 2 else (fields,)
+    credits = {}
     for entry in records:
-        require(type(entry) is dict and set(entry) == fields and type(entry["no"]) is str
+        require(type(entry) is dict and set(entry) in allowed and type(entry["no"]) is str
                 and entry["no"] in expected, "manifest.json sai trường, thiếu số hoặc trùng số.")
         no = entry["no"]
         row = expected.pop(no)
         require(all(type(entry[k]) is type(row[k]) and entry[k] == row[k] for k in fields)
                 and selected[no].filename.split("/")[-1] == row["file"],
                 f"Ảnh {no} khác tên, mã, kích thước hoặc CRC trong manifest.json.")
+        if "credit" in entry:
+            credits[no] = photo_credit(entry["credit"], no)
+    require(data["version"] == 1 or credits, "manifest.json bản 2 cần ít nhất một ảnh có nguồn hoặc mốc thời gian.")
+    # Only attach notes after the whole manifest matches, independently of ZIP or row order.
+    for row in rows:
+        if row["no"] in credits:
+            row["credit"] = credits[row["no"]]
 
 
 def scan(archive, report, cards, reserved, titles):
@@ -358,6 +396,10 @@ def stage(archive, selected, report):
     film = report["film"]
     if film and "impactMs" in film:
         signature += "|impactMs=" + str(film["impactMs"])
+    credits = {r["no"]: r["credit"] for r in report["rows"] if "credit" in r}
+    if credits:
+        # Canonical keys bind each credit to its photo without changing v1 signatures.
+        signature += "|credits=" + json.dumps(credits, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     name = report["batch"] + "-" + hashlib.sha256(signature.encode()).hexdigest()[:20]
     base = LOCAL / "anh-den"
     require(base.resolve() == base.absolute(), "Thư mục nhận ảnh không được là liên kết.")
@@ -434,6 +476,9 @@ def main():
     else:
         origin = "đã đối chiếu manifest" if report["manifest"] else "kiểm theo số"
         print(f"Meme Duel · {report['batch'] or '?'} · {len(report['rows'])} ảnh đọc được · {origin}")
+        count = sum("credit" in row for row in report["rows"])
+        if count:
+            print(f"{count} ảnh có nguồn hoặc mốc thời gian.")
         for row in report["rows"]:
             print(f"{row['no']}  {row['code']:12} {row['width']} × {row['height']} px"
                   f"  · CRC32 {row['crc32']}  " + " ".join(row["warnings"]))

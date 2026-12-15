@@ -76,7 +76,7 @@ const groups = spans.map(({category, first, last}) =>
 
 const script = [
     'const catalog = ' + JSON.stringify({version, batch, rows}).replaceAll('<', '\\u003c') + ';',
-    ...['zip.mjs', 'files.mjs'].map(name => local(name).replace(/^export /gm, '')),
+    ...['zip.mjs', 'files.mjs', 'credit.mjs'].map(name => local(name).replace(/^export /gm, '')),
     local('timing.js'), local('page.js')
 ].join('\n');
 if (/<\/script/i.test(script)) throw Error('Lỗi ghép mã vào HTML.');
@@ -95,7 +95,7 @@ const html = inject(local('template.html'), {
     BRAND: inline(join(root, 'arena/brand/meme-duel.svg'), 'image/svg+xml'),
     MARK: inline(join(root, 'arena/brand/mark.svg'), 'image/svg+xml'),
     LICENSE: read(join(fonts, 'bevietnampro-OFL.txt')).replaceAll('&', '&amp;').replaceAll('<', '&lt;'),
-    COUNT: rows.length, BATCH: batch, GROUPS: groups, STYLE: css, JS: script
+    COUNT: rows.length, SLOTS: rows.filter(r=>r.category!=='reserved').length, BATCH: batch, GROUPS: groups, STYLE: css, JS: script
 });
 
 const bom = '\ufeff';
@@ -108,14 +108,15 @@ const help = bom + [
     'MEME DUEL · GOM ẢNH · ' + batch, '', groups,
     '1. Giải nén tệp này. Đặt một ảnh vào từng thư mục có số trùng với danh sách bên dưới.',
     '2. Bỏ qua các số giữ chỗ. Thiếu số nào cứ để trống. Dùng ảnh tĩnh JPG, PNG hoặc WebP, tối đa 20 MiB/ảnh và 256 MiB/gói.',
-    '3. Nếu có clip gốc Vũ Công Người Brazil, đặt một X1.mp4 tối đa 64 MiB cạnh các thư mục ảnh. Có thể bỏ qua.',
+    '3. Nếu có đúng clip X1 của vũ công đeo khăn đỏ, đặt một X1.mp4 tối đa 64 MiB cạnh các thư mục. Các số khác chỉ nhận ảnh tĩnh.',
     '4. Nén ảnh và clip đã chọn thành một tệp ZIP rồi gửi cho đội Meme Duel.',
+    'Nếu có nguồn, quyền dùng hoặc mốc video, bấm Ghi nguồn trên trang Gom-anh.html. Nếu tự nén, ghi kèm số ảnh trong tin nhắn gửi ZIP.',
     'Hoặc đặt tên ảnh theo số như 01.jpg, 04_ten.webp rồi nén thẳng. Không cần dùng ứng dụng.',
     'Nếu tên ảnh đã bắt đầu bằng số, hãy để đúng số thư mục. Không nén lồng nhiều tệp ZIP.',
     'Số thứ tự nằm trước mã lá trong danh sách. Khi dễ nhầm, dùng tên chỉ gồm số và đuôi ảnh.',
     'Chỉ nén các tệp đã kiểm tra. Bỏ các thư mục ẩn, ảnh xem trước và bản sao lưu.',
     'Giữ nguyên ảnh gốc được phép dùng. Kiểm tra thông tin cá nhân và vị trí trong ảnh trước khi gửi.',
-    'Nếu có, gửi thông tin về nguồn và quyền sử dụng trong tin nhắn kèm theo.', '',
+    '',
     ...rows.map(r => r.no + ' · ' + r.code + ' · ' + r.title + '\r\n' + r.need + '\r\n')
 ].join('\r\n');
 const empty = zip([

@@ -103,6 +103,17 @@ body.drag::after{content:"Thả ảnh vào đây";position:fixed;inset:12px;z-in
 .fileinfo p.warning{color:var(--yellow)}
 .desc .code,.desc .category{display:inline-block;margin-right:8px;line-height:1.4;font-size:.75rem;font-weight:800;color:#cad9ff}
 .desc .category{color:var(--yellow)}
+.desc .priority,.fileinfo .credit-hint{color:var(--mint)}
+.fileinfo .credit-hint{overflow-wrap:anywhere;font-size:.82rem}
+.credit-form label,.scope-label{display:block;font-weight:800;color:var(--white);margin-top:15px}
+.credit-form input{appearance:none;width:100%;min-width:0;border:1px solid #647eb1;background:var(--panel);color:var(--white);border-radius:10px;padding:11px 12px;font:inherit;margin:6px 0 3px}
+.credit-form input::placeholder{color:#bfcdec}
+.credit-form input:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+.credit-photo{display:flex;align-items:center;gap:14px;color:var(--mint)}
+#content .credit-photo img{width:70px;height:70px;flex:none;margin:0}
+#content .scope-hint{font-weight:800;color:var(--mint);margin:14px 0 4px}
+#content .credit-help{font-size:.88rem;line-height:1.55;margin-top:10px}
+#credit-error:not(:empty){color:var(--yellow);margin-top:10px}
 .desc{display:flex;align-items:center;gap:14px}
 .desc>div{min-width:0}
 .item .chooser{justify-self:end;min-width:118px}

@@ -43,7 +43,7 @@
     </section>
     <section id="clip" aria-labelledby="clip-title">
         <div><h2 id="clip-title">X1 · Vũ Công Người Brazil <small>Tùy chọn</small></h2>
-            <p id="film-label">Có clip gốc thì đính kèm một MP4 tối đa 64 MiB. Nếu tự nén ZIP, để X1.mp4 cạnh các ảnh đánh số.</p>
+            <p id="film-label">Chỉ đính kèm MP4 của vũ công đeo khăn đỏ, tối đa 64 MiB. Nếu tự nén ZIP, đặt X1.mp4 cạnh các ảnh đánh số.</p>
         </div>
         <input type="file" id="video" hidden accept=".mp4,video/mp4">
         <button id="add-film" type="button" aria-describedby="film-label">Đính kèm clip</button>
@@ -93,7 +93,7 @@
             </div>
             <button type="button" class="link muted" id="clear" hidden>Bỏ tất cả</button>
         </div>
-        <p class="helper" id="rules"><b>{{GROUPS}}</b> Mỗi số một ảnh, ví dụ 01.jpg hoặc 04_ten.png. Thiếu số nào cứ để trống.</p>
+        <p class="helper" id="rules"><b>{{GROUPS}}</b> Mỗi số một ảnh tĩnh, ví dụ 01.jpg hoặc 04_ten.png. Bấm Ghi nguồn nếu có liên kết hoặc mốc video. Thiếu số nào cứ để trống.</p>
         <span class="sr" id="results" aria-live="polite"></span>
         <ul class="rows" id="rows"></ul>
         <p id="empty" hidden>Không có lá phù hợp. <button class="link" id="reset" type="button">Xem tất cả</button></p>
@@ -107,8 +107,8 @@
 <div class="bar">
     <div class="wrap line">
         <div class="progress">
-            <b id="total">Đã chọn 0 / {{COUNT}}</b>
-            <progress id="meter" max="{{COUNT}}" value="0" aria-labelledby="total"></progress>
+            <b id="total">Đã chọn 0 / {{SLOTS}}</b>
+            <progress id="meter" max="{{SLOTS}}" value="0" aria-labelledby="total"></progress>
         </div>
         <div id="next">
             <span id="capacity" hidden></span>
@@ -132,10 +132,11 @@
         <li><strong>Đối chiếu số trên trang.</strong> {{GROUPS}} Tên <b>1.jpg</b>, <b>01_ten.png</b> và <b>01/anh.webp</b> đều chỉ lá 01. Tên ảnh và tên thư mục nếu cùng có số, hãy dùng cùng một số.</li>
         <li><strong>Mỗi số một ảnh tĩnh.</strong> Nếu chỉ có 01 và 04, cứ giữ nguyên hai số đó. Bỏ qua số giữ chỗ. Ưu tiên đúng meme, đủ chữ và mặt, cạnh ngắn từ 600 px.</li>
         <li><strong>Dùng số thứ tự ở cột đầu.</strong> Mã lá và các con số trong tên meme giúp đối chiếu. Nếu tên tệp dễ nhầm, đổi thành số thứ tự kèm đuôi ảnh hoặc chọn số trên trang.</li>
-        <li><strong>Chọn cách gửi.</strong> Nén các ảnh đã đánh số thành một tệp ZIP hoặc dùng trang này. Có thể kéo nhiều thư mục cùng lúc. Nếu ảnh chưa có số, tự chọn lá hoặc xem trước cách xếp theo tên.</li>
+        <li><strong>Ghi nguồn nếu có.</strong> Bấm Ghi nguồn bên ảnh đã chọn để điền tên tác giả, đường dẫn công khai hoặc mốc phim như 05:01. Chỉ mục X1 nhận một MP4 của vũ công đeo khăn đỏ. Các số còn lại nhận ảnh tĩnh.</li>
+        <li><strong>Chọn cách gửi.</strong> Nén các ảnh đã đánh số thành một tệp ZIP hoặc dùng trang này. Có thể kéo nhiều thư mục cùng lúc. Nếu ảnh chưa có số, tự chọn lá hoặc xem trước cách xếp theo tên. Chọn đúng danh sách ưu tiên hoặc cả các số tùy chọn trước khi xác nhận.</li>
         <li><strong>Kiểm tra rồi gửi tệp ZIP cho đội.</strong> Trang giữ nguyên nội dung ảnh, kể cả thông tin máy ảnh và vị trí nếu có. Chỉ chia sẻ ảnh được phép dùng, không gửi thông tin riêng tư.</li>
     </ol>
-    <p>Trang hoạt động trên máy của bạn, không tự gửi ảnh. Nếu tự nén, chỉ cần các ảnh theo số. Hãy gửi kèm thông tin nguồn và quyền sử dụng ở tin nhắn riêng.</p>
+    <p>Trang hoạt động trên máy của bạn, không tự gửi ảnh. Nếu tự nén, chỉ cần các ảnh theo số. Nếu có, ghi kèm số ảnh, nguồn, mốc video và quyền sử dụng trong tin nhắn gửi ZIP.</p>
 </template>
 <template id="fonts">{{LICENSE}}</template>
 <script type="module">{{JS}}</script>
