@@ -44,8 +44,30 @@ function Copy-DuelFile([string]$Source,[string]$Destination){
         Copy-Item -LiteralPath $Source -Destination $Destination -Force
     }
 }
+# Avoid embedding workstation paths in the release DLLs. U+001F keeps a
+# path containing spaces inside one argument, including on PowerShell 5.1.
+function Get-DuelReleaseFlags {
+    $separator=[string][char]31
+    $prior=$env:CARGO_ENCODED_RUSTFLAGS
+    if ($null -eq $prior) {
+        $plain=$env:RUSTFLAGS
+        if ($null -eq $plain) {
+            $hostLine=rustc -vV | Where-Object {$_ -like 'host: *'}
+            Assert-DuelSuccess 'Rust target'
+            $triple=($hostLine -replace '^host: ','').ToUpperInvariant().Replace('-','_')
+            $plain=[Environment]::GetEnvironmentVariable("CARGO_TARGET_${triple}_RUSTFLAGS")
+        }
+        if ($null -eq $plain) {$plain=$env:CARGO_BUILD_RUSTFLAGS}
+        $prior=([string]$plain).Trim() -split '\s+' -join $separator
+    }
+    $cargoHome=if($env:CARGO_HOME){$env:CARGO_HOME}else{Join-Path $env:USERPROFILE '.cargo'}
+    $cargoHome=[IO.Path]::GetFullPath($cargoHome)
+    return (@($prior,"--remap-path-prefix=$root=/game","--remap-path-prefix=$cargoHome=/cargo") | Where-Object {$_}) -join $separator
+}
+$previousFlags=$env:CARGO_ENCODED_RUSTFLAGS
 Push-Location $root
 try {
+    if ($ReleaseZip -and !$SkipRust) { $env:CARGO_ENCODED_RUSTFLAGS=Get-DuelReleaseFlags }
     foreach($dir in @($plugin,$art,$guide,$out)){ [void][IO.Directory]::CreateDirectory($dir) }
     if (!$SkipRust) {
         cargo build --workspace --locked --release
@@ -155,4 +177,7 @@ try {
         & (Join-Path $PSScriptRoot 'pack-player.ps1') -Package $package
     }
     Write-Output (Join-Path $win 'MemeDuel.exe')
-} finally {Pop-Location}
+} finally {
+    if ($ReleaseZip -and !$SkipRust) { $env:CARGO_ENCODED_RUSTFLAGS=$previousFlags }
+    Pop-Location
+}

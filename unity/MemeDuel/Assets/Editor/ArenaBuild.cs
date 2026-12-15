@@ -48,6 +48,27 @@ namespace MemeDuel
             finally { PlayerSettings.enableFrameTimingStats=previous;AssetDatabase.SaveAssets(); }
         }
 
+        // Keep the PDB reference in the shipped assembly independent of the
+        // local checkout. Developer builds retain their usual debug paths.
+        static BuildReport BuildPackage(BuildPlayerOptions options)
+        {
+            var target=UnityEditor.Build.NamedBuildTarget.Standalone;
+            var original=PlayerSettings.GetAdditionalCompilerArguments(target);
+            var flags=new System.Collections.Generic.List<string>(original);
+            var source=Path.GetFullPath("../..").Replace(",",",,").Replace("=","==");
+            flags.Add("-pathmap:" + source + "=/game");
+            try
+            {
+                PlayerSettings.SetAdditionalCompilerArguments(target,flags.ToArray());
+                return BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                PlayerSettings.SetAdditionalCompilerArguments(target,original);
+                AssetDatabase.SaveAssets();
+            }
+        }
+
         static void Build(bool lab,bool timings=false)
         {
             Configure();
@@ -67,14 +88,14 @@ namespace MemeDuel
             if (index >= 0 && Directory.Exists(folder))
                 throw new IOException("Release builds require a fresh directory.");
             Directory.CreateDirectory(folder);
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+            var options = new BuildPlayerOptions {
                 scenes = new [] { Startup },
                 locationPathName = Path.Combine(folder, "MemeDuel.exe"),
                 target = BuildTarget.StandaloneWindows64,
                 extraScriptingDefines = lab ? new [] { "DUEL_ROOM_LAB" } : System.Array.Empty<string>(),
                 options = BuildOptions.None
-            });
-            var result = report.summary;
+            };
+            var result = (index >= 0 ? BuildPackage(options) : BuildPipeline.BuildPlayer(options)).summary;
             if (result.result != BuildResult.Succeeded)
                 throw new System.Exception("Build failed with " + result.totalErrors + " error(s)");
             Debug.Log("Meme Duel • Windows • " + result.totalSize + " bytes • " + result.totalWarnings + " warnings");

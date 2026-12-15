@@ -4,6 +4,7 @@ import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'vite';
+import {checkBuildPaths} from '../scripts/arena/build-paths.mjs';
 import {pictures, pageUrl} from '../scripts/arena/credits.mjs';
 import {evidenceRecords} from '../scripts/arena/meme-evidence.mjs';
 import {labels} from '../scripts/arena/review.mjs';
@@ -37,6 +38,7 @@ function add(name, bytes) {
 const reviews=studioReviews();
 if (!input.includes('--reuse-engine')) await buildEngine({offline:input.includes('--offline')});
 const bytes = readFileSync(enginePath);
+checkBuildPaths(bytes,'engine.wasm');
 const engine = await WebAssembly.compile(bytes);
 if (WebAssembly.Module.imports(engine).length) throw Error('WASM không được phép có hàm nhập.');
 const source = data('source').cards;

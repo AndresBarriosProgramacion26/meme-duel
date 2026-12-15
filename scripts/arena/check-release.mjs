@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,lstatSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
 import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {checkBuildPaths} from './build-paths.mjs';
 
 const root=realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 const assets=join(root,'unity/MemeDuel/Assets');
@@ -97,6 +98,8 @@ if(step==='stage'){
     const raw=name.startsWith(stream)?name.slice(stream.length):'';
     const wanted=required.delete(name);
     assert(wanted||media.has(raw)||runtime.some(re=>re.test(name)),'Tệp ngoài danh sách phát hành '+name);
+    if(name.startsWith('MemeDuel_Data/Plugins/') || name==='MemeDuel_Data/Managed/Assembly-CSharp.dll')
+      checkBuildPaths(readFileSync(path),name);
     const sha256=hash(path);
     if(raw) {
       assert.equal(sha256,media.get(raw),'Unity đã thay đổi tệp '+name);

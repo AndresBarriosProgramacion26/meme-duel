@@ -22,6 +22,16 @@ export async function buildEngine({ output = enginePath, offline = false, env = 
   for (const dir of [build.TEMP, build.CARGO_TARGET_DIR, build.CARGO_HOME]) {
     await mkdir(dir, { recursive: true });
   }
+  // Rust panic locations can include absolute paths. Keep the caller's target
+  // flags (notably a custom WASM sysroot) and pass paths with spaces intact.
+  const separator = "\x1f";
+  const extra = build.RUSTFLAGS ?? build.CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS
+    ?? build.CARGO_BUILD_RUSTFLAGS ?? "";
+  const prior = build.CARGO_ENCODED_RUSTFLAGS ?? extra.split(/\s+/).filter(Boolean).join(separator);
+  build.CARGO_ENCODED_RUSTFLAGS = [
+    prior, "--remap-path-prefix=" + root + "=/game",
+    "--remap-path-prefix=" + build.CARGO_HOME + "=/cargo",
+  ].filter(Boolean).join(separator);
   const args = ["build", "--release", "--locked", "--target", target, "--lib"];
   if (offline) args.push("--offline");
   const job = spawnSync(build.CARGO || "cargo", args, {
