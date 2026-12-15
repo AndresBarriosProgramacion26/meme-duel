@@ -10,12 +10,16 @@ namespace MemeDuel
         int RejoinSeconds=>Mathf.Max(0,Mathf.CeilToInt(rejoinUntil-Time.realtimeSinceStartup));
         string RejoinLabel=>"ĐANG NỐI LẠI   ·   "+RejoinSeconds+" s";
         const string PendingResultWarning="Chưa có xác nhận từ máy đối thủ. Nếu bạn rời ngay, người kia có thể bỏ lỡ kết quả cuối ván.";
+        bool RoomStarting=>page==Place.Rooms&&frames.Count>0;
+        bool UnseenRoomResult=>ResultKnown&&(!NetworkMatch||!showResult);
         void RoomNoticeStrip()
         {
-            if(!NetworkMatch)return;
-            string label=recovering?RejoinLabel:lan==null?"ĐÃ NGẮT KẾT NỐI":
-                frames.Count>0&&overlay!=Overlay.None&&overlay!=Overlay.Surrender?
-                    (ResultKnown?"ĐÃ CÓ KẾT QUẢ   ·   TRỞ LẠI BÀN ĐỂ XEM":"BÀN ĐẤU VỪA CẬP NHẬT"):null;
+            if(!NetworkMatch&&!RoomStarting)return;
+            bool modal=overlay!=Overlay.None&&overlay!=Overlay.Surrender;
+            string label=modal&&UnseenRoomResult?"ĐÃ CÓ KẾT QUẢ   ·   TRỞ LẠI BÀN ĐỂ XEM":
+                recovering?RejoinLabel:lan==null?"ĐÃ NGẮT KẾT NỐI":
+                RoomStarting?"ĐÃ GHÉP PHÒNG   ·   VÁN ĐẤU ĐÃ BẮT ĐẦU":
+                modal&&frames.Count>0?"BÀN ĐẤU VỪA CẬP NHẬT":null;
             if(label==null)return;
             // Keep status visible above a modal, a cut-in or the initial deal.
             Border(R(505,5,590,31),Ink,LinkDown?Sun:Mint,8);
@@ -54,7 +58,8 @@ namespace MemeDuel
             if(Button(R(548,472,503,53),"Xem khu loại đối thủ"))OpenPile(1,Zone.Out);
             if(Button(R(548,547,503,53),"Xin thua ván này",Sun,RoomInput&&!Board.Over,18))Pop(Overlay.Surrender);
             if(Button(R(548,619,503,53),"Rời phòng"))Pop(Overlay.LeaveRoom);
-            string status=recovering?"Giữ phòng mở trên cả hai máy để nối lại.":
+            string status=UnseenRoomResult&&!AwaitingReceipt?"Trở lại bàn để xem kết quả ván này.":
+                recovering?"Giữ phòng mở trên cả hai máy để nối lại.":
                 lan==null?"Kết nối với người kia đã đóng.":AwaitingReceipt?"Đang chờ xác nhận từ máy đối thủ.":
                 frames.Count>0?"Trở lại bàn để xem cập nhật mới nhất.":
                 Board.Over?"Trở lại bàn để xem kết quả.":"Người kia vẫn có thể chơi khi bạn mở menu.";

@@ -25,11 +25,17 @@ namespace MemeDuel
             DetectNetwork();
             Change(Place.Rooms);
         }
-        void DetectNetwork()
+        void DetectNetwork(bool refresh=false)=>ApplyRoomAddresses(LanAddress.Local(),refresh);
+        void ApplyRoomAddresses(List<LanAddress> current,bool refresh)
         {
-            addresses=LanAddress.Local();
-            localAddress=0;enterIP=addresses.Count==0;
-            roomProblem=null;
+            string selected=refresh&&addresses!=null?Address:"";
+            bool manual=refresh&&enterIP&&selected.Length>0;
+            addresses=current;
+            int found=addresses.FindIndex(a=>a.IP==selected);
+            localAddress=Math.Max(0,found);
+            enterIP=manual||addresses.Count==0;
+            roomProblem=!manual&&selected.Length>0&&found<0
+                ?"Địa chỉ đã chọn không còn trong danh sách. Hãy kiểm tra mạng trước khi tạo phòng.":null;
         }
         void RoomLobby()
         {
@@ -116,7 +122,7 @@ namespace MemeDuel
         void HostSettings()
         {
             Text(R(797,258,466,41),"Mạng trên máy của bạn",21,Ivory,Face.Bold);
-            if(Button(R(1350,259,148,41),"Làm mới",null,true,15))DetectNetwork();
+            if(Button(R(1350,259,148,41),"Làm mới",null,true,15))DetectNetwork(true);
             if(enterIP){
                 manualIP=RoomField(R(798,316,699,67),manualIP,"LocalIP","IPv4 trên mạng nội bộ",15);
             }else{

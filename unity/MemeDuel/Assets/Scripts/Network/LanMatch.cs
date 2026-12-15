@@ -92,7 +92,9 @@ namespace MemeDuel
                             var raw=e.packet.state;
                             if(raw.Over)roomResult=(e.round,raw.rev,raw.winner);
                             inviteField="";roomInvite=roomCode=roomIP=null;showCode=false;
-                            if(e.resumed){
+                            // If the first ticket never reached the host, a retry joins
+                            // a fresh room. Its first state legitimately has resumed=false.
+                            if(e.resumed||recovering&&!NetworkMatch){
                                 if(e.round==roomRound)frames.Clear();
                                 recovering=false;ClearRoomOrder();
                             }

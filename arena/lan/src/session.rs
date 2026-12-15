@@ -13,7 +13,10 @@ use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
 pub(crate) const CLIENTS: usize = 4;
-const QUEUE: usize = 16;
+const COMMANDS: usize = 16;
+// One seat can legally play more than 16 actions in a row. Give a stalled
+// UI the same event count as its frame queue, with the same byte limit.
+const EVENTS: usize = 64;
 const BACKLOG: usize = 8 * 1024 * 1024;
 // Keep a real join handle until every worker has returned. Never wait for
 // network I/O in lan_close or report safe-to-unload before joining the thread.
@@ -70,13 +73,17 @@ impl Session {
             return None;
         }
         let request: Opening = serde_json::from_str(input).ok()?;
+        Self::spawn(move |worker| super::network::run(request, worker))
+    }
+
+    pub(crate) fn spawn(job: impl FnOnce(&Worker) -> Result<()> + Send + 'static) -> Option<Self> {
         let mut pool = workers();
         if pool.len() >= CLIENTS {
             return None;
         }
         let shared = Arc::new(Shared::default());
-        let (commands, rx) = sync_channel(QUEUE);
-        let (tx, events) = sync_channel(QUEUE);
+        let (commands, rx) = sync_channel(COMMANDS);
+        let (tx, events) = sync_channel(EVENTS);
         let runtime = Worker {
             shared: shared.clone(),
             commands: rx,
@@ -85,9 +92,8 @@ impl Session {
         let handle = thread::Builder::new()
             .name("meme-duel-lan".into())
             .spawn(move || {
-                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    super::network::run(request, &runtime)
-                }));
+                let result =
+                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| job(&runtime)));
                 let fault = result
                     .unwrap_or(Err(Fault::Internal))
                     .err()

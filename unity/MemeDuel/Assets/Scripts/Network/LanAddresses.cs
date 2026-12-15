@@ -13,7 +13,7 @@ namespace MemeDuel
     {
         public readonly string IP,Label;
         readonly int rank;
-        LanAddress(string address,string label,int score){IP=address;Label=label;rank=score;}
+        internal LanAddress(string address,string label,int score){IP=address;Label=label;rank=score;}
         public static bool Private(string ip)
         {
             if(!IPAddress.TryParse(ip,out var value)||value.AddressFamily!=AddressFamily.InterNetwork||

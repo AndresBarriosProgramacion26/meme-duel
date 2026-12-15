@@ -57,7 +57,7 @@ Chỉ máy chủ nhận `{kind:"hosting",seat:0,ip,port,code,invite}`. Lời m�
 
 Mở đầu TCP có chỉ báo ngắn chưa xác thực cho trạng thái phòng. Sau đó [Snow](https://docs.rs/snow/0.10.3/snow/) chạy [Noise NNpsk0](https://noiseprotocol.org/noise.html#pre-shared-symmetric-keys) với 25519, ChaChaPoly và BLAKE2s. PSK được dẫn xuất từ 52 ký tự ngẫu nhiên độc lập do [getrandom](https://docs.rs/getrandom/latest/getrandom/) cấp. Vé nối lại là 32 byte ngẫu nhiên khác, chỉ trao trong kênh đã mã hóa. Mỗi lần nối bắt tay mới. Giao thức bảo vệ nội dung khi truyền, vẫn có thể quan sát địa chỉ, kích thước và thời điểm gửi.
 
-Mỗi bản ghi có độ dài u16 theo thứ tự byte mạng. Phần mã hóa chứa loại, cờ nối và tối đa 60 KiB dữ liệu. Trạng thái tối đa 4 MiB, lệnh tối đa 4 KiB. Có thời hạn 3 giây cho một thông điệp hoàn chỉnh. Mỗi tiến trình tối đa bốn worker, mỗi phiên có 16 vị trí lệnh và 16 vị trí sự kiện với tổng sự kiện tối đa 8 MiB. Khi giao diện không đọc kịp, kết thúc bằng `busy` để tránh giữ vô hạn trạng thái.
+Mỗi bản ghi có độ dài u16 theo thứ tự byte mạng. Phần mã hóa chứa loại, cờ nối và tối đa 60 KiB dữ liệu. Trạng thái tối đa 4 MiB, lệnh tối đa 4 KiB. Có thời hạn 3 giây cho một thông điệp hoàn chỉnh. Mỗi tiến trình có tối đa bốn worker. Mỗi phiên giữ tối đa 16 lệnh và 64 sự kiện đang chờ, với tổng dung lượng sự kiện tối đa 8 MiB. Khi một sự kiện bắt buộc vượt giới hạn, phiên kết thúc với lỗi `busy`.
 
 ### Từng nước đi
 
@@ -129,6 +129,7 @@ python -B arena/lan/examples/latency_ab.py $dll --idle
 - `check_peers.py` chạy lần lượt 35 ván bằng hai tiến trình riêng. Bộ mẫu thứ `i` gặp bộ `(i + 7) % 35`. Ván đầu và mỗi bốn ván tiếp theo bật thử ngắt kết nối ở cả hai máy. Chương trình kiểm ghế, thứ tự rev, dấu băm từng bước công khai, số lần nối lại và kết quả hai đầu. Không ghi lời mời ra màn hình.
 - `latency_ab.py` gọi thẳng C ABI. Khi kiểm hai bản, chạy `python -B arena/lan/examples/latency_ab.py $dllCu $dll --idle` sau khi đặt `$dllCu` là đường dẫn bản cũ. Chương trình chạy luân phiên A B B A B A A B. Mỗi lượt mở phòng mới với bộ Mèo gặp Ai Hỏi, chủ đi trước, bỏ 5 mẫu làm nóng rồi đo 50 yêu cầu `sync` từ khách tại rev 0. Mẫu tính đến sau khi Python đọc và giải mã JSON, có chờ 1 ms giữa hai lần đọc rỗng. Nếu chạy một bản, kết quả mang nhãn A.
 - `cargo test --locked -p meme-duel-lan` còn kiểm riêng từng góc nhìn với `Game::replay`, đổi ghế nhầm, bài ẩn, sai mã, lệch phiên bản, khung lớn, nước trùng, đầu hàng, đổi bộ khi tái đấu, đóng luồng và cấp phát khi đọc hàng đợi rỗng.
+- `cargo test --locked -p meme-duel-lan stalled_host` kiểm tình huống máy chủ ngừng đọc sự kiện trong lúc khách đi liên tiếp 18 nước hợp lệ. Khi đọc lại, chủ phải nhận đủ trạng thái theo thứ tự từ `rev` 8 đến 25.
 - `cargo test --locked -p meme-duel-lan --test receipt -- --include-ignored --nocapture` kiểm cả 12 ván tái đấu nhanh, lấy kết quả sau nối lại rồi rời ngay và chờ đủ 45 giây khi khách chưa lấy kết quả. Số đo từ lúc khách lấy gói đến khi chủ đọc xác nhận gồm cả nhịp đọc sự kiện trên cùng máy.
 
 ### Kết quả tham khảo trên Windows

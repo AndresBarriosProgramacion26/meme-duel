@@ -63,6 +63,33 @@ namespace MemeDuel
                 using(var text=new StreamReader(file,Encoding.UTF8))return text.ReadToEnd().Trim();
             }
         }
+        void CheckRoomAddresses()
+        {
+            // Use fixed snapshots so this also covers multiple adapters on an offline PC.
+            var previous=addresses;
+            string typed=manualIP;
+            var wifi=new LanAddress("192.168.1.9","Wi-Fi",0);
+            var cable=new LanAddress("10.1.2.3","Ethernet",0);
+            try {
+                ApplyRoomAddresses(new List<LanAddress>{wifi,cable},false);
+                Verify(!enterIP&&localAddress==0&&Address==wifi.IP,"default adapter");
+                localAddress=1;
+                ApplyRoomAddresses(new List<LanAddress>{wifi,cable},true);
+                Verify(!enterIP&&Address==cable.IP&&roomProblem==null,"preserve second adapter");
+                ApplyRoomAddresses(new List<LanAddress>{cable,wifi},true);
+                Verify(localAddress==0&&Address==cable.IP&&roomProblem==null,"find reordered adapter");
+                ApplyRoomAddresses(new List<LanAddress>{wifi},true);
+                Verify(!enterIP&&Address==wifi.IP&&!string.IsNullOrEmpty(roomProblem),"missing adapter warning");
+                manualIP="";
+                ApplyRoomAddresses(new List<LanAddress>(),true);
+                Verify(enterIP&&Address==""&&!string.IsNullOrEmpty(roomProblem),"no adapters");
+                manualIP=" 172.16.0.1 ";
+                ApplyRoomAddresses(new List<LanAddress>{wifi},true);
+                Verify(enterIP&&Address=="172.16.0.1"&&roomProblem==null,"manual address survives refresh");
+            }finally{
+                manualIP=typed;ApplyRoomAddresses(previous,false);
+            }
+        }
         IEnumerator CheckRoomPaste()
         {
             // Exercise the real button without reading or writing the player's clipboard.
@@ -106,6 +133,7 @@ namespace MemeDuel
             yield return Drawn;
             yield return Press("ĐẤU VỚI BẠN");
             Verify(page==Place.Rooms,"room entry");
+            CheckRoomAddresses();
             bool full=Option("-duelPicks")=="verified";
             if(full){
                 yield return Press(FullArtLabel);
@@ -137,9 +165,20 @@ namespace MemeDuel
                 yield return NetworkWait(()=>File.Exists(note)&&new FileInfo(note).Length>=60,"receive invite",90);
                 inviteField=ReadInvite(note);
                 yield return Drawn;
-                yield return Press("VÀO PHÒNG");
+                // A ticket lost before the host registers it leaves the guest
+                // retrying, but the first real state still has resumed=false.
+                // Recreate only the pending UI state before polling that packet.
+                holdRoomInbox=!external;
+                try {
+                    yield return Press("VÀO PHÒNG");
+                    if(!external){
+                        Verify(lan!=null&&!NetworkMatch&&frames.Count==0,"first packet still held");
+                        recovering=true;rejoinUntil=Time.realtimeSinceStartup+45;
+                    }
+                }finally{holdRoomInbox=false;}
             }
             yield return NetworkWait(()=>NetworkMatch,"seats");
+            if(!host&&!external)Verify(!recovering&&!RoomInterrupted,"first state clears join retry");
             if(host&&File.Exists(note)&&ReadInvite(note)==sentInvite)File.Delete(note);
             Verify(page==Place.Arena&&roomRound==1&&roomSeat==(host?0:1),"role");
             Verify(inviteField==""&&roomCode==null&&roomInvite==null,"clear used invitation");

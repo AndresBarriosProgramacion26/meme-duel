@@ -93,7 +93,7 @@ namespace MemeDuel
                 case Overlay.Souvenirs: Souvenirs();break;
                 case Overlay.Log: LogPanel();break;
             }
-            if(overlay!=Overlay.None&&NetworkMatch)RoomNoticeStrip();
+            if(overlay!=Overlay.None&&(NetworkMatch||RoomStarting))RoomNoticeStrip();
         }
         void Confirm(string title,string body,string ok,Action act,bool preferBack=false)
         {

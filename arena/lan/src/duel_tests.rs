@@ -2,6 +2,63 @@ use super::*;
 use meme_duel_core::{catalog, Game, Replay};
 
 #[test]
+fn stalled_host_receives_eighteen_consecutive_guest_moves_in_order() {
+    let mut table = Duel::start(
+        ["genshin".into(), "ai-hoi".into()],
+        0,
+        [Style::default(); 2],
+    )
+    .unwrap();
+    // Keep the seed local to this test. The room never accepts a seed over LAN.
+    table.current = ask(
+        &mut table.room,
+        json!({"op":"start","home":"genshin","away":"ai-hoi","first":0,"seed":"00000000000031d9"}),
+    )
+    .unwrap();
+    let mut burst = Vec::new();
+    for rev in 0..25 {
+        let packet: Value = serde_json::from_str(table.current.packets[0].get()).unwrap();
+        let actor = packet["state"]["actor"].as_u64().unwrap() as usize;
+        let active: Value = serde_json::from_str(table.current.packets[actor].get()).unwrap();
+        let index = u32::try_from(active["hint"].as_u64().unwrap()).unwrap();
+        table
+            .apply(
+                actor,
+                Command::Play {
+                    round: 1,
+                    rev,
+                    index,
+                },
+            )
+            .unwrap();
+        if rev >= 7 {
+            assert_eq!(actor, 1, "expected a guest move at revision {rev}");
+            burst.push(table.event(0, false).unwrap());
+        }
+    }
+    // Do not let a fast polling loop mask a full event queue. The producer
+    // finishes the entire legal burst before the host UI polls anything.
+    let (finished, barrier) = std::sync::mpsc::channel();
+    let mut host = crate::Session::spawn(move |ui| {
+        let result = burst.into_iter().try_for_each(|event| ui.emit(event));
+        finished.send(result).unwrap();
+        result
+    })
+    .unwrap();
+    assert_eq!(
+        barrier
+            .recv_timeout(std::time::Duration::from_secs(5))
+            .unwrap(),
+        Ok(())
+    );
+    for rev in 8..=25 {
+        let state: Value = serde_json::from_slice(host.poll().unwrap().as_bytes()).unwrap();
+        assert_eq!(state["seat"], 0);
+        assert_eq!(state["packet"]["state"]["rev"], rev);
+    }
+}
+
+#[test]
 fn each_preset_is_identical_to_the_authoritative_private_view() {
     let db = catalog();
     assert_eq!(db.cards.len(), 933);
