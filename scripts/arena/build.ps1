@@ -25,6 +25,14 @@ $print=Join-Path $assets 'StreamingAssets\Print'
 $rawArt=Join-Path $assets 'StreamingAssets\Art'
 $target=$env:CARGO_TARGET_DIR
 if (!$target) { $target=Join-Path $root 'target' }
+function Assert-DuelPublicAssets([string]$Data) {
+    # Local footage stays in a private copy of a built player. StreamingAssets
+    # is otherwise copied wholesale, including files ignored by git.
+    $localPath=Join-Path $Data 'StreamingAssets\Local'
+    if (Test-Path -LiteralPath $localPath) {
+        throw "The Local folder is reserved for a private player copy. Keep it outside the build tree. $localPath"
+    }
+}
 function Assert-DuelSuccess([string]$Step) {
     if ($LASTEXITCODE -ne 0) { throw "$Step ($LASTEXITCODE)" }
 }
@@ -77,6 +85,7 @@ try {
         Assert-DuelSuccess 'Picture intake'
     }
     if ($StageOnly) {return}
+    Assert-DuelPublicAssets $assets
     if (!$Unity) {
         $local=Join-Path (Split-Path -Parent $root) 'tooling\Unity-6000.3.30f1\Editor\Unity.exe'
         $default=Join-Path $env:ProgramFiles 'Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe'
@@ -119,6 +128,10 @@ try {
         }
     }
     if ($ReleaseZip) {
+        Assert-DuelPublicAssets (Join-Path $win 'MemeDuel_Data')
+        if (Get-ChildItem -LiteralPath $win -File -Force -Recurse -Filter '*.mp4' | Select-Object -First 1) {
+            throw 'Local movies must never be part of the release ZIP.'
+        }
         $zip=Join-Path $out 'Meme-Duel-Windows.zip'
         $files=Get-ChildItem -LiteralPath $win | Where-Object {$_.Name -notlike '*DoNotShip*'}
         Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip -Force -CompressionLevel Fastest

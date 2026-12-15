@@ -18,6 +18,8 @@ dist-pages/
 /unity/MemeDuel/.vs/
 /unity/MemeDuel/*.csproj
 /unity/MemeDuel/*.sln*
+/unity/MemeDuel/Assets/StreamingAssets/Local/
+/unity/MemeDuel/Assets/StreamingAssets/Local.meta
 /unity/MemeDuel/Assets/StreamingAssets/Art/
 /unity/MemeDuel/Assets/StreamingAssets/Art.meta
 /unity/MemeDuel/Assets/StreamingAssets/CardThumbs.bin

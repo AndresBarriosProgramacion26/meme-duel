@@ -145,7 +145,7 @@ namespace MemeDuel
                     float goal = owner.inBattle ? 1f : 0f;
                     for (int i = 0; i < length; i += 2)
                     {
-                        float damp = Seconds < owner.duckUntil ? DuckGain : 1f;
+                        float damp = owner.Underscore(Seconds);
                         owner.AdvanceMix(1f / Rate, goal, damp);
                         float gain = owner.musicGain * owner.duck * owner.fade;
                         float a = gain * (1f - owner.mix), b = gain * owner.mix;
@@ -155,7 +155,7 @@ namespace MemeDuel
                         if (++position == menu.Length / 2) position = 0;
                         samples++;
                     }
-                    foreach (var voice in voices.Values) voice.Add(block, length, owner.fxGain);
+                    foreach (var pair in voices) pair.Value.Add(block,length,pair.Key==owner.cadence?owner.musicGain:owner.fxGain);
                     Encode(length);
                 }
                 else

@@ -1,14 +1,15 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
     [string] $ExternalInviteFile,
     [ValidateRange(1,65535)][int] $Port,
-    [ValidateSet('demo','chapter','effects','sample','lab')][string] $Take='demo',
+    [ValidateSet('demo','chapter','effects','sample','lab','impact','festival')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
+    [ValidateSet('','play','absent')][string] $ExpectFilm='',
     [int] $Timeout=420
 )
 $ErrorActionPreference='Stop'
@@ -38,8 +39,19 @@ if ($duo) {
     if ($invitePath.Contains('"')) {throw 'Invalid invitation path'}
     $flags+=@('-duelRole','external','-duelLink',('"{0}"' -f $invitePath))
 }
+if ($ExpectFilm) {
+    if ($Scenario -ne 'festival') {throw 'Use -ExpectFilm with -Scenario festival.'}
+    $flags+=@('-duelFilm',$ExpectFilm)
+}
 if ($Scenario -eq 'room') { $flags+=@('-duelPort',$Port) }
 if ($Scenario -eq 'movie') { $flags+=@('-duelTake',$Take) }
+if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 'impact','festival','effects')) {
+    $dll=Join-Path (Split-Path $Player -Parent) 'MemeDuel_Data\Plugins\x86_64\meme_duel_core.dll'
+    & python -X utf8 -B (Join-Path $PSScriptRoot 'impact-cases.py') --dll $dll
+    if ($LASTEXITCODE -ne 0) {throw 'Could not verify impact cases'}
+    $probes=Join-Path $root 'arena\out\guide\cases.json'
+    $flags+=@('-duelProbes',('"{0}"' -f $probes))
+}
 if ($Scenario -eq 'tactics') {
     $cases=Join-Path $PSScriptRoot 'fixtures'
     $flags+=@('-duelCases',('"{0}"' -f $cases))

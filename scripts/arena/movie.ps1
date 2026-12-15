@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('demo','chapter','effects','sample','lab')][string]$Take='demo',
+    [ValidateSet('demo','chapter','effects','sample','lab','impact','festival')][string]$Take='demo',
     [string]$Label,
     [string]$Player,
     [ValidateRange(720,2160)][int]$Height=1080,
@@ -14,7 +14,7 @@ if(!$Label) {$Label='movie-'+$Take+'-'+(Get-Date -Format 'yyyyMMdd-HHmmss')}
 if($Label -notmatch '^[A-Za-z0-9_-]{1,60}$'){throw 'Invalid take label'}
 $folder=Join-Path $root "arena\out\qa\$Label"
 if(!$Name) {
-    $Name=@{demo='Meme-Duel-Demo';chapter='Meme-Duel-Tap-1';effects='Meme-Duel-Trieu-Hoi';sample='Thu-Mo-Dau';lab='Thu-Tranh'}[$Take]
+    $Name=@{demo='Meme-Duel-Demo';chapter='Meme-Duel-Tap-1';effects='Meme-Duel-Trieu-Hoi';sample='Thu-Mo-Dau';lab='Thu-Tranh';impact='Meme-Duel-Va-Cham';festival='Meme-Duel-Phong-An'}[$Take]
 }
 if($Name -notmatch '^[a-zA-Z0-9_-]{1,64}$'){throw 'Invalid video name'}
 $guide=Join-Path $root 'arena\out\guide'

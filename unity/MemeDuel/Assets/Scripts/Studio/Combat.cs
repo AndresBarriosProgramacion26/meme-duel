@@ -67,16 +67,7 @@ namespace MemeDuel
             attacker=Find(Zone.Unit,c.side,c.slot);
             defender=c.target<0?null:Find(Zone.Unit,c.dest,c.target);
             src=attacker==null?Vector3.up*.2f:Over(attacker);
-            if(defender!=null)dst=Over(defender);
-            else{
-                // Aim directly below the opposing life meter. A back-row face must never
-                // look like the target of a direct hit, even on a letterboxed display.
-                var target=c.side==0?new Vector2(1333,151):new Vector2(269,740);
-                var ray=cam.ViewportPointToRay(new Vector3(target.x/1600f,1-target.y/900f,0));
-                var surface=new UnityEngine.Plane(Vector3.up,new Vector3(0,.28f,0));
-                dst=surface.Raycast(ray,out float distance)?arena.InverseTransformPoint(ray.GetPoint(distance)):
-                    new Vector3(0,.28f,c.side==0?4.32f:-4.32f);
-            }
+            dst=defender!=null?Over(defender):DefendedPoint(c.dest);
             strikeUnit=dst-src;strikeUnit.y=0;strikeUnit.Normalize();
             strikeSide=Vector3.Cross(strikeUnit,Vector3.up);
             faceDefender=-1;brokeShield=false;
@@ -92,7 +83,10 @@ namespace MemeDuel
         static float Throb(float p,float on,float top,float off)=>Ease(on,top,p)*(1-Ease(top,off,p));
         void PlaceActing(Station s,int id,Vector3 point,Quaternion rotation,float shine=0,float size=1)
         {
-            s.shadow.enabled=size>.26f;
+            // Fade out the rectangular contact shadow as the card leaves
+            // the table. A full black rectangle at the source reads as a hole.
+            s.shadow.enabled=size>.26f&&Mathf.Abs(point.y-s.lift)<.21f&&
+                (new Vector2(point.x-s.at.x,point.z-s.at.z)).sqrMagnitude<.085f;
             var tr=s.face.transform;
             tr.SetLocalPositionAndRotation(point,rotation);
             tr.localScale=new Vector3(W*size,1,D*size);

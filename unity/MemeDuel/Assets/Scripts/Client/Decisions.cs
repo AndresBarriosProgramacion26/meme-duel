@@ -272,7 +272,7 @@ namespace MemeDuel
                     return (j>=5?UnitLabel(j):(a.side==0?"Bạn":"Địch")+" "+(j+1))+" • "+db.Name(unit.id);
                 case Target.Hand:return "Bỏ tay "+(j+1)+" • "+db.Name(side.hand[j]);
                 case Target.Grave:return "Mộ "+(j+1)+" • "+db.Name(side.grave[j]);
-                case Target.Direct:return "LP đối thủ";
+                case Target.Direct:return "Linh thú đối thủ  ·  "+DuelStage.Names[companions[1]];
                 case Target.Overlay:return db.Name(side.units[a.from].overlay[j]);
                 default:return packet.source[i]>=0?db.Name(packet.source[i]):"";
             }

@@ -9,7 +9,8 @@ namespace MemeDuel
         int lastShotTurn=-1;
         bool needsSave,recordedAtEnd;
         float rate=1;
-        bool replayFrozen;
+        bool replayFrozen,waitingForSeal;
+        void QueueSeal()=>waitingForSeal=Sealed(Board)&&!profile.reduced&&(isReview||!profile.shortEffects);
         void ToggleReview()
         {
             if(!isReview)return;
@@ -68,7 +69,9 @@ namespace MemeDuel
             history.Clear();historyTeam.Clear();
             Change(Place.Arena);
             Apply();
+            stage.ResetCompanions();
             stage.State(Board);
+            if(Board.rev==0)QueueSeal();else waitingForSeal=false;
             wait=initial.state.actor==1?.87f:.24f;
             Record(Board);
             if(episode==0 && profile.coach && !playback && Board.rev==0 && match.tape!=null)Hint(true);
@@ -134,9 +137,12 @@ namespace MemeDuel
             Packet after;
             try{after=Engine.Review(match.tape,mark);}
             catch(Exception ex){ExitReview();Tell("Không đọc được nước tiếp theo. "+ex.Message);return;}
+            waitingForSeal=false;
             if(mark==Board.rev+1){Observe(after,match.tape.moves[Board.rev]);return;}
             stage.CancelScene();
+            stage.ResetCompanions();
             packet=after;stage.State(Board);GUIReset();
+            if(restart&&Board.rev==0)QueueSeal();
             history.Clear();historyTeam.Clear();Record(Board);
             wait=.35f;
         }

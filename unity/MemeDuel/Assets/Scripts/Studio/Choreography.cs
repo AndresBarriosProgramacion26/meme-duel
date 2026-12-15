@@ -82,7 +82,8 @@ namespace MemeDuel
             entries.Clear();
             RestoreTable();
             ClearBeats();
-            Duration=Elapsed=force=0;
+            Duration=Elapsed=force=PeakBoard=PeakNeighbor=0;
+            NeighborCount=0;
             gifts.Clear();giftsAt.Clear();
             ResetObjects();
             destination=null;active=null;
@@ -139,7 +140,6 @@ namespace MemeDuel
                     entries.Add(e);
                 if(e.kind=="damage"||e.kind=="heal"){
                     Damage=e.kind=="heal"?e.n:-e.n;Hurt=e.side;
-                    pets[e.side].React(e.kind);
                 }
                 if(e.kind=="trap"||e.kind=="cancel")pets[e.side].React("trap");
                 int rank=e.kind=="extra"?19:e.kind=="summon"?16:e.kind=="attack"?13:e.kind=="trap"?11:
@@ -235,9 +235,20 @@ namespace MemeDuel
         {
             if(!Busy)return;
             if(PlayReply(ref dt))return;
+            // Keep one full contact frame, even when a hitch or 2× replay
+            // advances past the entire impulse. No time change to the rules.
+            float before=Elapsed;
             Elapsed+=dt;
-            if(Elapsed>=Duration){ Duration=0;CancelScene();return; }
-            if(endingLength>0&&Elapsed>=bodyLength){EnterEnding();return;}
+            if(!reduced&&before<touchAt){
+                float moment=Direct?touchAt*ArrivalAt:touchAt;
+                if((Direct||force>=.46f)&&before<moment&&Elapsed>moment+.026f)
+                    Elapsed=moment+.012f;
+            }
+            if(Elapsed>=Duration){
+                if(Connected&&lifeTo[Shot.dest]<=0)EndContact(true);
+                Duration=0;CancelScene();return;
+            }
+            if(endingLength>0&&Elapsed>=bodyLength){EnterEnding();if(sealVictory)SealBeat();return;}
             Counters();
             if(force>0 && Elapsed>=touchAt){Landing(Elapsed-touchAt);return;}
             if(dramatic){

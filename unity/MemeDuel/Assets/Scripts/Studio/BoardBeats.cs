@@ -53,6 +53,8 @@ namespace MemeDuel
         }
         void ClearBeats()
         {
+            EndContact();
+            CloseSeal();
             ShowWear(goalView);
             if(goalView!=null&&(attacker!=null||exits.Count!=0))State(goalView);
             previousView=goalView=null;
@@ -129,9 +131,9 @@ namespace MemeDuel
             lastLink=-1;
             currentLink=replies.Count-1;
             if(replyLength>0)sound?.Cue(closes?"trap":"chain");
-            sealVictory=full && next.Over && next.winner>=0 && next.reason=="Đủ 6 mảnh Phong Ấn";
+            sealVictory=full&&Sealed(next);
             deadly=full&&next.Over&&!sealVictory&&next.winner>=0&&next.sides[1-next.winner].lp==0;
-            endingLength=sealVictory?2.93f:deadly?1.30f:0;
+            endingLength=sealVictory?SealLength:deadly?1.30f:0;
         }
         void ScheduleSound(string kind)
         {
@@ -176,14 +178,31 @@ namespace MemeDuel
                 sound?.Cue(deferredSound,deferredSound=="charge"?Channel:0);
             deferredSound=null;
         }
+        // Winning on the initial draw has no preceding command, including in LAN.
+        // Use the adjudicated finish reason, never the number of cards in a hand.
+        public static bool Sealed(Board b)=>b!=null&&b.Over&&(uint)b.winner<2&&b.reason=="Đủ 6 mảnh Phong Ấn";
+        public static string VictoryLabel(Board b)=>Sealed(b)?"Vũ Công Người Brazil   /   "+b.reason:b.reason;
+        public void PlaySeal(Board b)
+        {
+            if(reduced||!Sealed(b))return;
+            CancelScene();
+            State(b);
+            Shot=default;Damage=0;hit=dramatic=simpleFly=false;
+            previousView=null;goalView=b;sealVictory=true;
+            for(int i=0;i<2;i++)lifeFrom[i]=lifeTo[i]=b.sides[i].lp;
+            bodyLength=Elapsed=touchAt=0;
+            endingLength=Duration=SealLength;
+            EnterEnding();
+        }
         void EnterEnding()
         {
             if(beganOutro)return;
             beganOutro=true;
+            EndContact(deadly);
             RestoreTable();
             ResetObjects();
             if(goalView!=null)State(goalView);
-            sound?.Cue(sealVictory?"impact":"slam",sealVictory?2:0);
+            if(sealVictory)OpenSeal();else sound?.Cue("slam");
         }
 
         float DrawProgress(int i)=>Ease(turnBanner?.25f+.046f*i:.14f+.063f*i,.73f+.056f*i,ActionTime);

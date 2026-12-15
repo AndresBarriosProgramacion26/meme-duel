@@ -10,6 +10,7 @@ namespace MemeDuel
         {
             if(bus==null)return;
             StopVoice(charge);StopVoice(impact);StopVoice(body);StopVoice(meter);
+            StopVoice(companion);EndSealScore();
             duckUntil=0;
         }
 

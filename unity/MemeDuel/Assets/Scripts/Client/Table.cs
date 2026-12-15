@@ -38,7 +38,14 @@ namespace MemeDuel
             if(!stage.Impacting)stage.DrawPrints();
             SharedMenu();
             if(page!=Place.Arena)return;
-            Life(0,23,742);Life(1,1250,23);
+            Life(0);Life(1);
+            if(stage.Striking&&!profile.reduced){
+                if(isReview){
+                    if(Button(R(25,151,157,44),playingReplay?"Tạm dừng":"Phát",Mint,true,15))ToggleReview();
+                    if(Button(R(193,151,88,44),RateLabel(),null,true,15))NextRate();
+                }else if(Button(R(25,151,256,42),"Bỏ qua   [Space]",null,true,15))stage.CancelScene();
+                return;
+            }
             if(isReview){ReplayControls();if(page!=Place.Arena||Board!=snapshot)return;}
             else{
                 PhaseButtons();
@@ -74,7 +81,13 @@ namespace MemeDuel
                 pointUntil[i]=uiTime+.66f;
             }
         }
-        void Life(int seat,float x,float y)
+        const float LifeWidth=278,LifeHeight=98;
+        static Rect LifeFrame(int seat,float shown=1)
+        {
+            var x=seat==0?22:1257;
+            return R(x+(seat==0?-322:370)*(1-shown),seat==0?509:26,LifeWidth,LifeHeight);
+        }
+        void Life(int seat,float shown=1)
         {
             var p=Board.sides[seat];
             int points=stage.Points(seat,p.lp);
@@ -82,24 +95,37 @@ namespace MemeDuel
             int change=pointSource==Board?pointDelta[seat]:0;
             float beat=profile.reduced?1:Mathf.Clamp01((pointUntil[seat]-uiTime)*3);
             bool lit=change!=0&&uiTime<pointUntil[seat];
-            var light=change<0?C(0xff5477):Mint;
-            Border(R(x,y,325,127),C(0x060f2d,.971f),lit?Color.Lerp(light,C(0x3c527e),beat):C(0x3c527e),14,lit?4:1);
-            Box(R(x+2,y+9,5,109),team,3);
-            if(seat==0&&profile.badge>0&&Won(profile.badge-1))Picture(R(x+14,y+7,43,43),Award(profile.badge-1));
-            else Picture(R(x+18,y+13,32,32),Tile("mark"));
-            Text(R(x+57,y+10,130,37),seat==0?(isReview?"BÊN BẠN":"BẠN"):"ĐỐI THỦ",15,team,Face.Bold);
+            var light=change<0?C(0xff4f51):Mint;
+            var frame=LifeFrame(seat,shown);
+            if(stage.Striking&&stage.Direct&&stage.DefendingSeat==seat&&!profile.reduced){
+                float approach=Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.34f,stage.ActionTime));
+                float exit=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.67f,.99f,stage.ActionTime));
+                frame.y-=(seat==0?48:19)*(approach-exit);
+            }
+            float x=frame.x,y=frame.y;
+            var line=lit?Color.Lerp(light,team,1-beat):team;
+            var ink=lit?Color.Lerp(C(0x060c27),light,.17f*beat):C(0x060c27,.97f);
+            Border(frame,ink,lit?line:Color.Lerp(C(0x273963),line,.44f),12,lit?3:1);
+            // The notch and gauge stay fixed during recoil. The impact never lands on text.
+            float cx=frame.center.x;
+            Diamond(cx,frame.yMax,11,line);
+            Box(R(cx-16,frame.yMax-8,32,7),ink);
+            if(seat==0&&profile.badge>0&&Won(profile.badge-1))Picture(R(x+9,y+4,31,31),Award(profile.badge-1));
+            else Picture(R(x+13,y+9,23,23),Tile("mark"));
+            Text(R(x+42,y+6,112,28),seat==0?(isReview?"BÊN BẠN":"BẠN"):"ĐỐI THỦ",14,team,Face.Bold);
             if(lit){
                 string text=(change>0?"+":"−")+Math.Abs(change);
-                Box(R(x+16,y+51,130,38),Alpha(light,.15f*beat),7);
-                Mid(R(x+17,y+49,126,40),text+" LP",28,Color.Lerp(Ivory,light,beat),Face.Count,19);
-            }else Text(R(x+20,y+42,142,44),seat==0?match.home:match.away,19,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,11);
-            Right(R(x+154,y+13,146,67),points.ToString(),58,lit?Color.Lerp(light,Ivory,beat):Ivory,Face.Number,28);
-            Right(R(x+196,y+72,104,24),"LP",14,team,Face.Bold);
-            Box(R(x+20,y+99,281,10),C(0x23325c),3);
+                Box(R(x+12,y+34,117,34),Alpha(light,.15f*beat),7);
+                Mid(R(x+13,y+32,115,35),text+" LP",25,Color.Lerp(Ivory,light,beat),Face.Count,17);
+            }else Text(R(x+15,y+33,118,35),seat==0?match.home:match.away,17,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,11);
+            Right(R(x+133,y+6,110,62),points.ToString(),48,lit?Color.Lerp(light,Ivory,beat):Ivory,Face.Number,22);
+            Right(R(x+241,y+29,23,30),"LP",13,team,Face.Bold);
+            const float track=LifeWidth-28;
             int was=p.lp-stage.LifeChange(seat);
-            if(was>points)Box(R(x+20,y+99,281*Mathf.Clamp01(was/8000f),10),C(0xffcd6a),3);
-            Box(R(x+20,y+99,281*Mathf.Clamp01(points/8000f),10),team,3);
-            for(int i=1;i<8;i++)Box(R(x+20+i*35.125f,y+99,2,10),Ink);
+            Box(R(x+14,y+74,track,9),C(0x23325c),3);
+            if(was>points)Box(R(x+14,y+74,track*Mathf.Clamp01(was/8000f),9),C(0xffcd6a),3);
+            Box(R(x+14,y+74,track*Mathf.Clamp01(points/8000f),9),line,3);
+            for(int i=1;i<8;i++)Box(R(x+14+i*track/8,y+74,2,9),Ink);
         }
         void SharedMenu()
         {
@@ -199,6 +225,31 @@ namespace MemeDuel
                 }
             }
         }
+        bool DirectChoice(out int action)
+        {
+            action=-1;
+            if(!canPlay||picked<0||methods.Count==0||selectedZone!=Zone.Unit||selectedSide!=0)return false;
+            foreach(int k in Targets()){
+                if(Aim(k)!=Target.Direct)continue;
+                action=k;
+                return true;
+            }
+            return false;
+        }
+        void MarkDirect(Vector2 p,bool hover)
+        {
+            float r=hover?70:80;
+            var color=hover?Ivory:Sun;
+            for(int j=0;j<4;j++){
+                var d=new Vector2(j%2==0?1:-1,j<2?1:-1);
+                var end=p+d*r;
+                Line(end.x,end.y,end.x-d.x*24,end.y,color,4);
+                Line(end.x,end.y,end.x,end.y-d.y*24,color,4);
+            }
+            var box=R(p.x-106,p.y+87,212,34);
+            Box(box,Ink,8);
+            Mid(box,"Đánh trực tiếp",16,color,Face.Bold);
+        }
         void Zones()
         {
             foreach(var s in stage.slots){
@@ -283,8 +334,12 @@ namespace MemeDuel
                 }
             }
             for(int i=0;i<2;i++){
-                var p=stage.ToUI(stage.Pet(i).position+Vector3.up*.5f);
-                if(!hasChoice&&Hit(R(p.x-58,p.y-66,116,127),"Linh thú "+i))stage.pets[i].React("tap");
+                var p=stage.DefendedUI(i);
+                var area=R(p.x-77,p.y-79,154,161);
+                if(i==1&&DirectChoice(out int action)){
+                    if(Event.current.type==EventType.Repaint)MarkDirect(p,Hot(area));
+                    if(Hit(area,"Đánh vào linh thú")){Do(action);return;}
+                }else if(!stage.Busy&&!hasChoice&&Hit(area,"Linh thú "+i))stage.pets[i].React("tap");
             }
         }
     }

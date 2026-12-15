@@ -39,6 +39,7 @@ namespace MemeDuel
             accent = Source();
             body = Source();
             meter = Source();
+            TimelineSources();
             for (int i = 0; i < effects.Length; ++i) effects[i] = Source();
 
             // DSP calculations run off the main thread. Unity objects are touched only on the main thread.
@@ -48,7 +49,7 @@ namespace MemeDuel
             music = Task.Run(() =>
             {
                 // Prepare the longest effects before they are needed in an animation frame.
-                foreach (var kind in new[] { "impact", "charge", "win", "lose", "quake", "directHit", "finishHit", "coil", "rush", "tick", "stop", "empty", "drop" })
+                foreach (var kind in new[] { "impact", "charge", "win", "lose", "quake", "directHit", "finishHit", "coil", "rush", "tick", "stop", "empty", "drop", "parade", "cadence", "companion" })
                 {
                     int variants = Variants(kind);
                     for (int v = 0; v < variants; ++v)
@@ -78,7 +79,7 @@ namespace MemeDuel
             musicGain = Mathf.Clamp01(music);
             fxGain = Mathf.Clamp01(effects);
             if (bus == null) return;
-            if (fxGain == 0f) StopEffects();
+            if (fxGain == 0f && !performing) StopEffects();
             if (capture == null) ApplyVolumes();
         }
 
@@ -99,6 +100,8 @@ namespace MemeDuel
             duel.volume = gain * mix;
             foreach (var s in effects) s.volume = fxGain;
             body.volume = meter.volume = accent.volume = charge.volume = impact.volume = fxGain;
+            companion.volume = parade.volume = fxGain;
+            cadence.volume = musicGain;
         }
 
         static AudioClip Clip(string name, float[] pcm)
@@ -134,7 +137,7 @@ namespace MemeDuel
             }
             float dt = Time.unscaledDeltaTime;
             var goal = inBattle ? 1f : 0f;
-            var damp = Time.unscaledTime < duckUntil ? DuckGain : 1f;
+            var damp = Underscore(Time.unscaledTime);
             if (started && fade >= 1f && mix == goal && duck == damp) return;
             AdvanceMix(dt, goal, damp);
             ApplyVolumes();
@@ -153,13 +156,15 @@ namespace MemeDuel
                 case "charge":case "impact":case "summon":return 7;
                 case "tick":case "chain":return 6;
                 case "rush":return 2;
+                case "companion":return 4;
                 default:return 1;
             }
         }
         /// <summary>Summon variants run from Fusion through high-level summons.</summary>
         public void Cue(string kind, int variant = 0)
         {
-            if (!isActiveAndEnabled || fxGain <= 0f || bus == null || string.IsNullOrEmpty(kind)) return;
+            if (!isActiveAndEnabled || bus == null || string.IsNullOrEmpty(kind)) return;
+            if (fxGain <= 0f && kind!="cadence" && kind!="parade") return;
             var now = capture == null ? Time.unscaledTime : capture.Seconds;
             if (kind == "hover")
             {
@@ -190,6 +195,9 @@ namespace MemeDuel
             AudioSource s;
             switch (kind)
             {
+                case "cadence": s=cadence;break;
+                case "parade": s=parade;break;
+                case "companion": s=companion;break;
                 case "charge":
                     StopVoice(impact);
                     s = charge;
@@ -229,9 +237,11 @@ namespace MemeDuel
                 capture.Play(s, pcm, pitch);
                 return;
             }
-            s.pitch = pitch;
+            bool follows=Array.IndexOf(timed,s)>=0;
+            s.pitch = follows?speed:pitch;
             s.clip = clip;
             s.Play();
+            if(paused&&follows)s.Pause();
         }
 
         void StopVoice(AudioSource source)
@@ -248,6 +258,8 @@ namespace MemeDuel
             StopVoice(accent);
             StopVoice(body);
             StopVoice(meter);
+            StopVoice(companion);
+            EndSealScore();
             duckUntil = 0f;
         }
 
@@ -645,6 +657,8 @@ namespace MemeDuel
                 double duration;
                 switch (kind)
                 {
+                    case "parade": case "cadence": duration = 9.65; break;
+                    case "companion": duration=.46;break;
                     case "tick": duration = .034; break;
                     case "stop": duration = .19; break;
                     case "empty": duration = .49; break;
@@ -668,6 +682,9 @@ namespace MemeDuel
                 var s = new Score(duration);
                 switch (kind)
                 {
+                    case "cadence":s.ParadeMusic();break;
+                    case "parade":s.Unlock();break;
+                    case "companion":s.Companion(v);break;
                     case "quake": case "directHit": case "finishHit":
                         s.GroundHit(kind=="finishHit",kind!="quake");
                         break;

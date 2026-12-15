@@ -25,6 +25,7 @@ namespace MemeDuel
             if(printSignal)Object.Destroy(printSignal);
             if(hitInk)Object.Destroy(hitInk);
             if(paper){paper.Release();Object.Destroy(paper);}
+            CloseSeal();
             DisposeSurface();
             ClearPortrait();
         }

@@ -76,12 +76,8 @@ namespace MemeDuel
         {
             if(reduced||power<.45f)return;
             var centre=new Vector3(pos.x,.0105f,pos.z);
-            // The LP meter is off the table on some camera setups. Start the
-            // fracture inside its corner while the light still reaches the HUD.
-            if(struck>=0){
-                float side=struck==0?-1:1;
-                centre.x=6.06f*side;centre.z=3.41f*side;
-            }
+            // A direct strike starts at the dock. Clip only the spreading wave
+            // to the right half of the table, never project the meter onto it.
             shockColor=Color.Lerp(C(0xff8446),tint,.6f);
             float radius=.24f+.90f*power;
             craterOrigin=new Vector4(centre.x,centre.z,radius,struck<0?0:struck==0?-1:1);

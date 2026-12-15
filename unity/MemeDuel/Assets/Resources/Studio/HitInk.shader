@@ -31,7 +31,7 @@ Shader "MemeDuel/HitInk"
                 float3 fire=float3(1,.96,.81);
 
                 // A directional warning. A local loss reaches both edges of the
-                // screen. An opponent loss stays on their side near the meter.
+                // screen. An opponent loss stays close to their companion.
                 float border=1.-min(1.-rim.x,1.-rim.y);
                 float burnt=smoothstep(.59,1.,border);
                 float radial=smoothstep(.75,1.37,length(rim));
@@ -58,7 +58,9 @@ Shader "MemeDuel/HitInk"
                     float streak=exp2(-edge*edge*1.35);
                     float core=1.-smoothstep(.12,.47,edge);
                     float sparks=step(.69,rnd(floor(y*.35)+23.))*(1.-smoothstep(1.,2.8,edge));
-                    float ray=saturate(.81*streak+core+.45*sparks)*trail;
+                    // Release the silhouette as the target starts to recoil.
+                    float release=smoothstep(.012,.084,t)*(1.-smoothstep(55.,168.,length(p)));
+                    float ray=saturate(.81*streak+core+.45*sparks)*trail*(1.-.87*release);
                     float3 team=lerp(_Ink.rgb,gold,taper*.57);
                     float3 glow=lerp(team,fire,saturate(.76*core+.42*streak));
                     c=lerp(c,glow,ray/(a+ray-a*ray+.0001));
@@ -74,11 +76,13 @@ Shader "MemeDuel/HitInk"
                         float shards=saturate(1.-abs(frac(id)-.5)*3.);
                         float ring=abs(r-radius*(.76+.026*sin(angle*29.)));
                         float ring2=abs(r-.5*radius);
-                        float flash=exp2(-r*r/(222.*222.))*(1.-smoothstep(.034,.18,t));
+                        float flash=exp2(-r*r/(116.*116.))*(1.-smoothstep(.009,.086,t));
+                        float spoke=step(.63,seed)*pow(saturate(1.-abs(frac(id)-.5)*3.),1.43);
+                        float punch=spoke*(1.-smoothstep(.020,.097,t))*(1.-smoothstep(74.,152.+seed*195.,r));
                         float lick=pow(saturate(1.-abs(r/radius-(seed+.57)*.47)*2.83),2.);
                         float lines=shards*lick*step(.59,seed);
                         float wave=exp2(-ring*.27)+exp2(-ring*.05)*.54+exp2(-ring2*.08)*.49;
-                        float b=saturate((wave+lines*2.)*outwards+flash*1.5);
+                        float b=saturate((wave+lines*2.)*outwards+flash*1.29+punch)*(1.-.76*release);
                         float3 plume=lerp(lerp(hot,gold,seed),fire,saturate(flash*1.7+wave*.62+lines*.71));
                         c=lerp(c,plume,b/(a+b-a*b+.0001));
                         a+=b*(1.-a);

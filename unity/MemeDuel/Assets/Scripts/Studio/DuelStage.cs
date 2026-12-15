@@ -46,6 +46,8 @@ namespace MemeDuel
         public readonly Camera cam;
         public readonly List<Station> slots=new List<Station>();
         public readonly DuelFamiliar[] pets=new DuelFamiliar[2];
+        readonly int[] petKinds=new int[2];
+        readonly Transform[] dockMeters=new Transform[2];
         public readonly Transform[] podiums=new Transform[2];
         readonly DuelFamiliar[] studio=new DuelFamiliar[4];
         readonly Transform[] stands=new Transform[4];
@@ -91,12 +93,14 @@ namespace MemeDuel
             }else Aura(dressing,new Vector3(0,-1,0),48,28,Swatch.C(0x374fc5),4);
             for(int side=0;side<2;side++){
                 float sign=side==0?1:-1;
-                var pos=new Vector3(sign*6.53f,.085f,-sign*1.88f);
+                // Keep each dock below its own meter and clear of every playable zone.
+                var pos=side==0?new Vector3(-6.94f,.085f,-4.32f):new Vector3(7.59f,.085f,2.08f);
                 var dock=podiums[side]=Add("Dock",dressing,pos,Swatch.Team(side));
+                dockMeters[side]=dock.Find("Meter");
                 Aura(dock,new Vector3(0,.282f,0),1.54f,1.26f,Swatch.C(0x010216,.85f),1);
                 pets[side]=Node("Mascot",dock,new Vector3(0,.285f,0)).AddComponent<DuelFamiliar>();
-                pets[side].transform.localScale=Vector3.one*.89f;
-                pets[side].transform.localRotation=Quaternion.Euler(0,sign*25,0);
+                pets[side].transform.localScale=Vector3.one*(side==0?.98f:1.10f);
+                pets[side].transform.localRotation=Quaternion.Euler(0,-sign*21,0);
                 pets[side].SetLookElevation(60);
                 for(int k=0;k<5;k++){
                     Slot(Zone.Unit,side,k,(k-2)*1.61f,-sign*1.825f);
@@ -193,7 +197,8 @@ namespace MemeDuel
             SetField(0,skin,skin!=otherSkin);
             SetField(1,otherSkin,skin!=otherSkin);
             for(int i=0;i<2;i++){
-                pets[i].Setup(i==0?mine:rival);
+                petKinds[i]=i==0?mine:rival;
+                pets[i].Setup(petKinds[i]);
                 pets[i].SetReducedMotion(reduced);
             }
             foreach(var s in slots)Light(s,s.glowing,s.pointed);
@@ -335,7 +340,7 @@ namespace MemeDuel
                 s.face.transform.localPosition=Vector3.Lerp(s.face.transform.localPosition,target,reduced?1:1-Mathf.Exp(-dt*16));
                 Tint(s.face,Color.white,tex,s.glowing&&!reduced?.5f+.49f*Mathf.Sin(clock*3):0);
             }
-            if(!reduced)for(int i=0;i<2;i++)podiums[i].Find("Meter").Rotate(0,(1-2*i)*dt*19,0);
+            if(!reduced)for(int i=0;i<2;i++)dockMeters[i].Rotate(0,(1-2*i)*dt*19,0);
             Motion(dt);
             RollWear();
         }

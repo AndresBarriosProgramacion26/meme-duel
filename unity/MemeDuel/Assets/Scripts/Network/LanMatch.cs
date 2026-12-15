@@ -129,7 +129,8 @@ namespace MemeDuel
                     first=mine?e.first:1-e.first
                 };
                 OpenMatch(next,false);
-                if(!view.Over&&view.rev==0)BeginDeal();
+                if(view.Over&&view.rev!=0)QueueSeal();
+                if(view.rev==0)BeginDeal();
                 audioBus.Cue("start");
                 return;
             }
@@ -140,7 +141,8 @@ namespace MemeDuel
                 // A reconnect can jump over unseen decisions. Do not invent moves, hidden
                 // cards or replay data. Surrender also ends a match without advancing rev.
                 stage.CancelScene();packet=next;raisedIndex=-1;
-                GUIReset();stage.State(view);wait=.18f;Record(view);
+                GUIReset();stage.ResetCompanions();stage.State(view);wait=.18f;Record(view);
+                if(view.Over)QueueSeal();
             }
             if(e.resumed)Tell("Đã nối lại phòng. Tiếp tục từ lượt "+view.turn+".",2.6f);
         }

@@ -21,6 +21,7 @@ namespace MemeDuel
         {
             // Pull below the print, hold for recognition and accelerate in the
             // last few frames. The physical card and the beam travel together.
+            if(Connected)DefendAt(StrikeAge);
             float take=Ease(.015f,.313f,p);
             float flight=Mathf.InverseLerp(.315f,ArrivalAt,p);
             drive=flight*flight*(.38f+.62f*flight);
@@ -46,18 +47,19 @@ namespace MemeDuel
             Tint(land,Alpha(hue,heat));
             var focus=Vector3.Lerp(here,dst,drive);
             float bloom=Throb(p,.37f,ArrivalAt,.608f);
-            float edge=1.2f*heat+6.1f*bloom;
+            float edge=1.2f*heat+4.29f*bloom;
             Panel(flash,focus+Vector3.up*.16f,Quaternion.identity,edge,edge);
-            Tint(flash,Alpha(Color.Lerp(hue,Ivory,bloom),Mathf.Clamp01(heat+1.4f*bloom)));
+            Tint(flash,Alpha(Color.Lerp(hue,Ivory,bloom),Mathf.Clamp01(heat+1.38f*bloom)*(1-Ease(.005f,.092f,StrikeAge))));
             if(p<ArrivalAt)return;
             float power=Power;
             if(!collided){
                 collided=true;
                 if(Connected){
                     CrackAt(dst,power,C(0xff3f2f),Shot.dest);
-                    MakeWave(new Vector3(Shot.dest==0?-6.06f:6.06f,0,Shot.dest==0?-3.41f:3.41f),
-                        Shake*power*1.25f,null,attacker);
+                    MakeWave(dst,Shake*power*1.25f,null,attacker);
                     sound?.Cue(deadly?"finishHit":"directHit",Shot.dest);
+                    if(pets[Shot.dest]&&pets[Shot.dest].isActiveAndEnabled)
+                        sound?.Cue("companion",petKinds[Shot.dest]);
                 }
             }
             var age=StrikeAge;
@@ -113,7 +115,7 @@ namespace MemeDuel
             float visible=Ease(.016f,.074f,time)*(1-Ease(.82f,.98f,ActionTime));
             if(visible<=0)return;
             bool local=Shot.dest==0;
-            var point=new Vector2(local?428:1170,local?641:239);
+            var point=new Vector2(local?433:1137,local?669:251);
             float scale=1+.43f*(1-Ease(.043f,.182f,time));
             point.y-=(1-Mathf.Exp(-time*5.3f))*41;
             point.x+=Mathf.Exp(-time*17)*(local?-75:75);

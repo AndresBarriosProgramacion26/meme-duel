@@ -90,7 +90,7 @@ namespace MemeDuel
         {
             var initial=Engine.Review(match.tape,step);
             stage.CancelScene();
-            packet=initial;stage.State(Board);
+            packet=initial;stage.ResetCompanions();stage.State(Board);
             clipStart=step;lastShotTurn=-1;
             GUIReset();history.Clear();historyTeam.Clear();Record(Board);
             replayFrozen=false;playingReplay=true;wait=1.1f;
@@ -99,13 +99,13 @@ namespace MemeDuel
         {
             var c=db.cards[exampleId];
             bool done=Board.rev>=endStep&&!stage.Busy;
-            Border(R(1298,172,277,245),Panel,Thin,14);
-            Picture(R(1312,186,81,81*Prints.FaceH/(float)Prints.FaceW),prints.Get(exampleId),null,5);
-            Mid(R(1402,186,159,26),c.original.code+"    /    "+(done?"KẾT QUẢ":"MỤC TIÊU"),14,Mint,Face.Bold,11);
-            Text(R(1404,214,155,54),exampleLabel,16,Sun,Face.Bold,TextAnchor.MiddleCenter,true,12);
-            if(Button(R(1405,274,153,40),"Đọc lá",null,true,15)){Inspect(exampleId);return;}
-            Box(R(1316,328,240,1),Thin);
-            Text(R(1319,336,235,67),done?exampleOutcome:exampleTarget,15,Ivory,Face.Bold,TextAnchor.MiddleCenter,true,12);
+            Border(R(1298,388,277,245),Panel,Thin,14);
+            Picture(R(1312,402,81,81*Prints.FaceH/(float)Prints.FaceW),prints.Get(exampleId),null,5);
+            Mid(R(1402,402,159,26),c.original.code+"    /    "+(done?"KẾT QUẢ":"MỤC TIÊU"),14,Mint,Face.Bold,11);
+            Text(R(1404,430,155,54),exampleLabel,16,Sun,Face.Bold,TextAnchor.MiddleCenter,true,12);
+            if(Button(R(1405,490,153,40),"Đọc lá",null,true,15)){Inspect(exampleId);return;}
+            Box(R(1316,544,240,1),Thin);
+            Text(R(1319,552,235,67),done?exampleOutcome:exampleTarget,15,Ivory,Face.Bold,TextAnchor.MiddleCenter,true,12);
             if(exampleStart>0){
                 if(Button(R(1307,682,259,44),clipStart==0?"Đến nước minh họa":"Xem từ đầu ván",null,true,16)){
                     RewindExample(clipStart==0?exampleStart:0);return;

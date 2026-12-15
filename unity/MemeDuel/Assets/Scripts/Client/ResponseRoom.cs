@@ -163,7 +163,7 @@ namespace MemeDuel
             var action=Board.chain[0];
             if(action.verb!="attack"||action.from<0)return;
             var a=stage.Bounds(stage.Find(Zone.Unit,action.side,action.from)).center;
-            var b=action.to<0?(action.side==0?new Vector2(1323,153):new Vector2(287,740)):
+            var b=action.to<0?stage.DefendedUI(1-action.side):
                 stage.Bounds(stage.Find(Zone.Unit,1-action.side,action.to)).center;
             var u=(b-a).normalized;
             var n=new Vector2(-u.y,u.x);

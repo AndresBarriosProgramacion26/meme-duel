@@ -148,7 +148,8 @@ namespace MemeDuel
             if(fatal!=null||!hasLoaded)return;
             try{
                 if(w!=Screen.width||h!=Screen.height){FinishDrag();w=Screen.width;h=Screen.height;stage.Resize(w/(float)Math.Max(1,h));}
-                var dt=recording?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
+                bool fixedStep=recording||isAudit&&(scenario=="festival"||scenario=="impact");
+                var dt=fixedStep?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
                 uiTime+=dt;transition+=dt;
                 if(Journal.Warning!=null&&toastEnd<=Time.unscaledTime){Tell(Journal.Warning,5);Journal.DismissWarning();}
                 if(lan!=null||frames.Count!=0)PollRoom();
@@ -156,7 +157,13 @@ namespace MemeDuel
                 if(overlay==Overlay.None){
                     bool paused=page==Place.Arena && isReview && replayFrozen;
                     var tempo=page==Place.Arena && isReview?rate:1;
-                    if(!paused)stage.Tick(dt*tempo);
+                    if(!paused){
+                        if(page==Place.Arena&&waitingForSeal&&!dealing){
+                            waitingForSeal=false;
+                            stage.PlaySeal(Board);
+                        }
+                        stage.Tick(dt*tempo);
+                    }
                     if(page==Place.Arena){
                         TrackLife();
                         if(dealing)TickDeal(dt);
@@ -164,22 +171,15 @@ namespace MemeDuel
                     }else if(page==Place.Lines)TalkTick(dt);
                     else if(page==Place.Mascots&&spinPet&&!profile.reduced)stage.spin+=dt*51;
                 }
+                audioBus.SetPlayback(page==Place.Arena&&(overlay!=Overlay.None||isReview&&replayFrozen),
+                    page==Place.Arena&&isReview?rate:1,stage.OutroTime);
                 if(isAudit)AuditUpdate(dt);
             }catch(Exception e){Fatal(e);}
         }
         void LateUpdate()
         {
             prints?.Trim();
-            if(page!=Place.Arena||stage==null||Board==null)return;
-            // A full-height prompt occupies the space of its podium. Clear both
-            // mascot and base together instead of leaving a sliver under the text.
-            bool prompts=!isReview&&!dealing&&!showResult;
-            bool home=!(prompts&&isHint&&!string.IsNullOrEmpty(reasonHint));
-            bool away=!(prompts&&(hasChoice||Board.chain.Length>0||cardUnderPointer>=0));
-            var left=stage.podiums[1].gameObject;
-            var right=stage.podiums[0].gameObject;
-            if(left.activeSelf!=away)left.SetActive(away);
-            if(right.activeSelf!=home)right.SetActive(home);
+            // Both docks have reserved space in the HUD, even while choosing a response.
         }
         void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;StopRoom();framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
         void CheckKeys()

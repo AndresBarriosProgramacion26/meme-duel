@@ -41,10 +41,17 @@ namespace MemeDuel
         }
         void Counters()
         {
-            if(reduced||Elapsed<ImpactTime||stoppedCounting)return;
+            if(Elapsed<ImpactTime||stoppedCounting)return;
+            if(reduced){
+                if(Connected)DefendAt(StrikeAge);
+                if(!lifeHit)ReactToPoints();
+                lifeHit=true;
+                return;
+            }
             int lost=Mathf.Max(lifeFrom[0]-lifeTo[0],lifeFrom[1]-lifeTo[1]);
             if(!lifeHit){
                 lifeHit=true;
+                ReactToPoints();
                 if(lost>0&&!Connected)sound?.Cue("damage");
                 if(lifeTo[0]>lifeFrom[0]||lifeTo[1]>lifeFrom[1])sound?.Cue("heal");
                 if(lost<=0)stoppedCounting=true;

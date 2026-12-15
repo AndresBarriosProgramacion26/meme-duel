@@ -115,7 +115,7 @@ namespace MemeDuel
             Verify(mm>=0,"MM-01 opening");
             Mark("Mèo “Hả?” gọi Mèo Xoay Vòng Vòng");
             yield return Follow(CardPoint(mm),"MM-01",13,12,false);
-            if(Board.actions[picked].guard)yield return Follow(new Vector2(258,419),"stance");
+            if(Board.actions[picked].guard)yield return Follow(MethodArrow(1).center,"stance");
             yield return Frames(6);
             yield return Follow(stage.Bounds(stage.Find(Zone.Unit,0,2)).center,"normal summon",13,6);
             yield return WaitForHuman(false);
@@ -242,8 +242,21 @@ namespace MemeDuel
             profile.difficulty=1;profile.familiar=0;profile.skin=0;Apply();
             audioBus.BeginCapture(movieRate);
             recording=true;
-            if(take=="effects"){
-                foreach(int i in clipOrder)yield return ShootClip(i);
+            if(take=="impact"||take=="festival")yield return ImpactMovie(take=="festival");
+            else if(take=="effects"){
+                foreach(int i in clipOrder){
+                    if(i==13)profile.familiar=3;
+                    if(i==8){
+                        profile.familiar=0;
+                        yield return RecordProbe("hit-heavy","Mướp đỡ đòn · 3.200 công");
+                        profile.skin=1;profile.familiar=3;
+                        yield return RecordProbe("lp-run","Quạc trúng ba đòn · 8.000 LP về 0");
+                        profile.familiar=2;
+                        yield return RecordProbe("heal","Hồi phục nửa sân · 300 lên 1.700 LP");
+                        profile.skin=0;profile.familiar=0;
+                    }
+                    yield return ShootClip(i);
+                }
             }else if(take=="chapter")yield return ChapterMovie();
             else if(take=="sample"){
                 GoSetup();yield return Drawn;yield return FreeOpening();

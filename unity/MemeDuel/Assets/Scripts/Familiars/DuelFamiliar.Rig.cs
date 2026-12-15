@@ -59,6 +59,7 @@ namespace MemeDuel
 
         partial void ReleaseRig()
         {
+            defending = defendedLoss = false;
             if (root != null)
             {
                 root.gameObject.SetActive(false);
@@ -100,6 +101,10 @@ namespace MemeDuel
 
         partial void BeginCue(string cue)
         {
+            // The strike owns the pose, including its own contact frame. A result
+            // may take over, but a generic damage cue must not kick it a second time.
+            if (defending && cue!="lose" && cue!="win" && cue!="idle") return;
+            if (defendedLoss && cue=="lose") return;
             switch(cue)
             {
                 case "summon": reaction=Reaction.Summon; break;
@@ -114,13 +119,15 @@ namespace MemeDuel
                 case "idle": reaction=Reaction.Idle; break;
                 default: return;
             }
-            elapsed=0f;
+            defendedLoss=defending && defense.time>=0 && reaction==Reaction.Lose;
+            if (defending) ClearDefense();
+            elapsed=defendedLoss?.64f:0f;
             Pose();
         }
 
         void LateUpdate()
         {
-            if (root == null || !Application.isPlaying) return;
+            if (root == null || !Application.isPlaying || defending) return;
             float dt=Mathf.Min(Time.unscaledDeltaTime,.075f);
             if (!reducedMotion) clock += dt;
             elapsed += dt;
@@ -164,7 +171,8 @@ namespace MemeDuel
             float jab=(reaction==Reaction.Attack?Pulse(a,.19f,.49f):0f)*motion;
             float recoil=(hurt?impulse:0f);
             float celebrate=win?Smooth(a/.25f):0f;
-            float tired=lose?Smooth(a/.23f):0f;
+            float loss=lose?Smooth(a/.23f):defending?defense.slump:0f;
+            float tired=reducedMotion && (defending||defendedLoss)?0f:loss;
             float wave=(happy||fan?Pulse(a,.22f,1.16f):0f)*motion;
             float bounce=Mathf.Abs(Mathf.Sin(a*6.4f))*celebrate*motion;
             float step= a<.12f ? Smooth(a/.12f) : 1f-Smooth((a-.12f)/.28f);
@@ -188,7 +196,7 @@ namespace MemeDuel
 
             float blinkClock=Mathf.Repeat(t,5.6f);
             float blink=Mathf.Max(Bell(blinkClock,2.37f,.069f), Mathf.Max(Bell(blinkClock,2.61f,.052f),Bell(blinkClock,5.29f,.058f)));
-            float close= Mathf.Max(blink*motion, Mathf.Max(recoil, .96f*tired));
+            float close= Mathf.Max(blink*motion, Mathf.Max(recoil, .96f*loss));
             for (int i=0;i<2;i++)
             {
                 float sign=i==0?-1:1;
@@ -196,6 +204,7 @@ namespace MemeDuel
                 if (i==1&&win) wink=1;
                 if (i==1&&a>1f&&motion>0f) wink=Mathf.Max(wink,Bell(Mathf.Repeat(t,8.6f),.51f,.27f));
                 float shut=Mathf.Max(close,wink);
+                if (defending) shut=DefenseBlink(sign);
                 if (eyes[i]!=null)
                 {
                     eyes[i].localScale=new V(1,Mathf.Max(.08f,1f-.94f*shut),1);
@@ -237,8 +246,9 @@ namespace MemeDuel
                     lower[i].localRotation=Quaternion.Slerp(wrist,Quaternion.Inverse(raise)*salute,handsUp);
                 }
             }
-            Show(grin, !lose&&(!hurt||a>.47f));
-            Show(frown, lose||(hurt&&a<=.47f));
+            bool sad=defending?defense.wince:lose||(hurt&&a<=.47f);
+            Show(grin,!sad);
+            Show(frown,sad);
             if (tail!=null) tail.localRotation=Quaternion.Euler(8*sway,-9*breath+12*jab,6*sway+9*lift-16*tired);
             if (flourish!=null) flourish.localRotation=Quaternion.Euler(7*breath,0,-11+4*sway+10*tilt);
             if (bit)
@@ -250,6 +260,7 @@ namespace MemeDuel
                 }
             }
             if (yuzu) PoseYuzu(sway,wave,tilt,recoil,jab,motion,tired);
+            if (defending) PoseDefense(lean);
             float strength=0;
             if (reaction!=Reaction.Idle && !reducedMotion) strength=Pulse(a,.078f,.326f)*(hurt?.38f:.19f);
             C tint=hurt?Pink:happy?Mint:Sky;

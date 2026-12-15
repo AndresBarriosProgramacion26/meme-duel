@@ -11,10 +11,10 @@ namespace MemeDuel
         {
             if(!NetworkMatch||RoomInterrupted||stage.FullOverlay||stage.Spotlight||showResult||dealing)return;
             var text=orderSent?"ĐANG GỬI…":roomPing>=0?"LAN  ·  "+(roomPing==0?"<1":roomPing.ToString())+" ms":"LAN  ·  ĐÃ NỐI";
-            Border(R(26,148,254,37),Ink,Thin,8);
-            Diamond(46,166,5,orderSent?Sun:Mint);
-            Text(R(59,148,132,37),text,14,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,11);
-            Right(R(188,148,80,37),"VÁN "+roomRound,13,Mint);
+            Border(R(26,842,254,37),Ink,Thin,8);
+            Diamond(46,860,5,orderSent?Sun:Mint);
+            Text(R(59,842,132,37),text,14,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,11);
+            Right(R(188,842,80,37),"VÁN "+roomRound,13,Mint);
         }
         void BrokenLink()
         {

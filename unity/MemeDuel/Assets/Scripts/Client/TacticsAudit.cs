@@ -45,14 +45,53 @@ namespace MemeDuel
             yield return HitPoint(CardPoint(index),"hand "+position);
             Verify(selectedZone==Zone.Hand&&selectedIndex==index,"specific hand position "+position);
         }
-        IEnumerator NextMethod()=>HitPoint(new Vector2(258,419),"next method");
-        IEnumerator NextPayment()=>HitPoint(new Vector2(262,478),"next payment");
+        IEnumerator NextMethod()=>HitPoint(MethodArrow(1).center,"next method");
+        IEnumerator NextPayment()=>HitPoint(CostArrow(1).center,"next payment");
         IEnumerator PeekLink(int number)
         {
             yield return Press("Mắt xích "+number);
             Verify(overlay==Overlay.Inspect&&inspectId==Board.chain[number-1].id,"correct response");
             yield return Press("Quay lại");
             Verify(overlay==Overlay.Chain&&chainPage==(number-1)/5,"return to chain");
+        }
+        IEnumerator DirectTargetTest()
+        {
+            var demo=Array.Find(reel.clips,c=>c.key=="direct");
+            var tape=JsonUtility.FromJson<Tape>(JsonUtility.ToJson(demo.tape));
+            int n=demo.step;
+            var hit=tape.moves[n];
+            Verify(hit.verb=="attack"&&hit.to<0,"direct test action");
+            Array.Resize(ref tape.moves,n);
+            yield return InPosition(tape,1);
+            var attacker=stage.Find(Zone.Unit,0,hit.from);
+            yield return HitPoint(stage.Bounds(attacker).center,"select attacker");
+            if(!DirectChoice(out _))yield return NextMethod();
+            Verify(DirectChoice(out int index)&&Board.actions[index].Equals(hit),"only advertised action can target a companion");
+            for(int seat=0;seat<2;seat++){
+                var meter=LifeFrame(seat);
+                var point=stage.DefendedUI(seat);
+                Verify(Math.Abs(point.x-meter.center.x)<26&&point.y>meter.yMax+68&&point.y<meter.yMax+148,"life gauge above companion "+seat);
+            }
+            Snap("aim-companion");
+            G.Probe=LifeFrame(1).center;G.ProbeClick=true;
+            yield return Drawn;
+            Verify(!G.Consumed&&Board.rev==n&&picked==index,"noninteractive LP");
+            G.ProbeClick=false;G.Probe=noPointer;
+            yield return HitPoint(stage.DefendedUI(1),"direct companion");
+            Verify(Board.rev==n+1&&stage.Striking&&stage.Direct&&stage.DefendingSeat==1,"chosen direct attack");
+            for(int i=0;i<180&&stage.Striking;i++){
+                Verify(Vector2.Distance(stage.DefendedUI(1),stage.StrikeDestination)<.06f,"response and impact stay aligned");
+                if(stage.StrikeAge>=.14f){Snap("companion-recoil");break;}
+                yield return Drawn;
+            }
+            Verify(stage.DirectContact,"target connected");
+            stage.CancelScene();
+            Verify(stage.AtRest&&stage.DefendingSeat<0,"cancel releases brace");
+            stage.podiums[1].gameObject.SetActive(false);
+            try{
+                var fallback=stage.DefendedUI(1);
+                Verify(Mathf.Abs(fallback.x-800)<1&&fallback.y<120,"seat without companion");
+            }finally{stage.podiums[1].gameObject.SetActive(true);}
         }
         IEnumerator TacticsTest()
         {
@@ -120,7 +159,7 @@ namespace MemeDuel
             Verify(guard.guard&&guard.to==5&&guard.material==alternate.material,"guard preserves material");
             yield return NextPayment();
             var again=Board.actions[picked];
-            yield return HitPoint(new Vector2(54,419),"previous method");
+            yield return HitPoint(MethodArrow(-1).center,"previous method");
             Verify(!Board.actions[picked].guard&&Board.actions[picked].to==again.to&&
                 Board.actions[picked].material==again.material,"attack preserves material");
             int previous=picked;
@@ -164,6 +203,7 @@ namespace MemeDuel
             yield return Press(VerbLabel(picked),0);
             Verify(Board.rev==15,"commit reply");
 
+            yield return DirectTargetTest();
             yield return Fixture("direct");
             Verify(OpeningAction().Contains("trực tiếp"),"direct attack");
             Snap("direct");
@@ -222,7 +262,8 @@ namespace MemeDuel
             Verify(selectedPayment==row,"pick group on the next page");
             yield return Press("DÙNG NHÓM NÀY");
             Verify(paymentIndex==row&&Board.rev==5,"valid selected payment");
-            yield return Scenario("phong-an","khoi",3554,0,45);
+            // With the current Tuner the eleventh card is drawn on move 63.
+            yield return Scenario("phong-an","khoi",12,0,63);
             Verify(Board.sides[0].hand.Length==11,"wide hand");
             for(int i=1;i<=11;i++)yield return ClickHand(i);
             Snap("wide");
@@ -230,9 +271,10 @@ namespace MemeDuel
             if(overlay==Overlay.EndTurn)yield return Press("Kết thúc lượt");
             yield return WaitForHuman(false);
             Verify(Board.phase=="discard"&&Board.sides[0].hand.Length==11,"force hand limit");
+            int discardAt=Board.rev;
             yield return ClickHand(11);Snap("discard");
             yield return Press("Bỏ xuống mộ",0);
-            Verify(Board.sides[0].hand.Length==10&&match.tape.moves[46].from==10,"discard rightmost card");
+            Verify(Board.sides[0].hand.Length==10&&match.tape.moves[discardAt].from==10,"discard rightmost card");
             yield return Scenario("doraemon","ai-hoi",137,0,18);
             var begin=Engine.Review(match.tape,17);
             stage.Play(begin.state,Board,null,true);

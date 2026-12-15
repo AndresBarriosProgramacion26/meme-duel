@@ -78,32 +78,9 @@ namespace MemeDuel
             float t=OutroTime;
             float opacity=Ease(0,.21f,t)*(1-Ease(endingLength-.31f,endingLength,t));
             var accent=goalView.winner==0?Mint:Rose;
-            Box(R(0,0,1600,900),C(0x04081f,(sealVictory?.91f:.62f)*opacity));
-            if(sealVictory){
-                // The win condition itself makes these six distinct IDs public. This uses
-                // no indices from a private hand, nor the order of either player's draw pile.
-                var center=new Vector2(800,406);
-                for(int j=0;j<54;j++){
-                    var d=Rot2(j*2.399963f+t*.105f);
-                    float reach=292+400*Mathf.Repeat(t*.51f+j*.1496f,1);
-                    Stroke(center+d*(reach*.81f),center+d*reach,Alpha(j%3==0?Sun:accent,.27f*opacity),j%3==1?2:4);
-                }
-                float k=Ease(1.19f,1.64f,t);
-                for(int j=0;j<6;j++){
-                    float q=EaseOut((t-.135f*j)/.52f);
-                    if(q<.01f)continue;
-                    float offset=j-2.5f;
-                    var at=new Vector2(800+offset*204,395+13*offset*offset-21*k+6*Sin(j*.81f+t*4));
-                    var from=new Vector2(800+offset*307,j%2==0?-230:1130);
-                    int face=db.Id("X"+(j+1));
-                    float h=263+36*k+6*Sin(j*.81f+t*4);
-                    FlatPrint(face,FaceRect(Vector2.Lerp(from,at,q),h),offset*4+(j%2==0?65:-65)*(1-q),opacity,Sun,.46f+.49f*k);
-                }
-                Stardust(center,Mathf.InverseLerp(.83f,2.57f,t),1,667,false);
-                Mid(R(220,104,1160,90),"SÁU MẢNH PHONG ẤN",53,Alpha(Sun,opacity),Face.Smash);
-                Mid(R(306,662,988,76),"KẺ NHẢY MÚA TRỞ LẠI",46,Alpha(Ivory,opacity*k),Face.Smash);
-                Mid(R(335,737,930,48),"Đủ sáu mã khác nhau trên tay và trên sân",20,Alpha(accent,opacity*k));
-            }else{
+            if(sealVictory){DrawSeal(t,opacity,accent);return;}
+            Box(R(0,0,1600,900),C(0x04081f,.62f*opacity));
+            {
                 var saved=GUI.matrix;
                 var center=new Vector2(800,425);
                 G.Rotate(-3,center);
