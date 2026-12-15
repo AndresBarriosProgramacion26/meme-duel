@@ -154,6 +154,24 @@ namespace MemeDuel
             }
             return value;
         }
+        void PasteRoomInvite()
+        {
+            // A failed replacement must never leave a previous, still usable room selected.
+            GUI.FocusControl(null);
+            inviteField="";
+            roomProblem="Bộ nhớ tạm chưa có lời mời đầy đủ. Hãy sao chép lại từ máy chủ.";
+            string value;
+            try { value=(isAudit?auditRoomClipboard:GUIUtility.systemCopyBuffer)?.Trim()??""; }
+            catch(Exception){roomProblem="Không đọc được bộ nhớ tạm. Thử dán trực tiếp vào ô nhập.";return;}
+            if(value.Length>160)return;
+            int colon=value.IndexOf(':');
+            if(colon<1||value.IndexOf('/')<=colon)return;
+            // Keep a mistyped code editable, but don't display an unrelated URL from the clipboard.
+            string ip=value.Substring(0,colon).Trim();
+            if(!LanAddress.Private(ip)&&ip!="127.0.0.1")return;
+            inviteField=value;
+            roomProblem=LanAddress.InviteError(value);
+        }
         void JoinSettings()
         {
             Text(R(799,264,642,45),"Lời mời từ chủ phòng",22,Ivory,Face.Bold);
@@ -161,12 +179,7 @@ namespace MemeDuel
             Text(R(799,363,700,37),"IPv4:cổng/mã      ·      Mã gồm 13 nhóm, mỗi nhóm 4 ký tự",17,Mint,Face.Bold);
             var entered=RoomField(R(798,417,700,70),inviteField,"JoinRoom","Dán lời mời vào đây",160);
             if(entered!=inviteField){inviteField=entered;roomProblem=null;}
-            if(Button(R(798,511,224,49),"Dán lời mời")){
-                string value=GUIUtility.systemCopyBuffer?.Trim()??"";
-                if(value.Length<=160&&value.Contains("/")&&value.Contains(":")){
-                    inviteField=value;roomProblem=LanAddress.InviteError(value);GUI.FocusControl(null);
-                }else roomProblem="Bộ nhớ tạm chưa có lời mời đầy đủ. Hãy sao chép lại từ máy chủ.";
-            }
+            if(Button(R(798,511,224,49),"Dán lời mời"))PasteRoomInvite();
             if(Button(R(1036,511,142,49),"Xóa",null,inviteField.Length>0)){inviteField="";roomProblem=null;GUI.FocusControl(null);}
             if(Button(R(798,615,700,72),"VÀO PHÒNG",Sun,inviteField.Trim().Length>0,23,true)){
                 GUI.FocusControl(null);OpenRoom(false,null,inviteField);

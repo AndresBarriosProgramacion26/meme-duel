@@ -2,6 +2,8 @@
 
 Hai người dùng hai máy Windows trên **cùng mạng nội bộ riêng**, qua Wi-Fi hoặc dây mạng. Cả hai giải nén đầy đủ cùng một bản game và mở `MemeDuel.exe`. Chọn một người làm chủ phòng. Máy đó giữ ván đấu trong bộ nhớ nên hãy chơi với người bạn tin tưởng.
 
+Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN trên hai máy**. Bạn có thể đọc hướng dẫn, cách xử lý lỗi và các bước thử một ván ngay cả khi không có Internet.
+
 ## Chuẩn bị trên mỗi máy
 
 1. Từ sảnh, vào **Linh thú**. Bấm tên **Mướp**, **Bit**, **Yuzu** hoặc **Quạc** để xem thử. Bấm **CHỌN** kèm tên linh thú, chẳng hạn **CHỌN BIT**. Khi thấy **ĐANG ĐỒNG HÀNH** là đã chọn xong.
@@ -18,7 +20,7 @@ Hai người dùng hai máy Windows trên **cùng mạng nội bộ riêng**, qu
 
 **Người vào phòng**
 
-1. Sao chép nguyên dòng vừa nhận. Chọn thẻ **Vào phòng** rồi bấm **Dán lời mời** hoặc dán vào ô nhập.
+1. Sao chép nguyên dòng vừa nhận. Chọn thẻ **Vào phòng** rồi bấm **Dán lời mời** hoặc dán vào ô nhập. Nếu nút **Dán lời mời** không nhận ra địa chỉ và định dạng, game xóa dòng cũ để tránh vào nhầm phòng. Hãy sao chép lại cả dòng. Nếu chỉ thiếu ký tự trong mã, bạn có thể sửa tiếp trong ô.
 2. Nếu phải nhập tay, gõ địa chỉ IPv4 của chủ phòng, dấu `:`, cổng, dấu `/` rồi mã. Mã có 13 nhóm, mỗi nhóm 4 ký tự. Có thể bỏ gạch nối giữa các nhóm.
 3. Kiểm tra bộ lần cuối rồi bấm **VÀO PHÒNG**. Nếu nhập sai, sửa trực tiếp trong ô rồi thử lại. Tránh chụp màn hình có mã. Khi kết nối thành công, game xóa lời mời khỏi ô nhập và hai người tự vào trận.
 

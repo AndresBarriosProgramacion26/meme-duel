@@ -17,6 +17,7 @@ namespace MemeDuel
         // In the two-player audit, briefly stop the guest from polling a
         // real transport. Its native worker stays online throughout.
         bool holdRoomInbox;
+        string auditRoomClipboard;
         void CheckRoomFrame(LanTransport.Event e)
         {
             if(!isAudit||scenario!="lan")return;
@@ -62,6 +63,32 @@ namespace MemeDuel
                 using(var text=new StreamReader(file,Encoding.UTF8))return text.ReadToEnd().Trim();
             }
         }
+        IEnumerator CheckRoomPaste()
+        {
+            // Exercise the real button without reading or writing the player's clipboard.
+            const string sample="127.0.0.1:41234/";
+            string valid=sample+new string('A',52);
+            foreach(string other in new[]{null,"  ",valid.Replace("/",""),valid.Replace(":",""),
+                                          sample+new string('B',161),"https://example.invalid/private"}){
+                auditRoomClipboard=" "+valid+"\r\n";
+                yield return Press("Dán lời mời");
+                Verify(inviteField==valid&&roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),"paste complete invitation");
+                auditRoomClipboard=other;
+                yield return Press("Dán lời mời");
+                Verify(lan==null&&inviteField==""&&!string.IsNullOrEmpty(roomProblem)&&
+                    !controls.Exists(c=>c.label=="VÀO PHÒNG"),"failed paste retires previous invitation");
+            }
+            string partial=sample+new string('A',51);
+            auditRoomClipboard=partial;
+            yield return Press("Dán lời mời");
+            auditRoomClipboard=null;
+            yield return Press("VÀO PHÒNG");
+            Verify(lan==null&&inviteField==partial&&roomProblem.Contains("51/52"),"retain incomplete invitation");
+            Verify(LanAddress.InviteError(partial+"i")==null&&LanAddress.InviteError(partial+"U")!=null,
+                "invitation alphabet");
+            yield return Press("Xóa");
+            Verify(inviteField==""&&roomProblem==null,"clear invitation");
+        }
         IEnumerator NetworkTest()
         {
             string role=Option("-duelRole");
@@ -106,15 +133,7 @@ namespace MemeDuel
                 using(var writer=new StreamWriter(stream,new UTF8Encoding(false)))writer.WriteLine(roomInvite);
             }else{
                 yield return Press("Vào phòng");Snap("join");
-                const string sample="127.0.0.1:41234/";
-                string partial=sample+new string('A',51);
-                inviteField=partial;yield return Drawn;
-                yield return Press("VÀO PHÒNG");
-                Verify(lan==null&&inviteField==partial&&roomProblem.Contains("51/52"),"retain incomplete invitation");
-                Verify(LanAddress.InviteError(partial+"i")==null&&LanAddress.InviteError(partial+"U")!=null,
-                    "invitation alphabet");
-                yield return Press("Xóa");
-                Verify(inviteField==""&&roomProblem==null,"clear invitation");
+                yield return CheckRoomPaste();
                 yield return NetworkWait(()=>File.Exists(note)&&new FileInfo(note).Length>=60,"receive invite",90);
                 inviteField=ReadInvite(note);
                 yield return Drawn;

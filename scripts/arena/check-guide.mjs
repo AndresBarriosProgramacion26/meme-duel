@@ -6,7 +6,7 @@ import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const dir=resolve(process.argv[2]??join(root,'arena/out/guide'));
-const out=join(root,'arena/out/audit',dir.endsWith('guide')?'guide':'player-guide');
+const out=resolve(process.argv[3]??join(root,'arena/out/audit',dir.endsWith('guide')?'guide':'player-guide'));
 mkdirSync(out,{recursive:true});
 const executablePath=[process.env.MEME_CHROMIUM,chromium.executablePath(),'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p));
 const browser=await chromium.launch({executablePath,headless:true});
@@ -119,6 +119,23 @@ try{
             await visit(file+'.html');
             await check(file+'-'+w,screen);
             assert.deepEqual(await page.evaluate(()=>Array.from(document.links).filter(a=>!a.href.startsWith('file:')&&!/^https?:/.test(a.href)).map(a=>a.href)),[]);
+            if(file==='Choi-ngay'){
+                await page.getByRole('link',{name:'Đấu LAN trên hai máy'}).click();
+                assert.equal(new URL(page.url()).hash,'#lan');
+                const lan=page.locator('#lan');
+                assert.ok(await lan.evaluate(el=>{const y=el.getBoundingClientRect().top;return y>=0&&y<innerHeight;}));
+                const text=await lan.innerText();
+                for(const term of ['Tạo phòng LAN','Dán lời mời','10 phút','45 giây'])assert.ok(text.includes(term),term);
+                for(const id of ['lan-help','lan-check']){
+                    const details=lan.locator('#'+id);
+                    await details.locator('summary').click();
+                    assert.ok(await details.locator('ol').isVisible());
+                }
+                const expanded=await lan.innerText();
+                for(const term of ['Hủy chờ','tường lửa','Xin thua','Tái đấu','Che địa chỉ'])assert.ok(expanded.includes(term),term);
+                await check('lan-'+w);
+                if(screen)await lan.screenshot({path:join(out,'lan-'+w+'.png')});
+            }
             if(file==='Can-bo-sung-anh'||file==='Nguon-anh'){
                 const n=file==='Nguon-anh'?active.length:pending.length;
                 assert.equal(await page.locator('tbody tr').count(),n);

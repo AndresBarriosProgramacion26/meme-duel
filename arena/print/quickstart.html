@@ -19,6 +19,14 @@ dl{display:grid;grid-template-columns:180px auto;align-items:baseline;gap:14px;p
 dd{margin:0;color:var(--sub)}
 details{border-top:1px solid var(--line);padding:18px 0}
 summary{font-size:19px;font-weight:bold}details p{max-width:85ch;color:var(--sub);margin:12px 0 0}
+#lan{margin-bottom:24px;padding:clamp(16px,3vw,30px);background:linear-gradient(120deg,#112b4a,var(--plate) 70%)}
+#lan h2{font-size:clamp(21px,3vw,27px);margin-top:0}
+#lan dt{color:var(--mint);font-weight:700}
+#lan dl{margin:0;padding:18px 0 22px}
+#lan details:last-child{padding-bottom:0}
+#lan ol{padding-left:22px;margin:12px 0 0;color:var(--sub)}
+#lan li+li{margin-top:9px}
+#lan li::marker{color:var(--mint);font-weight:700}
 strong{color:var(--cream)}
 code{overflow-wrap:anywhere;color:var(--sky)}
 @media(max-width:815px){section{grid-template-columns:1fr}.intro{grid-template-columns:1fr 140px}.intro h1{font-size:32px}}
@@ -27,21 +35,40 @@ code{overflow-wrap:anywhere;color:var(--sky)}
 <header><a href="Choi-ngay.html"><img class="logo" src="cards/meme-duel.svg" alt="Meme Duel"></a><nav><a href="Bo-bai.html">Kho bài</a><a href="Doi-chieu-meme.html#X1">Gốc meme</a><a href="Can-bo-sung-anh.html">Ảnh còn thiếu</a><a href="Nguon-anh.html">Ghi nguồn</a></nav></header>
 <div class="intro"><div>
 <h1>Đấu với máy từ <span>ván đầu tiên.</span></h1>
-<p>Giải nén toàn bộ gói Windows vào một thư mục rồi mở <strong>MemeDuel.exe</strong>. Giữ các thư mục đi kèm cạnh tệp game. Bản này chơi ngoại tuyến, không cần tài khoản, Unity Editor hay Rust.</p>
+<p>Giải nén toàn bộ gói Windows vào một thư mục rồi mở <strong>MemeDuel.exe</strong>. Giữ các thư mục đi kèm cạnh tệp game. Bạn có thể đấu máy ngoại tuyến hoặc đấu với bạn qua mạng riêng, không cần tài khoản, Unity Editor hay Rust.</p>
 <p>Chọn <strong>4 bộ đủ ảnh</strong> ở sảnh. Thử Mèo Meme đấu với Ai Hỏi ở mức Chiến thuật. Hoặc vào <strong>Chơi cốt truyện</strong> để học từ lượt đầu. Dùng <kbd>H</kbd> đọc gợi ý rồi <kbd>Enter</kbd> xác nhận từng nước. Bạn có thể tự chọn bất kỳ nước hợp lệ nào.</p>
-<div class="buttons"><a class="action accent" href="Bo-bai.html#MM-01">Xem Mèo “Hả?” →</a><a class="action" href="Bo-bai.html#deck=verified-phong-an">Bộ Phong Ấn</a><a class="action" href="Bo-bai.html">Tra {{PLAYABLE}} lá</a></div></div>
+<div class="buttons"><a class="action accent" href="Bo-bai.html#MM-01">Xem Mèo “Hả?” →</a><a class="action" href="#lan">Đấu LAN trên hai máy</a><a class="action" href="Bo-bai.html#deck=verified-phong-an">Bộ Phong Ấn</a><a class="action" href="Bo-bai.html">Tra {{PLAYABLE}} lá</a></div></div>
 <img src="cards/mark.png" alt=""></div>
 <section>
 <article><div class="tag">01　/　HỌC CHƠI</div><h2>Thử một bộ mới</h2><p>Vào <strong>Đấu tự do</strong>, chọn một bộ mẫu của bạn rồi bấm <strong>Học cách đánh</strong>. Làm theo gợi ý mở màn hoặc tự đổi nước. Sau bài tập, ván đấu tiếp tục với máy.</p></article>
 <article><div class="tag">02　/　TRIỆU HỒI</div><h2>Xem Hoàng Thượng</h2><p>Ở sảnh, vào <strong>Xem triệu hồi → Đồng bộ</strong>. Hai lá Mèo lên sân, hợp thành MM-E1. Có thể phát liên tục 19 cảnh hoặc chỉ xem tranh động, giao tranh và các chuỗi đáp trả.</p></article>
 <article><div class="tag">03　/　XẾP BỘ</div><h2>Tìm đồng đội</h2><p>Vào <strong>Kho bài → Phóng to → Lá phối hợp</strong>. So chủ đề, hệ, nhóm và đọc điều kiện của từng lá. Vào <strong>Sửa bộ</strong> và lưu bản sao để dùng thử đội hình riêng.</p></article>
 </section>
-<details open><summary>Chơi cùng bạn qua Wi-Fi hoặc LAN</summary>
-<p>Cả hai máy mở cùng bản Windows trên một mạng riêng. Mỗi người có thể vào <strong>Linh thú</strong> để chọn bạn đồng hành và nửa sân của mình. Tại <strong>Đấu với bạn</strong>, mỗi bên tự chọn bộ. Nếu muốn tất cả lá trên bàn đều có hình, cả hai cùng chọn thẻ <strong>4 bộ đủ ảnh</strong>.</p>
-<dl><dt>Máy thứ nhất</dt><dd>Chọn <strong>Tạo phòng</strong>, địa chỉ Wi-Fi hoặc Ethernet dùng chung, người đi trước rồi <strong>Tạo phòng LAN</strong>. Sao chép lời mời, gửi riêng cho bạn đấu và giữ game mở.</dd>
-<dt>Máy thứ hai</dt><dd>Chọn <strong>Vào phòng → Dán lời mời</strong>. Dán cả dòng có địa chỉ, cổng và mã. Bấm <strong>Vào phòng</strong> để nhận bài.</dd>
-<dt>Khi mất sóng</dt><dd>Giữ cả hai game mở. Trở lại mạng cũ trong vòng 45 giây. Không cần gửi lại lời mời. Máy chủ đóng game thì phòng kết thúc.</dd></dl>
-<p>Nếu máy không tìm được nhau, xem thử hai máy có vào cùng mạng nhà hay đang ở mạng khách tách thiết bị. <a href="Doi-chieu-meme.html#X1">Xem sáu mảnh gốc</a>.</p></details>
+<article id="lan" aria-labelledby="lan-title">
+<h2 id="lan-title">Đấu LAN trên hai máy Windows</h2>
+<p>Giải nén đầy đủ cùng một ZIP trên hai máy nối chung mạng riêng, qua Wi-Fi hoặc dây mạng. Chọn một người bạn tin tưởng làm chủ phòng. Máy đó giữ ván trong bộ nhớ. Thoát game trên máy chủ sẽ kết thúc phòng.</p>
+<dl>
+<dt>Cả hai máy</dt><dd>Vào <strong>Linh thú</strong> để chọn bạn đồng hành và nửa sân. Trở về sảnh, mở <strong>Đấu với bạn</strong>. Mỗi bên chọn một bộ mẫu. Để cả bàn đủ hình, cùng vào thẻ <strong>4 bộ đủ ảnh</strong>. Bộ tự sửa chỉ dùng khi chơi với máy.</dd>
+<dt>Máy A · Tạo phòng</dt><dd>Chọn Wi-Fi hoặc Ethernet của chính máy A đang nối cùng mạng với B. Chọn <strong>Bạn</strong> để A đi trước, bấm <strong>Tạo phòng LAN → Sao chép lời mời</strong>. Gửi riêng cả dòng cho B. Lời mời dùng một lần, phòng chờ tối đa 10 phút.</dd>
+<dt>Máy B · Vào phòng</dt><dd>Sao chép cả dòng <code>IPv4:cổng/mã</code>. Bấm <strong>Vào phòng → Dán lời mời</strong> rồi bấm <strong>Vào phòng</strong> ở dưới. Ván bắt đầu ngay khi kết nối. Mỗi người thấy mình ở phía dưới.</dd>
+<dt>Khi mất sóng</dt><dd>Giữ cả hai game mở. Khi thấy <strong>Đang nối lại</strong>, trở về mạng cũ trước khi hết 45 giây. Đợi bàn cập nhật rồi mới đi tiếp. Nếu hết giờ, tạo phòng mới. Ván LAN không lưu để chơi tiếp hay xem lại.</dd>
+</dl>
+<details id="lan-help"><summary>Chưa vào được phòng?</summary>
+<ol>
+<li>Nếu <strong>không thấy mạng nhà</strong>, máy A bấm <strong>Làm mới</strong>, dùng mũi tên để chọn đúng Wi-Fi hoặc Ethernet. Tránh chọn nhầm mạng máy ảo. Game dùng địa chỉ riêng dạng <code>10.x.x.x</code>, <code>192.168.x.x</code> hoặc từ <code>172.16.x.x</code> đến <code>172.31.x.x</code>.</li>
+<li>Nếu <strong>dán xong thấy ô trống</strong>, sao chép lại từ máy chủ, gồm cả địa chỉ, cổng và 13 nhóm mã, mỗi nhóm 4 ký tự. Nếu ô còn mã nhập thiếu, sửa ngay trong ô. Khi phòng hết hạn hoặc lời mời đã dùng, xin lời mời mới.</li>
+<li>Khi <strong>không tới được máy chủ</strong>, kiểm tra hai máy có ở mạng khách tách thiết bị không. Để đổi vai, A bấm <strong>Hủy chờ → Vào phòng</strong>, B chọn <strong>Tạo phòng</strong> và gửi lời mời mới. Giữ nguyên tường lửa và không mở cổng ra Internet.</li>
+<li>Nếu game báo <strong>khác phiên bản hoặc thiếu thư viện LAN</strong>, đóng game, giải nén lại cùng một gói Windows đầy đủ vào thư mục mới trên mỗi máy rồi tạo lại phòng.</li>
+</ol></details>
+<details id="lan-check"><summary>Thử một ván để kiểm tra cả hai máy</summary>
+<ol>
+<li>A chọn <strong>Bit</strong> và <strong>Toàn cầu</strong>, B chọn <strong>Quạc</strong> và <strong>Phố đèn lồng</strong>. Thử Mèo Meme đấu với Ai Hỏi. Kiểm tra đúng nửa sân và người đi trước trên cả hai màn hình.</li>
+<li>Thử úp một lá. Đối thủ chỉ thấy mặt lưng. So lượt, LP và số lá trên tay. Nếu muốn thử nối lại, cho B rời Wi-Fi chốc lát rồi trở lại mạng cũ trước khi hết đếm ngược. Kiểm tra mỗi nước chỉ được tính một lần.</li>
+<li>Chọn <strong>Phòng LAN → Xin thua ván này → Xin thua</strong>. Đợi cả hai thấy cùng người thắng. Đổi bộ bằng mũi tên rồi cùng bấm <strong>Tái đấu</strong>. Lần này B đi trước nếu A đã đi trước ở ván đầu.</li>
+</ol>
+<p>Nếu báo lỗi, ghi máy nào làm chủ, bước bị kẹt và thông báo ở mỗi bên. Che địa chỉ, cổng, mã mời và bài trên tay trước khi gửi ảnh chụp.</p>
+</details>
+</article>
 <details open><summary>Chuột và bàn phím</summary><dl>
 <dt>Chuột trái</dt><dd>Chọn lá, cách dùng, nguyên liệu và ô sáng trên sân. Đổi mục tiêu bằng mũi tên nếu có nhiều lựa chọn.</dd>
 <dt>Chuột phải</dt><dd>Mở chi tiết một lá đang nhìn thấy. Trên sân, các lá úp của đối thủ vẫn được giữ kín.</dd>
