@@ -12,6 +12,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 if ($Timings -and ($RoomLab -or $ReleaseZip)) { throw 'Use -Timings for a separate profiling player only.' }
+if ($ReleaseZip -and $StageOnly) {throw 'A ZIP needs a full Windows player.'}
 if ($RoomLab -and $ReleaseZip) {throw 'The loopback test player cannot be released.'}
 if ($LogName -notmatch '^[A-Za-z0-9_-]{1,60}$') {throw 'Invalid log name'}
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -107,13 +108,26 @@ try {
     $log=Join-Path $out "$LogName.log"
     $method=if ($RoomLab) {'MemeDuel.ArenaBuild.BuildRoomLab'} elseif ($Timings) {'MemeDuel.ArenaBuild.BuildTimings'} else {'MemeDuel.ArenaBuild.BuildWindows'}
     $flags=@('-batchmode','-quit','-nographics','-projectPath',('"{0}"' -f $project),'-logFile',('"{0}"' -f $log),'-executeMethod',$method)
+    $playerArgs=@('--player')
+    if ($ReleaseZip) {
+        $package='Release-'+[Guid]::NewGuid().ToString('N')
+        if (Test-Path -LiteralPath (Join-Path $out $package)) {throw 'Release directory already exists.'}
+        node studio/art-index.mjs --check-art
+        Assert-DuelSuccess 'Printed art'
+        node scripts/arena/sources.mjs --check
+        Assert-DuelSuccess 'Approved sources'
+        node scripts/arena/check-release.mjs stage $package
+        Assert-DuelSuccess 'Release input'
+        $flags+=@('-duelPackage',$package)
+        $playerArgs+="--package=$package"
+    }
     $proc=Start-Process -FilePath $Unity -ArgumentList $flags -PassThru -WindowStyle Hidden
     $proc.WaitForExit()
     if ($proc.ExitCode -ne 0 -or (Select-String -LiteralPath $log -Pattern 'Shader error in |error CS[0-9]{4}:' -Quiet)) {
         Select-String -LiteralPath $log -Pattern 'error CS|error [A-Z]|BuildFailed|compilation errors|Shader error|Exception:|No valid Unity|Build completed|failed building' | Select-Object -Last 20
         throw "Unity exited with $($proc.ExitCode). See $log"
     }
-    $win=if ($RoomLab) {Join-Path $out 'RoomLab'} elseif ($Timings) {Join-Path $out 'Timings'} else {Join-Path $out 'Windows'}
+    $win=if ($ReleaseZip) {Join-Path $out $package} elseif ($RoomLab) {Join-Path $out 'RoomLab'} elseif ($Timings) {Join-Path $out 'Timings'} else {Join-Path $out 'Windows'}
     if (!(Test-Path -LiteralPath (Join-Path $win 'MemeDuel.exe'))) {throw 'No Windows player.'}
     if ($Timings -or $RoomLab) {Write-Output (Join-Path $win 'MemeDuel.exe');return}
     $legal=Join-Path $win 'Licenses'
@@ -122,10 +136,9 @@ try {
         Copy-DuelFile $ofl.FullName (Join-Path $legal $ofl.Name)
     }
     if (Test-Path -LiteralPath 'LICENSE') {Copy-DuelFile 'LICENSE' (Join-Path $legal 'LICENSE.txt')}
-    if (Test-Path -LiteralPath 'docs\rust\LUAT.md') {Copy-DuelFile 'docs\rust\LUAT.md' (Join-Path $win 'LUAT.md')}
     if (Test-Path -LiteralPath 'docs\rust\CHOI-NGAY.md') {Copy-DuelFile 'docs\rust\CHOI-NGAY.md' (Join-Path $win 'CHOI-NGAY.md')}
     if (!$SkipPrint -or $ReleaseZip) {
-        node scripts/arena/album.mjs --player
+        node scripts/arena/album.mjs @playerArgs
         Assert-DuelSuccess 'Windows guide'
         if ($SkipPrint) {
             node scripts/arena/inbox/build.mjs
@@ -137,13 +150,9 @@ try {
     }
     if ($ReleaseZip) {
         Assert-DuelPublicAssets (Join-Path $win 'MemeDuel_Data')
-        if (Get-ChildItem -LiteralPath $win -File -Force -Recurse -Filter '*.mp4' | Select-Object -First 1) {
-            throw 'Local movies must never be part of the release ZIP.'
-        }
-        $zip=Join-Path $out 'Meme-Duel-Windows.zip'
-        $files=Get-ChildItem -LiteralPath $win | Where-Object {$_.Name -notlike '*DoNotShip*'}
-        Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip -Force -CompressionLevel Fastest
-        Get-FileHash -LiteralPath $zip
+        node scripts/arena/check-release.mjs player $package
+        Assert-DuelSuccess 'Release output'
+        & (Join-Path $PSScriptRoot 'pack-player.ps1') -Package $package
     }
     Write-Output (Join-Path $win 'MemeDuel.exe')
 } finally {Pop-Location}

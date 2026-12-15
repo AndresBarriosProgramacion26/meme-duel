@@ -53,7 +53,19 @@ namespace MemeDuel
             Configure();
             if (!File.Exists("Assets/Plugins/x86_64/meme_duel_core.dll"))
                 throw new FileNotFoundException("Build the Rust core with scripts/arena/build.ps1 first.");
-            var folder = Path.GetFullPath("../../arena/out/"+(lab?"RoomLab":timings?"Timings":"Windows"));
+            var args = System.Environment.GetCommandLineArgs();
+            int index = System.Array.IndexOf(args, "-duelPackage");
+            string name = lab ? "RoomLab" : timings ? "Timings" : "Windows";
+            if (index >= 0)
+            {
+                string id = index+1 < args.Length ? args[index+1] : "";
+                if (lab || timings || !System.Text.RegularExpressions.Regex.IsMatch(id, @"\ARelease-[a-f0-9]{32}\z"))
+                    throw new System.ArgumentException("Invalid release directory");
+                name = id;
+            }
+            var folder = Path.GetFullPath("../../arena/out/" + name);
+            if (index >= 0 && Directory.Exists(folder))
+                throw new IOException("Release builds require a fresh directory.");
             Directory.CreateDirectory(folder);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = new [] { Startup },

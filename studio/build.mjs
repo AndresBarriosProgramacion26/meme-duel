@@ -8,6 +8,7 @@ import {pictures, pageUrl} from '../scripts/arena/credits.mjs';
 import {evidenceRecords} from '../scripts/arena/meme-evidence.mjs';
 import {labels} from '../scripts/arena/review.mjs';
 import {studioReviews,checkedPrint} from './art-index.mjs';
+import {retirePictures} from '../scripts/arena/picture-output.mjs';
 import {zip} from '../scripts/arena/inbox/zip.mjs';
 import {buildEngine, enginePath} from './sim/build.mjs';
 import {runStudio} from './sim/bridge.mjs';
@@ -39,6 +40,7 @@ const bytes = readFileSync(enginePath);
 const engine = await WebAssembly.compile(bytes);
 if (WebAssembly.Module.imports(engine).length) throw Error('WASM không được phép có hàm nhập.');
 const source = data('source').cards;
+if (withArt) retirePictures('studio',source.map(c=>c.code),new Set(Object.keys(data('studio-art'))));
 const rules = new Map(read('arena/data/rules.tsv').trimEnd().split('\n').slice(1).map(line => {
     const [code, skill, route, style, theme, level, , name, atk, def] = line.split('\t');
     return [code, {skill, route, style, theme, level:+level, name, atk:+atk, def:+def}];
