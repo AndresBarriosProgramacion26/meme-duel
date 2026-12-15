@@ -6,12 +6,12 @@ import {print} from './print.mjs';
 import {adjustPhoto} from './placement.mjs';
 import {installTrial,invalidate,suggestTrial,setTrial,updateTrial} from './trial.mjs';
 import {installSource,sourceRecord,showReview} from './review.mjs';
-import {fields,numeric,fromCard,defaults,signature,changedKeys,previewRequest,decodePacket,maxProposalBytes,
+import {fields,numeric,readNumber,fromCard,defaults,signature,changedKeys,previewRequest,decodePacket,maxProposalBytes,
         validateShape} from '../shared/proposal.mjs';
 
 const engine=queue();
 let packet,view,record,baseline='',localURL='',original=false,loading=true,oversize=false;
-let timer;
+let timer,refreshing=false;
 const fresh=()=>packet.intent==='new';
 const dirty=()=>!!packet && signature(packet)!==baseline;
 function status() {
@@ -24,12 +24,17 @@ function guard(next) {
     if (!dirty()) return next();
     confirmEdit('Bỏ thay đổi chưa lưu?','Lưu nháp trước nếu muốn tiếp tục sau. Ảnh gốc trên máy vẫn được giữ.',next);
 }
-function pending(state) {
+function pending(state,editing=false) {
     loading=state;
+    refreshing=state && editing;
+    by('scroll').inert=state && !editing;
     for (const id of ['send','save','download','run','open','new','revert','frame']) by(id).disabled=state;
     status();
 }
 function fail(e) {
+    // A failed preview must not validate the new draft against an older card.
+    if (refreshing && view) view={...view,ok:false,suggested:packet.draft,
+        issues:[{field:'preview',message:e.message}]};
     pending(false);
     if (packet) update();
     else {
@@ -108,7 +113,10 @@ function select(code) {
     guard(()=>load(code));
 }
 function drawCard() {
-    const candidate=original ? view.base : view.card;
+    // Rust falls back to the template name on a rejected title. Never print
+    // that fallback as the identity of a new proposal.
+    const candidate=original ? view.base : fresh() && view.issues.some(i=>i.field==='name') ?
+        {...view.card,name:'Chờ tên hợp lệ'} : view.card;
     const bad=print(record,candidate,{fresh:fresh(),art:packet.art,localURL,original});
     if (!original) oversize=bad;
     const keys=packet.draft?changedKeys(view.base,packet.draft):[];
@@ -181,7 +189,8 @@ function showOptions() {
     summary(by('finalText'),view.card);
 }
 function suggest() {
-    packet.draft=structuredClone(view.suggested);
+    // Applying a stat or effect correction must not overwrite the author's title.
+    packet.draft={...view.suggested,name:packet.draft.name};
     loadFields();
     refresh(0);
 }
@@ -193,7 +202,7 @@ function warnings() {
         const bare=lines.length===1 && view.issues[0].field==='name';
         const msg=block('warning',node('strong',bare?'Kiểm tra tên lá':'Bản thử cần điều chỉnh'));
         if (!bare) {
-            const changes=changedKeys(packet.draft,view.suggested);
+            const changes=changedKeys(packet.draft,view.suggested).filter(k=>k!=='name');
             const fixes=changes.map(k=>(types[view.suggested[k]]||subtypes[view.suggested[k]]||String(view.suggested[k])));
             if (changes.length) {
                 const detail=node('details');
@@ -220,7 +229,7 @@ function update() {
 function refresh(delay=80) {
     invalidate();
     clearTimeout(timer);
-    pending(true);
+    pending(true,true);
     original=false;
     // Supersede a running WASM response even during the debounce interval.
     const revision=signature(packet.draft);
@@ -237,7 +246,9 @@ function refresh(delay=80) {
 }
 
 function save(reviewMode=false) {
-    if (loading || !packet) return;
+    // Ctrl+S snapshots the fields even during a pending preview. Wait for
+    // validation to export a review or for the next card to finish loading.
+    if (!packet || (loading && (!refreshing || reviewMode))) return;
     if (reviewMode && review().length) {
         tab('proposal');
         by('approval').scrollIntoView({block:'nearest'});
@@ -265,7 +276,7 @@ for (const key of fields) {
     el.oninput=()=>{
         if (!packet?.draft) return;
         const value=key==='tuner' ? el.checked : numeric.includes(key) ?
-            (Number.isInteger(el.valueAsNumber) ? el.valueAsNumber : -1) : el.value;
+            readNumber(el) : key==='name' ? el.value.normalize('NFC') : el.value;
         packet.draft[key]=value;
         if (key==='kind' || key==='style') by('findSkill').value='';
         refresh(el.tagName==='SELECT' || key==='tuner' ? 0 : 75);
@@ -282,13 +293,19 @@ by('base').onclick=()=>{ if (view) {original=true;drawCard();} };
 by('draft').onclick=()=>{ if (view) {original=false;drawCard();} };
 by('frame').onclick=()=>{
     if (view.locked || loading) return;
+    const credited=!!(packet.art && packet.source.credit.trim());
     adjustPhoto(packet.art,localURL,(art,url)=>{
         if (localURL!==url) dropLocal();
+        if (credited && packet.art.sha256!==art?.sha256) {
+            packet.source.credit='';
+            by('src-credit').value='';
+            say(art?'Hãy ghi nguồn và quyền dùng của ảnh mới ở Đề xuất.':'Đã gỡ ảnh và ghi công của ảnh cũ.');
+        }
         localURL=url;
         packet.art=art;
         original=false;
         update();
-    });
+    },credited);
 };
 installTrial(()=>packet,()=>{status();review();});
 installSource((key,value)=>{

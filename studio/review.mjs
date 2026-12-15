@@ -7,7 +7,10 @@ import {fileURLToPath} from 'node:url';
 import {FILE_LIMIT} from '../scripts/arena/inbox/files.mjs';
 import {enginePath} from './sim/build.mjs';
 import {runStudio} from './sim/bridge.mjs';
-import {decodePacket,previewRequest,matchRequest,reviewIssues,changedKeys,maxProposalBytes} from './shared/proposal.mjs';
+import {decodePacket,previewRequest,matchRequest,reviewIssues,changedKeys,indexEvidence,maxProposalBytes} from './shared/proposal.mjs';
+
+const registry=new URL('../arena/data/meme-review.json',import.meta.url);
+const identityNotes=indexEvidence(Object.entries(JSON.parse(readFileSync(registry,'utf8'))));
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 function bytesFor(file,limit) {
@@ -32,10 +35,12 @@ export async function review(file,{photo,recheck=false}={}) {
     const changes=Object.fromEntries(fields.map(k=>[k,[view.base[k],draft[k]]]));
     const result={
         code,intent,engine,originalEngine:packet.engine,sameBuild:engine===packet.engine,
-        label:view.base.name,changes,source,rule:view.card.text,
+        label:view.base.name,proposedName:view.card.name,changes,source,rule:view.card.text,
         art,photoHashMatches:null,trial,notices:[...view.warnings],
         decision:'Cần người duyệt kiểm tra meme, quyền dùng và cân bằng.'
     };
+    if (intent==='new') result.notices.push(code+' là mã mẫu thử. Lá đề xuất chưa được cấp mã.');
+    result.notices.push(...identityNotes(packet));
     if (!result.sameBuild) result.notices.push('Đã chạy lại trên bản khác. Không coi kết quả này là tái hiện bản cũ.');
     if (photo) {
         if (!art) throw Error('Đề xuất không khai báo ảnh.');
@@ -47,7 +52,9 @@ export async function review(file,{photo,recheck=false}={}) {
         if (!report.ok || report.before?.errors || report.after?.errors)
             throw Error(report.issues?.map(i=>i.message).join(' ')||'Có ván lỗi, bỏ kết quả.');
         result.report={before:report.before,after:report.after,changed:report.changed};
-        if (!report.after.playedGames) result.notices.push('Chưa có ván máy trực tiếp dùng lá sau khi sửa.');
+        for (const note of report.warnings || []) {
+            if (!result.notices.includes(note)) result.notices.push(note);
+        }
     }
     return result;
 }

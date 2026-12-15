@@ -56,10 +56,10 @@ for (const original of source) {
         throw Error('Dựng lại WASM theo dữ liệu hiện tại ở mã '+code);
     const {name, familyName:family, kind, extra, theme, style, title} = result.base;
     const row = evidenceRecords.get(code);
-    const {status,art:frame,note,meme,sources} = reviews[code];
+    const {status,art:frame,note,meme,sources,sha256} = reviews[code];
     if (original.held && result.decks.length) throw Error('Bộ bài còn mã đã rút '+code);
     const evidence = {
-        review:{status,frame,note,meme,sources},
+        review:{status,frame,note,meme,sources,sha256},
         label:row['Ý hoặc meme ghi trong hồ sơ'], history:row['Dạng tư liệu'], note:row['Điểm cần rà'],
         pages:[...new Set(['Trang đối soát', 'Trang đối soát khác','Trang trong hồ sơ','Trang ngữ cảnh riêng']
             .flatMap(key => String(row[key] || '').split(' | ')).map(pageUrl).filter(Boolean))],

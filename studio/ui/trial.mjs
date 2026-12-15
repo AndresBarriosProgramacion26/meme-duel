@@ -1,5 +1,5 @@
 import {by,block,para,options,decks,node,issueList} from './dom.mjs';
-import {matchRequest,validateShape} from '../shared/proposal.mjs';
+import {matchRequest,readNumber,validateShape} from '../shared/proposal.mjs';
 import {queue} from './engine.mjs';
 
 const worker=queue();
@@ -44,7 +44,7 @@ export function invalidate() {
     by('report').replaceChildren();
     by('simStatus').replaceChildren();
 }
-function draw({before,after,changed}) {
+function draw({before,after,changed,warnings}) {
     const root=by('report');
     const title=block('',node('h3','Kết quả của bộ thử'));
     for (const [label,r] of [['Gốc',before],['Bản thử',after]]) {
@@ -69,7 +69,7 @@ function draw({before,after,changed}) {
     }
     const brief=para(changed+' / '+before.games+' kết quả đổi khi so cùng thứ tự đi trước. Mẫu nhỏ, cần kiểm tra thêm trước khi cân bằng.');
     root.replaceChildren(title,table,brief);
-    if (!after.playedGames) root.append(block('warning','Máy chưa trực tiếp dùng lá ở bản thử. Hãy thay mã xáo hoặc tăng số cặp.'));
+    if (warnings?.length) root.append(block('warning',issueList(warnings)));
     for (const [i,match] of after.examples.entries()) {
         const details=node('details');
         details.append(node('summary',match.first===0?'Khi bộ thử đi trước':'Khi bộ thử đi sau'));
@@ -93,13 +93,14 @@ export function installTrial(getPacket,changed) {
         invalidate();
         total();
         const obj=getPacket();
-        obj.trial=Object.fromEntries(controls.map(k=>[k,['bot','pairs'].includes(k)?Number(by(k).value):by(k).value]));
+        obj.trial=Object.fromEntries(controls.map(k=>[k,k==='pairs'?readNumber(by(k),1,16):
+            k==='bot'?Number(by(k).value):by(k).value]));
         changed();
     };
     by('run').onclick=async()=>{
         if (busy) {invalidate();by('simStatus').textContent='Đã dừng đấu thử.';return;}
         try {
-            const data=validateShape(getPacket());
+            const data=validateShape({...getPacket(),purpose:'review'});
             if (!data.trial) throw Error('Chọn một bộ có chứa mã mẫu.');
             busy=true;
             by('run').textContent='Dừng đấu thử';

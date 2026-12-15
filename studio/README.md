@@ -19,7 +19,11 @@ Tìm theo tên gốc, chẳng hạn **Ricardo Milos**. Trong mục **Đề xuấ
 
 Phím Ctrl + S lưu nháp, Ctrl + O mở tệp. Phím mũi tên chuyển mục khi đang chọn thanh soạn. Esc đóng hộp thoại. Có thể mở trực tiếp một lá bằng cách thêm `#MM-E1` sau tên tệp HTML. Đóng trang khi chưa lưu có thể làm mất thay đổi.
 
+Bạn có thể lưu nháp khi đang nhập chỉ số, số cặp hoặc mã xáo. Hãy mở nháp bằng cùng bản Studio và hoàn tất các ô này trước khi đấu thử hoặc xuất đề xuất. Kiểm tra tệp JSON đã tải về trước khi đóng trang.
+
 ## Góp một meme khác
+
+Trên bản thử, **MỚI** cho biết lá chưa có mã riêng. Hồ sơ gốc thuộc về mã mẫu. Studio nhắc bạn khi tên meme đã có trong kho hoặc tệp ảnh trùng khớp từng byte với ảnh đã ghi nhận. Nếu đang đề xuất một bản chế khác, hãy chỉ rõ điểm khác biệt. Khi đổi sang tệp ảnh khác hoặc gỡ ảnh, Studio sẽ gỡ luôn ghi công của ảnh cũ. Căn lại cùng tệp vẫn giữ ghi công.
 
 Chọn một mẫu có hệ và cách gọi gần nhất rồi bấm **Đề xuất lá mới**. Mặt thử để trống ảnh. Đặt đúng tên meme gốc, dẫn đến **một ví dụ cộng đồng dùng lại** và giải thích câu đùa. Ảnh của người nổi tiếng, ảnh trong game hoặc tuyến nhân vật tự nghĩ chưa đủ để xác nhận một meme. Nguồn meme, nguồn ảnh và quyền dùng là ba việc người duyệt cần kiểm tra riêng. Với các mảnh Phong Ấn, giữ nguyên đúng sáu mặt, gửi góp ý ở Đề xuất.
 

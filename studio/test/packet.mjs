@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {zip} from '../../scripts/arena/inbox/zip.mjs';
-import {decodePacket,defaults,fromCard,validateShape} from '../shared/proposal.mjs';
+import {decodePacket,defaults,fromCard,matchRequest,validateShape} from '../shared/proposal.mjs';
 import {enginePath} from '../sim/build.mjs';
 import {runStudio} from '../sim/bridge.mjs';
 import {review} from '../review.mjs';
@@ -43,6 +43,11 @@ try {
     assert.deepEqual(first.changes,{atk:[600,800]});
     assert.deepEqual(await review(name),first);
     assert.equal(first.approved,undefined);
+    // The reference build uses the modified MM-01 in only one of eight games.
+    const rare={...packet,trial:{...packet.trial,seed:'000000000000001c'}};
+    const simulated=await runStudio(bytes,matchRequest(rare));
+    const notices=(await review(file(rare))).notices;
+    for (const note of simulated.warnings) assert(notices.includes(note));
     await assert.rejects(review(file({...packet,engine:'0'.repeat(64)})),/Khác phiên bản/);
     assert.equal((await review(name,{recheck:true})).sameBuild,false);
     await assert.rejects(review(file({...packet,purpose:'draft'})),/nháp/);
@@ -53,9 +58,24 @@ try {
     const fresh={...packet,intent:'new',draft:{...packet.draft,name:'Huh? Cat'},
         source:{...packet.source,meme:'Huh? Cat',context:'Mẫu phản ứng.'}};
     for (const example of ['','http://example.org','javascript:void(0)','https://127.0.0.1/x',
+        'https://example.org/test','https://sample.invalid/meme','https://local.test/x',
         'https://user:password@example.com','https://a.local','https://example.com?api_key=abcd']) {
         await assert.rejects(review(file({...fresh,source:{...fresh.source,example}})),/HTTPS/);
     }
+    fresh.source.example='https://knowyourmeme.com/memes/huh-cat';
+    const checked=await review(file(fresh));
+    assert.equal(checked.proposedName,'Huh? Cat');
+    assert.match(checked.notices.join(' '),/chưa được cấp mã/);
+    for (const name of [base.name.toUpperCase(),base.name.replace(' ','  '),'Mèo Lịch Sự'.normalize('NFD')]) {
+        await assert.rejects(review(file({...fresh,draft:{...fresh.draft,name}})),/tên meme khác|đã dùng/i);
+    }
+    const unfinished={...packet,purpose:'draft',draft:{...packet.draft,atk:'801.5'},
+        trial:{...packet.trial,pairs:'',seed:'123'}};
+    assert.deepEqual(decodePacket(JSON.stringify(unfinished)),unfinished);
+    assert.throws(()=>validateShape({...unfinished,purpose:'review'}));
+    assert.throws(()=>validateShape({...unfinished,purpose:'review',draft:packet.draft}));
+    assert.throws(()=>validateShape({...unfinished,trial:{...packet.trial,seed:'\u202e'}}));
+    assert.throws(()=>validateShape({...unfinished,draft:{...packet.draft,atk:'abc'}}));
     console.log('OK · đề xuất · kiểm tra tệp · mã khóa · lặp trận · đường dẫn ZIP');
 } finally {
     rmSync(lab,{recursive:true,force:true});

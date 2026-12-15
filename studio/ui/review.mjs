@@ -1,5 +1,7 @@
 import {catalog,by,node,para,block,issueList,link,types,subtypes} from './dom.mjs';
-import {limits,changedKeys,reviewIssues,validateShape} from '../shared/proposal.mjs';
+import {limits,changedKeys,reviewIssues,indexEvidence,validateShape} from '../shared/proposal.mjs';
+
+const identityNotes=indexEvidence(catalog.cards.map(c=>[c.code,{name:c.name,...c.evidence.review}]));
 
 const sourceFields = {
     reason:['Lý do và tình huống cần sửa','Nước nào khó đối phó? Đối thủ còn cách nào chặn?',3],
@@ -39,7 +41,7 @@ export function sourceRecord(c,packet) {
     const root=by('record');
     const r=e.review;
     const status=catalog.labels.status[r.status]+' · '+catalog.labels.art[r.frame];
-    root.replaceChildren(node('h3',c.code+' · '+(r.meme||c.name)),
+    root.replaceChildren(node('h3','Hồ sơ gốc · '+c.code+' · '+(r.meme||c.name)),
         block(r.status==='confirmed'&&r.frame==='match'?'notice':'warning',status),para(r.note));
     if (!c.held && e.ticket) root.append(para(e.ticket+' · '+e.need));
     const detail=node('div',null,'sources');
@@ -77,12 +79,17 @@ export function showReview(packet,view,additional=[]) {
     if (packet.art) lines.push('Ảnh riêng · SHA-256 '+packet.art.sha256.slice(0,12)+'…');
     if (lines.length) root.append(issueList(lines));
     else root.append(para('Đang giữ nguyên chỉ số và luật.'));
+    if (fresh || packet.art || keys.includes('name')) root.append(para(
+        (fresh?'Lá mới chưa được cấp mã. ':'')+
+        'Hồ sơ dưới đây chỉ đối chiếu lá gốc. Tên và ảnh bạn đề xuất vẫn cần được xác minh.'));
+    const hints=identityNotes(packet);
     const errors=reviewIssues(packet,view).concat(additional);
-    try {validateShape(packet);} catch(e) {errors.push(e.message);}
+    try {validateShape({...packet,purpose:'review'});} catch(e) {errors.push(e.message);}
     const status=by('approval');
-    status.replaceChildren(errors.length ?
-        block('warning',node('b','Trước khi xuất'),issueList(errors)) :
-        block('notice','Đã đủ thông tin để gửi người duyệt.'));
+    status.replaceChildren();
+    if (hints.length) status.append(block('warning',node('b','Cần đối chiếu'),issueList(hints)));
+    if (errors.length) status.append(block('warning',node('b','Trước khi xuất'),issueList(errors)));
+    else if (!hints.length) status.append(block('notice','Đã đủ thông tin để gửi người duyệt.'));
     by('download').disabled=errors.length>0;
     for (const key of ['example','meme','context','credit','reason']) {
         const need = key==='reason' || (key==='credit'?!!packet.art : fresh || !!packet.art || keys.includes('name'));

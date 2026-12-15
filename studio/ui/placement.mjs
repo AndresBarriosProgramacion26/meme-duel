@@ -47,7 +47,7 @@ function meter(id,label,min,max) {
     el.append(node('span',label),input);
     return el;
 }
-export function adjustPhoto(previous,previousURL,apply) {
+export function adjustPhoto(previous,previousURL,apply,credited=false) {
     const area=block('placement');
     const square=block('',para('Chọn ảnh hoặc thả vào đây.'));
     square.id='square';
@@ -83,7 +83,7 @@ export function adjustPhoto(previous,previousURL,apply) {
         apply(art,next);
     });
     confirm.id='confirm';
-    const remove=button('Gỡ ảnh thử','remove',()=>{modal.close();apply(null,'');});
+    const remove=button(credited?'Gỡ ảnh và ghi công':'Gỡ ảnh thử','remove',()=>{modal.close();apply(null,'');});
     remove.hidden=!previous;
     const cancel=button('Hủy','plain',()=>modal.close());
     const tip=para('Kéo ảnh hoặc dùng các thanh trượt. Studio lưu vị trí và mã kiểm tra. Giữ lại tệp gốc để mở lần sau.');
@@ -92,6 +92,8 @@ export function adjustPhoto(previous,previousURL,apply) {
         block('',area,tip,err,block('duo',remove,cancel,confirm)),()=>{token++;release();});
     function draw() {
         const ready=!!url && !busy;
+        const replacing=credited && previous?.sha256!==art?.sha256;
+        confirm.textContent=replacing?'Đổi ảnh và gỡ ghi công cũ':'Dùng bản căn';
         confirm.disabled=restore.disabled=palette.disabled=!ready;
         select.disabled=busy;
         for (const [id,label,k] of [['size','Phóng to','scale'],['offsetX','Ngang','x'],['offsetY','Dọc','y']]) {
@@ -109,7 +111,8 @@ export function adjustPhoto(previous,previousURL,apply) {
             }
             place(square,img,art);
             palette.value=art.paper;
-            info.textContent=[art.width+' × '+art.height+' px',...warnings].join(' · ');
+            info.textContent=[art.width+' × '+art.height+' px',...warnings,
+                ...(replacing?['Ảnh mới cần ghi công lại. Bấm Hủy để giữ ảnh và ghi công cũ.']:[])].join(' · ');
         } else if (art) {
             info.textContent='Chọn lại đúng ảnh '+art.width+' × '+art.height+' px · SHA-256 '+art.sha256.slice(0,12)+'…';
         }

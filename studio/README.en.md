@@ -11,6 +11,10 @@ Open **Meme-Duel-Studio.html** after extracting the archive. It runs offline in 
 3. To propose a new meme, pick a suitable template and select **Đề xuất lá mới**. Provide the original meme name, a public example of community reuse, its context and a reason for the change. Uploads remain on your machine. **Căn ảnh** saves positioning and a digest of the original image. Keep it separately. Provide attribution and usage terms for any art you submit.
 4. **Lưu nháp** (Ctrl + S) saves a draft. **Mở tệp** (Ctrl + O) opens one. **Xuất đề xuất** exports a review packet. You decide where to share it. The development team still reviews rules, identity, image rights, and balance.
 
+Drafts can keep unfinished numeric fields and shuffle seeds. Reopen these drafts in the same Studio build. Complete the fields before testing or exporting a proposal. Verify that the JSON download finished before closing the tab.
+
+**MỚI** marks proposals awaiting a code. The source record belongs to the template. Studio flags known meme names and byte-identical files for review. Explain any differences if you propose a variant. Replacing or removing an image clears its credit. Reframing the same file preserves the credit.
+
 A trial replaces an existing code one for one. The template's ID, family and material restrictions still apply. Only built-in effects run. Proposed new mechanics remain notes. Nineteen codes with dedicated rules, including the six seal pieces, accept notes only.
 
 From the repository root, use Node 24+, stable Rust and the `wasm32-unknown-unknown` target. Put toolchains and build caches on the data drive.

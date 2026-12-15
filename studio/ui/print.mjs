@@ -47,8 +47,9 @@ export function print(record,card,{fresh,art,localURL,original}) {
         : record.held ? 'Tạm rút khỏi bộ chơi' : catalog.withArt ? 'Chờ ảnh đúng meme' : 'Chọn ảnh để xem thử';
     const ticket=!override&&(!fresh||original)&&!record.held&&record.evidence.waiting;
     const artTicket=ticket ? record.evidence.ticket.replace('/', ' / ') : '';
-    last={card,src,placement:override ? art : null,why,artTicket};
-    by('code').textContent=fresh && !original ? 'MỚI' : card.code;
+    const shownCard=fresh && !original ? {...card,code:'MỚI'} : card;
+    last={card:shownCard,src,placement:override ? art : null,why,artTicket};
+    by('code').textContent=shownCard.code;
     for (const [id,on] of [['base',original],['draft',!original]]) by(id).setAttribute('aria-pressed',String(on));
     const root=by('print'), shown=mount(root,last);
     fit();

@@ -7,6 +7,40 @@ export const maxProposalBytes = 65536;
 export const defaults = () => Object.fromEntries(Object.keys(limits).map(key => [key, '']));
 export const fromCard = card => Object.fromEntries(fields.map(k => [k, card[k]]));
 export const changedKeys = (base, draft) => fields.filter(k => draft[k] !== base[k]);
+// A draft may contain unfinished numeric fields. Keep their input text until
+// the user fixes it. Review and simulation still require typed integers.
+export const readNumber = (input, lo=-99999, hi=99999) => {
+    const n=input.valueAsNumber;
+    return Number.isInteger(n) && n>=lo && n<=hi ? n : input.value;
+};
+const unfinished = value => typeof value==='string' && value.length<=48 &&
+    /^(?:-?(?:\d+|\d*\.\d+)(?:[Ee][+-]?\d+)?)?$/.test(value);
+const titleKey = name => name?.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
+
+// Exact matches are leads for a human review. An existing meme can have
+// multiple valid variants. A file digest alone says nothing about rights.
+export function indexEvidence(entries) {
+    const names=new Map(), photos=new Map();
+    const add=(map,key,value)=>{
+        if (!map.has(key)) map.set(key,[]);
+        map.get(key).push(value);
+    };
+    for (const [code,r] of entries) {
+        if (r.status==='confirmed' && r.meme) add(names,titleKey(r.meme),code);
+        if (r.sha256) add(photos,r.sha256,code+' · '+r.name);
+    }
+    return ({intent,draft,source,art})=>{
+        const notes=[];
+        if (intent==='new') {
+            const seen=names.get(titleKey(source.meme)) || names.get(titleKey(draft?.name));
+            if (seen) notes.push('Meme này đã có trong kho ở '+seen.join(', ')+
+                '. Nếu đây là bản chế khác, hãy ghi điểm khác biệt và dẫn đúng ví dụ.');
+        }
+        const matches=art && photos.get(art.sha256);
+        if (matches) notes.push('Tệp ảnh trùng với '+matches.join(', ')+'. Hãy đối chiếu lại tên meme và ghi công.');
+        return notes;
+    };
+}
 export const signature = obj => JSON.stringify(obj, (_, val) =>
     val && typeof val === 'object' && !Array.isArray(val) ?
         Object.fromEntries(Object.keys(val).sort().map(k => [k, val[k]])) : val);
@@ -25,11 +59,13 @@ function text(s, limit, label) {
          'Nội dung không hợp lệ hoặc quá dài ở ' + label + '.');
 }
 function publicPage(s) {
-    if (!s) return false;
+    if (!/^https:\/\/[^\s<>"\\\u0000-\u001f\u007f]+$/i.test(s)) return false;
     try {
         const url = new URL(s);
-        if (url.protocol !== 'https:' || !url.hostname.includes('.') || url.username || url.password ||
-            url.port || /(^|\.)localhost$|\.local$|\.internal$|(?:^|\.)\d+$/.test(url.hostname)) return false;
+        if (url.protocol !== 'https:' || !/\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/i.test(url.hostname) ||
+            url.username || url.password || url.port ||
+            /\.(?:local|internal|invalid|test|example|localhost)$/.test(url.hostname) ||
+            /(?:^|\.)example\.(?:com|net|org)$/.test(url.hostname)) return false;
         return !Array.from(url.searchParams.keys()).some(k => /token|secret|signature|password|api.?key|credential/i.test(k));
     } catch { return false; }
 }
@@ -42,12 +78,14 @@ export function validateShape(packet) {
          typeof packet.engine === 'string' && /^[0-9a-f]{64}$/.test(packet.engine), 'Thiếu mã mẫu hoặc phiên bản bộ thử.');
     need(['draft','review'].includes(packet.purpose) && ['edit','new'].includes(packet.intent), 'Loại đề xuất không hợp lệ.');
     const {draft, art, trial, source} = packet;
+    const saving = packet.purpose==='draft';
     shape(source, Object.keys(limits), 'nguồn và ghi chú');
     for (const [k, max] of Object.entries(limits)) text(source[k], max, k);
     if (draft !== null) {
         shape(draft, fields, 'nội dung lá');
         for (const k of fields) {
-            if (numeric.includes(k)) need(Number.isInteger(draft[k]) && Math.abs(draft[k]) < 100000, 'Chỉ số cần là số nguyên.');
+            if (numeric.includes(k)) need((Number.isInteger(draft[k]) && Math.abs(draft[k]) < 100000) ||
+                (saving && unfinished(draft[k])), 'Chỉ số cần là số nguyên.');
             else if (k === 'tuner') need(typeof draft[k] === 'boolean', 'Sai loại Tuner.');
             else text(draft[k], k === 'name' ? 160 : 80, k);
         }
@@ -62,10 +100,13 @@ export function validateShape(packet) {
     }
     if (trial !== null) {
         shape(trial, ['home','away','bot','pairs','seed'], 'trận thử');
+        text(trial.seed,16,'mã xáo');
         need([trial.home,trial.away].every(v=>typeof v==='string' && /^[a-z0-9-]{1,48}$/.test(v)) &&
             Number.isInteger(trial.bot) && trial.bot>=0 && trial.bot<=3 &&
-            Number.isInteger(trial.pairs) && trial.pairs>=1 && trial.pairs<=16 &&
-            typeof trial.seed==='string' && /^[\da-f]{16}$/i.test(trial.seed), 'Thông số trận thử không hợp lệ.');
+            ((Number.isInteger(trial.pairs) && trial.pairs>=1 && trial.pairs<=16) ||
+                (saving && unfinished(trial.pairs))) &&
+            (saving ? !/[\r\n\t]/.test(trial.seed) : /^[\da-f]{16}$/i.test(trial.seed)),
+            'Đấu thử cần từ 1 đến 16 cặp và mã xáo đủ 16 ký tự từ 0–9 hoặc a–f.');
     }
     return packet;
 }
@@ -90,6 +131,7 @@ export function decodePacket(json) {
             stack.at(-1).add(k);
         }
     }
+    if (typeof v?.draft?.name==='string') v.draft.name=v.draft.name.normalize('NFC');
     return validateShape(v);
 }
 
@@ -100,7 +142,7 @@ export function reviewIssues(packet, view) {
     if (view && Boolean(view.locked) !== (packet.draft===null)) errors.push('Lá có luật riêng chỉ nhận ghi chú.');
     if (view?.locked && (packet.art || packet.trial)) errors.push('Lá có luật riêng chỉ nhận ghi chú. Không nhận bản căn hay trận thử.');
     const fresh = packet.intent === 'new';
-    if (fresh && (view?.locked || !packet.draft || packet.draft.name.trim() === view?.base?.name))
+    if (fresh && (view?.locked || !packet.draft || titleKey(packet.draft.name)===titleKey(view?.base?.name)))
         errors.push('Cần tên meme khác tên mẫu cho lá mới.');
     if (!s.reason.trim()) errors.push('Mô tả lý do và tình huống bạn muốn thay đổi.');
     if (fresh || packet.art || (packet.draft && packet.draft.name !== view?.base?.name)) {
