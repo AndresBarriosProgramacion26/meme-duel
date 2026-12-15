@@ -18,13 +18,21 @@ namespace MemeDuel
                 saved.tape.seed=ulong.MaxValue;
                 Verify(!CompatibleSlot(file,saved),"reject unknown seed "+line.key);
             }
-            for(int i=0;i<previousChapters.Length;i++)Check(tutorials.clips[i],i,"chapter",previousChapters[i]);
+            foreach(var entry in previousChapters){
+                var line=tutorials.clips[entry.episode];
+                Verify(line.tape.seed!=entry.seed,"current and previous differ "+line.key);
+                Check(line,entry.episode,"chapter",entry.seed);
+                var next=(entry.episode+1)%tutorials.clips.Length;
+                var other=new MatchFile{episode=next,tape=new Tape{decks=tutorials.clips[next].tape.decks,
+                    seed=entry.seed,version=line.tape.version,moves=Array.Empty<Move>()}};
+                Verify(!CompatibleSlot("chapter",other),"reject another chapter's seed "+line.key);
+            }
             foreach(var entry in previousDrills){
                 int n=db.Preset(entry.key);
                 Verify(practice.clips[n].key==entry.key,"previous deck exists");
                 Check(practice.clips[n],-1,PracticeFile(n),entry.seed);
             }
-            Debug.Log("Previous draws • "+previousChapters.Length+" chapters • "+previousDrills.Count+" drills");
+            Debug.Log("Previous draws • "+previousChapters.Count+" chapter seeds • "+previousDrills.Count+" drills");
         }
 
         IEnumerator RecoveryTest()

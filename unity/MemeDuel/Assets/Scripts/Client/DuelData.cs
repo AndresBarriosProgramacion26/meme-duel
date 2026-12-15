@@ -105,7 +105,7 @@ namespace MemeDuel
         public Deck[] decks;
         public Move[] moves;
     }
-    [Serializable] internal sealed class Moment { public string key,label,tip; public string[] hints,codes; public int step,level; public Tape tape; }
+    [Serializable] internal sealed class Moment { public string key,label,tip; public string[] hints,codes,shown; public int step,level; public Tape tape; }
     [Serializable] internal sealed class Highlights { public Moment[] clips; }
     [Serializable] internal sealed class Episode
     {

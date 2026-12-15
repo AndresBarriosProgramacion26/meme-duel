@@ -13,6 +13,9 @@ namespace MemeDuel
         bool Training=>!isReview&&episode<0&&!string.IsNullOrEmpty(match?.practice);
         int trainingPick;
         bool resumeTraining;
+        int[] practiceMatches;
+        int nextMatchedPractice;
+        string trainingReview;
         string trainingNotice;
         string PracticeFile(int index)=>"practice-"+db.decks[index].id;
         bool Learned(int index)=>profile.learned!=null && Array.IndexOf(profile.learned,db.decks[index].id)>=0;
@@ -27,17 +30,39 @@ namespace MemeDuel
                 var line=practice.clips[i];
                 if(line.key!=db.decks[i].id||line.tape.version!=db.version||line.tape.first!=0||
                     line.tape.decks[0].id!=line.key||line.hints.Length!=line.tape.moves.Length||
-                    line.codes.Length<1||line.codes.Length>7||Array.Exists(line.codes,c=>db.Id(c)<0))
+                    line.codes.Length<1||line.codes.Length>7||line.shown==null||line.shown.Length<line.codes.Length||
+                    Array.Exists(line.shown,c=>db.Id(c)<0)||Array.Exists(line.codes,c=>Array.IndexOf(line.shown,c)<0))
                     throw new InvalidOperationException("Lỗi bài tập "+db.decks[i].name);
                 if(Learned(i))done.Add(line.key);
             }
             profile.learned=done.ToArray();
         }
 
-        void ShowTraining(int index)
+        // Each fixed opening has a small list of its visible cards, including
+        // draws and brief cues. Load the reference index only on the first visit.
+        void PickTraining(int index)
         {
+            if(practiceMatches==null){
+                practiceMatches=new int[practice.clips.Length];
+                for(int i=0;i<practice.clips.Length;i++)
+                    foreach(string code in practice.clips[i].shown)
+                        if(db.Evidence(db.Id(code)).Verified)practiceMatches[i]++;
+            }
             trainingPick=index;
             resumeTraining=Ongoing(PracticeFile(index));
+            int count=practice.clips[index].shown.Length;
+            trainingReview="Ảnh khớp meme trong bài mẫu    "+practiceMatches[index]+" / "+count;
+            nextMatchedPractice=-1;
+            for(int i=1;i<practice.clips.Length;i++){
+                int n=(index+i)%practice.clips.Length;
+                if(practiceMatches[n]!=practice.clips[n].shown.Length)continue;
+                nextMatchedPractice=n;break;
+            }
+        }
+
+        void ShowTraining(int index)
+        {
+            PickTraining(index);
             Pop(Overlay.Training);
         }
 
@@ -56,14 +81,19 @@ namespace MemeDuel
                 var face=R(x-.5f*width,576-height,width,height);
                 if(Hot(face))Border(R(face.x-4,face.y-4,width+8,height+8),Panel,Mint,11,3);
                 Picture(face,prints.Get(id),null,7);
-                Mid(R(x-spacing*.5f,585,spacing,34),line.codes[i],16,Sun,Face.Bold);
+                bool verified=db.Evidence(id).Verified;
+                Mid(R(x-spacing*.5f,585,spacing,34),line.codes[i]+(verified?"":"  ·  Chưa rõ"),16,verified?Mint:Sun,Face.Bold);
                 if(Hit(face,"Đọc "+line.codes[i])){Inspect(id);return;}
             }
             Box(R(220,626,1160,2),Thin);
-            Text(R(223,642,1154,42),"Bạn đi trước    /    Máy dùng bộ "+t.decks[1].name+"    /    Lưu riêng từng bộ",18,Mint,Face.Bold,TextAnchor.MiddleLeft,false,15);
+            Text(R(223,642,710,42),"Bạn đi trước    /    Máy dùng bộ "+t.decks[1].name+"    /    Lưu riêng từng bộ",18,Mint,Face.Bold,TextAnchor.MiddleLeft,false,15);
+            Right(R(940,642,436,42),trainingReview,18,practiceMatches[trainingPick]==line.shown.Length?Mint:Sun,Face.Bold,14);
             Text(R(223,686,1154,38),"Enter để theo gợi ý. Bạn có thể đổi nước hoặc đấu tiếp với máy sau bài tập.",18,Pale,Face.Plain,TextAnchor.MiddleLeft,false,14);
-            if(Button(R(224,756,238,58),"Quay lại")){ClosePopup();return;}
-            if(resumeTraining&&Button(R(629,756,306,58),"Tập lại từ đầu",null,true,18)){
+            if(Button(R(224,756,174,58),"Quay lại")){ClosePopup();return;}
+            if(Button(R(412,756,301,58),"Bài khác đã khớp ảnh",null,nextMatchedPractice>=0,17)){
+                PickTraining(nextMatchedPractice);return;
+            }
+            if(resumeTraining&&Button(R(727,756,214,58),"Tập lại từ đầu",null,true,18)){
                 Pop(Overlay.ConfirmTraining);return;
             }
             if(Button(R(955,756,421,58),resumeTraining?"Tiếp tục ván tập":"Bắt đầu bài tập",Sun,true,21,true)){

@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import NamedTuple
 
-from showcase import DEFAULT_DLL, ROOT, PENDING, Duel, encode, pending_view
+from showcase import DEFAULT_DLL, FEATURED, ROOT, PENDING, Duel, encode, exposed_codes, pending_view
 
 OUTPUT = ROOT / "arena" / "data" / "practice.json"
 VERSION = 2
@@ -60,7 +60,7 @@ LESSONS = {
         ((5, "AH-E2", 1900, 0, False, False, 0),),
     ),
     "ca-khia": Lesson(
-        49091, "Hết cái nịt vẫn còn bài",
+        840406427, "Hết cái nịt vẫn còn bài",
         "Dùng Còn cái nịt làm nguyên liệu Dung hợp để rút bù, rồi tận dụng lượt gọi thêm của Gét gô.",
         (
             Move("summon", "CK-04", 0, 2,
@@ -75,7 +75,7 @@ LESSONS = {
          (3, "CK-03", 1500, 800, False, False, 0)),
     ),
     "toang": Lesson(
-        13091, "Hết tiền vẫn kịp deadline",
+        881247716, "Hết tiền vẫn kịp deadline",
         "Dùng Lương về để gọi đủ bốn quái. Đồng bộ Deadline Vô Tận cấp 10 và rút bù nhờ Cuối tháng hết tiền.",
         (
             Move("summon", "TG-08", 3, 1,
@@ -172,7 +172,7 @@ LESSONS = {
         ((2, "CE1-SV-E1", 2800, 1800, False, True, 2),),
     ),
     "doraemon": Lesson(
-        152, "Lục túi tìm thêm bạn",
+        1737814621, "Lục túi tìm thêm bạn",
         "Gọi ba người bạn rồi ghép hai thành Link 2. Giữ Hachiware trên sân để tiếp tục tăng công cho đồng đội.",
         (
             Move("summon", "DO1", 0, 1,
@@ -256,7 +256,7 @@ LESSONS = {
          (3, "NG3", 1450, 800, False, False, 0)),
     ),
     "f1": Lesson(
-        102, "Vòng đua thứ hai",
+        2060302, "Vòng đua thứ hai",
         "Gây 500 sát thương, Đồng bộ hai quái cấp 3, rồi loại Tuner trong mộ để gọi thêm quái từ tay.",
         (
             Move("summon", "BD14", 1, 3,
@@ -294,7 +294,7 @@ LESSONS = {
         ((2, "VC-E5", 2550, 2000, False, False, 2),),
     ),
     "chiikawa": Lesson(
-        822, "Đứng đúng mũi tên",
+        1789010138, "Đứng đúng mũi tên",
         "Đặt Hachiware Ôm Đàn Hát vào ô được Link chỉ để nhận hai lần tăng công và cổ vũ lại cho chủ lực.",
         (
             Move("summon", "CW4", 4, 1,
@@ -548,7 +548,7 @@ LESSONS = {
          (3, "CS4", 2100, 1000, False, False, 0)),
     ),
     "genshin": Lesson(
-        12, "Khiên mới, bạn cũ",
+        280687448, "Khiên mới, bạn cũ",
         "Dùng Zhongli làm nguyên liệu Đồng bộ để rút bù rồi đưa một nguyên liệu khác từ mộ về tay bằng Paimon.",
         (
             Move("summon", "GI4", 2, 1,
@@ -564,14 +564,16 @@ LESSONS = {
         ((2, "TL-E4", 2200, 1800, False, True, 0),),
     ),
     "reels": Lesson(
-        17, "Giữ bốn lá cho tương lai",
-        "Gọi hai quái đủ 7 cấp trong một nước rồi biến bốn lá còn trên tay thành 800 công cho chủ lực.",
+        73, "Giữ bốn lá cho tương lai",
+        "Gọi thường quái cấp 4, gọi thêm Tuner cấp 3 rồi Đồng bộ. Bốn lá còn trên tay cho chủ lực 800 công.",
         (
-            Move("summon", "RL6", 2, 2,
-                 "Gọi Nhà Ráng Tạo Nội Dung để kéo Tuner RL2 cấp 3. Hãy giữ lại bốn lá còn trên tay."),
+            Move("summon", "RL12", 2, 2,
+                 "Gọi thường RL12 vào giữa. Trên sân đã có một quái Reels để RL2 tự vào sân."),
+            Move("special", "RL2", 4, 1,
+                 "Gọi đặc biệt Tuner RL2 ngay bên trái RL12. Hai quái có tổng 7 cấp, bốn lá khác vẫn ở trên tay."),
             Move("fuse", "RL-E1", 0, 2,
                  "Đồng bộ 4 cộng 3 thành “The Future Is Now, Old Man”. Bốn lá trên tay đưa công từ 2.350 lên 3.150.",
-                 paid=("RL2", "RL6")),
+                 paid=("RL2", "RL12")),
         ),
         ((2, "RL-E1", 3150, 2000, False, False, 0),),
     ),
@@ -697,7 +699,11 @@ def walk(game, key):
             key, "incompatible replay header")
     require(tape["decks"] == [game.decks[key], game.decks[away]], key, "wrong presets")
     require(len(tape["moves"]) == len(lesson.moves), key, "unexpected replay length")
-    clip = {"key": key, "label": lesson.label, "step": 0, "tape": tape,
+    # Include short-lived effects and draws during the lesson. Only the local
+    # player's hand and public information may determine this list.
+    shown = set().union(*(exposed_codes(game, frame) for frame in frames))
+    require(set(credits) <= shown, key, "starter list includes an unseen face")
+    clip = {"key": key, "label": lesson.label, "step": 0, "tape": tape, "shown": sorted(shown),
             "tip": lesson.tip, "hints": [m.hint for m in lesson.moves], "codes": list(credits)}
     return clip, frames
 
@@ -738,6 +744,8 @@ def build(game, saved=None):
     require(len(set(hints)) == len(hints), "bundle", "a hint was reused")
     require(len({clip["label"] for clip in clips}) == len(clips), "bundle", "duplicate label")
     print(f"Verified {len(clips)} lessons, {len(hints)} moves and {len(hints)+len(clips)} positions")
+    matched = [c["key"] for c in clips if set(c["shown"]) <= FEATURED]
+    print(f"All artwork matched in {len(matched)} openings · {' '.join(matched)}")
     return {"clips": clips}
 
 

@@ -1130,6 +1130,13 @@
       "title": "Meme Mà Sẽ Khiến Cho Kênh Bạn Bay Màu (Đúng Theo Nghĩa Đen)",
       "need": "Đã rõ mẫu Thanos búng tay, chưa rõ bản chế kênh bay màu. Cần ảnh có nguồn cho thấy cả kênh và cú biến mất để phân biệt với CP8.",
       "category": "replacement"
+    },
+    {
+      "no": "162",
+      "code": "RL6",
+      "title": "Nhà Ráng Tạo Nội Dung",
+      "need": "Cần bài đăng, ảnh chế hoặc khung hình gốc có câu chơi chữ “nhà ráng tạo nội dung”. Giữ chữ ráng và ngữ cảnh, tránh ảnh cá nhân không liên quan.",
+      "category": "missing"
     }
   ]
 }

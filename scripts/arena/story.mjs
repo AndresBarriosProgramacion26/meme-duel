@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 const path=x=>fileURLToPath(new URL('../../'+x,import.meta.url));
 const episodes=[
   {
-    title:'Ai mời cả Internet?',away:'ai-hoi',card:'AH-02',seed:1105460390,
+    title:'Ai mời cả Internet?',away:'ai-hoi',card:'AH-02',seed:1031345540,
     scene:'Phòng khách', prize:'Vé vòng trong', motif:'MM-10',
     pitch:'Hôm nay Bit tròn một tuổi. Nó đang bị chặn ngoài tiệc sinh nhật của chính mình.',
     intro:[
@@ -32,8 +32,8 @@ const episodes=[
     lose:'Yuzu|Giá ghế lại tăng. Tin tốt là ta còn nguyên cả bốn chân.'
   },
   {
-    title:'Đua ghế văn phòng',away:'f1',card:'F1-14',seed:32743121,
-    scene:'Đường vành đai',prize:'Hộp bánh',motif:'F1-7',
+    title:'Đua ghế văn phòng',away:'f1',card:'F1-14',seed:898689520,
+    scene:'Đường vành đai',prize:'Hộp bánh',motif:'F1-15',
     pitch:'Bánh xe ghế vừa chạm đường đua. Quạc có bốn lốp nhỏ xíu và chẳng biết phanh ở đâu.',
     intro:['Quạc|Họ bảo “Box, box!”. Tớ vào thay lốp hả?','Bit|Tớ phóng to ảnh cho rồi. Họ chỉ vào cái hộp.','Yuzu|Hộp gì mà có bốn cái bánh xe?','Mướp|Bánh sinh nhật! Tớ chọn giao hỏa tốc.'],
     a:'Ra hiệu tấp vào',ar:'Quạc|Vừa tấp. Vào thẳng vòng phân hạng.',b:'Bật chỉ đường',br:'Bit|Sau 300 mét, tại vòng xoay, tiếp tục xoay.',
@@ -41,7 +41,7 @@ const episodes=[
     lose:'Quạc|Tớ về nhất. Ngược chiều.'
   },
   {
-    title:'Nhạc vào hơi sớm',away:'toang',card:'Q12',seed:155602,
+    title:'Nhạc vào hơi sớm',away:'toang',card:'Q12',seed:1471553477,
     scene:'Sảnh giao hàng',prize:'Nến số 1',motif:'Q11',
     pitch:'Đội giao bánh thuê nhầm ban nhạc. Càng đến gần cửa, hộp bánh càng nảy cao.',
     intro:['Yuzu|Cho hỏi sao mọi người đeo kính đen khi giao bánh trong nhà thế ạ?','Quạc|Tớ lỡ ghi chú “bánh này mà đổ thì coi như xong”.','Mướp|Đếm ngược bắt đầu rồi. Bit, cậu tắt nhạc được không?','Bit|Có. Họ chuyển sang ngân bằng miệng rồi.'],
@@ -50,7 +50,7 @@ const episodes=[
     lose:'Yuzu|Tầng hai đã nhập vào tầng một. Bánh vẫn đủ cân.'
   },
   {
-    title:'Sinh nhật ở 144p',away:'reels',card:'RL28',seed:14113629,
+    title:'Sinh nhật ở 144p',away:'reels',card:'RL28',seed:1433869200,
     scene:'Phòng chiếu dọc',prize:'Một đường truyền riêng',motif:'RL23',
     pitch:'Bit chỉ nhìn thấy tiệc qua màn hình chờ. Cả thế giới đang xem cùng một luồng video.',
     intro:['Bit|Cảm ơn các cậu đã mua cho tớ cái bánh hình vuông.','Mướp|Bánh tròn mà.','Bit|Ừm. Cho tớ hỏi cái ô màu vàng bên trái còn đó không?','Quạc|Ô nào?','Bit|Nó nói chuyện được.'],
@@ -68,7 +68,7 @@ const episodes=[
     lose:'Quạc|Nút “Thử lại” này chắc chắn là thật. Chắc chắn. Chắc…'
   },
   {
-    title:'Đối thủ trên bàn phím',away:'meo',card:'MM-E1',seed:1830177,
+    title:'Đối thủ trên bàn phím',away:'meo',card:'MM-E1',seed:918296523,
     scene:'Phòng chủ giải',prize:'Quyền vào chung kết',motif:'MM-10',
     pitch:'Hệ thống lưu lại khoảnh khắc Mướp ngồi nhầm phím. Bản sao của cậu ấy chưa từng đứng dậy.',
     intro:['Mướp|Tớ để con trỏ ở nút “Riêng tư”. Tại sao lại thành công khai?','Bit|Tớ tua lại nhé. Cậu ngồi xuống. Bàn phím gõ một chuỗi dài.','Yuzu|Mật khẩu à?','Bit|Không. Tên tớ. Cậu gõ tên tớ 86 lần trong ô mời bạn.','Mướp|Tại… tớ bấm mời mà cậu mãi không vào.'],

@@ -35,12 +35,17 @@ namespace MemeDuel
         // Draws used by the earlier desktop builds. Preserve an unfinished
         // hand exactly as dealt. Lesson() only uses coaching text if the deck,
         // seed and entire prefix still match the current recording.
-        static readonly ulong[] previousChapters={981,424,742,959,1302,422,484,543};
+        static readonly HashSet<(int episode,ulong seed)> previousChapters=new HashSet<(int,ulong)>{
+            (0,981),(1,424),(2,742),(3,959),(4,1302),(5,422),(6,484),(7,543),
+            // Five guided replays replaced after reviewing the visible artwork.
+            (0,1105460390),(2,32743121),(3,155602),(4,14113629),(6,1830177)
+        };
         static readonly HashSet<(string key,ulong seed)> previousDrills=new HashSet<(string,ulong)>{
             ("ca-khia",3),("toang",135),("meo",105),("sinh-vien",11),("trieu-dinh",64),
             ("mixi",54),("mixi",19705),("ckg",5),("ngot",41),("f1",4),("chiikawa",20),("sekai",147),
             ("500bro",0),("one-piece",9),("vtuber",23),("bong-da",23),("cs",6),
-            ("khoi",58),("murica",20),("lol",45)
+            ("khoi",58),("murica",20),("lol",45),("reels",17),
+            ("ca-khia",49091),("toang",13091),("doraemon",152),("f1",102),("chiikawa",822),("genshin",12)
         };
 
         // Validate the slot as well as the moves. A copied or stale practice file
@@ -54,7 +59,7 @@ namespace MemeDuel
             if(m.episode>=0){
                 var ep=season.episodes[m.episode];
                 return file=="chapter"&&string.IsNullOrEmpty(m.practice)&&t.first==0&&ep.away==t.decks[1].id&&
-                    ((ulong)ep.seed==t.seed||(m.episode<previousChapters.Length&&previousChapters[m.episode]==t.seed))&&
+                    ((ulong)ep.seed==t.seed||previousChapters.Contains((m.episode,t.seed)))&&
                     (m.episode!=0||t.decks[0].id=="meo");
             }
             if(string.IsNullOrEmpty(m.practice))return file=="table";

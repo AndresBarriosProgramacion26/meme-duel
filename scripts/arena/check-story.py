@@ -11,7 +11,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-from showcase import DATA, DEFAULT_DLL, PENDING, ROOT, Duel
+from showcase import DATA, DEFAULT_DLL, FEATURED, ROOT, Duel, exposed_codes
 
 CAMPAIGN = ROOT / "unity/MemeDuel/Assets/Resources/Season.json"
 CARD_CODE = re.compile(r"(?<![\w-])(?=[A-Z0-9-]*\d)[A-Z]+[A-Z0-9-]+(?![\w-])")
@@ -42,10 +42,9 @@ def visible(state, history):
             if seat == 0:
                 history.add(b["id"])
     history.update(shown)
-    return shown
 
 
-def verify_line(game, nth, scene, line, unique):
+def verify_line(game, nth, scene, line, unique, exposed):
     key = f"chapter{nth}"
     tape = line["tape"]
     moves = tape["moves"]
@@ -67,8 +66,13 @@ def verify_line(game, nth, scene, line, unique):
         check(all(not u["hidden"] or u["id"] < 0 for u in enemy["units"]), where, "face-down unit visible")
         check(all(not b["hidden"] or b["exposed"] or b["id"] < 0 for b in enemy["supports"]),
               where, "concealed support visible")
-        shown = visible(state, history)
-        check(PENDING.isdisjoint(map(game.code, shown)), where, "missing featured art")
+        visible(state, history)
+        # The lesson must be able to play from start to finish using only
+        # matched meme art. Include paid materials and briefly visible cues.
+        faces = exposed_codes(game, state)
+        if missing := faces - FEATURED:
+            raise ValueError(f"{where} · unverified illustration {sorted(missing)}")
+        exposed.update(faces)
         if rev == len(moves):
             break
         check(state["winner"] == -2, where, "premature result")
@@ -105,11 +109,11 @@ def main():
     lines = json.loads((DATA / "tutorials.json").read_bytes())["clips"]
     scenes = json.loads(CAMPAIGN.read_bytes())["episodes"]
     check(len(lines) == len(scenes) == 8, "campaign", "expected eight episodes")
-    unique = set()
+    unique, exposed = set(), set()
     for n, (scene, line) in enumerate(zip(scenes, lines), 1):
-        verify_line(game, n, scene, line, unique)
+        verify_line(game, n, scene, line, unique, exposed)
     total = sum(len(line["tape"]["moves"]) for line in lines)
-    print(f"{len(lines)} wins, {len(unique)} clues, {total-len(unique)} live bot moves, {total+len(lines)} snapshots")
+    print(f"{len(lines)} wins, {len(unique)} clues, {total-len(unique)} live bot moves, {total+len(lines)} snapshots, {len(exposed)} verified card faces")
 
 
 if __name__ == "__main__":
