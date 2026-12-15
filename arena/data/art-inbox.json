@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "batch": "MD-01",
+  "rows": [
+    {
+      "no": "01",
+      "code": "AH-14",
+      "title": "Tắt thông báo",
+      "need": "Cần cảnh tắt thông báo. Ảnh ngủ cận mặt không thể hiện thao tác này.",
+      "category": "missing"
+    },
+    {
+      "no": "02",
+      "code": "BD12",
+      "title": "Tấm Ảnh May Mắn Của Người Hâm Mộ",
+      "need": "Chưa có ảnh nguồn của kho. Chờ bạn gửi ảnh cuộc gặp trên chuyến bay.",
+      "category": "missing"
+    },
+    {
+      "no": "03",
+      "code": "BR-13",
+      "title": "Cá Rô Cầm Dép Lào",
+      "need": "Ảnh chỉ có cá. Chưa có tấm cá cầm dép đúng tên.",
+      "category": "missing"
+    },
+    {
+      "no": "04",
+      "code": "BR-20",
+      "title": "Gen Alpha Gào Thét",
+      "need": "Cần biểu cảm gào thét. Bản cũ chỉ là áp phích từ bị cấm trong lớp.",
+      "category": "missing"
+    },
+    {
+      "no": "05",
+      "code": "CE1-BR1",
+      "title": "Bobrito Bandito",
+      "need": "Cần đúng Bobrito Bandito, thấy rõ toàn bộ mặt và dáng nhân vật. Ưu tiên bản phù hợp chơi chung.",
+      "category": "missing"
+    },
+    {
+      "no": "06",
+      "code": "CK-E5",
+      "title": "Anti-fan cứng",
+      "need": "Cần phản ứng của một anti-fan đúng ngữ cảnh. Ảnh cũ chỉ có người cầm tay cầm chơi game.",
+      "category": "missing"
+    },
+    {
+      "no": "07",
+      "code": "CW5",
+      "title": "Usagi Cướp Đồ Ăn",
+      "need": "Cần cảnh Usagi cướp đồ ăn. Ảnh ghép hai cảnh ăn chưa cho thấy hành động cướp.",
+      "category": "missing"
+    },
+    {
+      "no": "08",
+      "code": "GS-E2",
+      "title": "Thầy Ba Xin Pelu Đừng Phán Nữa",
+      "need": "Ảnh bình luận lộ tài khoản. Cần bản ẩn danh.",
+      "category": "missing"
+    },
+    {
+      "no": "09",
+      "code": "GS2",
+      "title": "Lee Sin Solo Tryndamere",
+      "need": "Cần đúng khoảnh khắc Lee Sin đối đầu Tryndamere, tránh ảnh quảng bá kênh.",
+      "category": "missing"
+    },
+    {
+      "no": "10",
+      "code": "GS11",
+      "title": "Thú Tượng Thạch Trái Cây",
+      "need": "Cần đúng tình huống Thú Tượng Thạch Trái Cây. Ảnh cũ là chân dung có giao diện video.",
+      "category": "missing"
+    },
+    {
+      "no": "11",
+      "code": "HY-E5",
+      "title": "Proxy Belle Và Wise",
+      "need": "Nguồn đang có là ảnh bài đăng cá nhân lệch ngữ cảnh.",
+      "category": "missing"
+    },
+    {
+      "no": "12",
+      "code": "HY8",
+      "title": "Sparkle Là Goat",
+      "need": "Chờ một cảnh sân khấu đúng trò đùa.",
+      "category": "missing"
+    },
+    {
+      "no": "13",
+      "code": "JJ5",
+      "title": "Câu Tiếp Theo Của Ngươi Là…",
+      "need": "Cần đúng cảnh đoán câu nói tiếp theo. Bản cũ có lời thoại khác.",
+      "category": "missing"
+    },
+    {
+      "no": "14",
+      "code": "MM-08",
+      "title": "Mèo Đẩy Ly Khỏi Bàn",
+      "need": "Cần ảnh mèo đẩy ly khỏi bàn. Vật trong ảnh cũ là búp bê.",
+      "category": "missing"
+    },
+    {
+      "no": "15",
+      "code": "MM-11",
+      "title": "Mèo Lắc Đầu Theo Nhạc",
+      "need": "Ảnh hiện tại không đủ rõ mặt con mèo đang lắc đầu.",
+      "category": "missing"
+    },
+    {
+      "no": "16",
+      "code": "MM-E3",
+      "title": "Mèo Xoay Vô Cực",
+      "need": "Bản cũ chỉ là phông xanh gần như không thấy mèo.",
+      "category": "missing"
+    },
+    {
+      "no": "17",
+      "code": "MN1",
+      "title": "Đấm Cây",
+      "need": "Cần hình đấm cây. Ảnh hiện tại là cửa sổ chế tạo.",
+      "category": "missing"
+    },
+    {
+      "no": "18",
+      "code": "PJ3",
+      "title": "Shizuku Lạc Đường",
+      "need": "Cần bản không lộ tài khoản và tuyến xe cá nhân.",
+      "category": "missing"
+    },
+    {
+      "no": "19",
+      "code": "PN22",
+      "title": "Mày Đã Kích Hoạt Bài Bẫy Của Tao!",
+      "need": "Ảnh cũ là khung trống, chưa có cảnh kích hoạt bẫy.",
+      "category": "missing"
+    },
+    {
+      "no": "20",
+      "code": "SV-17",
+      "title": "Qua Môn",
+      "need": "Cần ảnh qua môn đã ẩn tên và số chứng chỉ.",
+      "category": "missing"
+    },
+    {
+      "no": "21",
+      "code": "TB-E1",
+      "title": "Thỏ Bảy Màu Và Én Xanh",
+      "need": "Cần đúng cặp Thỏ Bảy Màu và Én Xanh. Bản cũ thiếu Én Xanh.",
+      "category": "missing"
+    },
+    {
+      "no": "22",
+      "code": "TB21",
+      "title": "Ai Rồi Cũng Khác",
+      "need": "Ảnh đang có là bìa bài hướng dẫn, thiếu dòng Ai rồi cũng khác.",
+      "category": "missing"
+    },
+    {
+      "no": "23",
+      "code": "TL-05",
+      "title": "Sao kê",
+      "need": "Chờ bản sao kê không có số tài khoản hay tên cơ quan.",
+      "category": "missing"
+    },
+    {
+      "no": "24",
+      "code": "TN14",
+      "title": "Khoe Profile Trong Một Bức Ảnh",
+      "need": "Ảnh công thức trống, thiếu nội dung khoe hồ sơ.",
+      "category": "missing"
+    },
+    {
+      "no": "25",
+      "code": "US13",
+      "title": "Hoá Đơn Viện Phí",
+      "need": "Cần hóa đơn viện phí ẩn thông tin người bệnh.",
+      "category": "missing"
+    },
+    {
+      "no": "26",
+      "code": "VC16",
+      "title": "World is Mine",
+      "need": "Cần một ảnh biểu diễn phù hợp.",
+      "category": "missing"
+    },
+    {
+      "no": "27",
+      "code": "MN-E4",
+      "title": "Server Lâu Đời Nhất",
+      "need": "Ảnh là dải chữ 618 × 82. Cần cả khung cảnh máy chủ cùng phần chữ, đủ chiều cao.",
+      "category": "replacement"
+    },
+    {
+      "no": "28",
+      "code": "F1-18",
+      "title": "Toto Đập Bàn",
+      "need": "Cần khung hình rõ bàn tay, mặt và mặt bàn đúng lúc Toto đập bàn. Ảnh hiện tại rộng 310 px và bị nhòe.",
+      "category": "replacement"
+    },
+    {
+      "no": "29",
+      "code": "SV-04",
+      "title": "Đi Học Hộ",
+      "need": "Cần bản gốc đủ người và lớp học, rõ hơn bản 200 × 150.",
+      "category": "replacement"
+    },
+    {
+      "no": "30",
+      "code": "SV-13",
+      "title": "Học Lại",
+      "need": "Cần ảnh gốc có nền thật hoặc trong suốt thật. Ảnh hiện tại nhỏ, dính ô ca rô.",
+      "category": "replacement"
+    },
+    {
+      "no": "31",
+      "code": "CP48",
+      "title": "Ôi Không…",
+      "need": "Cần ảnh tách nền trong suốt thật hoặc bản gốc còn phông. Bản này có ô ca rô in vào ảnh.",
+      "category": "replacement"
+    },
+    {
+      "no": "32",
+      "code": "CKG1",
+      "title": "Đưa Tiền Đây",
+      "need": "Cần nguyên khung, giữ trọn dòng chữ vàng ở mép.",
+      "category": "replacement"
+    },
+    {
+      "no": "33",
+      "code": "US5",
+      "title": "Dùng Chuối Để So Sánh",
+      "need": "Cần thấy trọn vật mẫu và quả chuối, rõ hơn bản rộng 350 px.",
+      "category": "replacement"
+    },
+    {
+      "no": "34",
+      "code": "VC31",
+      "title": "Just Be Friends",
+      "need": "Cần khung rộng đủ phần mặt bên phải, đừng phóng to hoặc cắt trước.",
+      "category": "replacement"
+    },
+    {
+      "no": "35",
+      "code": "RL3",
+      "title": "Tung Tung Tung Sahur",
+      "need": "Cần bản đầy đủ phần chữ ở rìa ảnh và toàn thân nhân vật.",
+      "category": "replacement"
+    },
+    {
+      "no": "36",
+      "code": "US21",
+      "title": "Đừng Gọi Xe Cứu Thương!",
+      "need": "Chọn cảnh tương ứng, tránh số điện thoại hoặc thông tin liên hệ trên xe.",
+      "category": "replacement",
+      "preview": false
+    },
+    {
+      "no": "37",
+      "code": "PT5",
+      "title": "Thí Chủ Né Ra",
+      "need": "Chọn hình diễn đúng ý né đường, không chữ tục, không chèn chữ mới.",
+      "category": "replacement",
+      "preview": false
+    },
+    {
+      "no": "38",
+      "code": "JJ-E2",
+      "title": "Star Platinum: ORA ORA ORA",
+      "need": "Khung hình khác JJ9, ưu tiên giai đoạn ra đòn mạnh nhất.",
+      "category": "replacement"
+    },
+    {
+      "no": "39",
+      "code": "MN-E5",
+      "title": "Speedrunner",
+      "need": "Chọn thời điểm bứt tốc hay cán đích, phân biệt với MN15.",
+      "category": "replacement"
+    },
+    {
+      "no": "40",
+      "code": "N14",
+      "title": "Nani?!",
+      "need": "Cần cận biểu cảm sửng sốt lúc đáp lại, khác góc tuyên bố ở N13.",
+      "category": "replacement"
+    },
+    {
+      "no": "41",
+      "code": "CK-11",
+      "title": "Cà khịa",
+      "need": "Cần một biểu cảm cà khịa khác CP2, ưu tiên nguyên khung không phụ đề.",
+      "category": "replacement"
+    }
+  ]
+}

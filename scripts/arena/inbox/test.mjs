@@ -1,0 +1,288 @@
+// Offline end-to-end test. Outputs go to the OS temp directory, never the game.
+import {chromium} from '@playwright/test';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join, resolve, dirname} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+import {crc32, zip} from './zip.mjs';
+import {position} from './files.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, '../../..');
+const catalog = JSON.parse(readFileSync(join(root, 'arena/data/art-inbox.json'), 'utf8'));
+const available = new Set(catalog.rows.map(r => r.no));
+assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+assert.equal(position('MD-01/1/01_a.JPG', available).no, '01');
+assert.equal(position('03/abc.PNG', available).no, '03');
+assert(position('04/02.png', available).reason);
+assert(position('999.png', available).reason);
+assert(position('mèo2.png', available).unnamed);
+assert.throws(() => zip([{name: '../bad', data: ''}]));
+assert.throws(() => zip([{name: 'a.PNG', data: ''}, {name: 'A.png', data: ''}]));
+
+const lab = mkdtempSync(join(tmpdir(), 'md-inbox-'));
+const guide = join(lab, 'guide');
+const executablePath = [
+    process.env.MEME_CHROMIUM, chromium.executablePath(), 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+].find(p => p && existsSync(p));
+const run = (exe, args) => execFileSync(exe, args, {cwd: root, encoding: 'utf8', windowsHide: true,
+    env: {...process.env, PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1'}});
+const py = (...args) => run(process.env.PYTHON || 'python', ['-B', ...args]);
+const build = () => run(process.execPath, [join(here, 'build.mjs'), '--output', guide]);
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const fixture = name => readFileSync(join(root, name));
+const png = fixture('arena/assets/mark.png');
+const award = n => fixture('arena/assets/award-' + n + '.png');
+const jpeg = fixture('tests/visual/evidence/card-qa-frames-mobile-before-after.jpg');
+const webp = fixture('public/cards/server-lau-doi-nhat.webp');
+function file(name, buffer = png) {
+    const mimeType = /\.webp$/i.test(name) ? 'image/webp' : /\.jpe?g$/i.test(name) ? 'image/jpeg' : 'image/png';
+    return {name, buffer, mimeType};
+}
+
+let context;
+try {
+    console.log(build().trim());
+    const pack = readFileSync(join(guide, 'Gom-anh.zip'));
+    build();
+    assert.deepEqual(readFileSync(join(guide, 'Gom-anh.zip')), pack);
+    const html = readFileSync(join(guide, 'Gom-anh.html'), 'utf8');
+    assert(!/(?:[A-Z]:[\\/]{1,2}Users[\\/]|file:\/\/\/|localhost|https?:\/\/[^\s"]+\.js)/i.test(html));
+    py('-c', [
+        'import csv, json, zipfile, sys',
+        'from pathlib import Path',
+        'base = Path(sys.argv[1])',
+        'rows = json.loads(Path("arena/data/art-inbox.json").read_text(encoding="utf-8"))["rows"]',
+        'with zipfile.ZipFile(base / "Gom-anh.zip") as z:',
+        '    assert z.testzip() is None',
+        '    assert set(z.namelist()) == {"Gom-anh.html", "Danh-sach-anh.csv", "Thu-muc-anh.zip"}',
+        '    for name in z.namelist(): assert z.read(name) == (base / name).read_bytes()',
+        'with zipfile.ZipFile(base / "Thu-muc-anh.zip") as z:',
+        '    assert z.testzip() is None',
+        '    assert z.namelist() == ["HUONG-DAN.txt"] + [r["no"] + "/" for r in rows]',
+        '    assert all(z.getinfo(r["no"] + "/").is_dir() for r in rows)',
+        'csv_path = base / "Danh-sach-anh.csv"',
+        'assert csv_path.read_bytes().startswith(bytes([239, 187, 191]))',
+        'with csv_path.open(encoding="utf-8-sig", newline="") as f: entries = list(csv.reader(f))',
+        'assert [e[:2] for e in entries[1:]] == [[r["no"], r["code"]] for r in rows]',
+    ].join('\n'), guide);
+    // Only the one HTML file is present beside the browser entry point.
+    const pageFile = join(lab, 'standalone', 'Gom-anh.html');
+    mkdirSync(dirname(pageFile));
+    writeFileSync(pageFile, html);
+    context = await chromium.launchPersistentContext(join(lab, 'profile'), {
+        executablePath, headless: true, offline: true, acceptDownloads: true, serviceWorkers: 'block',
+        downloadsPath: join(lab, 'downloads'), reducedMotion: 'reduce', locale: 'vi-VN',
+        args: ['--disk-cache-dir=' + join(lab, 'cache'), '--crash-dumps-dir=' + join(lab, 'dumps'),
+            '--disable-crash-reporter', '--disable-metrics', '--disable-background-networking',
+            '--disable-component-update', '--disable-sync', '--disable-default-apps', '--no-first-run']
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.setDefaultTimeout(7000);
+    page.on('pageerror', err => errors.push(err.message));
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text().slice(0, 160)); });
+    page.on('request', req => {
+        if (!/^(?:data:|blob:)/.test(req.url()) && req.url() !== pathToFileURL(pageFile).href)
+            errors.push('Unexpected request: ' + req.url().slice(0, 60));
+    });
+    const loc = selector => page.locator(selector);
+    const click = selector => loc(selector).first().click();
+    const filled = async () => loc('#rows .filled').evaluateAll(nodes => nodes.map(n => n.dataset.no));
+    const idle = () => page.waitForFunction(() => !document.querySelector('#pick').disabled);
+    const pick = async entries => { await loc('#files').setInputFiles(entries); await idle(); };
+    const clear = async () => { await click('#clear'); await click('#confirm'); await loc('#clear').waitFor({state: 'hidden'}); };
+    async function measure(width, height, label) {
+        await page.setViewportSize({width, height});
+        const [body, dialog] = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const modal = document.querySelector('dialog[open]');
+            const overflow = el => el ? el.scrollWidth - el.clientWidth : 0;
+            return [overflow(document.documentElement), overflow(modal)];
+        });
+        assert(body <= 1 && dialog <= 1, label + ' horizontal overflow ' + [width, body, dialog].join(', '));
+        if (process.env.MEME_INBOX_KEEP) await page.screenshot({path: join(lab, label + '-' + width + '.png')});
+    }
+    await page.goto(pathToFileURL(pageFile).href);
+    await loc('#row-01').waitFor();
+    const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+    await page.evaluate(axeSource);
+    async function checkA11y(label) {
+        const violations = await page.evaluate(async () => (await window.axe.run(document, {
+            runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']}
+        })).violations.map(v => [v.id, v.nodes.slice(0, 3).map(n => n.target)]));
+        assert.deepEqual(violations, [], label + ' · ' + JSON.stringify(violations));
+    }
+    await checkA11y('empty');
+    assert.equal(await loc('#rows li').count(), catalog.rows.length);
+    for (const r of catalog.rows) {
+        if (r.category === 'missing' || r.preview === false) assert.equal(await loc('#row-' + r.no + ' img').count(), 0);
+    }
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('#rows img')].map(img => { img.loading = 'eager'; return img.decode(); })));
+    for (const [w, h] of [[1450, 940], [1024, 768], [820, 1180], [390, 844], [320, 640]])
+        await measure(w, h, 'empty');
+    await click('#guide');
+    await measure(320, 640, 'rules');
+    await page.keyboard.press('Escape');
+    await page.fill('#search', 'tat thong bao');
+    assert.equal(await loc('#rows li').count(), 1);
+    await page.fill('#search', '');
+    await measure(1366, 780, 'home');
+
+    await pick([file('1.JPEG', jpeg), file('03_ảnh riêng.PNG'), file('11_tên.WebP', webp)]);
+    assert.deepEqual(await filled(), ['01', '03', '11']);
+    assert.equal(await loc('#queue li').count(), 0);
+    assert.equal(await loc('#rows .warning').count(), 2);
+    await click('[data-mode=warn]');
+    assert.deepEqual(await filled(), ['03', '11']);
+    await click('[data-mode=all]');
+    await click('#row-01 .thumb');
+    assert.match(await loc('#content').innerText(), /1424 × 810/);
+    await click('#close');
+    assert(await loc('#save').isEnabled());
+    const pendingDownload = page.waitForEvent('download');
+    await click('#save');
+    const transfer = await pendingDownload;
+    const expected = 'Meme-Duel-' + catalog.batch + '.zip';
+    assert.equal(transfer.suggestedFilename(), expected);
+    const path = join(lab, expected);
+    await transfer.saveAs(path);
+    const report = JSON.parse(py('scripts/arena/ingest.py', path, '--json'));
+    assert(report.ok && report.manifest && !report.staged);
+    assert.deepEqual(report.rows.map(r => r.no), ['01', '03', '11']);
+    assert.deepEqual(report.rows.map(r => r.sha256), [jpeg, png, webp].map(sha));
+    assert.deepEqual(report.rows.map(r => r.file), ['01.jpg', '03.png', '11.webp']);
+    assert(!readFileSync(path).includes('ảnh riêng'));
+    py('-c', [
+        'import sys, zipfile, pathlib, json',
+        'sys.path.insert(0, "scripts/arena")',
+        'import ingest',
+        'ingest.LOCAL = pathlib.Path(sys.argv[2]) / "received"',
+        'r = ingest.inspect_zip(sys.argv[1], save=True)',
+        'assert r["ok"] and r["manifest"] and r["staged"]',
+        'with zipfile.ZipFile(sys.argv[1]) as z:',
+        '    assert z.testzip() is None and z.namelist() == ["01.jpg", "03.png", "11.webp", "manifest.json"]',
+        '    d = ingest.LOCAL / "anh-den" / pathlib.Path(r["staged"]).name',
+        '    for row in r["rows"]: assert (d / row["file"]).read_bytes() == z.read(row["file"])',
+    ].join('\n'), path, lab);
+    await measure(390, 844, 'picked');
+    await pick([file('01_other.png', award(1)), file('02_broken.png', jpeg), file('600.png', award(3))]);
+    assert.equal(await loc('#queue li').count(), 3);
+    assert(await loc('#save').isDisabled());
+    assert.match(await loc('#queue').innerText(), /đã có ảnh/);
+    assert.match(await loc('#queue').innerText(), /không đúng định dạng/);
+    assert.match(await loc('#queue').innerText(), /ngoài danh sách/);
+    await measure(320, 640, 'conflict');
+    await checkA11y('conflicts');
+    await measure(1366, 830, 'conflict');
+    await loc('#queue select').first().selectOption('01');
+    await click('#confirm');
+    assert.equal(await loc('#queue li').count(), 3);
+    assert.match(await loc('#row-01').innerText(), /01_other/);
+    assert.match(await loc('#queue').innerText(), /1.JPEG/);
+    await clear();
+
+    await pick([file('01.png'), file('03.webp', webp), file('mèo10.png', award(3)), file('mèo2.png', award(4))]);
+    assert.deepEqual(await filled(), ['01', '03']);
+    await click('#suggest');
+    assert.match(await loc('.proposals li').first().innerText(), /mèo2\.png/);
+    assert.match(await loc('.proposals li').first().innerText(), /02 ·/);
+    await measure(390, 844, 'review');
+    await checkA11y('natural order');
+    await click('#cancel');
+    assert.deepEqual(await filled(), ['01', '03']);
+    await click('#suggest');
+    await click('#confirm');
+    assert.deepEqual(await filled(), ['01', '02', '03', '04']);
+    assert.match(await loc('#row-04').innerText(), /mèo10\.png/);
+    await pick([file('05.png')]);
+    assert.match(await loc('#queue').innerText(), /Trùng nội dung/);
+    assert(await loc('#save').isDisabled());
+    await click('#queue button:not(.thumb)');
+    assert(await loc('#save').isEnabled());
+    await click('#row-02 .link');
+    await loc('#content select').selectOption('07');
+    await click('#confirm');
+    assert.deepEqual(await filled(), ['01', '03', '04', '07']);
+    await clear();
+
+    const folder = join(lab, 'Album');
+    for (const no of ['01', '03']) mkdirSync(join(folder, no), {recursive: true});
+    writeFileSync(join(folder, '01', 'sample.PNG'), png);
+    writeFileSync(join(folder, '03', 'chiếc lá.webp'), webp);
+    writeFileSync(join(folder, 'HUONG-DAN.txt'), 'hướng dẫn');
+    await loc('#folders').setInputFiles(folder);
+    await idle();
+    assert.deepEqual(await filled(), ['01', '03']);
+    assert.equal(await loc('#queue li').count(), 0);
+    await clear();
+
+    // Native Chromium directory drop, with two independent parent folders.
+    const cdp = await context.newCDPSession(page);
+    const data = {items: [], files: [join(folder, '01'), join(folder, '03')], dragOperationsMask: 1};
+    for (const type of ['dragEnter', 'dragOver', 'drop']) {
+        await cdp.send('Input.dispatchDragEvent', {type, x: 145, y: 210, data});
+    }
+    await loc('#row-01.filled').waitFor();
+    await idle();
+    assert.deepEqual(await filled(), ['01', '03']);
+    await clear();
+
+    await pick([file('không số.png'), file('02.png', award(8)), file('03.jpg', Buffer.alloc(0))]);
+    await loc('#queue select').selectOption('05');
+    await click('#confirm');
+    assert.deepEqual(await filled(), ['02', '05']);
+    await click('#queue button:not(.thumb)');
+    assert(await loc('#save').isEnabled());
+    const picker = page.waitForEvent('filechooser');
+    await click('#row-08 button.chooser');
+    await (await picker).setFiles(file('khác.webp', webp));
+    await idle();
+    assert.deepEqual(await filled(), ['02', '05', '08']);
+    await page.reload();
+    await loc('#row-01').waitFor();
+    assert.deepEqual(await filled(), []);
+    assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
+
+    // A full batch should also survive reversed input order. Read only
+    // public fixtures, never user-supplied, pending or unapproved pictures.
+    const source = JSON.parse(fixture('arena/data/source.json')).cards;
+    const edits = JSON.parse(fixture('arena/data/illustrations.json'));
+    const hidden = new Set(catalog.rows.filter(r => r.category === 'missing' || r.preview === false).map(r => r.code));
+    const fixtures = [], hashes = new Set();
+    for (const card of source) {
+        if (edits[card.code]?.mode === 'pending' || hidden.has(card.code)) continue;
+        const path = join(root, 'public/cards', (card.art || card.id) + '.webp');
+        if (!existsSync(path) || statSync(path).size > 64000) continue;
+        const bytes = readFileSync(path), digest = sha(bytes);
+        if (hashes.has(digest)) continue;
+        fixtures.push(file(catalog.rows[fixtures.length].no + '.WeBP', bytes));
+        hashes.add(digest);
+        if (fixtures.length === catalog.rows.length) break;
+    }
+    assert.equal(fixtures.length, catalog.rows.length);
+    await pick(fixtures.reverse());
+    assert.equal(await loc('#queue li').count(), 0);
+    assert.deepEqual(await filled(), catalog.rows.map(r => r.no));
+    const pendingAll = page.waitForEvent('download');
+    await click('#save');
+    const all = join(lab, 'full.zip');
+    await (await pendingAll).saveAs(all);
+    const complete = JSON.parse(py('scripts/arena/ingest.py', all, '--json'));
+    assert(complete.ok && complete.manifest);
+    assert.deepEqual(complete.rows.map(r => r.sha256), [...hashes]);
+    assert.deepEqual(complete.rows.map(r => r.code), catalog.rows.map(r => r.code));
+    await clear();
+    assert(await loc('#save').isDisabled());
+    assert.deepEqual(errors, []);
+    console.log('OK · ' + catalog.rows.length + ' số · 6 cỡ màn hình · thả hai thư mục · không gọi mạng · ZIP → kiểm tra → lưu trùng SHA-256');
+} finally {
+    if (context) await context.close();
+    if (process.env.MEME_INBOX_KEEP) console.log('QA · ' + lab);
+    else rmSync(lab, {recursive: true, force: true, maxRetries: 3});
+}

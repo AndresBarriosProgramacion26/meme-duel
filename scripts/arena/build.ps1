@@ -73,6 +73,8 @@ try {
         Assert-DuelSuccess 'Print'
         node scripts/arena/album.mjs
         Assert-DuelSuccess 'Album'
+        node scripts/arena/inbox/build.mjs
+        Assert-DuelSuccess 'Picture intake'
     }
     if ($StageOnly) {return}
     if (!$Unity) {
@@ -108,6 +110,13 @@ try {
     if (!$SkipPrint -or $ReleaseZip) {
         node scripts/arena/album.mjs --player
         Assert-DuelSuccess 'Windows guide'
+        if ($SkipPrint) {
+            node scripts/arena/inbox/build.mjs
+            Assert-DuelSuccess 'Picture intake'
+        }
+        foreach ($name in 'Gom-anh.html','Danh-sach-anh.csv','Thu-muc-anh.zip') {
+            Copy-DuelFile (Join-Path $guide $name) (Join-Path $win $name)
+        }
     }
     if ($ReleaseZip) {
         $zip=Join-Path $out 'Meme-Duel-Windows.zip'
