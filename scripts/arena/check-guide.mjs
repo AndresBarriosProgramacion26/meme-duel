@@ -135,6 +135,11 @@ try{
                 for(const term of ['Hủy chờ','tường lửa','Xin thua','Tái đấu','Che địa chỉ'])assert.ok(expanded.includes(term),term);
                 await check('lan-'+w);
                 if(screen)await lan.screenshot({path:join(out,'lan-'+w+'.png')});
+                const clip = page.locator('details#x1');
+                await clip.locator('summary').click();
+                const instructions=await clip.innerText();
+                for(const term of ['Clip X1 của bạn','Áp dụng và xem','Chỉ dùng sáu lá','Giảm chuyển động'])assert.ok(instructions.includes(term));
+                await check('x1-'+w);
             }
             if(file==='Can-bo-sung-anh'||file==='Nguon-anh'){
                 const n=file==='Nguon-anh'?active.length:pending.length;

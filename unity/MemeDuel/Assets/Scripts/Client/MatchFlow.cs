@@ -129,7 +129,7 @@ namespace MemeDuel
             var next=FromAlbum?Place.Library:Place.Archive;
             playingReplay=false;isReview=false;runAt=exampleId=-1;
             stage.CancelScene();match=null;
-            Change(next);
+            if(fromClipRoom)OpenClipRoom();else Change(next);
         }
         void Step(int delta,bool keepGoing=false)
         {

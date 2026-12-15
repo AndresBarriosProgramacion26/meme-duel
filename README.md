@@ -12,6 +12,7 @@ Tiếng Việt · [English](README.en.md) · [Cách đóng góp](CONTRIBUTING.md
 | Đọc hiệu ứng | **Kho bài → Phóng to → Xem trên sân** phát một ví dụ hợp lệ của từng lá. **Lá phối hợp** tìm các lá có liên hệ. |
 | Tập một bộ | **Đấu tự do → Học cách đánh**. Mỗi bộ có bài tập mở màn và bản lưu riêng. Bạn có thể đánh tiếp với máy. |
 | Xem chuyển động | **Xem triệu hồi** có 19 đoạn từ ván thật. Màn triệu hồi dùng chính mặt bài hoặc tranh 2D. Bàn và [bốn linh thú](docs/rust/LINH-THU.md) là 3D. |
+| Căn clip của X1 | **Xem triệu hồi → Clip X1 của bạn**. [Dùng MP4 cục bộ, tua từng khung và xem cảnh thắng](docs/rust/CLIP-X1.md) với bộ sáu ảnh gốc. |
 | Đấu với bạn | [Tạo phòng hoặc vào phòng qua mạng riêng](docs/rust/LAN.md). Mỗi người chọn một bộ, một linh thú và nửa sân của mình. |
 | Đối chiếu ảnh meme | Mở **Doi-chieu-meme.html** cạnh game. Tra mã, tìm tên meme, xem bản in và xuất góp ý cho nhiều lá trong một tệp. [Cách đọc hồ sơ](docs/rust/NGUON-MEME.md). |
 | Soạn lá độc lập | [Meme Duel Studio](studio/README.md) chạy ngoại tuyến. Chọn một mẫu, thử hiệu ứng, so hai bản bằng máy rồi xuất đề xuất chờ duyệt. |

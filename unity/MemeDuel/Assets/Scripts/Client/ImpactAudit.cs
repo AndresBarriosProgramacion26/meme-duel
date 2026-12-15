@@ -107,9 +107,9 @@ namespace MemeDuel
                 // Only the dedicated 30 fps calibration clip has this duration.
                 // A generic replay can legitimately have no file or a shorter one.
                 string check=Option("-duelFilm");
-                if(check=="play"||check=="late"||check=="early"){
+                if(check=="play"||check=="late"||check=="early"||check=="edge"){
                     bool early=check=="early";
-                    double expected=early?1.2:check=="late"?8.2:5.2;
+                    double expected=early?1.2:check=="late"?8.2:check=="edge"?9.999:5.2;
                     Debug.Log("Seal timing • first scene frame "+stage.SealFirstFilm+" • actual scene "+stage.SealClosestHit+" • source beat "+stage.SealSourceHit);
                     Verify(stage.SealFilmFrames>=(early?33:151)&&stage.SealFilmChanges>=(early?30:145),"local 30 fps clip under-ran");
                     Verify(Math.Abs(stage.SealFirstFilm-(early?6.86:2.86))<.14,"wrong source reveal "+check);

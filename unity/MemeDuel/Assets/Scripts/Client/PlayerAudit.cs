@@ -37,7 +37,7 @@ namespace MemeDuel
         {
             if(!isAudit)return;
             Debug.Log("Audit • "+audit+" • "+scenario);
-            if(scenario=="movie"||scenario=="impact"||scenario=="festival")Time.captureFramerate=30;
+            if(scenario=="movie"||scenario=="impact"||scenario=="festival"||scenario=="clip")Time.captureFramerate=30;
             else if(scenario=="click")Time.captureFramerate=24;
             StartCoroutine(AuditGuard());
         }
@@ -79,6 +79,7 @@ namespace MemeDuel
             if(scenario=="performance"){yield return PerformanceTest();yield break;}
             for(int i=0;i<14;i++)yield return Drawn;
             if(scenario=="lan"){yield return NetworkTest();yield break;}
+            if(scenario=="clip"){yield return ClipTest();yield break;}
             if(scenario=="curated"){yield return CuratedTest();yield break;}
             if(scenario=="recovery"){yield return RecoveryTest();yield break;}
             if(scenario=="framing"){yield return FramingTest();yield break;}

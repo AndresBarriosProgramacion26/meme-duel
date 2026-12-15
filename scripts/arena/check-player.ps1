@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival','curated')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival','curated','clip')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
@@ -10,7 +10,8 @@ param(
     [ValidateRange(1,65535)][int] $Port,
     [ValidateSet('demo','chapter','effects','sample','lab','impact','festival')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
-    [ValidateSet('','play','late','early','absent')][string] $ExpectFilm='',
+    [ValidateSet('','play','late','early','edge','absent')][string] $ExpectFilm='',
+    [ValidateSet('24','30','60','30000/1001','24000/1001','25','50','120','variable','variable-b')][string] $ClipRate='30',
     [int] $Timeout=420
 )
 $ErrorActionPreference='Stop'
@@ -56,6 +57,27 @@ if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 
     if ($LASTEXITCODE -ne 0) {throw 'Could not verify impact cases'}
     $probes=Join-Path $root 'arena\out\guide\cases.json'
     $flags+=@('-duelProbes',('"{0}"' -f $probes))
+}
+if ($Scenario -eq 'clip') {
+    # Synthetic color clock only. Never pass a player's own file to a capture test.
+    $preview=Join-Path $folder 'Clip đồng hồ.mp4'
+    # Burn a 12-bit frame number into the middle of the image. Tests compare
+    # rendered pixels, independent of frame numbers reported by the decoder.
+    $filters=@('drawbox=x=32:y=140:w=576:h=80:color=black:t=fill')
+    foreach($bit in 0..11) {
+        $left=36+($bit*48)
+        $mask=1 -shl $bit
+        $filters+="drawbox=x=$($left):y=144:w=40:h=72:color=white:t=fill:enable='bitand(n,$mask)'"
+    }
+    $encoded=if($ClipRate -eq 'variable-b'){'high'}else{'baseline'}
+    if($ClipRate -in 'variable','variable-b') {
+        $ClipRate='60'
+        $filters+="select='if(lt(t,4),not(mod(n,2)),if(lt(t,7),not(mod(n,5)),1))'"
+        $flags+='-duelVariable'
+        $flags+='1'
+    }
+    & ffmpeg -hide_banner -nostdin -n -loglevel error -f lavfi -i "testsrc=size=640x360:rate=$($ClipRate):duration=10" -an -vf ($filters -join ',') -fps_mode vfr -vcodec libx264 -profile:v $encoded -colorspace bt709 -color_trc bt709 -color_primaries bt709 -pix_fmt yuv420p -threads 3 -movflags faststart $preview
+    if ($LASTEXITCODE -ne 0) {throw 'Could not create a test clock for the X1 preview.'}
 }
 if ($Scenario -eq 'tactics') {
     $cases=Join-Path $PSScriptRoot 'fixtures'

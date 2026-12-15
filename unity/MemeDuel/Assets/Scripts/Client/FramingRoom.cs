@@ -256,11 +256,11 @@ namespace MemeDuel
         void FinishDrag()
         {
             if(movingImage||movingZoom)framer?.Mark();
-            movingImage=movingZoom=false;
+            movingImage=movingZoom=dragCue=false;
         }
         void OnApplicationFocus(bool focused)
         {
-            if(!focused)FinishDrag();
+            if(!focused){FinishDrag();clipDraft?.Pause();}
         }
         void LeaveFraming()
         {

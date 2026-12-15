@@ -199,6 +199,7 @@ namespace MemeDuel
         void Archive()
         {
             Header("SÂN KHẤU TRIỆU HỒI");
+            if(Button(R(957,43,266,44),stage.Selection==null?"Clip X1 của bạn":"Căn lại clip X1",Sun,true,17,true)){OpenClipRoom();return;}
             if(Tab(R(51,136,245,50),"Triệu hồi",clipPage==0))clipPage=0;
             if(Tab(R(309,136,245,50),"Tranh động 2D",clipPage==1))clipPage=1;
             if(Tab(R(567,136,304,50),"Giao tranh và đáp trả",clipPage==2))clipPage=2;

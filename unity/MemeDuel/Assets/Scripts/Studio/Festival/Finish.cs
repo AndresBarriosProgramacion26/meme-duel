@@ -11,6 +11,8 @@ namespace MemeDuel
         static readonly int[] gems={0xffec54,0x39ffb7,0x42caff,0xff8753,0xff548d,0xffcd21};
         readonly int[] sealIds=new int[6];
         Material festival;
+        public SealSource Selection{get;set;}
+        public bool PrintsOnly{get;set;}
         SealVideo footage;
         bool clinched;
         public bool SealHasFilm=>footage!=null&&footage.Ready;
@@ -19,6 +21,7 @@ namespace MemeDuel
         public int SealFilmChanges{get;private set;}
         public int VisibleSeals{get;private set;}
         public double SealSourceHit{get;private set;}
+        public long SealSourceFrame{get;private set;}
         public float SealFirstFilm{get;private set;}
         public float SealClosestHit{get;private set;}
         void OpenSeal()
@@ -26,10 +29,12 @@ namespace MemeDuel
             CloseSeal();
             festival=new Material(Resources.Load<Shader>("Studio/Festival"));
             for(int i=0;i<marks.Length;i++)sealIds[i]=db.Id(marks[i]);
-            footage=new SealVideo(root);
-            footage.Prepare();
+            if(!PrintsOnly){
+                footage=new SealVideo(root);
+                footage.Prepare(Selection);
+            }
             sound?.BeginSealScore();
-            SealSourceHit=-1;SealFirstFilm=-1;SealClosestHit=-1;
+            SealSourceFrame=-1;SealSourceHit=-1;SealFirstFilm=-1;SealClosestHit=-1;
             clinched=false;previousFrame=-1;SealFilmChanges=SealFilmFrames=VisibleSeals=0;
         }
         void CloseSeal()
@@ -110,7 +115,7 @@ namespace MemeDuel
             if(frameAlpha<.01f)return;
             float clipStart=footage?.SceneStart??SealVideo.Earliest;
             float clipEnd=clipStart+(footage?.Length??0);
-            float outAt=clipEnd>8.05f?7.99f:clipEnd-.24f;
+            float outAt=clipEnd>8.05f?8.01f:clipEnd-.24f;
             float incoming=Mathf.Min(.25f,Mathf.Max(.05f,(clipEnd-clipStart)*.3f));
             float insert=Ease(clipStart+.06f,clipStart+.06f+incoming,t)*(1-Ease(outAt,clipEnd-.01f,t));
             float anticipate=Ease(6.78f,7.73f,t);
@@ -142,6 +147,7 @@ namespace MemeDuel
                 if(Mathf.Abs(8-t)<Mathf.Abs(8-SealClosestHit)){
                     SealClosestHit=t;
                     SealSourceHit=footage.SourceTime;
+                    SealSourceFrame=footage.FrameIndex;
                 }
                 if(current>previousFrame)SealFilmChanges++;
                 previousFrame=current;

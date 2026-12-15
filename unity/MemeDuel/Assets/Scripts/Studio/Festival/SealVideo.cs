@@ -1,6 +1,5 @@
 using System;
-using System.IO;
-using System.Security.Cryptography;
+using static MemeDuel.SealSource;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Video;
@@ -13,17 +12,6 @@ namespace MemeDuel
     internal sealed class SealVideo : IDisposable
     {
         public const float Earliest=2.8f;
-        const double Hit=8, MaxLead=5.2, Tail=.14;
-        [Serializable] sealed class Marker
-        {
-            public int version=0,impactMs=0;
-            public string sha256="";
-        }
-        sealed class Source
-        {
-            public string uri,json,hash;
-        }
-        const long MaxBytes=64L*1024*1024;
         readonly Transform owner;
         GameObject host;
         VideoPlayer player;
@@ -32,112 +20,101 @@ namespace MemeDuel
         float previous=-1;
         double offset,end,tolerance,seekDeadline;
         int cue;
+        ClipTimes frames;
+        SealSource source;
+        Texture2D exact;
+        // One unmodified frame at native resolution. A 60 fps clip shown at
+        // 30 fps can otherwise skip precisely the chosen frame of the punch.
+        RenderTexture contact;
+        double impactAt,contactAt,requested;
+        long contactIndex;
+        bool sampling,showContact;
+        double halfStep;
+        public bool Matched=>showContact&&(contact||exact);
 
         public SealVideo(Transform owner){this.owner=owner;}
         public float SceneStart{get;private set;}=Earliest;
         public float Length=>(float)end;
-        public double SourceTime=>Ready?player.time:-1;
-        public long FrameIndex=>Ready?player.frame:-1;
+        public double SourceTime=>Matched?contactAt:Ready?player.time:-1;
+        public long FrameIndex=>Matched?contactIndex:Ready?player.frame:-1;
         public bool Ready=>!disposed&&primed&&player&&player.isPrepared;
 
-        // Only a regular file at the reserved name. In particular, do not pass
-        // web addresses, network shares, links, playlists or empty files to Unity.
-        static Source LocalFile(string root)
-        {
-            if(string.IsNullOrEmpty(root)||!Path.IsPathRooted(root)||root.StartsWith(@"\\",StringComparison.Ordinal)
-                ||root.StartsWith("//",StringComparison.Ordinal))return null;
-            string file=Path.GetFullPath(Path.Combine(root,"Local","X1.mp4"));
-            var uri=new Uri(file,UriKind.Absolute);
-            if(!uri.IsFile||uri.IsUnc||!string.IsNullOrEmpty(uri.Host))return null;
-            if(Path.DirectorySeparatorChar=='\\'&&new DriveInfo(Path.GetPathRoot(file)).DriveType==DriveType.Network)return null;
-            var info=new FileInfo(file);
-            const FileAttributes skip=FileAttributes.ReparsePoint|FileAttributes.Offline;
-            if(!info.Directory.Exists||(info.Directory.Attributes&skip)!=0||!info.Exists
-                ||(info.Attributes&skip)!=0||info.Length<16||info.Length>MaxBytes)return null;
-            using(var stream=info.OpenRead()){
-                stream.Position=4;
-                if(stream.ReadByte()!='f'||stream.ReadByte()!='t'||stream.ReadByte()!='y'||stream.ReadByte()!='p')return null;
-            }
-            var result=new Source{uri=uri.AbsoluteUri};
-            // An optional edit decision is valid only for these exact bytes.
-            // Hash the movie in the worker, only when a small sidecar exists.
-            try{
-                var marker=new FileInfo(Path.ChangeExtension(file,"json"));
-                if(marker.Exists&&marker.Length>0&&marker.Length<=1024&&(marker.Attributes&skip)==0){
-                    result.json=File.ReadAllText(marker.FullName);
-                    using(var hash=SHA256.Create())
-                    using(var input=info.OpenRead()){
-                        result.hash=BitConverter.ToString(hash.ComputeHash(input)).Replace("-","");
-                    }
-                }
-            }catch(IOException){}catch(UnauthorizedAccessException){}
-            return result;
-        }
-
-        public async void Prepare()
+        public async void Prepare(SealSource choice)
         {
             if(started||disposed||!owner)return;
             started=true;
             try{
                 string root=Application.streamingAssetsPath;
-                var file=await Task.Run(()=>LocalFile(root));
+                var file=await Task.Run(()=>choice==null?FromGame(root):choice.Unchanged()?choice:null);
                 // Await resumes on the Unity thread. A skip or scene change may
                 // have disposed the celebration while the file was being probed.
                 if(disposed||!owner||file==null)return;
-                if(file.hash!=null&&!string.IsNullOrEmpty(file.json)){
-                    try{
-                        var marker=JsonUtility.FromJson<Marker>(file.json);
-                        if(marker!=null&&marker.version==1&&marker.impactMs>=300&&marker.impactMs<=86400000&&
-                            string.Equals(marker.sha256,file.hash,StringComparison.OrdinalIgnoreCase))cue=marker.impactMs;
-                    }catch(ArgumentException){} // A bad marker never disables a playable clip.
-                }
+                cue=file.Cue();frames=file.Times;source=file;
                 host=new GameObject("X1");
                 host.SetActive(false);
                 host.transform.SetParent(owner,false);
-                player=host.AddComponent<VideoPlayer>();
-                player.playOnAwake=false;
-                player.source=VideoSource.Url;
-                player.renderMode=VideoRenderMode.APIOnly;
-                // Also keeps offline recording in lockstep with captureFramerate.
-                player.timeUpdateMode=VideoTimeUpdateMode.GameTime;
-                player.audioOutputMode=VideoAudioOutputMode.None;
-                player.controlledAudioTrackCount=0;
-                player.isLooping=false;
+                player=file.Configure(host);
                 player.prepareCompleted+=Prepared;
                 player.errorReceived+=Failed;
                 player.seekCompleted+=Sought;
                 player.frameReady+=FirstFrame;
-                player.sendFrameReadyEvents=true;
-                player.url=file.uri;
                 host.SetActive(true);
                 player.Prepare();
             }catch(Exception){Dispose();}
         }
 
-        void Prepared(VideoPlayer p)
+        async void Prepared(VideoPlayer p)
         {
             if(disposed||p!=player)return;
             try{
-                if(p.width==0||p.height==0||Math.Max(p.width,p.height)>1920||(ulong)p.width*p.height>1920*1080
-                    ||!(p.length>0)||double.IsInfinity(p.length)||!(p.frameRate>0&&p.frameRate<=120)){
+                if(!Supported(p)){
                     Dispose();return;
                 }
                 // For short lead-ins, hold the real X1 print until the video
                 // starts. For long lead-ins, decode from a later source frame.
                 // Both reach the marked instant at the same 8 s score beat.
+                double duration=frames?.Duration??p.length;
                 double impact=cue/1000.0;
-                if(impact<=0||impact>=p.length||(impact>MaxLead&&!p.canSetTime))impact=MaxLead;
+                if(impact<=0||impact>=duration||(impact>MaxLead&&!p.canSetTime))impact=MaxLead;
                 double lead=Math.Min(impact,MaxLead);
                 offset=impact-lead;
                 SceneStart=(float)(Hit-lead);
-                end=Math.Min(lead+Tail,p.length-offset);
+                // Keep a marked last frame through the strike. Unmarked short
+                // files still return to the card when their own footage ends.
+                end=impact<duration?lead+Tail:duration-offset;
                 tolerance=Math.Max(.13,1.5/p.frameRate);
-                if(p.canSetSkipOnDrop)p.skipOnDrop=Time.captureFramerate==0;
-                // Seek inside the target frame. Some MP4 decoders round an
-                // exact boundary down to the preceding sample.
-                if(offset>0)Seek(p,offset+.5/p.frameRate);
-                p.Play(); // Prime the first selected frame during the opening cards.
+                if(p.canSetSkipOnDrop)p.skipOnDrop=false;
+                impactAt=impact;
+                if(p.canSetTime&&impact<duration){
+                    if(frames!=null){
+                        var file=source;
+                        var sample=file.Sample;
+                        if(sample==null){
+                            int w=(int)p.width,h=(int)p.height;
+                            sample=await Task.Run(()=>ClipStill.Read(file,w,h,impact));
+                            if(disposed||player!=p||!owner)return;
+                        }
+                        if(sample!=null){
+                            exact=sample.Upload(final:true);
+                            contactAt=sample.Seconds;
+                            contactIndex=frames.Closest(contactAt);
+                            Prime(p);
+                            return;
+                        }
+                    }
+                    sampling=true;
+                    requested=frames!=null?frames.Time(frames.Closest(impact)):Math.Min(impact,p.length-.1/p.frameRate);
+                    p.Pause();
+                    Seek(p,frames?.Inside(requested,p.length)??Math.Min(p.length-.00001,requested+.35/p.frameRate));
+                }else Prime(p);
             }catch(Exception){Dispose();}
+        }
+        void Prime(VideoPlayer p)
+        {
+            p.Pause();
+            if((sampling||offset>0)&&p.canSetTime)Seek(p,frames?.Inside(offset,p.length)??offset+.35/p.frameRate);
+            sampling=false;
+            p.Play();
         }
         void Seek(VideoPlayer p,double target)
         {
@@ -149,11 +126,23 @@ namespace MemeDuel
         {
             if(disposed||p!=player||index<0||primed)return;
             try{
+                if(sampling){
+                    if(!p.texture||Math.Abs(p.time-requested)>(frames!=null?.26:1.5/p.frameRate))return;
+                    contact=RenderTexture.GetTemporary(p.texture.width,p.texture.height,0,RenderTextureFormat.ARGB32);
+                    var previousTarget=RenderTexture.active;
+                    try{Graphics.Blit(p.texture,contact);}
+                    finally{RenderTexture.active=previousTarget;}
+                    contactIndex=index;
+                    contactAt=frames!=null?requested:p.time;
+                    Prime(p);
+                    return;
+                }
                 // Some backends dispatch the zero frame before completing the
                 // initial seek. Ignore that frame; the source may be minutes long.
                 if(offset>0&&Math.Abs(p.time-offset)>tolerance)return;
                 p.sendFrameReadyEvents=false;
                 p.Pause();
+                if(p.canSetSkipOnDrop)p.skipOnDrop=Time.captureFramerate==0||p.frameRate>Time.captureFramerate*1.01;
                 primed=true;
             }catch(Exception){Dispose();}
         }
@@ -164,8 +153,10 @@ namespace MemeDuel
         // Several IMGUI passes can request the same time in a single update.
         public Texture Frame(float elapsedSinceClipStart,float speed)
         {
-            if(!Ready)return null;
+            showContact=false;
             try{
+                if(sampling&&!disposed&&player&&Time.realtimeSinceStartupAsDouble>=seekDeadline)Prime(player);
+                if(!Ready)return null;
                 // Fixed 30 Hz accumulation can land a few microseconds short
                 // of the score beat. Starting next update loses a whole frame.
                 float t=elapsedSinceClipStart;
@@ -175,9 +166,11 @@ namespace MemeDuel
                     previous=-1;
                     return null;
                 }
-                double target=offset+t;
+                double last=frames?.Last??Math.Max(0,player.length-1/player.frameRate);
+                double target=Math.Min(offset+t,last);
                 if(tick!=Time.frameCount||previous!=t){
-                    bool hold=t==previous;
+                    bool hold=t==previous||offset+t>=last&&player.time>=last-.55/player.frameRate;
+                    if(previous>=0&&t!=previous)halfStep=Math.Min(.05,Math.Abs(t-previous)*.5);
                     previous=t;
                     tick=Time.frameCount;
                     if(player.canSetPlaybackSpeed&&Mathf.Abs(player.playbackSpeed-speed)>.001f)player.playbackSpeed=speed;
@@ -188,6 +181,13 @@ namespace MemeDuel
                     double now=Time.realtimeSinceStartupAsDouble;
                     if(seeking&&now>=seekDeadline)seeking=false;
                     if(!seeking&&player.canSetTime&&Math.Abs(player.time-target)>tolerance)Seek(player,target);
+                }
+                // Keep the chosen sample at the hit. Resume the stream only
+                // when it has advanced past this frame, never rewind a punch.
+                double delta=offset+t-impactAt;
+                if((contact||exact)&&delta>=-halfStep-.00005&&(delta<Math.Max(halfStep,.5/player.frameRate)+.00005||seeking||player.time<=contactAt)){
+                    showContact=true;
+                    return exact?(Texture)exact:contact;
                 }
                 if(seeking||player.frame<0||!(Math.Abs(player.time-target)<=tolerance))return null;
                 return player.texture;
@@ -205,6 +205,9 @@ namespace MemeDuel
                 player.frameReady-=FirstFrame;
                 // Destruction is deferred, so this is also safe in callbacks.
             }
+            if(contact)RenderTexture.ReleaseTemporary(contact);
+            if(exact)Object.Destroy(exact);
+            exact=null;contact=null;source=null;
             if(host)Object.Destroy(host);
             player=null;host=null;
         }

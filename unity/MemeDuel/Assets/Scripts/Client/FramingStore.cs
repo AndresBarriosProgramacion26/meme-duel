@@ -212,23 +212,23 @@ namespace MemeDuel
         [DllImport("comdlg32.dll")]static extern uint CommDlgExtendedError();
         [DllImport("user32.dll")]static extern IntPtr GetActiveWindow();
 #endif
-        public static string Choose(string code)
+        public static string Choose(string code,bool movie=false)
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             const int cap=32768;
             IntPtr filter=IntPtr.Zero,path=IntPtr.Zero;
             try{
-                var extensions=Encoding.Unicode.GetBytes("Ảnh PNG, JPEG, WebP\0*.png;*.jpg;*.jpeg;*.webp\0\0");
+                var extensions=Encoding.Unicode.GetBytes(movie?"Video MP4\0*.mp4\0\0":"Ảnh PNG, JPEG, WebP\0*.png;*.jpg;*.jpeg;*.webp\0\0");
                 filter=Marshal.AllocHGlobal(extensions.Length);
                 Marshal.Copy(extensions,0,filter,extensions.Length);
                 path=Marshal.AllocHGlobal(cap*2);Marshal.WriteInt16(path,0);
                 var dlg=new Picker{
                     size=Marshal.SizeOf(typeof(Picker)),owner=GetActiveWindow(),
                     filter=filter,maxFile=cap,file=path,
-                    caption="Chọn ảnh cho "+code, flags=0x80000u|0x1000u|0x800u|8u|4u
+                    caption=movie?"Chọn clip gốc cho X1":"Chọn ảnh cho "+code, flags=0x80000u|0x1000u|0x800u|8u|4u|0x02000000u
                 };
                 if(GetOpenFileNameW(dlg))return Marshal.PtrToStringUni(path);
-                if(CommDlgExtendedError()!=0)throw new IOException("Không mở được hộp chọn ảnh. Dùng nút Dán đường dẫn.");
+                if(CommDlgExtendedError()!=0)throw new IOException("Không mở được hộp chọn tệp. Dùng nút Dán đường dẫn.");
                 return null;
             }finally{
                 if(path!=IntPtr.Zero)Marshal.FreeHGlobal(path);

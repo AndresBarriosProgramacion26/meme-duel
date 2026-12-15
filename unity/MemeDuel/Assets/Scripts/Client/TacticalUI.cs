@@ -203,7 +203,7 @@ namespace MemeDuel
             if(Button(R(98,357,122,46),done&&!NextScene?"Xem lại":playingReplay?"Tạm dừng":"Phát",Mint,true,15)){
                 ToggleReview();return;
             }
-            if(Button(R(42,422,233,48),FromAlbum?"Về chi tiết lá":"Khoảnh khắc khác",null,true,15)){ExitReview();return;}
+            if(Button(R(42,422,233,48),FromAlbum?"Về chi tiết lá":fromClipRoom?"Căn lại clip X1":"Khoảnh khắc khác",null,true,15)){ExitReview();return;}
             if(FromAlbum&&!stage.Striking)ExamplePanel();
             if(done&&Board.Over){
                 Border(R(456,309,688,137),Panel,Sun,15);

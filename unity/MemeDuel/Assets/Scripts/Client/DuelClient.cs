@@ -27,7 +27,7 @@ namespace MemeDuel
         public int outcome,turns;
         public Tape tape;
     }
-    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, Arena }
+    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, ClipRoom, Arena }
     internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender }
     [DefaultExecutionOrder(-500)]
     internal sealed partial class DuelClient:MonoBehaviour
@@ -131,6 +131,8 @@ namespace MemeDuel
         {
             EndDeal();
             if(page==Place.Arena&&next!=Place.Arena&&arenaNotice)toastEnd=0;
+            if(page==Place.ClipRoom&&next!=Place.ClipRoom)CloseClipRoom();
+            if(next!=Place.Arena)fromClipRoom=false;
             page=next;overlay=Overlay.None;returnTo=Overlay.None;transition=0;
             if(next==Place.Home)inShelf=false;
             if(next==Place.Home||next==Place.Chapters){freePending=Ongoing("table");storyPending=Ongoing("chapter");}
@@ -148,12 +150,16 @@ namespace MemeDuel
             if(fatal!=null||!hasLoaded)return;
             try{
                 if(w!=Screen.width||h!=Screen.height){FinishDrag();w=Screen.width;h=Screen.height;stage.Resize(w/(float)Math.Max(1,h));}
-                bool fixedStep=recording||isAudit&&(scenario=="festival"||scenario=="impact");
+                bool fixedStep=recording||isAudit&&(scenario=="festival"||scenario=="impact"||scenario=="clip");
                 var dt=fixedStep?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
                 uiTime+=dt;transition+=dt;
                 if(Journal.Warning!=null&&toastEnd<=Time.unscaledTime){Tell(Journal.Warning,5);Journal.DismissWarning();}
                 if(lan!=null||frames.Count!=0)PollRoom();
                 CheckKeys();
+                if(page==Place.ClipRoom){
+                    clipDraft?.Tick();
+                    if(overlay!=Overlay.None){clipDraft?.Pause();dragCue=false;}
+                }
                 if(overlay==Overlay.None){
                     bool paused=page==Place.Arena && isReview && replayFrozen;
                     var tempo=page==Place.Arena && isReview?rate:1;
@@ -181,7 +187,7 @@ namespace MemeDuel
             prints?.Trim();
             // Both docks have reserved space in the HUD, even while choosing a response.
         }
-        void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;StopRoom();framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
+        void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;StopRoom();CloseClipRoom();framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
         void CheckKeys()
         {
             if(isAudit)return;
@@ -189,6 +195,7 @@ namespace MemeDuel
             if(Input.GetKeyDown(KeyCode.Escape)){Back();return;}
             if(overlay!=Overlay.None)return;
             if(page==Place.Framing){FrameKeys();return;}
+            if(page==Place.ClipRoom){ClipKeys();return;}
             if(page==Place.Lines){
                 if(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Return))TalkNext();
                 return;
@@ -226,6 +233,7 @@ namespace MemeDuel
                 else Pop(Overlay.Pause);
             }else if(page==Place.Mascots&&wardrobeFromSetup){GoSetup(curatedMatch);}
             else if(page==Place.Framing){LeaveFraming();}
+            else if(page==Place.ClipRoom)Change(Place.Archive);
             else if(page==Place.Library){EscapeLibrary();}
             else if(page==Place.Lines)Change(Place.Chapters);
             else Home();
@@ -269,6 +277,7 @@ namespace MemeDuel
                     case Place.Chapters:Chapters();break;
                     case Place.Lines:Talk();break;
                     case Place.Archive:Archive();break;
+                    case Place.ClipRoom:ClipRoom();break;
                     case Place.Arena:Hud();break;
                     case Place.Library:DrawLibrary();break;
                     case Place.Framing:DrawFraming();break;

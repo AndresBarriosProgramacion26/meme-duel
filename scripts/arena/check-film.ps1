@@ -35,6 +35,7 @@ function Test-DuelFilm([string]$Size,[string]$Expected,[string]$Marker='') {
         $digest=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
         $ms=8200
         if ($Marker -eq 'early') { $ms=1200 }
+        if ($Marker -eq 'edge') { $ms=9999 }
         if ($Marker -eq 'outside') { $ms=18000 }
         if ($Marker -eq 'stale') { $digest='0'*64 }
         $json=@{version=1;sha256=$digest;impactMs=$ms}|ConvertTo-Json -Compress
@@ -65,6 +66,7 @@ Test-DuelFilm '1920x1080' 'play'
 Test-DuelFilm 'truncated' 'absent'
 Test-DuelFilm 'offset' 'late' 'late'
 Test-DuelFilm 'short' 'early' 'early'
+Test-DuelFilm 'last' 'edge' 'edge'
 Test-DuelFilm 'wrong-file' 'play' 'stale'
 Test-DuelFilm 'past-end' 'play' 'outside'
 Test-DuelFilm 'broken-json' 'play' 'bad'
