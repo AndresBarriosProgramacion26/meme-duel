@@ -2,6 +2,7 @@
 // Ảnh lá bài cho các trang design: ảnh chính thức public/cards/<id>.webp nếu có, không thì ảnh ứng viên tốt nhất
 // theo public/cards/_candidates/index.json (do scripts/images/build-index.mjs sinh từ manifest*.json, cùng quy tắc:
 // gộp theo tên file, file sau đè, lấy ứng viên đầu tiên không "audit-reject"). File ~216 KB, tải lúc chạy, không nhúng bundle.
+import { artId, waitingForArt } from '../../src/cards/identity';
 import type { CardView } from '../../src/ui/card';
 
 interface IndexEntry { file: string | null; meme?: string | null; name?: string }
@@ -41,7 +42,8 @@ export function loadCardImages(): Promise<Map<string, CardImage>> {
 
 /** Gắn ảnh + tên meme vào lá (theo id, không có thì theo tên). Trả lá mới, không sửa lá gốc. */
 export function withImage<T extends CardView>(c: T, map: Map<string, CardImage>): T {
-  const hit = map.get(c.id) ?? map.get(`name:${slug(c.name)}`);
+  if (waitingForArt(c.id)) return c;
+  const hit = map.get(c.id) ?? map.get(artId(c.id)) ?? map.get(`name:${slug(c.name)}`);
   if (!hit) return c;
   return { ...c, image: c.image ?? (hit.src || undefined), meme: c.meme ?? hit.meme };
 }

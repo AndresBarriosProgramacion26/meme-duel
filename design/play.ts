@@ -8,6 +8,7 @@ import { measuredLength } from './tokens/runtime';
 import './duel.css';
 import './play.css';
 import { renderCard, fitCards, fromCardDef, kindLabel, type CardView, type CardDefLike, type RenderOpts } from '../src/ui/card';
+import { artId, waitingForArt } from '../src/cards/identity';
 import { describeCard } from '../src/cards/describe';
 import type { CardDef } from '../src/cards/schema';
 import { BOT_LEVELS, DEFAULT_BOT_LEVEL } from '../src/bot/levels';
@@ -48,7 +49,10 @@ function cardView(def: CardDef): CardView {
   let cv = views.get(def.id);
   if (!cv) {
     cv = fromCardDef(def as unknown as CardDefLike, describeCard(def, nameOf));
-    const img = OFFICIAL.has(def.id) ? { src: `${import.meta.env.BASE_URL}cards/${def.id}.webp`, meme: images.get(def.id)?.meme } : images.get(def.id);
+    const key = OFFICIAL.has(def.id) ? def.id : artId(def.id);
+    const img = waitingForArt(def.id) ? undefined : OFFICIAL.has(key)
+      ? { src: `${import.meta.env.BASE_URL}cards/${key}.webp`, meme: images.get(key)?.meme }
+      : images.get(key);
     if (img) cv = { ...cv, image: img.src, meme: img.meme };
     views.set(def.id, cv);
   }

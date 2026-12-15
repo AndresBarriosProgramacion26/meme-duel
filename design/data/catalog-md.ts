@@ -4,6 +4,7 @@
 // Bộ đọc cố chịu được các kiểu đó; dòng nào không đọc được thì ghi vào `problems` để báo, không bỏ im lặng.
 import type { CardView, LinkArrow } from '../../src/ui/card';
 import { splitEffect } from './card-text';
+import { catalogIdentity } from '../../src/cards/identity';
 import { isHidden } from '../../src/cards/hidden';
 
 export interface CatSystem {
@@ -33,33 +34,6 @@ const clean = (s: string) =>
 
 export const slug = (s: string) =>
   s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-
-/** Tên lá trùng slug với lá khác: id cố định, khớp public/cards/_candidates/index.json.
- *  Bản sao ở buildCatalog (src/ui/gacha/catalog.ts): thêm alias thì thêm cả hai chỗ. */
-const ID_ALIAS: Record<string, string> = {
-  'thì? :)': 'thi-mat-cuoi',
-  'ゴゴゴゴ': 'gogogogo', // slug rỗng
-  'we look like a bunch of w*nkers': 'we-look-like-a-bunch-of-wnkers',
-  'winner winner chicken dinner!': 'chien-thang-bua-toi-ga', // đổi tên từ "Chiến Thắng Bữa Tối Gà"
-  'i am a star!': 'tenma-tsukasa-ngoi-sao-tuong-lai', // đổi tên từ "Tenma Tsukasa, Ngôi Sao Tương Lai!"
-  'kanade và mì cốc': 'kanade-khong-ngu', // đổi tên từ "Kanade Không Ngủ"
-  'roundabout / to be continued': 'roundabout', // đổi tên từ "Roundabout"
-  'star platinum: ora ora ora': 'yare-yare-star-platinum', // đổi tên từ "Yare Yare… Star Platinum"
-  'suicopath': 'comet', // đổi tên từ "Comet"
-  'shut up and take my money!': 'superchat-doc-ten', // đổi tên từ "Superchat Đọc Tên"
-  'neuro-sama — filtered.': 'neuro-sama', // đổi tên từ "Neuro-sama"
-  'vedal the tutel': 'con-rua-lap-trinh', // đổi tên từ "Con Rùa Lập Trình"
-  'i pulled a qiqi': 'long-qiqi-den-pha-50-50-cua-ban', // đổi tên từ "Long Qiqi Đến Phá 50/50 Của Bạn"
-  'herta — kuru kuru kururin': 'herta-that-khong-phai-con-roi', // đổi tên từ "Herta Thật, Không Phải Con Rối"
-  'tung tung tung sahur': 'meme-nay-se-lam-ban-thung-thung-thung-thung-sahur', // đổi tên từ "Meme Này Sẽ Làm Bạn Thung Thung Thung Thung Sahur"
-  'never gonna give you up': 'toi-ghet-loai-rickroll-moi-nay-tren-tiktok', // đổi tên từ "Tôi Ghét Loại Rickroll Mới Này Trên TikTok"
-  'that’s enough internet for today': 'qua-du-reels-cho-ngay-hom-nay', // đổi tên từ "Quá Đủ Reels Cho Ngày Hôm Nay"
-  'here we go again': 'tiktok-lai-chung-nao-tat-nay', // đổi tên từ "Tiktok Lại Chứng Nào Tật Nấy…"
-  'pepe silvia': 'video-nay-rat-meme-chi-la-toi-khong-chung-minh-duoc-dieu-do', // đổi tên từ "Video Này Rất Meme Chỉ Là Tôi Không Chứng Minh Được Điều Đó"
-  'job application jumpscare': 'meme-that-nghiep-danh-cho-nhung-nguoi-that-nghiep', // đổi tên từ "Meme Thất Nghiệp Dành Cho Những Người Thất Nghiệp"
-  'give yuumi a gun': 'yuumi-bam-dong-doi', // đổi tên từ "Yuumi Bám Đồng Đội"
-  'oldest anarchy server in minecraft': '2b2t-server-khong-luat-le', // đổi tên từ "2b2t — Server Không Luật Lệ"
-};
 
 /** Tên hệ viết khác tag: slug(tên) → tag. */
 const ALIAS: Record<string, string> = {
@@ -141,20 +115,20 @@ function systemHeading(line: string): { name: string; tag?: string; summon?: str
 export function parseCatalog(files: { file: string; md: string }[]): Catalog {
   const systems = new Map<string, CatSystem>();
   const byName = new Map<string, CatCard>();
-  // id = slug(tên); hai tên khác nhau trùng slug thì dùng id của kho ảnh (ID_ALIAS) hoặc thêm hậu tố -2, -3…
-  const idOfName = new Map<string, string>();
-  const cardId = (name: string, code: string): string => {
-    const key = name.trim().toLowerCase();
-    let id = idOfName.get(key);
-    if (id) return id;
-    // tên không có chữ Latin (vd. "ゴゴゴゴ") cho slug rỗng → dùng mã lá
-    const base = slug(name) || `la-${slug(code)}`;
-    id = ID_ALIAS[key] ?? base;
-    const taken = new Set(idOfName.values());
-    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
-    idOfName.set(key, id);
+  // Một số tên trùng slug. Ưu tiên ID đã đăng ký rồi mới phân biệt những tên khác nhau.
+  const assigned = new Map<string, string>();
+  const usedIds = new Set<string>();
+  function cardId(name: string, code: string) {
+    const base = catalogIdentity(name, code, slug(name) || 'la-' + slug(code));
+    const key = base + ':' + name.trim().toLowerCase();
+    const previous = assigned.get(key);
+    if (previous) return previous;
+    let id = base;
+    for (let n = 2; usedIds.has(id); n++) id = base + '-' + n;
+    assigned.set(key, id);
+    usedIds.add(id);
     return id;
-  };
+  }
   const problems: Problem[] = [];
   let overridden = 0;
 

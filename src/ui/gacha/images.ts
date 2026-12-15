@@ -2,6 +2,7 @@
 // Tải lúc chạy (≈220 KB) thay vì nhúng vào bundle. Lỗi mạng thì giữ lá không ảnh (ô ảnh tạm của khung lá).
 // Cách tra theo luật chung (scripts/images/check-lookup.mjs): theo mã lá nếu index có `code`, rồi theo id,
 // cuối cùng theo tên rút gọn, và chỉ khi tên đó không trùng lá nào khác (trùng thì để nền mặc định).
+import { artId, waitingForArt } from '../../cards/identity';
 import type { GachaCard } from './catalog';
 
 interface Entry { file: string | null; meme?: string | null; name?: string | null; code?: string | null }
@@ -19,6 +20,9 @@ export function makeResolver(index: Record<string, Entry>): (c: { id: string; na
     if (k) bySlug.set(k, bySlug.has(k) ? null : id); // null = tên rút gọn trùng nhiều lá
   }
   return (c) => {
+    if (waitingForArt(c.id)) return null;
+    const original = artId(c.id);
+    if (original !== c.id && index[original]?.file) return original;
     if (c.code && byCode.has(c.code)) return byCode.get(c.code)!;
     // id của gacha là slug tên: chỉ tin khi tên trong index cũng rút gọn ra đúng id đó (tránh "Thì? :)" ăn ảnh "Thì?")
     if (index[c.id] && slug(index[c.id]!.name ?? '') === slug(c.name)) return c.id;

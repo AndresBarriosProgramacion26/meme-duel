@@ -3,7 +3,7 @@
 
 export const SAVE_KEY = 'meme-duel:gacha:v1';
 export const MAX_COPIES = 3;
-const RENAMED: Record<string, string> = { '': 'gogogogo', 'thi-2': 'thi-mat-cuoi' };
+import { RENAMED_IDS as RENAMED } from '../../cards/identity';
 
 /** Đọc số bản đang có theo id (cộng mọi finish). Không có save / localStorage bị chặn → mọi lá 0 bản. */
 export function ownedCopies(store: Pick<Storage, 'getItem'> | null = safeStorage()): (id: string) => number {

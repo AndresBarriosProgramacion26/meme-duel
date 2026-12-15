@@ -4,7 +4,7 @@ import { mountNav, h } from './shared';
 import './catalog.css';
 import { renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
 import { buildCatalog, RARITIES, type Rarity } from '../src/ui/gacha/catalog';
-import { parseCatalog, slug, type CatCard, type CatSystem } from './data/catalog-md';
+import { parseCatalog, type CatCard, type CatSystem } from './data/catalog-md';
 import { loadCardImages, withImage } from './data/card-images';
 
 mountNav();
@@ -21,13 +21,13 @@ const files = Object.entries(mdFiles)
   .sort((a, b) => (a.file.includes('card-list') ? -1 : b.file.includes('card-list') ? 1 : a.file.localeCompare(b.file, 'en', { numeric: true })));
 const { systems, cards, problems, overridden } = parseCatalog(files);
 
-// độ hiếm: lấy từ mô hình gacha (src/ui/gacha), so theo tên
-const rarityByName = new Map<string, Rarity>();
-for (const g of buildCatalog(files.map((f) => ({ set: f.file, md: f.md })))) rarityByName.set(slug(g.name), g.rarity);
+// Độ hiếm theo ID cố định. Hai phiên bản Sahur trùng tên nhưng khác lá.
+const rarityById = new Map<string, Rarity>();
+for (const g of buildCatalog(files.map((f) => ({ set: f.file, md: f.md })))) rarityById.set(g.id, g.rarity);
 
 
 const sysByKey = new Map(systems.map((s) => [s.key, s]));
-const rarity = (c: CatCard) => rarityByName.get(c.id);
+const rarity = (c: CatCard) => rarityById.get(c.id);
 const REPO = 'https://github.com/JameSteven404/meme-duel/blob/main/';
 const shortFile = (f: string) => f.replace(/^docs\/(cards\/)?/, '').replace(/\.md$/, '');
 
@@ -110,7 +110,7 @@ $('systems').replaceChildren(...systems.map(sysCard));
 const fSys = $<HTMLSelectElement>('f-sys');
 for (const s of systems) fSys.append(new Option(s.name, s.key));
 const fRar = $<HTMLSelectElement>('f-rar');
-if (rarityByName.size) for (const r of RARITIES) fRar.append(new Option(r, r));
+if (rarityById.size) for (const r of RARITIES) fRar.append(new Option(r, r));
 else fRar.hidden = true;
 
 // ---- lưới lá: vẽ một lần, lọc bằng hidden (nhanh hơn vẽ lại 800 lá) ----
