@@ -24,10 +24,11 @@ Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN tr�
 2. Nếu phải nhập tay, gõ địa chỉ IPv4 của chủ phòng, dấu `:`, cổng, dấu `/` rồi mã. Mã có 13 nhóm, mỗi nhóm 4 ký tự. Có thể bỏ gạch nối giữa các nhóm.
 3. Kiểm tra bộ lần cuối rồi bấm **VÀO PHÒNG**. Nếu nhập sai, sửa trực tiếp trong ô rồi thử lại. Tránh chụp màn hình có mã. Khi kết nối thành công, game xóa lời mời khỏi ô nhập và hai người tự vào trận.
 
-Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu cần đổi bộ trong lúc chờ, bấm **Hủy chờ**. Để đổi nửa sân hoặc linh thú, về sảnh và mở **Linh thú**. Khi tạo lại phòng, gửi lời mời mới.
+Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu cần đổi bộ trong lúc chờ, bấm **Hủy chờ**. Để đổi nửa sân hoặc linh thú, về sảnh và mở **Linh thú**. Trong cùng lần mở game, khi quay lại **Đấu với bạn** bạn sẽ thấy vai trò, bộ bài và lựa chọn đi trước lần gần nhất. Game nhớ riêng bộ mẫu và bộ đủ ảnh trong phiên. Lời mời cũ được xóa. Khi tạo lại phòng, gửi lời mời mới.
 
 ## Trong và sau ván đấu
 
+- Mở **Phòng LAN** để xem nhãn **Bộ mẫu** hoặc **Đủ ảnh** cạnh vị trí của hai người. Hai bộ có thể cùng tên Mèo Meme. Nhãn này cho biết lựa chọn đã được hai máy nhận trong ván đang diễn ra. Đổi bộ lúc chờ tái đấu chỉ có hiệu lực khi ván kế tiếp bắt đầu.
 - Trên mỗi máy, bạn ở phía dưới với nửa sân và linh thú mình chọn. Đối thủ ở phía trên. Bạn thấy số lá trên tay đối thủ, còn mặt các lá ấy được giấu. Xem thêm [luật chơi](LUAT.md).
 - Khi thấy **Đang xác nhận nước đi…**, chờ bàn cập nhật. Quyền đi chỉ chuyển khi máy chủ đã xác nhận. Mở **Phòng LAN** để xem nhật ký hoặc cách chơi. Đối thủ vẫn có thể đi khi bạn mở menu.
 - Nếu hiện **ĐANG NỐI LẠI**, giữ cả hai trò chơi mở và khôi phục kết nối mạng. Game tự thử nối lại trong **45 giây** kể từ khi phát hiện mất kết nối. Đồng hồ vẫn hiện khi mở menu, kể cả khi đã có kết quả. Nếu game vừa khựng vài giây, thời gian đó đã tính vào hạn. Chờ bàn hiện nước đã xác nhận rồi mới đi tiếp. Lời mời cũ không dùng để nối lại.

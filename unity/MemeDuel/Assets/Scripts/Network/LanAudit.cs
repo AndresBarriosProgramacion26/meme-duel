@@ -202,6 +202,60 @@ namespace MemeDuel
             }
             File.WriteAllText(finished,"ok");
         }
+        IEnumerator CheckRoomReturn()
+        {
+            int initial=roomDeck,stock=profile.home,skin=profile.skin,pet=profile.familiar;
+            bool prefer=profile.preferVerified;
+            int other=stock/6*6;
+            if(other==stock)other++;
+            Verify(roomHost&&roomFirst==2&&LastRoomDeck(false)==stock,"first visit follows profile");
+            yield return Press(StockLabel);
+            yield return Press("Chọn "+db.decks[other].name);
+            yield return Press("Người kia");
+            yield return Press("Vào phòng");
+            manualIP="10.1.2.3";inviteField="127.0.0.1:41234/";
+            Back();yield return Drawn;
+            yield return Press("Linh thú");
+            yield return Press(skin==0?"Phố đèn lồng":"Toàn cầu");
+            int companion=(pet+1)%4;
+            yield return Press(DuelStage.Names[companion]);
+            yield return Press("CHỌN "+DuelStage.Names[companion].ToUpperInvariant());
+            Back();yield return Drawn;
+            yield return Press("ĐẤU VỚI BẠN");
+            Verify(!roomHost&&roomFirst==1&&roomDeck==other&&networkPage==other/6,"guest, opener and LAN deck retained");
+            Verify(profile.familiar==companion&&profile.skin==1-skin&&manualIP==""&&inviteField=="","fresh address after wardrobe");
+            Verify(profile.home==stock&&profile.preferVerified==prefer,"offline choices untouched");
+            yield return Press("Tạo phòng");
+            Verify(roomFirst==1,"host still knows who starts");
+            yield return Press("Ngẫu nhiên");
+            yield return Press(FullArtLabel);
+            Verify(roomDeck==initial,"independent full-art pick");
+            yield return Press(StockLabel);
+            Verify(roomDeck==other,"remember manual stock pick");
+            yield return Press("Chọn "+db.decks[stock].name);
+            yield return Press(FullArtLabel);
+            profile.skin=skin;profile.familiar=pet;Apply();SaveProfile();
+            int normal=db.PlayIndex("meo"),full=db.PlayIndex("verified-meo");
+            Verify(db.PlayDeck(normal).name==db.PlayDeck(full).name,"ambiguous display name");
+            string host=RoomDeckLabels(true,normal,full),guest=RoomDeckLabels(false,normal,full);
+            Verify(host.Contains("Bạn  ·  Bộ mẫu")&&host.Contains("Đối thủ  ·  Đủ ảnh")&&
+                guest.Contains("Bạn  ·  Đủ ảnh")&&guest.Contains("Đối thủ  ·  Bộ mẫu"),"deck labels follow seats");
+        }
+        void CheckFirstRoomHistory()
+        {
+            // Model the first snapshot after a lost rematch opening, without touching the wire or current board.
+            var first=new Board{rev=3,winner=-2,cues=new[]{new Cue{side=1,text="Nước mới nhất"}}};
+            BeginHistory(first);
+            Verify(history.Count==2&&historyTeam[0]==LinkEvent&&history[0].Contains("thiếu 2 nước")&&
+                history[1]=="Nước mới nhất"&&historyTeam[1]==1,"opening gap precedes latest cue");
+            first.rev=1;BeginHistory(first);
+            Verify(history.Count==1&&historyTeam[0]==1,"first decision has no gap");
+            first.rev=3;first.winner=0;first.reason="Đầu hàng";first.cues=Array.Empty<Cue>();
+            BeginHistory(first);
+            Verify(history.Count==2&&historyTeam[0]==LinkEvent&&history[0].Contains("thiếu 3 nước")&&
+                history[1]=="Xin thua ván này."&&historyTeam[1]==1,"surrender carries no previous decision");
+            BeginHistory(Board);
+        }
         void CheckInterruptedOrders()
         {
             Verify(RejoinAdvice((RoomOrder.Play,1,3),1,3,false,false)==ChooseAgain,"reselect missing command");
@@ -239,6 +293,7 @@ namespace MemeDuel
             CheckInterruptedOrders();
             Verify(db.IsCurated(roomDeck)&&roomDeck==db.decks.Length+pickHome&&networkPage==0,"reviewed first network match");
             Snap("first-lobby");
+            yield return CheckRoomReturn();
             bool full=Option("-duelPicks")=="verified";
             if(!full)yield return Press(StockLabel);
             if(full){
@@ -296,7 +351,10 @@ namespace MemeDuel
             }
             Verify(openedWith==roomDeck,"accepted deck choice");
             Snap("dealt");
-            if(!external&&!Board.Over)yield return PendingRoomActions(host,root);
+            if(!external&&!Board.Over){
+                CheckFirstRoomHistory();
+                yield return PendingRoomActions(host,root);
+            }
             bool drop=false,photo=false;
             float deadline=Time.realtimeSinceStartup+210;
             while(!showResult){
@@ -358,7 +416,9 @@ namespace MemeDuel
             if(!external){
                 // Host votes first. The guest votes without reading that vote,
                 // then receives the opponent's ready frame ahead of its own.
+                string oldLabels=roomDeckLabels;
                 yield return Press("Sau");
+                Verify(roomDeckLabels==oldLabels&&LastRoomDeck(db.IsCurated(roomDeck))==roomDeck,"next pick keeps current labels");
                 string guestWaiting=Path.Combine(root,"guest","vote.waiting");
                 string hostVoted=Path.Combine(root,"vote.sent");
                 if(host){
@@ -384,6 +444,11 @@ namespace MemeDuel
                 Verify(stage.FieldSkin(0)==profile.skin&&stage.FieldSkin(1)==(host?1:0),"retain skin");
                 yield return NetworkWait(()=>!dealing&&!stage.Busy,"ready after deal");
                 Snap("again");
+                if(full){
+                    int nextHost=(db.PlayIndex("verified-phong-an")+1)%db.PlayCount;
+                    int nextGuest=(db.PlayIndex("verified-dau-do")+1)%db.PlayCount;
+                    Verify(roomDeckLabels==RoomDeckLabels(host,nextHost,nextGuest),"rematch labels follow accepted decks");
+                }
                 string guestPaused=Path.Combine(root,"guest","surrender.waiting");
                 string releaseGuest=Path.Combine(root,"result.release");
                 if(host){
@@ -409,6 +474,7 @@ namespace MemeDuel
                     Verify(roomReceipt==(2,0,1),"confirmed surrender with unchanged revision");
                 }else{
                     yield return Press("Phòng LAN");
+                    Snap("current-decks");
                     yield return Press("Xin thua ván này");
                     holdRoomInbox=true;
                     try {

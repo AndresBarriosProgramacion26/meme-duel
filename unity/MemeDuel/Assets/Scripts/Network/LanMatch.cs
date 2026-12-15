@@ -10,7 +10,8 @@ namespace MemeDuel
     {
         LanTransport lan;
         readonly Queue<RoomEvent> frames=new Queue<RoomEvent>();
-        int roomRound,roomSeat,roomFirst,roomHomeSkin,roomAwaySkin,roomPing=-1;
+        int roomRound,roomSeat,roomFirst=2,roomHomeSkin,roomAwaySkin,roomPing=-1;
+        string roomDeckLabels;
         int catchUpFrames;
         enum RoomOrder { None, Play, Surrender, Rematch }
         RoomOrder roomOrder;
@@ -75,7 +76,7 @@ namespace MemeDuel
             lan?.Dispose();lan=null;frames.Clear();catchUpFrames=0;
             roomInvite=roomIP=roomCode=null;
             if(!keepInvite)inviteField="";
-            roomPing=-1;roomPort=0;roomRound=0;
+            roomPing=-1;roomPort=0;roomRound=0;roomDeckLabels=null;
             roomResult=roomReceipt=default;
             recovering=myReady=theirReady=retryVote=false;interrupted=default;
             ClearRoomOrder();showCode=false;roomProblem=null;
@@ -163,6 +164,13 @@ namespace MemeDuel
                 if(isAudit)throw;
             }
         }
+        static bool RoomSurrender(Board view)=>view.Over&&view.reason=="Đầu hàng";
+        void NoteRoomGap(int previousRev,Board view)
+        {
+            // A surrender clears the last command's cues and does not advance the revision.
+            int missed=view.rev-previousRev-(RoomSurrender(view)?0:1);
+            if(missed>0)AddHistory("Mất kết nối. Nhật ký thiếu "+missed+" nước đi.",LinkEvent);
+        }
         void ApplyFrame(RoomEvent e,bool catchUp)
         {
             if(e.first<0||e.first>1||e.round<roomRound||e.round>roomRound+1||
@@ -190,6 +198,7 @@ namespace MemeDuel
                 roomHomeSkin=mine?e.homeSkin:e.awaySkin;
                 roomAwaySkin=mine?e.awaySkin:e.homeSkin;
                 roomDeck=mine?home:away;
+                roomDeckLabels=RoomDeckLabels(mine,home,away);
                 roomInvite=roomIP=roomCode=null;inviteField="";roomPort=0;
                 episode=-1;playingReplay=false;runAt=exampleId=-1;toastEnd=0;
                 match=new MatchFile{
@@ -204,12 +213,8 @@ namespace MemeDuel
                 return;
             }
             if(view.rev<Board.rev||Board.Over&&!view.Over)throw new InvalidDataException();
-            bool surrender=view.Over&&view.reason=="Đầu hàng";
-            // Surrender carries no action cues and can end the same revision.
-            // Mark only absent decisions and never attribute them to either seat.
-            int missed=view.rev-Board.rev-(surrender?0:1);
-            if(missed>0)AddHistory("Mất kết nối. Nhật ký thiếu "+missed+" nước đi.",LinkEvent);
-            if(!catchUp&&!surrender&&view.rev==Board.rev+1){
+            NoteRoomGap(Board.rev,view);
+            if(!catchUp&&!RoomSurrender(view)&&view.rev==Board.rev+1){
                 Observe(next,Board.actor==0?action:null);
             }else if(view.rev!=Board.rev||view.Over!=Board.Over){
                 // A refreshed state without a new decision adds no duplicate cue.

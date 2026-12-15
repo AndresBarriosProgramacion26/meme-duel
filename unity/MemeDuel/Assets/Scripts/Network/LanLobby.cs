@@ -10,21 +10,36 @@ namespace MemeDuel
     {
         List<LanAddress> addresses;
         string roomInvite,roomIP,roomCode,inviteField="",manualIP="";
-        int roomPort,roomDeck,roomRegular,roomCurated,localAddress,networkPage;
-        bool roomHost,showCode,enterIP;
+        int roomPort,roomDeck,localAddress,networkPage;
+        bool roomHost=true,showCode,enterIP;
+        // Picks belong to this running client, not the offline profile or an invitation.
+        string roomStockId,roomFullId;
+        bool? roomFull;
         GUIStyle inviteStyle,addressStyle;
         string Address=>enterIP?manualIP.Trim():addresses.Count==0?"":addresses[localAddress].IP;
         bool CanHostHere=>LanAddress.Private(Address)||(isAudit&&scenario=="lan"&&Address=="127.0.0.1");
         const string NoRoomNetwork="Chưa thấy mạng riêng. Nối Wi-Fi hoặc cắm dây mạng rồi bấm Làm mới.";
 
+        int LastRoomDeck(bool full)
+        {
+            int saved=db.PlayIndex(full?roomFullId:roomStockId);
+            if(saved>=0&&db.IsCurated(saved)==full)return saved;
+            return full?db.decks.Length+pickHome:profile.home;
+        }
+        void PickRoomDeck(int index)
+        {
+            roomDeck=index;
+            bool full=db.IsCurated(index);
+            roomFull=full;
+            if(full)roomFullId=db.PlayDeck(index).id;
+            else roomStockId=db.PlayDeck(index).id;
+        }
         void GoRooms()
         {
             if(RoomLocked)return;
-            roomRegular=profile.home;
-            roomCurated=db.decks.Length+pickHome;
-            roomDeck=profile.preferVerified?roomCurated:roomRegular;
+            roomDeck=LastRoomDeck(roomFull??profile.preferVerified);
             networkPage=db.IsCurated(roomDeck)?0:roomDeck/6;
-            roomFirst=2;roomHost=true;roomProblem=null;inviteField="";
+            roomProblem=null;manualIP=inviteField="";
             DetectNetwork();
             Change(Place.Rooms);
         }
@@ -115,10 +130,10 @@ namespace MemeDuel
             }
             bool filtered=db.IsCurated(roomDeck);
             if(Tab(R(84,456,177,47),StockLabel,!filtered)&&filtered){
-                roomDeck=roomRegular;networkPage=roomDeck/6;filtered=false;
+                PickRoomDeck(LastRoomDeck(false));networkPage=roomDeck/6;filtered=false;
             }
             if(Tab(R(270,456,195,47),FullArtLabel,filtered)&&!filtered){
-                roomDeck=roomCurated;networkPage=0;filtered=true;
+                PickRoomDeck(LastRoomDeck(true));networkPage=0;filtered=true;
             }
             int offset=filtered?db.decks.Length:0;
             int count=filtered?db.curated.Length:db.decks.Length;
@@ -142,10 +157,7 @@ namespace MemeDuel
                 float dx=filtered?79:16;
                 Text(R(r.x+dx,r.y+8,r.width-dx-9,32),d.name,18,active?Mint:Ivory,Face.Bold,TextAnchor.MiddleLeft,false,13);
                 Text(R(r.x+dx,r.y+40,r.width-dx-9,26),db.PlayPlan(n).theme,14,Pale);
-                if(Hit(r,"Chọn "+d.name)){
-                    roomDeck=n;
-                    if(filtered)roomCurated=n;else roomRegular=n;
-                }
+                if(Hit(r,"Chọn "+d.name))PickRoomDeck(n);
             }
         }
         void HostSettings()

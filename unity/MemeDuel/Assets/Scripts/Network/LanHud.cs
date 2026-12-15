@@ -56,10 +56,14 @@ namespace MemeDuel
                 if(recovering)Pop(Overlay.LeaveRoom);else Home();
             }
         }
+        string RoomDeckLabel(int index)=>db.IsCurated(index)?"Đủ ảnh":"Bộ mẫu";
+        string RoomDeckLabels(bool host,int home,int away)=>
+            "Bạn  ·  "+RoomDeckLabel(host?home:away)+"        /        Đối thủ  ·  "+RoomDeckLabel(host?away:home);
         void RoomMenu()
         {
             Sheet(R(501,133,598,640),"PHÒNG LAN    /    VÁN "+roomRound);
-            if(Button(R(548,250,503,58),"TRỞ LẠI BÀN",Mint,true,20,true))ClosePopup();
+            Mid(R(531,222,538,32),roomDeckLabels,16,Pale,Face.Bold);
+            if(Button(R(548,259,503,55),"TRỞ LẠI BÀN",Mint,true,20,true))ClosePopup();
             if(Button(R(548,326,244,53),"Cách chơi"))Pop(Overlay.Help);
             if(Button(R(808,326,243,53),"Tùy chọn"))Pop(Overlay.Options);
             if(Button(R(548,399,503,53),"Nhật ký trận đấu")){logPage=0;Pop(Overlay.Log);}
@@ -101,9 +105,9 @@ namespace MemeDuel
                 return;
             }
             bool canChange=CanPickAgain;
-            if(Arrow(R(452,515,54,53),-1,canChange))roomDeck=(roomDeck+db.PlayCount-1)%db.PlayCount;
-            if(Arrow(R(1094,515,54,53),1,canChange))roomDeck=(roomDeck+1)%db.PlayCount;
-            Mid(R(516,511,568,55),db.PlayDeck(roomDeck).name+(db.IsCurated(roomDeck)?"   /   Đủ ảnh":"   /   Bộ mẫu"),23,Ivory,Face.Smash,15);
+            if(Arrow(R(452,515,54,53),-1,canChange))PickRoomDeck((roomDeck+db.PlayCount-1)%db.PlayCount);
+            if(Arrow(R(1094,515,54,53),1,canChange))PickRoomDeck((roomDeck+1)%db.PlayCount);
+            Mid(R(516,511,568,55),db.PlayDeck(roomDeck).name+"   /   "+RoomDeckLabel(roomDeck),23,Ivory,Face.Smash,15);
             string label=recovering?RejoinLabel:AwaitingReceipt?"Đang gửi kết quả. Hãy giữ phòng mở.":
                 orderSent?"Đang xác nhận bộ bài…":retryVote?VoteAgain:theirReady?"Người kia đã sẵn sàng":
                 myReady?"Đã chọn bộ. Đợi bạn đấu…":roomSeat==0?"Bạn đấu đã nhận kết quả. Ván sau đổi người đi trước.":"Tái đấu sẽ đổi người đi trước";

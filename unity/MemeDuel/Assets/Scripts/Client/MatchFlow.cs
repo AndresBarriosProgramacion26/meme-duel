@@ -71,14 +71,13 @@ namespace MemeDuel
             trainingNotice=null;isReview=playback;showResult=savedAtEnd=replayFrozen=recordedAtEnd=false;rate=1;lastShotTurn=-1;
             packet=initial;raisedIndex=-1;
             stage.CancelScene();
-            history.Clear();historyTeam.Clear();
             Change(Place.Arena);
             Apply();
             stage.ResetCompanions();
             stage.State(Board);
             if(Board.rev==0)QueueSeal();else waitingForSeal=false;
             wait=initial.state.actor==1?.87f:.24f;
-            Record(Board);
+            BeginHistory(Board);
             if(episode==0 && profile.coach && !playback && Board.rev==0 && match.tape!=null)Hint(true);
         }
         void LoadGame(string file)
@@ -157,9 +156,16 @@ namespace MemeDuel
             history.Add(label);historyTeam.Add(side);
             if(history.Count>160){history.RemoveAt(0);historyTeam.RemoveAt(0);}
         }
+        void BeginHistory(Board first)
+        {
+            history.Clear();historyTeam.Clear();
+            // A resumed first packet can already be several moves into a new round.
+            if(NetworkMatch)NoteRoomGap(0,first);
+            Record(first);
+        }
         void Record(Board state)
         {
-            if(NetworkMatch&&state.Over&&state.reason=="Đầu hàng"&&(uint)state.winner<2)
+            if(NetworkMatch&&RoomSurrender(state)&&(uint)state.winner<2)
                 AddHistory("Xin thua ván này.",1-state.winner);
             foreach(var evt in state.cues){
                 string label=evt.text;
