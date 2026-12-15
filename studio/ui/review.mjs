@@ -85,6 +85,9 @@ export function showReview(packet,view,additional=[]) {
     const notes=trialNotes(packet,view);
     if (notes.length) root.append(block('notice',...notes.map(para)));
     const hints=identityNotes(packet);
+    const inline=by('identity'), message=hints.join(' ');
+    inline.hidden=!message;
+    if (inline.textContent!==message) inline.textContent=message;
     const errors=reviewIssues(packet,view).concat(additional);
     try {validateShape({...packet,purpose:'review'});} catch(e) {errors.push(e.message);}
     const status=by('approval');

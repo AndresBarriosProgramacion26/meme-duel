@@ -16,16 +16,23 @@ export const readNumber = (input, lo=-99999, hi=99999) => {
 const unfinished = value => typeof value==='string' && value.length<=48 &&
     /^(?:-?(?:\d+|\d*\.\d+)(?:[Ee][+-]?\d+)?)?$/.test(value);
 const titleKey = name => name?.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
+// Match whole printed titles, including unaccented Vietnamese input. Keep
+// this broader key out of the ordinary meme index and Rust's name rules.
+const heldKey = name => titleKey(name)?.normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
 
 // Exact matches are leads for a human review. An existing meme can have
 // multiple valid variants. A file digest alone says nothing about rights.
 export function indexEvidence(entries) {
-    const names=new Map(), photos=new Map();
+    const names=new Map(), photos=new Map(), held=[];
     const add=(map,key,value)=>{
         if (!map.has(key)) map.set(key,[]);
         map.get(key).push(value);
     };
     for (const [code,r] of entries) {
+        if (r.status==='held') {
+            held.push({code,name:r.name,key:heldKey(r.name),hashes:r.heldHashes || []});
+            continue;
+        }
         if (r.status==='confirmed' && r.meme) add(names,titleKey(r.meme),code);
         if (r.sha256) {
             const label=code+' · '+r.name;
@@ -33,10 +40,21 @@ export function indexEvidence(entries) {
             if (r.jpeg && r.jpeg!==r.sha256) add(photos,r.jpeg,label);
         }
     }
-    return ({intent,draft,source,art})=>{
+    return ({code,intent,draft,source,art})=>{
         const notes=[];
+        const title=heldKey(draft?.name), meme=heldKey(source?.meme);
+        for (const item of held) {
+            const unchanged=intent==='edit' && code===item.code && draft?.name===item.name;
+            const name=item.key && title===item.key && !unchanged;
+            const label=item.key && meme===item.key;
+            const image=art && item.hashes.includes(art.sha256);
+            if (!name && !label && !image) continue;
+            const what=image ? (name || label ? 'Tên và tệp ảnh' : 'Tệp ảnh') : name ? 'Tên lá' : 'Tên meme';
+            notes.push(what+' khớp với '+item.code+' · '+item.name+
+                '. Lá này đang tạm rút. Hãy dẫn một bản chế đã được cộng đồng sử dụng để nhóm xem xét.');
+        }
         if (intent==='new') {
-            const seen=names.get(titleKey(source.meme)) || names.get(titleKey(draft?.name));
+            const seen=names.get(titleKey(source?.meme)) || names.get(titleKey(draft?.name));
             if (seen) notes.push('Meme này đã có trong kho ở '+seen.join(', ')+
                 '. Nếu đây là bản chế khác, hãy ghi điểm khác biệt và dẫn đúng ví dụ.');
         }

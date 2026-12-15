@@ -90,7 +90,8 @@
             <section id="specs" role="tabpanel" aria-labelledby="tSpecs">
                 <div class="between"><h2>Thông số</h2><span id="family"></span></div>
                 <div class="flow">
-                    <label>Tên lá<input id="name" maxlength="160" autocomplete="off"></label>
+                    <label>Tên lá<input id="name" maxlength="160" autocomplete="off" aria-describedby="identity"></label>
+                    <div id="identity" class="warning" role="status" hidden></div>
                     <div class="slot2">
                         <label>Loại<select id="kind"></select></label>
                         <label>Phân loại<select id="style"></select></label>

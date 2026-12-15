@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {inspect} from '../../scripts/arena/inbox/files.mjs';
 import {zip} from '../../scripts/arena/inbox/zip.mjs';
 import {decodePacket,defaults,fromCard,matchRequest,validateShape} from '../shared/proposal.mjs';
 import {enginePath} from '../sim/build.mjs';
@@ -64,6 +65,20 @@ try {
         await assert.rejects(review(file({...fresh,source:{...fresh.source,example}})),/HTTPS/);
     }
     fresh.source.example='https://knowyourmeme.com/memes/huh-cat';
+    const held=/BR-13 · Cá Rô Cầm Dép Lào.*tạm rút/;
+    for (const intent of ['new','edit']) {
+        const exact={...fresh,intent,trial:null,draft:{...fresh.draft,name:'Cá Rô Cầm Dép Lào'}};
+        const draft={...exact,purpose:'draft'};
+        assert.deepEqual(decodePacket(JSON.stringify(draft)),draft);
+        await assert.rejects(review(file(draft)),/nháp.*BR-13.*tạm rút/);
+        // Rust rejects the exact duplicate. The reviewer still needs the hold reason.
+        await assert.rejects(review(file(exact)),held);
+        const plain=await review(file({...exact,draft:{...exact.draft,name:'ca ro cam dep lao'}}));
+        assert.match(plain.notices.join(' '),held);
+        assert.equal(plain.approved,undefined);
+        const other=await review(file({...fresh,intent,trial:null,source:{...fresh.source,meme:'Hoi Cau Nao Kho Cau Do'}}));
+        assert.match(other.notices.join(' '),/Tên meme.*N4 · Hỏi Câu Nào Khó Câu Đó.*tạm rút/);
+    }
     const checked=await review(file(fresh));
     assert.equal(checked.proposedName,'Huh? Cat');
     assert.match(checked.notices.join(' '),/chưa được cấp mã/);
@@ -83,6 +98,14 @@ try {
     const jpeg=await review(file({...fresh,source:{...fresh.source,credit:'Kiểm đối chiếu JPEG.'},art}));
     assert.match(jpeg.notices.join(' '),/Tệp ảnh trùng với MM-01/);
     assert.equal(jpeg.photoHashMatches,null);
+    const photo=new URL('../../public/cards/ca-ro-cam-dep-lao.webp',import.meta.url);
+    const archived=readFileSync(photo);
+    const {width,height}=inspect(archived,'webp');
+    const sha256=createHash('sha256').update(archived).digest('hex');
+    const restored=await review(file({...fresh,trial:null,source:{...fresh.source,credit:'Ảnh lưu riêng.'},
+        art:{...art,width,height,sha256}}),{photo});
+    assert.equal(restored.photoHashMatches,true);
+    assert.match(restored.notices.join(' '),/Tệp ảnh.*BR-13 · Cá Rô Cầm Dép Lào.*tạm rút/);
     for (const name of [base.name.toUpperCase(),base.name.replace(' ','  '),'Mèo Lịch Sự'.normalize('NFD')]) {
         await assert.rejects(review(file({...fresh,draft:{...fresh.draft,name}})),/tên meme khác|đã dùng/i);
     }

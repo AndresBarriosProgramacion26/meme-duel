@@ -21,7 +21,8 @@ function bytesFor(file,limit) {
 export async function review(file,{photo,recheck=false}={}) {
     const json=new TextDecoder('utf8',{fatal:true}).decode(bytesFor(file,maxProposalBytes));
     const packet=decodePacket(json);
-    if (packet.purpose!=='review') throw Error('Đây là nháp. Hãy xuất đề xuất để đội phát triển xem.');
+    const hints=identityNotes(packet);
+    if (packet.purpose!=='review') throw Error(['Đây là nháp. Hãy xuất đề xuất để đội phát triển xem.',...hints].join(' '));
     const bytes=readFileSync(enginePath);
     const engine=digest(bytes);
     if (engine!==packet.engine && !recheck)
@@ -29,7 +30,7 @@ export async function review(file,{photo,recheck=false}={}) {
     const wasm=await WebAssembly.compile(bytes);
     const view=await runStudio(wasm,previewRequest(packet));
     const errors=reviewIssues(packet,view);
-    if (errors.length) throw Error([...errors,...(view.issues||[]).map(i=>i.message)].join(' '));
+    if (errors.length) throw Error([...errors,...(view.issues||[]).map(i=>i.message),...hints].join(' '));
     const {code,intent,draft,source,trial,art}=packet;
     const fields=draft?changedKeys(view.base,draft):[];
     const changes=Object.fromEntries(fields.map(k=>[k,[view.base[k],draft[k]]]));
@@ -40,7 +41,7 @@ export async function review(file,{photo,recheck=false}={}) {
         decision:'Cần người duyệt kiểm tra meme, quyền dùng và cân bằng.'
     };
     if (intent==='new') result.notices.push(code+' là mã mẫu thử. Lá đề xuất chưa được cấp mã.');
-    result.notices.push(...identityNotes(packet),...trialNotes(packet,view));
+    result.notices.push(...hints,...trialNotes(packet,view));
     if (!result.sameBuild) result.notices.push('Đã chạy lại trên bản khác. Không coi kết quả này là tái hiện bản cũ.');
     if (photo) {
         if (!art) throw Error('Đề xuất không khai báo ảnh.');

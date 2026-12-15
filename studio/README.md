@@ -54,7 +54,11 @@ Thêm `--art` ở lệnh cuối để kiểm tra bản cục bộ. Biến `STUDI
 
 ## Kiểm tra ảnh đã dùng
 
-Studio dò tệp trùng từng byte với WebP đã duyệt hoặc JPEG 600 × 600 trong game. Ảnh nén lại có thể không trùng mã băm. Bản gọn và công cụ duyệt đọc [chỉ mục](../arena/data/studio-art.json) mà không cần thư mục Art. Chạy `node studio/art-index.mjs --check` để kiểm nguồn. Studio bỏ qua mã chờ ảnh và mã tạm rút.
+Studio dò tệp trùng từng byte với WebP đã duyệt hoặc JPEG 600 × 600 trong game. Ảnh nén lại có thể không trùng mã băm. Bản gọn và công cụ duyệt đọc [chỉ mục](../arena/data/studio-art.json) mà không cần thư mục Art. Chạy `node studio/art-index.mjs --check` để kiểm nguồn. Chỉ mục bản in đang chơi bỏ qua các mã chờ ảnh và mã tạm rút.
+
+Studio còn kiểm tra riêng bốn lá đã tạm rút. Khi bạn nhập tên lá, tên meme hoặc tệp ảnh của một trong bốn lá đó, Studio nhắc mã cũ ngay dưới ô tên và trong mục **Đề xuất**. Việc dò tên có xét cách gõ bỏ dấu. Việc dò ảnh so mã băm của hai tệp WebP đã lưu cho mỗi lá. Studio không kèm theo các ảnh đã rút. Ảnh đã cắt, đã nén lại và câu đùa viết khác cần người duyệt đối chiếu trực tiếp.
+
+Bạn vẫn có thể lưu bản nháp. Quy tắc trùng tên in trong Rust tiếp tục áp dụng khi xuất đề xuất. Hãy dẫn bằng chứng cộng đồng dùng meme trước khi gửi người duyệt. Công cụ `review.mjs` hiển thị cùng cảnh báo với ứng dụng.
 
 Sau khi duyệt thay đổi ảnh hoặc khung cắt, người bảo trì dựng lại bản in rồi cập nhật chỉ mục từ gốc kho.
 

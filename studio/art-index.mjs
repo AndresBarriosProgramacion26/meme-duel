@@ -91,6 +91,16 @@ export function studioReviews(checkArt=false) {
     const index=json(file);
     for (const code of Object.keys(index)) if (!cards.has(code)) stale(code);
     const rows={...reviews};
+    // Archived WebPs remain hidden. Carry their pinned hashes separately
+    // from active print references, without reading or bundling the images.
+    for (const [code,row] of Object.entries(reviews)) {
+        if (row.status!=='held' || !originals[code]) continue;
+        const {original,printed}=originals[code];
+        const heldHashes=[...new Set([original,printed])];
+        if (!heldHashes.every(h=>typeof h==='string' && /^[0-9a-f]{64}$/.test(h)))
+            throw Error('Kiểm tra dấu vân tay của ảnh đã lưu riêng cho '+code);
+        rows[code]={...row,heldHashes};
+    }
     for (const code of cards.keys()) {
         const jpeg=checkPin(inputs(code),index[code]);
         if (checkArt) checkedPrint(code,jpeg);

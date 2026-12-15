@@ -181,6 +181,16 @@ try {
     assert.equal(fusion.file.trial.home,'khoi');
     assert.equal((await review(fusion.path)).report.after.games,8);
     await pick('MM-01');
+    const held=/BR-13 · Cá Rô Cầm Dép Lào.*tạm rút/;
+    await field('name','Cá Rô Cầm Dép Lào');
+    assert(await q('#identity').isVisible());
+    assert.match(await q('#identity').textContent(),held);
+    assert.match(await q('#approval').textContent(),held);
+    const duplicate=await save('#save');
+    assert.equal(duplicate.file.draft.name,'Cá Rô Cầm Dép Lào');
+    await click('#revert');
+    await wait();
+    assert(await q('#identity').isHidden());
     await field('atk','801.5');
     await click('#tTrial');
     await field('seed','123');
@@ -269,7 +279,11 @@ try {
     await click('#big');
     assert.match(await q('#dialogTitle').textContent(),/^MỚI · Chờ tên hợp lệ/);
     await page.keyboard.press('Escape');
+    await field('name','ca ro cam dep lao');
+    assert.match(await q('#identity').textContent(),held);
+    assert.match(await q('#approval').textContent(),held);
     await field('name','Huh? Cat');
+    assert.doesNotMatch(await q('#identity').textContent(),held);
     await click('#big');
     assert.equal(await q('#dialogTitle').textContent(),'MỚI · Huh? Cat');
     await page.keyboard.press('Escape');
@@ -288,6 +302,11 @@ try {
     await field('src-example','https://knowyourmeme.com/memes/huh-cat');
     assert.match(await q('#approval').textContent(),/MM-01/);
     assert(await q('#download').isEnabled());
+    await click('#frame');
+    await q('#dialog [type=file]').setInputFiles(join(root,'public/cards/ca-ro-cam-dep-lao.webp'));
+    await page.waitForFunction(()=>!document.querySelector('#confirm').disabled);
+    await click('#confirm');
+    assert.match(await q('#approval').textContent(),held);
     const photo=local?join(root,'unity/MemeDuel/Assets/StreamingAssets/Art/meo-ha.jpg'):
         join(root,'public/cards/meo-ha.webp');
     await click('#frame');
@@ -303,6 +322,7 @@ try {
     await click('#confirm');
     assert(await q('#download').isDisabled());
     assert.match(await q('#approval').textContent(),/Tệp ảnh trùng với MM-01/);
+    assert.doesNotMatch(await q('#approval').textContent(),held);
     await field('src-credit','Ảnh cục bộ cho kiểm thử. Chưa xác nhận giấy phép.');
     const proposed=await save('#download');
     assert.equal(proposed.file.intent,'new');
