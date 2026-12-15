@@ -127,7 +127,7 @@ namespace MemeDuel
             for(int i=0;i<count;i++){
                 profile.familiar=i%4;
                 PlayClip(i);
-                bool gate=false,portrait=false,landed=false,handed=false,touch=false,wave=false;
+                bool gate=false,portrait=false,landed=false,handed=false,touch=false,wave=false,settling=false;
                 string code=null;float peak=0,max=0;int moved=0;
                 bool replied=false,finish=false,negated=false,attacked=false,connected=false,smashed=false,damage=false;
                 int responses=0,lastIndex=0;
@@ -185,6 +185,7 @@ namespace MemeDuel
                     }else if(stage.Impacting){
                         if(!touch&&stage.SinceContact>.018f){touch=true;Snap("land"+i);}
                         if(!wave&&stage.SinceContact>.137f){wave=true;Snap("pulse"+i);}
+                        if(!settling&&stage.HasCrater&&stage.SinceContact>.297f){settling=true;Snap("fissure"+i);}
                         peak=Mathf.Max(peak,stage.PeakBoard);max=Mathf.Max(max,stage.PeakNeighbor);moved=stage.NeighborCount;
                     }
                     if(!playingReplay&&!stage.Busy)break;

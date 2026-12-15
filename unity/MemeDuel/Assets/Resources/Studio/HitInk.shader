@@ -59,31 +59,54 @@ Shader "MemeDuel/HitInk"
                     float core=1.-smoothstep(.12,.47,edge);
                     float sparks=step(.69,rnd(floor(y*.35)+23.))*(1.-smoothstep(1.,2.8,edge));
                     // Release the silhouette as the target starts to recoil.
-                    float release=smoothstep(.012,.084,t)*(1.-smoothstep(55.,168.,length(p)));
+                    float release=smoothstep(-.024,.043,t)*(1.-smoothstep(49.,171.,length(p)));
                     float ray=saturate(.81*streak+core+.45*sparks)*trail*(1.-.87*release);
                     float3 team=lerp(_Ink.rgb,gold,taper*.57);
                     float3 glow=lerp(team,fire,saturate(.76*core+.42*streak));
                     c=lerp(c,glow,ray/(a+ray-a*ray+.0001));
                     a+=ray*(1.-a);
-                    if(t>=0.){
-                        float r=length(p);
-                        float angle=atan2(p.y,p.x+.0001);
-                        float id=(angle*.159154943+.5)*117.;
-                        float seed=rnd(floor(id));
-                        float k=1.-pow(1.-saturate((t+.018)/.39),3.);
-                        float radius=(73.+k*(356.+249.*power))*(1.+.021*sin(9.*angle));
-                        float outwards=1.-smoothstep(.01,.41,t);
-                        float shards=saturate(1.-abs(frac(id)-.5)*3.);
-                        float ring=abs(r-radius*(.76+.026*sin(angle*29.)));
-                        float ring2=abs(r-.5*radius);
-                        float flash=exp2(-r*r/(116.*116.))*(1.-smoothstep(.009,.086,t));
-                        float spoke=step(.63,seed)*pow(saturate(1.-abs(frac(id)-.5)*3.),1.43);
-                        float punch=spoke*(1.-smoothstep(.020,.097,t))*(1.-smoothstep(74.,152.+seed*195.,r));
-                        float lick=pow(saturate(1.-abs(r/radius-(seed+.57)*.47)*2.83),2.);
-                        float lines=shards*lick*step(.59,seed);
-                        float wave=exp2(-ring*.27)+exp2(-ring*.05)*.54+exp2(-ring2*.08)*.49;
-                        float b=saturate((wave+lines*2.)*outwards+flash*1.29+punch)*(1.-.76*release);
-                        float3 plume=lerp(lerp(hot,gold,seed),fire,saturate(flash*1.7+wave*.62+lines*.71));
+                    // A split compression wave with its axis on the flight
+                    // path. Open the centre before the companion recoils.
+                    if(t>=0.&&t<.425){
+                        float f=saturate((t+.008)/.39);
+                        float k=1.-(1.-f)*(1.-f)*(1.-f);
+                        float speed=1.-smoothstep(.032,.39,t);
+                        float2 axis=float2(dot(p,dir),y);
+                        float2 q=(axis-float2(8.+k*35.,0))*float2(1.16,.87);
+                        float r=length(q);
+                        float angle=atan2(q.y,q.x+.0001);
+                        float sizeAt=(64.+k*(245.+227.*power));
+                        float rimAt=sizeAt*(1.+.015*sin(5.*angle+1.7)+.009*sin(8.*angle));
+                        float phase=angle*2.+.7-2.4*k;
+                        float lobe=.57*sin(phase)+.26*sin(phase*2.+.85)+.17*sin(angle*7.);
+                        float arc=smoothstep(-.48,.01,lobe);
+                        float band=(4.+7.*power)*(1.-.76*k);
+                        float gap=abs(r-rimAt);
+                        float wave=(1.-smoothstep(band*.28,band+.9,gap))*arc;
+                        float soft=exp2(-gap*(.064+.08*k))*(.19+.49*arc);
+                        float echo=abs(r-rimAt*(.77-.04*sin(angle*3.+k*7.)));
+                        float inside=(1.-smoothstep(1.,4.5,echo))*(1.-arc)*.8;
+                        // Sparse tapered shards between the two arcs. No full
+                        // circle of identical spokes, even at the first tick.
+                        float id=(angle*.159154943+.5)*23.;
+                        float seed=rnd(floor(id)+17.);
+                        float along=r/rimAt;
+                        float tail=.62-.36*seed;
+                        float reach=.94+.52*seed+.17*_Damage.w;
+                        float u=saturate((along-tail)/(reach-tail));
+                        float tip=abs(frac(id)-.55+(.5-seed)*.41+.11*u);
+                        float shard=(1.-smoothstep(.01,.035+.19*(1.-u),tip))
+                            *smoothstep(tail,tail+.16,along)*(1.-smoothstep(reach-.11,reach,along))
+                            *smoothstep(.32,.58,seed);
+                        float slash=abs(axis.y-.14*axis.x)+.125*abs(axis.x-11.);
+                        float flank=abs(axis.x+.26*axis.y)+.041*abs(axis.y);
+                        float cutIn=(1.-smoothstep(6.,20.,min(slash,flank)))*(1.-smoothstep(.004,.058,t));
+                        float coreHit=exp2(-dot(p,p)/1740.)*(1.-smoothstep(.00,.054,t));
+                        float reveal=smoothstep(40.,108.,length(p+float2(0.,19.)));
+                        float flare=(wave+inside+shard+.72*soft)*lerp(reveal,1.,.13);
+                        float b=saturate(flare*speed+coreHit*.91+cutIn*.78);
+                        float3 plume=lerp(hot,gold,saturate(.34+arc*.61+.21*seed));
+                        plume=lerp(plume,fire,saturate(.71*wave+.49*inside+.78*shard+coreHit+cutIn));
                         c=lerp(c,plume,b/(a+b-a*b+.0001));
                         a+=b*(1.-a);
                     }

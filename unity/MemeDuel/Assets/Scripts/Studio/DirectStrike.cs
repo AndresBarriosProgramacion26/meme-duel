@@ -47,9 +47,9 @@ namespace MemeDuel
             Tint(land,Alpha(hue,heat));
             var focus=Vector3.Lerp(here,dst,drive);
             float bloom=Throb(p,.37f,ArrivalAt,.608f);
-            float edge=1.2f*heat+4.29f*bloom;
+            float edge=1.07f*heat+(1.38f+.59f*Power)*bloom;
             Panel(flash,focus+Vector3.up*.16f,Quaternion.identity,edge,edge);
-            Tint(flash,Alpha(Color.Lerp(hue,Ivory,bloom),Mathf.Clamp01(heat+1.38f*bloom)*(1-Ease(.005f,.092f,StrikeAge))));
+            Tint(flash,Alpha(Color.Lerp(hue,Ivory,bloom),Mathf.Clamp01(heat+.69f*bloom)*(1-Ease(.002f,.059f,StrikeAge))));
             if(p<ArrivalAt)return;
             float power=Power;
             if(!collided){

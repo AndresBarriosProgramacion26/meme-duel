@@ -18,7 +18,8 @@ namespace MemeDuel
         static readonly int Burst=Shader.PropertyToID("_Burst");
         static readonly int Placement=Shader.PropertyToID("_Placement");
         static readonly int Energy=Shader.PropertyToID("_Color");
-        Vector4 craterOrigin;
+        static readonly int Spin=Shader.PropertyToID("_Spin");
+        Vector4 craterOrigin,craterSpin;
         Color shockColor;
         public bool HasCrater=>blast&&blast.enabled;
         public bool HasChips=>spall&&spall.enabled;
@@ -57,7 +58,7 @@ namespace MemeDuel
             fractureBlock.Clear();
             fractureBlock.SetColor(Energy,C(0xff5226));
             fractureBlock.SetVector(Placement,new Vector4(0,0,sign,sign));
-            fractureBlock.SetVector(Extent,new Vector4(lost,.78f+.22f*lost,0,0));
+            fractureBlock.SetVector(Extent,new Vector4(lost,.85f+.15f*lost,0,0));
             s.SetPropertyBlock(fractureBlock);
         }
         void ShowWear(Board b)
@@ -77,13 +78,19 @@ namespace MemeDuel
             if(reduced||power<.45f)return;
             var centre=new Vector3(pos.x,.0105f,pos.z);
             // A direct strike starts at the dock. Clip only the spreading wave
-            // to the right half of the table, never project the meter onto it.
+            // to the defending half of the table. The LP meter stays in the HUD.
             shockColor=Color.Lerp(C(0xff8446),tint,.6f);
             float radius=.24f+.90f*power;
             craterOrigin=new Vector4(centre.x,centre.z,radius,struck<0?0:struck==0?-1:1);
-            blast.transform.localPosition=centre;
+            // Derive orientation from public events. Replays of the same
+            // action leave the same mark on both seats, with no RNG draws.
+            float angle=Mathf.Repeat((Shot.id+1)*137.508f+Shot.slot*53+Shot.n*.017f,360);
+            float rad=angle*Mathf.Deg2Rad;
+            craterSpin=new Vector4(Mathf.Cos(rad),Mathf.Sin(rad),0,0);
+            var turn=Quaternion.Euler(0,angle,0);
+            blast.transform.SetLocalPositionAndRotation(centre,turn);
             blast.transform.localScale=new Vector3(radius,1,radius);
-            spall.transform.localPosition=centre;
+            spall.transform.SetLocalPositionAndRotation(centre,turn);
             blast.enabled=true;
             spall.enabled=Shake>0;
         }
@@ -96,6 +103,7 @@ namespace MemeDuel
             fractureBlock.Clear();
             fractureBlock.SetColor(Energy,shockColor);
             fractureBlock.SetVector(Placement,craterOrigin);
+            fractureBlock.SetVector(Spin,craterSpin);
             fractureBlock.SetVector(Extent,new Vector4(front,opacity,heat,seconds));
             blast.SetPropertyBlock(fractureBlock);
             if(spall.enabled){

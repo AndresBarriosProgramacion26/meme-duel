@@ -155,6 +155,32 @@ namespace MemeDuel
             }
             Debug.Log("CONTACT "+clip.key+" • 6 rates • side "+seat);
         }
+        IEnumerator PetImpact(int pet,int seat)
+        {
+            profile.familiar=seat==0?pet:(pet+2)%4;
+            profile.skin=(pet+seat)%2;
+            if(seat==0)OpenProbe("hit-heavy");
+            else PlayClip(Array.FindIndex(reel.clips,c=>c.key=="direct"));
+            bool aimed=false,hit=false,hurt=false;
+            string name="guard-"+seat+"-"+pet;
+            for(int i=0;i<590&&(playingReplay||stage.Busy);i++){
+                yield return Drawn;
+                if(!stage.Striking||!stage.Direct)continue;
+                Verify(stage.DefendingSeat==seat,"guard seat "+name);
+                Verify(Vector2.Distance(stage.StrikeDestination,stage.DefendedUI(seat))<.06f,"guard anchor "+name);
+                if(!aimed&&stage.ActionTime>=.31f){
+                    aimed=true;Snap(name+"-aim");
+                }
+                if(!hit&&stage.DirectContact){
+                    hit=true;Snap(name+"-contact");
+                    Verify(stage.EdgeIntensity(seat)>.2f&&stage.EdgeIntensity(1-seat)==0,"damage only on defender "+name);
+                }
+                if(!hurt&&stage.DirectContact&&stage.StrikeAge>=.139f){
+                    hurt=true;Snap(name+"-recoil");
+                }
+            }
+            Verify(aimed&&hit&&hurt&&stage.AtRest&&stage.DefendingSeat<0,"rest after recoil "+name);
+        }
         IEnumerator ImpactTest()
         {
             profile.shortEffects=profile.reduced=false;profile.shake=0;profile.skin=0;profile.familiar=2;
@@ -218,6 +244,9 @@ namespace MemeDuel
                 Snap(key+"-after");
                 Debug.Log("LIFE "+key+" • hits "+hits+" • LP "+last+" • wear "+stage.Wear(0));
             }
+            yield return PetImpact(3,0);
+            for(int pet=0;pet<4;pet++)yield return PetImpact(pet,1);
+            Debug.Log("CONTACT • 4 companions • both seats");
             CoarseContact(ProbeMoment("hit-heavy"),0);
             CoarseContact(Array.Find(reel.clips,c=>c.key=="direct"),1);
             foreach(int option in new[]{0,1,2,3}){

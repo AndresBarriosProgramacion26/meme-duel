@@ -36,7 +36,9 @@ namespace MemeDuel
                 float u=i/(float)parts,age=Mathf.Lerp(start,end,u);
                 var p=points[i];var prev=edges[Mathf.Max(0,i-1)];
                 var normal=(prev+edges[Mathf.Min(i,parts-1)]).normalized;
-                float half=width*Pick(.63f,1.24f)*Mathf.Sqrt(1.01f-u)/Mathf.Max(.6f,Vector2.Dot(normal,prev));
+                float erosion=scar?(depth==2?1.53f:1.22f):(depth==2?1.37f:.91f);
+                float half=erosion*width*Pick(.49f,1.31f)*Mathf.Sqrt(1.01f-u)/Mathf.Max(.6f,Vector2.Dot(normal,prev));
+                half=Mathf.Min(half,leg*.97f);
                 int index=first+2*i;
                 for(int k=-1;k<=1;k+=2){
                     var v=p+normal*(k*half);
@@ -57,6 +59,79 @@ namespace MemeDuel
                 Path(points[j],bearing+sign*Pick(.44f,1.43f),reach,width*Pick(.27f,.57f)*(1-.4f*u),
                     v,v+(end-start)*reach/length,depth-1);
                 sign=-sign;
+            }
+        }
+        // Lifted faces and the bevel beneath them share the fracture draw.
+        // x in [-1,1] belongs to a strip. Higher values describe facets.
+        int Facet(Vector2 p,float lift,float layer,float age,float light,float tone)
+        {
+            int index=vertices.Count;
+            vertices.Add(new Vector3(p.x,lift,p.y));
+            uv.Add(new Vector4(layer,age,light,tone));
+            return index;
+        }
+        void Tri(int i,int j,int k)
+        {
+            triangles.Add(i);triangles.Add(j);triangles.Add(k);
+        }
+        void Plate(Vector2[] corners,float age,float width,float height)
+        {
+            var centre=Vector2.zero;
+            foreach(var v in corners)centre+=v;
+            centre/=corners.Length;
+            float tint=Pick(.08f,1f);
+            float baseLift=Pick(.035f,.081f);
+            var slope=Dir(Pick(0,6.2832f))*Pick(.07f,.32f);
+            // Dark cavities under lifted faces make the lower rim read
+            // even on a very light field. Interpolate the falloff per corner.
+            int shadow=Facet(centre,.001f,8,age,1,tint);
+            for(int i=0;i<corners.Length;i++){
+                var foot=Vector2.LerpUnclamped(centre,corners[i],1.18f)+new Vector2(.018f,-.044f);
+                Facet(foot,.002f,8,age,.48f,tint);
+                Tri(shadow,shadow+1+i,shadow+1+(i+1)%corners.Length);
+            }
+            int pivot=Facet(centre,baseLift+height*.34f,3,age,.75f,tint);
+            int start=vertices.Count;
+            for(int i=0;i<corners.Length;i++){
+                var a=Vector2.Lerp(centre,corners[i],width);
+                var b=Vector2.Lerp(centre,corners[(i+1)%corners.Length],width);
+                var wall=new Vector2(b.y-a.y,a.x-b.x).normalized;
+                float light=.5f+.5f*(wall.x*.8f+wall.y*.6f);
+                float lift=baseLift+Mathf.Clamp(height*.44f+Vector2.Dot(slope,a-centre),0,height);
+                float glow=Mathf.Clamp01(.88f-(a-centre).magnitude);
+                Facet(Vector2.Lerp(centre,a,.89f),lift,3,age,glow,tint);
+                Facet(a,lift*.76f,4,age,light,tint);
+                Facet(a,.003f,5,age,light,tint);
+            }
+            for(int i=0;i<corners.Length;i++){
+                int a=start+3*i,b=start+3*((i+1)%corners.Length);
+                Tri(pivot,a,b);
+                Tri(a,a+1,b);Tri(b,a+1,b+1);
+                Tri(a+1,a+2,b+1);Tri(b+1,a+2,b+2);
+            }
+        }
+        void BrokenLip()
+        {
+            const int count=13;
+            var inner=new Vector2[count];
+            var outer=new Vector2[count];
+            for(int i=0;i<count;i++){
+                float bearing=i*(Mathf.PI*2/count)+Pick(-.095f,.095f);
+                inner[i]=Dir(bearing)*Pick(.54f,1.08f);
+                outer[i]=Dir(bearing+Pick(-.18f,.18f))*Pick(1.28f,2.28f);
+            }
+            for(int i=0;i<count;i++){
+                int b=(i+1)%count;
+                var a=inner[i];var c=inner[b];
+                var edge=Vector2.Lerp(outer[i],outer[b],Pick(.27f,.77f))*Pick(.87f,1.16f);
+                if(i==0||i==6)continue;
+                if(i%3==1){
+                    Plate(new[]{a,outer[i],c},.025f,.94f,.32f);
+                    Plate(new[]{c,outer[i],edge,outer[b]},.076f,.89f,.21f);
+                }else Plate(new[]{a,outer[i],edge,outer[b],c},.014f,Pick(.74f,.95f),Pick(.16f,.37f));
+                if(i%3==2)continue;
+                var mid=Vector2.Lerp(outer[i],outer[b],.41f);
+                Plate(new[]{outer[i],mid*Pick(1.15f,1.55f),Vector2.Lerp(outer[b],edge,.38f)},.18f,.81f,.17f);
             }
         }
         Mesh Build(string title)
@@ -91,9 +166,10 @@ namespace MemeDuel
             var g=new ImpactGeometry(47154,false);
             for(int i=0;i<15;i++){
                 float heading=i*(Mathf.PI*2/15)+g.Pick(-.16f,.16f);
-                float extent=i%3==0?g.Pick(4.24f,6.02f):g.Pick(2.38f,4.29f);
-                g.Path(Dir(heading)*.18f,heading,extent,g.Pick(.112f,.258f),0,extent/6,2);
+                float extent=i%3==0?g.Pick(4.84f,7.01f):g.Pick(2.08f,4.08f);
+                g.Path(Dir(heading)*.18f,heading,extent,i%3==0?.25f:g.Pick(.103f,.192f),0,extent/7.1f,2);
             }
+            g.BrokenLip();
             return g.Build("Landing • radial fracture");
         }
 
@@ -104,7 +180,7 @@ namespace MemeDuel
             var g=new ImpactGeometry(717907,false);
             for(int i=0;i<96;i++){
                 float heading=i*2.399963f;
-                float size=g.Pick(.055f,.22f)*(i%4==0?1.35f:.72f);
+                float size=g.Pick(.055f,.258f)*(i%5==0?1.79f:.77f);
                 float aspect=g.Pick(.34f,.89f);
                 float speed=g.Pick(1.1f,4.8f);
                 float life=g.Pick(.27f,.69f);
