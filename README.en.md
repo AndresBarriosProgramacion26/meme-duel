@@ -1,51 +1,48 @@
 # Meme Duel
 
-🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 English
+[Tiếng Việt](README.md) · English · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md)
 
-A **meme** card battle game for the web that follows the real Yu-Gi-Oh! rules (Master Rule). You play with friends online using a room code. Every card is a Vietnamese or international meme, and the card's effect is the meme's joke. For example, "Tôi hỏi" ("I asked") negates "Ai hỏi" ("Who asked?"), and "Thì?" ("So?") next to "Mặt cười :)" (smiley face) gets a huge ATK boost.
+Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summon Hoàng Thượng and buff the rest of the team. Meme Duel is a Vietnamese-language community card game built around global Internet jokes.
 
-> A **non-profit, open-source** project made for fun. Memes, card fixes, effects, art and UI contributions are all welcome.
+## Try it
 
-**Try it in your browser:** https://jamesteven404.github.io/meme-duel/
+The `rust/arena` branch includes **933 playable cards**, 35 starter decks, three AI difficulties and eight story episodes. The collection has one legal replay for every card, including the 26 entries awaiting art. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
 
-## Status
+**Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Local AI play is the primary Windows mode. Two-seat networking currently has a [loopback test harness](arena/room/README.md). Two-machine play is in development. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
 
-| Part | Status |
-|---|---|
-| Card pool (~1,340 cards, 30+ archetypes) | ✅ frozen for balancing: [`docs/card-list-v1.md`](docs/card-list-v1.md), [`docs/cards/`](docs/cards/), balance notes in [`docs/balance/`](docs/balance/) |
-| Rules engine (TypeScript, tested) | ✅ core rules, chain/SEGOC, Fusion, Ritual · 🚧 Synchro/Xyz · ⏳ Pendulum/Link: [`src/engine/`](src/engine/) |
-| Card frame & UI (duel, deck builder, card creator, catalog) | 🎨 being polished: [`design/`](design/), [`src/ui/`](src/ui/) |
-| Master Duel-style summon animations | 🎨 polishing: `design/fx/` |
-| Pack opening (gacha), rarities, holo finishes | ✅ prototype: `docs/gacha/`, `design/gacha/` |
-| In-game currency (no real money) | ✅ prototype: `docs/economy/` |
-| Play vs bot | 🚧 in progress: `design/play.html` |
-| Online play (PeerJS + TURN) | 🚧 in progress: `src/net/` |
-| Card art | 🖼️ under review: `design/images-review.html` |
+## Work on the rules
 
-The overall design is in [`docs/superpowers/specs/2026-12-01-meme-duel-design.md`](docs/superpowers/specs/2026-12-01-meme-duel-design.md). Card text is currently Vietnamese only; translations are welcome.
+Stable Rust and Cargo are sufficient for these checks.
 
-## Run locally
-
-Requires Node 24+.
-
-```bash
-npm install
-npm test                                        # engine tests
-npx vite design                                 # UI prototypes
-npx vite build --config vite.pages.config.ts    # build the playable site
+```sh
+cargo test --locked -p meme-duel-core
+cargo run --locked --release -p meme-duel-core --example album_lines -- --check
 ```
 
-## Contributing
+## Build a Windows player
 
-See [CONTRIBUTING.en.md](CONTRIBUTING.en.md). The quickest way to suggest a card is to open an issue with the **"Đề xuất lá bài" (card proposal)** template. It's fine to write in English.
+Use Windows x64, PowerShell, Rust, Node.js 24 or later, Unity Editor **6000.3.30f1** and its Windows build support. Close this project in the Editor before running the batch build. From the repository root, run
 
-## Content notes
+```powershell
+npm ci
+npx playwright install chromium
+.\scripts\arena\build.ps1 -ReleaseZip
+.\arena\out\Windows\MemeDuel.exe
+```
 
-- The game has dark humor and roasting. It's memes, but don't go overboard: see the content rules in CONTRIBUTING.
-- Meme images live in `public/cards/`, with sources credited in `public/cards/CREDITS.md`.
-- Names and characters belong to their owners (Konami, film and animation studios…). They appear only as non-commercial meme parody. If you own something and want a card removed, open an issue and we'll take it down.
-- This project is not affiliated with or endorsed by Konami or Yu-Gi-Oh!.
+Pass `-Unity 'path-to-Unity.exe'` for a nonstandard installation. `-StageOnly` prepares the native libraries, printed cards and assets without launching the Editor. Extract the entire `arena/out/Meme-Duel-Windows.zip` on the target machine. `Choi-ngay.html` contains the offline guide.
 
-## License
+## Source map
 
-Code and text in this repo are released under the [GNU AGPL-3.0](LICENSE) license (changed from MIT on 2026-12-01 so the game can use the open-source YGOPro/EDOPro rules core). If you modify the game and run it online, you must publish your source.
+| Area | Entry points |
+|---|---|
+| Legal actions, effects, privacy and AI | [Rust core](arena/core/src/) · [Effects](arena/core/src/skills.rs) · [Private views](arena/core/src/view.rs) · [AI](docs/rust/BOT.md) |
+| Card data, deck design and balance | [Assignments](arena/data/rules.tsv) · [Decks](arena/data/presets.json) · [Strategies](arena/data/strategy.tsv) · [Benchmark](docs/rust/CAN-BANG.md) |
+| Game client | [Unity](unity/MemeDuel/Assets/Scripts/) · [Blender](arena/blender/) · [Visual identity](arena/brand/) |
+| Assets | [Image checks](scripts/images/README.md) · [Print layouts](arena/print/) · [Credits](docs/rust/credit/Ghi-cong.md) |
+
+## Community
+
+[Send an idea or a bug report](https://github.com/JameSteven404/meme-duel/issues/new/choose). The community can propose cards and effects. Maintainers test interactions and choose the final competitive values. See the [contributor guide](CONTRIBUTING.en.md). Keep private saves, identifying data and room codes out of public reports. For credit corrections or takedowns, include the card code and source.
+
+Project code and writing are distributed under [GNU AGPL v3](LICENSE). Fonts and images have separate credits and terms. This independent community project is unaffiliated with Konami and Yu-Gi-Oh!.

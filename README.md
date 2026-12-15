@@ -1,51 +1,56 @@
 # Meme Duel
 
-🇻🇳 Tiếng Việt · 🇬🇧 [English](README.en.md)
+Tiếng Việt · [English](README.en.md) · [Cách đóng góp](CONTRIBUTING.md) · [Luật v2](docs/rust/LUAT.md)
 
-Game đấu bài **meme** chạy trên web, theo đúng luật Yu-Gi-Oh! (Master Rule), chơi với bạn bè qua mạng bằng mã phòng. Mỗi lá bài là một meme Việt hoặc quốc tế, và hiệu ứng của lá chính là câu đùa của meme đó. Ví dụ "Tôi hỏi" vô hiệu hoá "Ai hỏi", còn "Thì?" đi cùng "Mặt cười :)" thì ATK tăng vọt.
+**Đấu bằng meme.** Gọi Mèo “Hả?” để kéo Mèo Xoay Vòng Vòng ra sân, dùng cả hai để gọi Hoàng Thượng rồi xem các mèo còn lại được tăng công. Meme Duel là một game thẻ bài cộng đồng về văn hoá Internet toàn cầu, với giao diện tiếng Việt.
 
-> Dự án **phi lợi nhuận, mã nguồn mở**, làm để giải trí. Mời mọi người cùng góp meme, lá bài, hệ mới, hiệu ứng và giao diện.
+## Chọn chỗ bắt đầu
 
-**Chơi thử bản thiết kế:** https://jamesteven404.github.io/meme-duel/
-
-## Đang ở đâu
-
-| Phần | Trạng thái |
+| Bạn muốn | Bắt đầu từ đây |
 |---|---|
-| Kho bài (~1.340 lá, hơn 30 hệ) | ✅ đã chốt, đang cân bằng: [`docs/card-list-v1.md`](docs/card-list-v1.md), [`docs/cards/`](docs/cards/), [`docs/balance/`](docs/balance/) |
-| Engine luật (TypeScript, có test) | ✅ lõi luật, chain/SEGOC, Dung hợp, Nghi lễ · 🚧 Synchro/Xyz · ⏳ Pendulum/Link: [`src/engine/`](src/engine/) |
-| Khung lá và giao diện (trận đấu, xây bộ, tạo bài, kho bài) | 🎨 đang đánh bóng: [`design/`](design/), [`src/ui/`](src/ui/) |
-| Hoạt ảnh triệu hồi kiểu Master Duel | 🎨 đang đánh bóng: `design/fx/` |
-| Mở pack (gacha), độ hiếm, lá holo | ✅ prototype: `docs/gacha/`, `design/gacha/` |
-| Tiền tệ trong game (không tiền thật) | ✅ prototype: `docs/economy/` |
-| Đấu với bot | 🚧 đang làm: `design/play.html` |
-| Chơi qua mạng (PeerJS + TURN) | 🚧 đang làm: `src/net/` |
-| Ảnh lá bài | 🖼️ đang duyệt: `design/images-review.html` |
+| Chơi với máy trên Windows | [Dựng bản chơi](#dựng-bản-windows). Vào **Chơi cốt truyện** và dùng `H` để xem lời gợi ý đầu tiên. |
+| Đọc hiệu ứng | **Kho bài → Phóng to → Xem trên sân** phát một ví dụ hợp lệ của từng lá. **Lá phối hợp** tìm các lá có liên hệ. |
+| Tập một bộ | **Đấu tự do → Học cách đánh**. Mỗi bộ có bài tập mở màn và bản lưu riêng. Bạn có thể đánh tiếp với máy. |
+| Xem chuyển động | **Xem triệu hồi** có 19 đoạn từ ván thật. Màn triệu hồi dùng chính mặt bài hoặc tranh 2D. Bàn và [bốn linh thú](docs/rust/LINH-THU.md) là 3D. |
+| Góp lá, đổi hiệu ứng, cân bằng | Đọc [quy trình đề xuất](CONTRIBUTING.md) và [kết quả 35 bộ](docs/rust/CAN-BANG.md). Ý tưởng cộng đồng được thử riêng trước khi nhà phát triển chốt thông số. |
+| Làm giao diện web | Xem [bản thử TypeScript](design/) hoặc chạy `npx vite design` sau `npm ci`. Bản web và bản Windows có luật, dữ liệu lưu và tình trạng mạng riêng. |
 
-Thiết kế tổng thể nằm ở [`docs/superpowers/specs/2026-12-01-meme-duel-design.md`](docs/superpowers/specs/2026-12-01-meme-duel-design.md).
+**Nhánh `rust/arena`** có 933 mã lá đang chơi, gồm 515 quái, 276 phép và 142 bẫy. Có 35 bộ mẫu, 8 tập truyện và 3 độ khó. Chế độ chính hiện là đấu máy. [Lõi phòng hai người](arena/room/README.md) có bộ kiểm tra vòng lặp cục bộ. Phần chơi qua hai máy đang phát triển. Một số lá chờ đúng ảnh, vẫn xem được luật và sử dụng được trong trận.
 
-## Chạy ở máy
+## Chạy thử phần luật
 
-Cần Node 24+.
+Chỉ cần Rust ổn định và Cargo. Lệnh này dùng bộ dữ liệu trong Git và chạy độc lập với Unity.
 
-```bash
-npm install
-npm test                                        # test engine
-npx vite design                                 # xem prototype giao diện
-npx vite build --config vite.pages.config.ts    # build bản chơi thử
+```sh
+cargo test --locked -p meme-duel-core
+cargo run --locked --release -p meme-duel-core --example album_lines -- --check
 ```
 
-## Đóng góp
+## Dựng bản Windows
 
-Đọc [CONTRIBUTING.md](CONTRIBUTING.md). Muốn đề xuất lá bài mới thì cách nhanh nhất là mở một issue bằng mẫu **"Đề xuất lá bài"**.
+Dùng Windows x64, Rust, Node.js 24 trở lên, PowerShell và Unity Editor **6000.3.30f1** có hỗ trợ build Windows. Đóng dự án đang mở trong Editor trước khi chạy batch. Mở PowerShell ở thư mục gốc repo.
 
-## Lưu ý về nội dung
+```powershell
+npm ci
+npx playwright install chromium
+.\scripts\arena\build.ps1 -ReleaseZip
+.\arena\out\Windows\MemeDuel.exe
+```
 
-- Game có hài đen và cà khịa. Đây là meme, nhưng cũng đừng quá đà, xem quy tắc nội dung trong CONTRIBUTING.
-- Ảnh meme nằm trong `public/cards/`, nguồn ghi ở `public/cards/CREDITS.md`.
-- Tên và nhân vật thuộc bản quyền của chủ sở hữu (Konami, các hãng phim, hoạt hình…) chỉ được nhắc tới ở mức meme chế, không dùng cho mục đích thương mại. Nếu bạn là chủ sở hữu và muốn gỡ một lá nào đó, hãy mở issue, chúng mình sẽ gỡ.
-- Dự án không liên quan tới, và không được Konami hay Yu-Gi-Oh! bảo trợ.
+Nếu Unity nằm ngoài thư mục Hub mặc định, truyền `-Unity 'đường-dẫn-tới-Unity.exe'`. Dùng `-StageOnly` để tạo DLL, bản in và dữ liệu Unity mà chưa mở Editor. `arena/out/Windows/Choi-ngay.html` là hướng dẫn đi kèm. Khi chuyển máy, giải nén **cả** `arena/out/Meme-Duel-Windows.zip` vào một thư mục.
 
-## Giấy phép
+## Tìm đúng phần cần sửa
 
-Mã nguồn và nội dung chữ trong repo dùng [GNU AGPL-3.0](LICENSE) (đổi từ MIT ngày 2026-12-01 để dùng được lõi luật mã nguồn mở YGOPro/EDOPro). Ai sửa và đưa game lên mạng cũng phải công khai mã nguồn.
+| Thành phần | Nơi bắt đầu |
+|---|---|
+| Lượt, chi phí, chuỗi, kết quả và thông tin ẩn | [Luật Rust](arena/core/src/) · [Các hiệu ứng](arena/core/src/skills.rs) · [Góc nhìn](arena/core/src/view.rs) |
+| Loại, vai trò, chỉ số và bộ mẫu | [Quy tắc từng mã](arena/data/rules.tsv) · [Bộ mẫu](arena/data/presets.json) · [Lối chơi](arena/data/strategy.tsv) |
+| Đối thủ và hướng dẫn | [Máy chọn nước](docs/rust/BOT.md) · [Gợi ý tám tập](docs/rust/GOI-Y-CHUONG.md) |
+| Giao diện, chuyển động và âm thanh | [Unity](unity/MemeDuel/Assets/Scripts/) · [Nguồn Blender](arena/blender/) · [Nhận diện](arena/brand/) |
+| Ảnh, mẫu in và ghi công | [Kiểm nguồn](scripts/images/README.md) · [Khung lá](arena/print/) · [Ghi công](docs/rust/credit/Ghi-cong.md) |
+
+## Cộng đồng và giấy phép
+
+[Gửi lỗi hoặc đề xuất](https://github.com/JameSteven404/meme-duel/issues/new/choose). Đừng đưa tệp lưu cá nhân, thông tin nhận diện hay mã phòng lên issue. Người có quyền với hình ảnh có thể yêu cầu sửa ghi công hoặc gỡ ảnh bằng mã lá và nguồn.
+
+Mã nguồn và nội dung chữ của dự án dùng [GNU AGPL v3](LICENSE). Phông chữ và hình ảnh đi kèm có thông tin nguồn và điều khoản riêng. Dự án do cộng đồng thực hiện, độc lập với Konami và Yu-Gi-Oh!.

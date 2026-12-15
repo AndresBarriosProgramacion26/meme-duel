@@ -1,48 +1,62 @@
 # Contributing to Meme Duel
 
-🇻🇳 [Tiếng Việt](CONTRIBUTING.md) · 🇬🇧 English
+[Tiếng Việt](CONTRIBUTING.md) · English · [Get started](README.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md)
 
-Thanks for stopping by! Every kind of contribution helps: card fixes, balance tweaks, rules bugs, UI, animations, translations, bug reports.
+A suggestion can be one line of dialogue, a counterexample to a rule or an entirely new card. You can [open a proposal](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md) in English or Vietnamese. Use the code printed on a card so others can identify it across translations.
 
-> **The card pool is currently frozen** (about 1,340 cards) while we balance and polish. New card and archetype ideas are still welcome as issues and will be considered when the pool reopens.
+## From idea to official card
 
-## Quick start
+1. **Find the closest match** in the collection or the [code list](arena/data/rules.tsv). If a meme already exists, describe a specific improvement. You can also experiment with a new card as a draft.
+2. **Describe one playable turn.** Include the card type, trigger, cost, targets, resolution, frequency limit and what happens when a target disappears. Suggest a combo and a way to interrupt it. Suggested stats are optional.
+3. **Test in isolation.** Submit the draft, reference and a repeatable example. Art can come later. If a new effect needs code, explain what existing skills cannot express.
+4. **The development team decides balance.** Rules maintainers check both starting orders, duplicates, loops, hidden information and lopsided matchups. Record version, opponents, number of games, seeds and a comparison with the [existing benchmark](docs/rust/CAN-BANG.md). A few bot wins are weak evidence.
+5. **Promote through a reviewed change.** Maintainers review the actual data changes and tests. Drafts, simulation results and attachments never update the official game automatically. Preserve identifiers, describe rollback and check old saves.
 
-1. Fork the repo and create a branch: `git checkout -b your-change`.
-2. Run `npm install`, then `npm test` to make sure everything is green.
-3. Make your change, commit, push to your fork, and open a Pull Request against `main`.
+Example of a testable proposal
 
-For big changes (a new archetype, a rules change, a major UI change), open an issue first so nobody duplicates work.
+> When another monster of the same family leaves the field in battle, pay 500 LP to bring a Level 3 or lower monster back from your discard pile in defense. Once per card name per turn. If the target moves before resolution, summon nothing. This supplies material for a later summon. The other player can move the target in response.
 
-## Cards and archetypes
+## Artwork and community standards
 
-1. **Check for duplicates first** in [`docs/cards/meme-registry.md`](docs/cards/meme-registry.md). If a meme is already used, suggest a fix to the existing card instead of a new one.
-2. **Use the same table format** as [`docs/card-list-v1.md`](docs/card-list-v1.md): Name | Type | Stats | Effect | Source meme. Expansion files are numbered in [`docs/cards/NUMBERS.md`](docs/cards/NUMBERS.md): claim a number there before creating a new file.
-3. **Effects must be expressible in the data format** described in section 7 of the [spec](docs/superpowers/specs/2026-12-01-meme-duel-design.md) (trigger / action / condition / static). If you need a new action, say so in the PR.
-4. **Stay on budget:** a vanilla monster has ATK+DEF ≈ 450 × Level, and effects cost stats. See [`docs/balance/`](docs/balance/).
-5. **Update `meme-registry.md`** with the meme you used.
-6. **Include art:** 1–3 candidate images of the exact meme at `public/cards/_candidates/<card-id>-<n>.webp` (WebP, ≤840px wide, ≤250KB), with sources listed in a `manifest-<file>.json` in the same folder. Images are approved on `images-review.html` before they go live.
+- Humor should travel across cultures. Avoid jokes based on race, ethnicity or slavery and content that demeans groups.
+- Do not target private individuals or invent stories about public figures. Avoid making fun of victims, turning criminal charges into punchlines or encouraging crime.
+- Exclude pornography, real gore and private photos. Send only material you can share. When rights are unclear, submit a source link and description. Credit the creator, original page, terms and edits. Corrections and removal requests can identify the artwork by card code.
+- Preserve the original file, face, text and punchline. Suggest a focal point within a square. Avoid redrawing the subject, stretching or blurring the sides. See the [art review notes](scripts/images/README.md).
 
-A new archetype should have about 20 Main Deck and 5 Extra Deck cards, its own playstyle, one main summoning mechanic, and at least 2 cards that link to other archetypes.
+## Development
 
-## Content rules
+Start Windows work from `rust/arena`. The older web prototype on `main` has independent rules. Check the PR base and keep each change independently testable and reversible.
 
-Have fun, but:
+| Area | Start here |
+|---|---|
+| Effects, types, costs | [Assignments](arena/data/rules.tsv), [skills](arena/core/src/skills.rs), [resolution](arena/core/src/resolve.rs). Cover legal, rejected and responding actions. |
+| Presets and bots | [Decks](arena/data/presets.json), [strategy](arena/data/strategy.tsv), [bot design](docs/rust/BOT.md). Reuse opponents, seeds and starting orders. |
+| Matches, saves, networking | [Private views](arena/core/src/view.rs), [room model](arena/room/README.md). Keep rules deterministic. Each bot and remote player may see only their own hand. |
+| Presentation | [Client](unity/MemeDuel/Assets/Scripts/Client/), [2D art](unity/MemeDuel/Assets/Scripts/Illustrations/). Check small windows, reduced motion and mute. Remove personal data from screenshots. |
+| Web | [Sources](src/), [tests](tests/). Use strict TypeScript. Keep the rules in `src/engine/` independent of the DOM, networking and `Math.random`. |
 
-- **No** cards whose joke is based on race, ethnicity or slavery.
-- **Don't target private individuals** (people who aren't famous). For famous people, joke about the quote or moment that became a meme; don't make up bad things about them.
-- Memes about people with criminal records: you may use the quote or image that became a meme, but **don't** make the crime or its victims the joke, and **don't** glorify crime.
-- Card art goes in `public/cards/<card-id>.webp` and **must be credited** in `public/cards/CREDITS.md`. This is a non-profit meme parody; any image will be removed at the owner's request. No sexual content, real gore, or photos of private non-famous people.
+Run the relevant checks from the repository root. Stable Rust and Cargo are enough for rules work. See the [Windows build instructions](README.en.md).
 
-PRs that break these rules will be asked to change or will be closed.
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace --release
+cargo run --release --locked -p meme-duel-core --example album_lines -- --check
+```
 
-## Code
+Shared data and web checks use Node.js 24 or newer.
 
-- Strict TypeScript, no UI framework.
-- `src/engine/` is pure rules: no DOM, no network, deterministic per seed (never call `Math.random`).
-- Rules changes must come with tests in `tests/engine/` describing the exact situation under official Yu-Gi-Oh! rules.
-- Before opening a PR, run `npm test && npm run typecheck`.
+```sh
+npm ci
+node scripts/arena/export.mjs --check
+node scripts/arena/sources.mjs --inputs-only
+node --test scripts/images/*.test.mjs
+npm run typecheck
+npm test
+```
 
-## Bug reports
+Include Unity `.meta` files. Regenerate derived files from their sources. Keep experiments in `arena/local/` and builds in `arena/out/`. Do not commit secrets, invitation codes, personal saves, unlicensed assets or logs containing private paths.
 
-Open an issue with the **"Báo lỗi" (bug report)** template: what you did, what you expected, what happened. Screenshots or steps to reproduce help a lot.
+## Reports and review
+
+[Report bugs](https://github.com/JameSteven404/meme-duel/issues/new?template=bao-loi.md) with the version, card codes, decks, reproduction steps and expected result. For sensitive reports, use private reporting in Security if available. Limit public descriptions to the general impact. Include commands, limitations and a verification plan with each PR. Code and writing follow the [project license](LICENSE). Check separate terms for fonts, artwork and audio.

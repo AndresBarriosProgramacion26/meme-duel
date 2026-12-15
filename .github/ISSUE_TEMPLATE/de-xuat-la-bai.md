@@ -1,22 +1,22 @@
 ---
-name: Đề xuất lá bài
-about: Góp một meme/lá bài mới (hoặc cả một hệ)
-title: "[Lá mới] "
-labels: la-bai
+name: Đề xuất lá bài hoặc hiệu ứng · Card proposal
+about: Góp bản nháp hoặc sửa một tương tác trong kho
+title: "[Lá bài] "
+labels: enhancement
 ---
 
-**Meme gốc** (tên, nguồn hoặc link mô tả, đừng đính kèm ảnh có bản quyền):
+### Ý tưởng · Idea
 
-**Đã tra `docs/cards/meme-registry.md` và chưa có meme này?** (có/không)
+Tên, hệ, loại, meme gốc và mã lá gần nhất nếu có. Đính kèm bản nháp dưới dạng văn bản nếu muốn.
 
-**Tên lá:**
+### Một nước đi · Play example
 
-**Hệ** (Ai Hỏi / Lật Kèo / Cà Khịa / Toang / Hội Anh Em / hệ khác / trung lập):
+Mô tả bàn trước khi dùng, điều kiện, chi phí, mục tiêu, giới hạn mỗi lượt và kết quả khi giải quyết chuỗi.
 
-**Loại** (quái thường, quái hiệu ứng, Tuner, Dung hợp, Nghi lễ, Synchro, Xyz, Pendulum, Link, Phép…, Bẫy…):
+### Cách phối hợp và đối phó · Combo and counterplay
 
-**Chỉ số** (sao / hạng / Link, ATK/DEF):
+Nêu một lá đi cùng và một cách ngăn. Nếu đã thử với máy, ghi bộ, số ván, thứ tự đi trước và phiên bản. Đội phát triển sẽ xét thông số chính thức.
 
-**Hiệu ứng** (viết như lá trong `docs/card-list-v1.md`):
+### Nguồn ảnh · Art reference
 
-**Vì sao vui:**
+Đường dẫn, tác giả, điều khoản nếu đã biết. Không tải ảnh chưa rõ quyền hoặc dữ liệu cá nhân lên đây.

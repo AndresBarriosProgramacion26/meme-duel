@@ -7,7 +7,9 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const read=name=>JSON.parse(readFileSync(join(root,name),'utf8'));
 const hash=buf=>createHash('sha256').update(buf).digest('hex');
-const catalog=read('arena/out/guide/library.json').cards;
+const inputsOnly=process.argv.includes('--inputs-only');
+const catalog=inputsOnly ? read('arena/data/source.json').cards.map(original=>({original}))
+                         : read('arena/out/guide/library.json').cards;
 const inputs=read('arena/data/originals.json');
 const plan=read('arena/data/illustrations.json');
 const refused=read('public/cards/rejected.json');
@@ -40,6 +42,10 @@ for(const {original:c} of catalog){
  safe.set(code+'.webp',raw);
 }
 if(problems.length) throw Error(problems.join('\n'));
+if(inputsOnly) {
+ console.log('Đã kiểm chứng tệp gốc',safe.size,'/',catalog.length);
+ process.exit(0);
+}
 if(!check)mkdirSync(out,{recursive:true});
 for(const [name,raw] of safe){
  const path=join(out,name);
