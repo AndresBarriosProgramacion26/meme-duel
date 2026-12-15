@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
@@ -18,32 +17,14 @@ namespace MemeDuel
         // real transport. Its native worker stays online throughout.
         bool holdRoomInbox;
         string auditRoomClipboard;
-        void CheckRoomFrame(LanTransport.Event e)
+        void CheckRoomFrame(LanTransport.Event e,string digest)
         {
-            if(!isAudit||scenario!="lan")return;
+            if(scenario!="lan")return;
             if(e.resumed)lanResumed++;
             var b=e.packet.state;
-            var sb=new StringBuilder();
-            sb.Append(e.round).Append('/').Append(b.rev).Append('/').Append(b.active)
-                .Append('/').Append(b.actor).Append('/').Append(b.turn).Append('/').Append(b.phase)
-                .Append('/').Append(b.winner).Append('/').Append(b.chain.Length)
-                .Append('/').Append(e.homeSkin).Append('/').Append(e.awaySkin);
-            foreach(var side in b.sides){
-                sb.Append('|').Append(side.lp).Append('/').Append(side.deck).Append('/')
-                    .Append(side.hand.Length).Append('/').Append(side.extra.Length).Append('/').Append(side.ground);
-                foreach(var u in side.units){
-                    if(u.hidden)sb.Append(",set");
-                    else sb.Append(',').Append(u.id).Append(':').Append(u.atk).Append(':').Append(u.def);
-                }
-                foreach(var s in side.supports)sb.Append(',').Append(s.hidden?-1:s.id);
-                sb.Append('|').Append(string.Join(",",side.grave));
-                sb.Append('|').Append(string.Join(",",side.@out));
-            }
-            string line;
-            using(var sha=SHA256.Create()){
-                var bytes=sha.ComputeHash(Encoding.UTF8.GetBytes(sb.ToString()));
-                line=e.round+" "+b.rev+" "+BitConverter.ToString(bytes).Replace("-","");
-            }
+            Verify(roomRound==e.round&&Board.rev==b.rev&&roomCheck.EndsWith(PublicPosition.Short(digest),StringComparison.Ordinal),
+                "room comparison refers to the displayed frame");
+            string line=FormattableString.Invariant($"{e.round} {b.rev} {digest}");
             if(lanTrace.Count==0||lanTrace[lanTrace.Count-1]!=line)lanTrace.Add(line);
         }
         IEnumerator NetworkWait(Func<bool> ready,string label,float limit=40)
@@ -217,7 +198,9 @@ namespace MemeDuel
                 yield return NetworkWait(()=>File.Exists(finished),"reconnect journal checked");
                 yield break;
             }
+            string beforeMenu=roomDigest;
             Pop(Overlay.Pause);
+            yield return Drawn;Snap("position-code");
             File.WriteAllText(waiting,"ok");
             yield return NetworkWait(()=>File.Exists(sent+1)||File.Exists(sent+2),"host submitted two moves");
             int count=File.Exists(sent+2)?2:1;
@@ -235,10 +218,12 @@ namespace MemeDuel
             }
             Verify(lan.SimulateDrop(),"disconnect queued moves");
             yield return NetworkWait(()=>catchUpFrames==count,"resume before leaving menu");
-            Verify(!RoomInput&&frames.Count==count+1&&Board.rev==0,"preserve outstanding snapshots");
+            Verify(!RoomInput&&frames.Count==count+1&&Board.rev==0&&roomDigest==beforeMenu,"preserve outstanding snapshots");
+            Snap("queued-position");
             yield return Press("TRỞ LẠI BÀN");
             yield return NetworkWait(()=>frames.Count==0&&lanResumed>0,"replay queued moves");
-            Verify(Board.rev==count&&history.Count==expected.Count&&historyTeam.Count==history.Count,"keep full journal");
+            Verify(Board.rev==count&&history.Count==expected.Count&&historyTeam.Count==history.Count&&roomDigest!=beforeMenu,"keep full journal");
+            Pop(Overlay.Pause);yield return Drawn;Snap("resumed-position");ClosePopup();
             for(int i=0;i<expected.Count;i++)Verify(history[i]==expected[i],"one copy of each public cue");
             Debug.Log("LAN journal • kept "+count+" actions • "+history.Count+" labels");
             if(!Board.Over){
@@ -348,6 +333,7 @@ namespace MemeDuel
             yield return Drawn;
             yield return Press("ĐẤU VỚI BẠN");
             Verify(page==Place.Rooms,"room entry");
+            Verify(LanTransport.VersionLabel?.Length==8&&roomInstallError==null,"matching local core and LAN");
             yield return CheckRoomAddresses();
             var local=addresses;
             var typed=manualIP;
@@ -387,6 +373,18 @@ namespace MemeDuel
                 Verify(roomCode!=null&&!showCode&&roomPort>=1024,"one-time credential");
                 Verify(InvitationSeconds>500&&InvitationSeconds<=600,"native invitation timer");
                 Snap("waiting");
+                Verify(!TryCopyInvite("demo",v=>{},()=>"old")&&
+                    !TryCopyInvite("demo",v=>throw new IOException(),()=>"unused")&&
+                    !TryCopyInvite("demo",v=>{},()=>throw new IOException()),"copy failures");
+                yield return Press("Hiện mã");
+                Verify(showCode,"show code");
+                OnApplicationFocus(false);
+                Verify(!showCode,"hide code on focus loss");
+                yield return Drawn;
+                yield return Press("Hiện mã");
+                yield return Press("SAO CHÉP LỜI MỜI");
+                Verify(!showCode&&auditRoomClipboard==roomInvite,"copy and hide");
+                auditRoomClipboard=null;toastEnd=0;
                 double original=invitationUntil;
                 invitationUntil=Time.realtimeSinceStartupAsDouble+37;
                 yield return Drawn;

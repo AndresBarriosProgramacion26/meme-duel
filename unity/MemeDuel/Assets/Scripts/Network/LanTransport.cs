@@ -12,6 +12,7 @@ namespace MemeDuel
     {
         const string Dll="meme_duel_lan";
         const CallingConvention Abi=CallingConvention.Cdecl;
+        [DllImport(Dll,CallingConvention=Abi)] static extern long lan_local_version([In] byte[] library,int length);
         [DllImport(Dll,CallingConvention=Abi)] static extern uint lan_open([In] byte[] message);
         [DllImport(Dll,CallingConvention=Abi)] static extern int lan_send(uint handle,[In] byte[] message);
         [DllImport(Dll,CallingConvention=Abi)] static extern IntPtr lan_poll(uint handle);
@@ -46,9 +47,30 @@ namespace MemeDuel
         }
 #pragma warning restore CS0649
 
+        // Only check on entering LAN. Offline play and deck previews must still
+        // work if LAN is absent. The core catalogue is immutable for this process.
+        internal static string VersionLabel {get;private set;}
+        internal static string CheckInstallation()
+        {
+            if(VersionLabel!=null)return null;
+            const string fix="Đóng game và giải nén lại toàn bộ gói Windows vào thư mục mới.";
+            try {
+                // Hash the exact core response, never a Unity reserialization.
+                var library=Encoding.UTF8.GetBytes(Engine.LibraryJson());
+                long tag=lan_local_version(library,library.Length);
+                if(tag<0||tag>uint.MaxValue)return "Dữ liệu bài và thư viện LAN trên máy này khác bản. "+fix;
+                VersionLabel=tag.ToString("X8",System.Globalization.CultureInfo.InvariantCulture);
+                return null;
+            }
+            catch(DllNotFoundException){return "Máy này thiếu thư viện LAN. "+fix;}
+            catch(EntryPointNotFoundException){return "Thư viện LAN trên máy này đã cũ. "+fix;}
+            catch(Exception){return "Chưa kiểm tra được bản LAN trên máy này. "+fix;}
+        }
+
         uint handle;
         LanTransport(string json)
         {
+            if(VersionLabel==null)throw new InvalidOperationException("Cần kiểm tra bản LAN trước khi ghép phòng.");
             var bytes=Encode(json);
             try { handle=lan_open(bytes); }
             finally { Array.Clear(bytes,0,bytes.Length); }

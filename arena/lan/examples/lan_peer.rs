@@ -145,58 +145,87 @@ fn public_hash(event: &Value) -> String {
 // Cross-check Unity's player trace, independently serialized here in seat order.
 // Never include hidden card identities, extra-deck contents, prompts or hints.
 fn unity_hash(e: &Value) -> String {
-    use std::fmt::Write;
-
+    // Mirror BinaryWriter in Network/PublicPosition.cs with no locale-sensitive
+    // formatting or reliance on JSON object order.
+    fn int(buf: &mut Vec<u8>, n: i32) {
+        buf.extend(n.to_le_bytes());
+    }
+    fn integers(buf: &mut Vec<u8>, obj: &Value, keys: &[&str]) {
+        for key in keys {
+            int(buf, obj[key].as_i64().unwrap().try_into().unwrap());
+        }
+    }
+    fn flag(buf: &mut Vec<u8>, value: &Value) {
+        buf.push(u8::from(value.as_bool().unwrap()));
+    }
+    fn text(buf: &mut Vec<u8>, value: &Value) {
+        let bytes = value.as_str().unwrap().as_bytes();
+        int(buf, bytes.len() as i32);
+        buf.extend(bytes);
+    }
+    fn count<'a>(buf: &mut Vec<u8>, array: &'a Value) -> &'a [Value] {
+        let values = array.as_array().unwrap();
+        int(buf, values.len() as i32);
+        values
+    }
+    fn pile(buf: &mut Vec<u8>, array: &Value) {
+        for card in count(buf, array) {
+            int(buf, card.as_i64().unwrap().try_into().unwrap());
+        }
+    }
+    let mut data = Vec::with_capacity(1024);
+    let bytes = &mut data;
     let b = &e["packet"]["state"];
-    let mut line = format!(
-        "{}/{}/{}/{}/{}/{}/{}/{}/{}/{}",
-        e["round"],
-        b["rev"],
-        b["active"],
-        b["actor"],
-        b["turn"],
-        b["phase"].as_str().unwrap(),
-        b["winner"],
-        b["chain"].as_array().unwrap().len(),
-        e["homeSkin"],
-        e["awaySkin"],
+    integers(
+        bytes,
+        e,
+        &[
+            "round",
+            "first",
+            "homeSkin",
+            "awaySkin",
+            "homeFamiliar",
+            "awayFamiliar",
+        ],
     );
+    integers(bytes, b, &["rev", "active", "actor", "turn", "winner"]);
+    flag(bytes, &b["pendulum"]);
+    text(bytes, &b["phase"]);
+    text(bytes, &b["reason"]);
+    for link in count(bytes, &b["chain"]) {
+        integers(bytes, link, &["side", "id"]);
+        text(bytes, &link["verb"]);
+        integers(bytes, link, &["from", "to", "target"]);
+    }
     for side in b["sides"].as_array().unwrap() {
-        write!(
-            line,
-            "|{}/{}/{}/{}/{}",
-            side["lp"],
-            side["deck"],
-            side["hand"].as_array().unwrap().len(),
-            side["extra"].as_array().unwrap().len(),
-            side["ground"]
-        )
-        .unwrap();
-        for u in side["units"].as_array().unwrap() {
+        integers(bytes, side, &["lp", "deck", "normal"]);
+        count(bytes, &side["hand"]);
+        count(bytes, &side["extra"]);
+        integers(bytes, side, &["ground"]);
+        flag(bytes, &side["locked"]);
+        for stack in ["grave", "out", "high"] {
+            pile(bytes, &side[stack]);
+        }
+        for u in count(bytes, &side["units"]) {
+            flag(bytes, &u["hidden"]);
             if u["hidden"] == true {
-                line.push_str(",set");
-            } else {
-                write!(line, ",{}:{}:{}", u["id"], u["atk"], u["def"]).unwrap();
+                continue;
             }
-        }
-        for s in side["supports"].as_array().unwrap() {
-            if s["hidden"] == true {
-                line.push_str(",-1");
-            } else {
-                write!(line, ",{}", s["id"]).unwrap();
+            integers(bytes, u, &["id", "atk", "def"]);
+            for f in ["guard", "used", "shield", "muted", "frozen"] {
+                flag(bytes, &u[f]);
             }
+            pile(bytes, &u["overlay"]);
         }
-        for stack in ["grave", "out"] {
-            line.push('|');
-            for (i, id) in side[stack].as_array().unwrap().iter().enumerate() {
-                if i != 0 {
-                    line.push(',');
-                }
-                write!(line, "{id}").unwrap();
+        for s in count(bytes, &side["supports"]) {
+            flag(bytes, &s["hidden"]);
+            flag(bytes, &s["exposed"]);
+            if s["hidden"] != true {
+                integers(bytes, s, &["id", "bound"]);
             }
         }
     }
-    sha2::Sha256::digest(line.as_bytes())
+    sha2::Sha256::digest(data)
         .iter()
         .map(|b| format!("{b:02X}"))
         .collect()
@@ -341,5 +370,72 @@ fn main() {
     if let Err(e) = result {
         eprintln!("{e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod comparison {
+    use super::*;
+
+    fn fixture() -> Value {
+        let side = json!({
+            "lp":6100, "deck":22, "normal":0, "hand":[712], "extra":[143],
+            "ground":-2, "locked":false, "grave":[17,11], "out":[], "high":[4],
+            "units":[
+                {"id":4, "atk":2300, "def":900, "hidden":false, "guard":true,
+                 "shield":false, "muted":false, "frozen":false, "used":false, "overlay":[54]},
+                {"id":533, "hidden":true, "def":2800}
+            ],
+            "supports":[{"id":12, "hidden":true,"exposed":false,"bound":-1},
+                        {"id":15, "hidden":false,"exposed":false,"bound":1}]
+        });
+        json!({
+            "round":1, "first":0, "homeSkin":1, "awaySkin":0, "homeFamiliar":0, "awayFamiliar":2,
+            "packet":{"hint":4,"state":{
+                "sides":[&side,&side],"rev":17,"actor":1,"active":0,"turn":4,"phase":"Main1",
+                "winner":-2,"reason":"","pendulum":false,
+                "chain":[{"side":0,"id":5,"verb":"Spell","from":-1,"to":2,"target":1}]
+            }}
+        })
+    }
+
+    #[test]
+    fn no_hidden_id_can_change_the_displayed_code() {
+        let mut frame = fixture();
+        let before = unity_hash(&frame);
+        frame["packet"]["hint"] = json!(-1);
+        for side in frame["packet"]["state"]["sides"].as_array_mut().unwrap() {
+            side["hand"][0] = json!(-1);
+            side["extra"][0] = json!(-1);
+            side["units"][1]["id"] = json!(-1);
+            side["units"][1]["def"] = json!(0);
+            side["supports"][0]["id"] = json!(-1);
+        }
+        assert_eq!(before, unity_hash(&frame));
+    }
+
+    #[test]
+    fn comparison_detects_changes_even_if_lp_turn_and_card_count_stay_equal() {
+        let frame = fixture();
+        let before = unity_hash(&frame);
+        for (path, value) in [
+            ("/sides/0/units/0/guard", json!(false)),
+            ("/sides/0/units/0/used", json!(true)),
+            ("/sides/0/units/0/frozen", json!(true)),
+            ("/sides/0/units/0/muted", json!(true)),
+            ("/sides/0/units/0/shield", json!(true)),
+            ("/sides/0/units/0/overlay/0", json!(4)),
+            ("/sides/1/locked", json!(true)),
+            ("/sides/1/supports/0/exposed", json!(true)),
+            ("/sides/1/supports/1/bound", json!(0)),
+            ("/sides/1/high/0", json!(1)),
+            ("/chain/0/target", json!(0)),
+            ("/chain/0/to", json!(1)),
+            ("/chain/0/verb", json!("Hand")),
+        ] {
+            let mut change = frame.clone();
+            *change["packet"]["state"].pointer_mut(path).unwrap() = value;
+            assert_ne!(before, unity_hash(&change), "{path}");
+        }
     }
 }

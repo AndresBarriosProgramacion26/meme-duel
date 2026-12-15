@@ -10,13 +10,15 @@ Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN tr�
 2. Ở dòng **NỬA SÂN BẠN**, chọn **Toàn cầu** hoặc **Phố đèn lồng**. Bấm mũi tên góc trên bên trái để về sảnh.
 3. Vào **ĐẤU VỚI BẠN**. Chọn thẻ **35 bộ mẫu** hoặc **4 bộ đủ ảnh** ở bên trái. Khi dùng hồ sơ mới game đề xuất nhóm đã đủ ảnh. Dùng mũi tên hoặc cuộn để đổi trang. Bấm **Xem từng lá** để kiểm tra bộ bài. Kiểm tra linh thú và nửa sân trước khi kết nối. LAN chưa dùng bộ tự sửa.
 
+Ở đầu trang **Đấu với bạn**, đối chiếu tám ký tự sau chữ **BẢN** trên hai máy. Game kiểm thư viện luật và danh mục LAN trên từng máy trước khi cho mở phòng. Nếu báo lỗi hoặc hai mã khác nhau, hãy giải nén cùng một ZIP vào thư mục mới trên mỗi máy. Mã này giúp so nhanh danh mục và giao thức. Cùng mã vẫn có thể khác phần hình hoặc âm thanh.
+
 ## Mời nhau vào trận
 
 **Chủ phòng**
 
 1. Chọn **Tạo phòng**. Ở **Mạng trên máy của bạn**, dùng mũi tên chọn Wi-Fi hoặc Ethernet nối với máy bạn đấu. Nếu chưa thấy, bấm **Làm mới**. Mục **Nhập IPv4 thủ công** nhận địa chỉ của chính máy chủ. Nếu game báo mạng ảo, kiểm tra lại tên mạng và địa chỉ. Khi bạn quay lại từ **Linh thú**, mạng đã chọn vẫn được ưu tiên nếu còn kết nối.
 2. Chọn người đi trước. **Bạn** là chủ phòng, **Người kia** là khách. Cũng có thể chọn **Ngẫu nhiên**. Bấm **TẠO PHÒNG LAN**.
-3. Khi thấy **ĐANG CHỜ BẠN ĐẤU**, bấm **SAO CHÉP LỜI MỜI** rồi gửi riêng cho bạn đấu. Gửi nguyên dòng `IPv4:cổng/mã`. Nút **Hiện mã** chỉ để đối chiếu. Hãy **Ẩn mã** trước khi chụp màn hình.
+3. Khi thấy **ĐANG CHỜ BẠN ĐẤU**, bấm **SAO CHÉP LỜI MỜI** rồi gửi riêng cho bạn đấu. Gửi nguyên dòng `IPv4:cổng/mã`. Nút **Hiện mã** chỉ để đối chiếu. Game tự che mã khi chuyển cửa sổ hoặc sao chép. Nếu báo chưa sao chép được, thử lại và kiểm tra bên nhận đã có lời mời mới.
 
 **Người vào phòng**
 
@@ -29,6 +31,7 @@ Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Đồng 
 ## Trong và sau ván đấu
 
 - Mở **Phòng LAN** để xem nhãn **Bộ mẫu** hoặc **Đủ ảnh** cạnh vị trí của hai người. Hai bộ có thể cùng tên Mèo Meme. Nhãn này cho biết lựa chọn đã được hai máy nhận trong ván đang diễn ra. Đổi bộ lúc chờ tái đấu chỉ có hiệu lực khi ván kế tiếp bắt đầu.
+- Khi muốn so hai màn hình, dừng đi bài, chờ hiệu ứng xong rồi cùng mở **Phòng LAN**. Đọc **Ván**, **Nước** và **Mã bàn**. Nếu có dòng báo cập nhật, trở lại bàn, chờ xong rồi mở lại menu. Đối chiếu khi số ván và nước đã trùng. Nếu cùng nước nhưng mã vẫn khác, ghi lại hai mã và các bước trước đó để báo lỗi. Không gửi lời mời.
 - Trên mỗi máy, bạn ở phía dưới với nửa sân và linh thú mình chọn. Đối thủ ở phía trên. Bạn thấy số lá trên tay đối thủ, còn mặt các lá ấy được giấu. Xem thêm [luật chơi](LUAT.md).
 - Khi thấy **Đang xác nhận nước đi…**, chờ bàn cập nhật. Quyền đi chỉ chuyển khi máy chủ đã xác nhận. Mở **Phòng LAN** để xem nhật ký hoặc cách chơi. Đối thủ vẫn có thể đi khi bạn mở menu.
 - Nếu hiện **ĐANG NỐI LẠI**, giữ cả hai trò chơi mở và khôi phục kết nối mạng. Game tự thử nối lại trong **45 giây** kể từ khi phát hiện mất kết nối. Đồng hồ vẫn hiện khi mở menu, kể cả khi đã có kết quả. Nếu game vừa khựng vài giây, thời gian đó đã tính vào hạn. Chờ bàn hiện nước đã xác nhận rồi mới đi tiếp. Lời mời cũ không dùng để nối lại.
@@ -64,10 +67,20 @@ Chế độ này dành cho mạng riêng. Giữ nguyên tường lửa và khôn
 - [ ] Thử hủy rồi xác nhận xin thua. Nếu mất Wi-Fi đúng lúc gửi kết quả, giữ cửa sổ chủ phòng mở. Thử bấm rời, đọc cảnh báo rồi bấm **Quay lại**. Khôi phục Wi-Fi và đối chiếu kết quả hai bên. Rời phòng, kiểm tra bản lưu đấu máy cũ và đổi vai để B mở phòng mới cho A vào.
 - [ ] Trong ván thử riêng, để hết thời hạn nối lại. Ghi nhận bản game, máy chủ, loại kết nối, bước xảy ra lỗi và thông báo trên mỗi máy. Che địa chỉ và mã mời trong ảnh gửi kèm.
 
+## Cách đọc mã bàn
+
+Mã bàn là tám ký tự đầu của SHA-256 trên trạng thái chung theo thứ tự máy chủ. Game tính mã khi áp dụng một trạng thái lên bàn. Gói mới đang chờ sau menu chưa thay đổi mã cũ. Việc quay góc nhìn cho máy khách diễn ra sau bước tính mã.
+
+- Có số ván, nước, lượt, pha, người đi trước, kết quả, hai nửa sân, linh thú, LP, số lá từng vùng kín, các chồng bài công khai, tư thế, khiên, trạng thái khóa, nguyên liệu và chuỗi đáp trả trên sân.
+- Bỏ qua danh tính và thứ tự bài trên tay, bộ phụ kín, mã lá úp, lựa chọn chưa công bố, gợi ý và hình người chơi tự căn. Mã rút gọn giúp tra nhanh, có khả năng trùng. Kiểm thử so toàn bộ 256 bit.
+- Mã bàn dùng để trao đổi khi kiểm thử. Chỉ dòng mời riêng mới dùng để vào phòng.
+
 ## Kết quả đã đối chiếu
 
 | Phép thử | Kết quả |
 | --- | --- |
+| 16/12/2026 · mã bàn hiển thị trong menu, chủ phòng Linux WSL2 và khách Unity Windows | Hai cách tính độc lập trong Rust và C# khớp sau 2.528 nước cùng 39 lần chia đầu ván, tổng cộng 2.567 trạng thái công khai. Đã thử 39 bộ, 78 lần nối lại và ba kích thước cửa sổ. |
+| 16/12/2026 · máy chủ Rust mới trong WSL2, khách Unity Windows | 39 bộ lần lượt làm chủ, 39 ván và 78 lần nối lại. Hai bên khớp 2.797 trạng thái công khai trên 2.758 nước. |
 | 16/12/2026 · sau khi thêm hạn mời, che mã và tách nhóm tái đấu | 6 lượt dùng hai tiến trình Unity Windows trên một máy. Khớp 419 trạng thái công khai, gồm 401 nước. Thử mã nhập sai, đổi nhóm, biên đầu và cuối nhóm, mạng ảo, nối lại và xác nhận kết quả. Mốc phút cuối và hết hạn trên giao diện được kiểm bằng cách dịch đồng hồ của lượt thử. |
 | 16/12/2026 · hai tiến trình Windows trên cùng máy, giao thức 2 | 8 lượt thử ở 1280×720, 1440×1080 và 1600×900. Khớp 621 trạng thái công khai cho 597 nước, các lần chia bài và tái đấu có đầu hàng. Mỗi ván đầu có ba lần nối lại. Cả tám lần giữ đủ hai nước đã nhận khi mở menu. Lần thử đầu hàng còn ngắt kết nối lúc thông báo kết quả đang mở. |
 | 16/12/2026 · Linux x86_64 trên WSL2 mở phòng, Unity Windows vào bằng Đấu Đồ, giao thức 2 | 35 bộ mẫu và 4 bộ đủ ảnh làm chủ phòng, mỗi bộ một ván. Hai phía khớp 2.444 trạng thái công khai trên 2.405 nước, 78 lần nối lại. |

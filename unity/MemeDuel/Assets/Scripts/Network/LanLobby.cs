@@ -10,7 +10,7 @@ namespace MemeDuel
     {
         List<LanAddress> addresses;
         string roomInvite,roomIP,roomCode,manualIP="";
-        string invitation="",invitePreview;
+        string invitation="",invitePreview,roomInstallError;
         string inviteField {
             get=>invitation;
             set {invitation=value;invitePreview=null;}
@@ -47,6 +47,7 @@ namespace MemeDuel
             roomDeck=LastRoomDeck(roomFull??profile.preferVerified);
             networkPage=db.IsCurated(roomDeck)?0:roomDeck/6;
             HideInvite();inviteField="";
+            roomInstallError=LanTransport.CheckInstallation();
             // A trip to the wardrobe must not switch a host back to Wi-Fi.
             // Restore only an address still listed on this machine.
             ApplyRoomAddresses(LanAddress.Local(),true,keepTyped:false);
@@ -95,10 +96,17 @@ namespace MemeDuel
         void RoomLobby()
         {
             Header("ĐẤU VỚI BẠN");
-            Right(R(868,45,344,46),"2 NGƯỜI     /     WI-FI  •  LAN",16,Mint);
+            string version=LanTransport.VersionLabel;
+            Right(R(868,45,344,46),version==null?"WI-FI  •  LAN":"WI-FI  •  LAN    /    BẢN "+version,16,Mint);
             if(page!=Place.Rooms)return;
             DrawRoomDeck();
             Border(R(755,146,791,672),Panel,Thin,18);
+            if(roomInstallError!=null){
+                Mid(R(800,344,698,60),"CHƯA THỂ MỞ PHÒNG LAN",28,Sun,Face.Smash);
+                Text(R(837,418,624,111),roomInstallError,20,Ivory,Face.Bold,TextAnchor.MiddleCenter,true,16);
+                Mid(R(800,608,698,53),"Bạn vẫn có thể xem bộ bài và đấu với máy.",17,Pale);
+                return;
+            }
             if(lan==null){
                 if(Tab(R(783,174,358,57),"Tạo phòng",roomHost)&&!roomHost){
                     roomHost=true;roomProblem=null;HideInvite();inviteField="";GUI.FocusControl(null);
@@ -224,7 +232,25 @@ namespace MemeDuel
         // A failed join must hide the code even if the editor still has focus.
         bool InviteVisible=>editInvite&&roomProblem==null&&!Block&&(isAudit||Application.isFocused);
         void HideInvite(){editInvite=focusInvite=false;}
+        void ConcealRoomCodes(){showCode=false;HideInvite();}
         void EditInvite(){roomProblem=null;editInvite=focusInvite=true;}
+        static bool TryCopyInvite(string value,Action<string> write,Func<string> read)
+        {
+            // A clipboard in use can silently keep the previous invitation.
+            // Never display or log what was there.
+            if(string.IsNullOrEmpty(value))return false;
+            try{write(value);return string.Equals(read(),value,StringComparison.Ordinal);}
+            catch(Exception){return false;}
+        }
+        void CopyRoomInvite()
+        {
+            ConcealRoomCodes();
+            if(InvitationSeconds==0)return;
+            bool copied=isAudit?TryCopyInvite(roomInvite,v=>auditRoomClipboard=v,()=>auditRoomClipboard)
+                :TryCopyInvite(roomInvite,v=>GUIUtility.systemCopyBuffer=v,()=>GUIUtility.systemCopyBuffer);
+            if(copied)Tell("Đã sao chép. Chỉ gửi cho người bạn muốn đấu.");
+            else Tell("Chưa sao chép được. Thử lại hoặc bấm Hiện mã để đọc cho bạn đấu.",6);
+        }
         void PasteRoomInvite()
         {
             // A failed replacement must never leave a previous, still usable room selected.
@@ -301,15 +327,12 @@ namespace MemeDuel
                 Text(R(800,267,437,44),roomIP+"  ·  Cổng "+roomPort,21,Sky,Face.Bold,TextAnchor.MiddleLeft,false,16);
                 Right(R(1241,267,256,44),clock,21,remaining<=60?Sun:Mint,Face.Bold);
                 Border(R(798,324,701,118),Ink,Thin,10);
-                if(active&&showCode&&roomCode!=null&&!Block){
+                if(active&&showCode&&roomCode!=null&&!Block&&(isAudit||Application.isFocused)){
                     int split=roomCode.IndexOf('-',27);
                     Mid(R(810,339,677,41),split>0?roomCode.Substring(0,split):roomCode,22,Ivory,Face.Bold,16);
                     if(split>0)Mid(R(810,382,677,41),roomCode.Substring(split+1),22,Ivory,Face.Bold,16);
                 }else Mid(R(810,347,677,71),active?"Mã dùng một lần đã được ẩn":"Tạo phòng mới để lấy mã khác",20,Pale);
-                if(Button(R(798,464,460,65),"SAO CHÉP LỜI MỜI",Mint,active,20,true)){
-                    GUIUtility.systemCopyBuffer=roomInvite;
-                    Tell("Đã sao chép. Chỉ gửi cho người bạn muốn đấu.");
-                }
+                if(Button(R(798,464,460,65),"SAO CHÉP LỜI MỜI",Mint,active,20,true))CopyRoomInvite();
                 if(Button(R(1274,464,225,65),showCode&&active?"Ẩn mã":"Hiện mã",null,active))showCode=!showCode;
                 Mid(R(802,549,691,48),remaining<=60?"Khi hết hạn, hãy tạo phòng mới và gửi lại lời mời.":
                     "Người kia chọn Vào phòng và dán toàn bộ lời mời.",17,remaining<=60?Sun:Pale);

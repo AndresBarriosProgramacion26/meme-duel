@@ -11,7 +11,7 @@ namespace MemeDuel
         LanTransport lan;
         readonly Queue<RoomEvent> frames=new Queue<RoomEvent>();
         int roomRound,roomSeat,roomFirst=2,roomHomeSkin,roomAwaySkin,roomPing=-1;
-        string roomDeckLabels;
+        string roomDeckLabels,roomDigest,roomCheck;
         int catchUpFrames;
         enum RoomOrder { None, Play, Surrender, Rematch }
         RoomOrder roomOrder;
@@ -76,7 +76,7 @@ namespace MemeDuel
             lan?.Dispose();lan=null;frames.Clear();catchUpFrames=0;
             roomInvite=roomIP=roomCode=null;
             if(!keepInvite)inviteField="";
-            roomPing=-1;roomPort=0;roomRound=0;roomDeckLabels=null;
+            roomPing=-1;roomPort=0;roomRound=0;roomDeckLabels=roomDigest=roomCheck=null;
             roomResult=roomReceipt=default;
             recovering=myReady=theirReady=retryVote=false;interrupted=default;
             ClearRoomOrder();showCode=false;roomProblem=null;
@@ -172,6 +172,16 @@ namespace MemeDuel
             int missed=view.rev-previousRev-(RoomSurrender(view)?0:1);
             if(missed>0)AddHistory("Mất kết nối. Nhật ký thiếu "+missed+" nước đi.",LinkEvent);
         }
+        void ConfirmRoomFrame(RoomEvent e,string digest)
+        {
+            // Packets queued behind a menu or animation must not advance the
+            // code. Both the displayed revision and the code refer to Board.
+            if(roomDigest!=digest){
+                roomDigest=digest;
+                roomCheck="Nước "+Board.rev+"     /     Mã bàn  "+PublicPosition.Short(digest);
+            }
+            if(isAudit)CheckRoomFrame(e,digest);
+        }
         void ApplyFrame(RoomEvent e,bool catchUp)
         {
             if(e.first<0||e.first>1||e.round<roomRound||e.round>roomRound+1||
@@ -180,8 +190,8 @@ namespace MemeDuel
             int home=db.PlayIndex(e.home),away=db.PlayIndex(e.away);
             if(home<0||away<0)throw new InvalidDataException();
             bool mine=roomSeat==0;
+            string digest=PublicPosition.Digest(e);
             var next=RoomPerspective.ForTable(e.packet,roomSeat);
-            CheckRoomFrame(e);
             var view=next.state;
             var action=sentMove;
             myReady=mine?e.homeReady:e.awayReady;theirReady=mine?e.awayReady:e.homeReady;
@@ -208,6 +218,7 @@ namespace MemeDuel
                     first=mine?e.first:1-e.first
                 };
                 OpenMatch(next,false);
+                ConfirmRoomFrame(e,digest);
                 if(view.Over&&view.rev!=0)QueueSeal();
                 if(view.rev==0)BeginDeal();
                 audioBus.Cue("start");
@@ -217,12 +228,13 @@ namespace MemeDuel
             NoteRoomGap(Board.rev,view);
             if(!catchUp&&!RoomSurrender(view)&&view.rev==Board.rev+1){
                 Observe(next,Board.actor==0?action:null);
-            }else if(view.rev!=Board.rev||view.Over!=Board.Over){
+            }else if(view.rev!=Board.rev||view.Over!=Board.Over||roomDigest!=digest){
                 // A refreshed state without a new decision adds no duplicate cue.
                 stage.CancelScene();packet=next;raisedIndex=-1;
                 GUIReset();stage.ResetCompanions();stage.State(view);wait=.18f;Record(view);
                 if(view.Over)QueueSeal();
             }
+            ConfirmRoomFrame(e,digest);
             if(advice==VoteAgain)retryVote=true;
             else if(advice!=null){
                 AddHistory(advice,LinkEvent);

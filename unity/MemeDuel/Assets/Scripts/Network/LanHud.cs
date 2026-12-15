@@ -61,7 +61,7 @@ namespace MemeDuel
             "Bạn  ·  "+RoomDeckLabel(host?home:away)+"        /        Đối thủ  ·  "+RoomDeckLabel(host?away:home);
         void RoomMenu()
         {
-            Sheet(R(501,133,598,640),"PHÒNG LAN    /    VÁN "+roomRound);
+            Sheet(R(501,133,598,665),"PHÒNG LAN    /    VÁN "+roomRound);
             Mid(R(531,222,538,32),roomDeckLabels,16,Pale,Face.Bold);
             if(Button(R(548,259,503,55),"TRỞ LẠI BÀN",Mint,true,20,true))ClosePopup();
             if(Button(R(548,326,244,53),"Cách chơi"))Pop(Overlay.Help);
@@ -76,7 +76,9 @@ namespace MemeDuel
                 UnseenRoomResult?"Trở lại bàn để xem kết quả ván này.":
                 frames.Count>0?"Trở lại bàn để xem cập nhật mới nhất.":
                 Board.Over?"Trở lại bàn để xem kết quả.":"Người kia vẫn có thể chơi khi bạn mở menu.";
-            Mid(R(545,694,510,46),status,16,LinkDown||AwaitingReceipt?Sun:Pale);
+            Mid(R(538,683,524,43),status,16,LinkDown||AwaitingReceipt?Sun:Pale);
+            Border(R(548,735,503,42),Ink,Thin,9);
+            Mid(R(558,735,483,42),roomCheck,18,Mint,Face.Bold);
         }
         void SurrenderPrompt()
         {

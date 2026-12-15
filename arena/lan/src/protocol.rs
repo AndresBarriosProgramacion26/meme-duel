@@ -132,6 +132,18 @@ impl Version {
     pub(crate) fn check(&self) -> Result<()> {
         (self == Self::local()).then_some(()).ok_or(Fault::Version)
     }
+
+    // Unity renders the catalogue from a separate core DLL. Match the full
+    // digest before displaying a short, public label for the two players.
+    // The label includes all four compatibility fields and never any room data.
+    pub(crate) fn local_label(&self, library: &[u8]) -> Option<u32> {
+        let digest: [u8; 32] = Blake2s256::digest(library).into();
+        if digest != self.catalog {
+            return None;
+        }
+        let tag = Blake2s256::digest(serde_json::to_vec(self).ok()?);
+        Some(u32::from_be_bytes(tag[..4].try_into().ok()?))
+    }
 }
 
 pub(crate) fn random<const N: usize>() -> Result<[u8; N]> {
@@ -228,6 +240,8 @@ mod tests {
 
     #[test]
     fn compatibility_is_bidirectional_and_checks_every_field() {
+        let library = serde_json::to_vec(catalog()).unwrap();
+        let label = Version::local().local_label(&library).unwrap();
         let fresh = || {
             serde_json::from_str::<Version>(&serde_json::to_string(Version::local()).unwrap())
                 .unwrap()
@@ -245,6 +259,11 @@ mod tests {
                 _ => v.catalog[0] ^= 1,
             }
             assert_eq!(v.check(), Err(Fault::Version));
+            if n == 3 {
+                assert_eq!(v.local_label(&library), None);
+            } else {
+                assert_ne!(v.local_label(&library).unwrap(), label);
+            }
         }
     }
     #[test]

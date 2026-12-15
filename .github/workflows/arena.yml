@@ -27,6 +27,7 @@ jobs:
           cargo fmt --all -- --check
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo test --locked --workspace --release
+          cargo test --locked -p meme-duel-lan --example lan_peer --release
           cargo run --release --locked -p meme-duel-core --example album_lines -- --check
   catalog:
     runs-on: ubuntu-latest

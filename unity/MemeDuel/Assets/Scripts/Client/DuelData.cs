@@ -177,9 +177,10 @@ namespace MemeDuel
             return response;
         }
         static Packet Run(string data) => JsonUtility.FromJson<Packet>(Send(data));
+        internal static string LibraryJson()=>Send("{\"op\":\"library\"}");
         public static Library Load()
         {
-            var db=JsonUtility.FromJson<Library>(Send("{\"op\":\"library\"}"));
+            var db=JsonUtility.FromJson<Library>(LibraryJson());
             db.Index();
             return db;
         }
