@@ -14,12 +14,17 @@ namespace MemeDuel
     internal sealed class Crop
     {
         public string id, source, output;
-        public bool light;
+        // Crops written by v2 have no fill or cover fields. Unity reads zero
+        // as the original shader and the original free positioning rules.
+        public const int Legacy=0, Auto=1, Plain=2;
+        public int fill;
+        public bool light,cover;
         public float scale=1, x, y;
         public Crop Copy()=>(Crop)MemberwiseClone();
         public bool IsSaved=>!string.IsNullOrEmpty(output);
         public bool IsPrivate=>source!=null&&source!="print"&&source!="full";
-        public bool Valid => scale>=.5f&&scale<=16 && Mathf.Abs(x)<=8 && Mathf.Abs(y)<=8
+        public bool Valid => fill>=Legacy && fill<=Plain && (!cover || fill!=Legacy)
+            && scale>=.5f&&scale<=16 && Mathf.Abs(x)<=8 && Mathf.Abs(y)<=8
             && ImageFile.Digest(output) && (source=="print"||source=="full"||ImageFile.Digest(source));
     }
 
@@ -56,11 +61,67 @@ namespace MemeDuel
             }
             return lut;
         });
-        public static Texture2D Open(byte[] bytes,bool readable=false)=>Decode(bytes,readable,false,out _);
-        public static Texture2D Editing(byte[] bytes,out bool transparent)=>Decode(bytes,false,true,out transparent);
-        static Texture2D Decode(byte[] bytes,bool readable,bool editing,out bool transparent)
+        // One palette per source, never per frame. Count the edge colours facing
+        // the blank space. Nearby shades share a bin so JPEG noise or an isolated
+        // caption does not turn a white background into a grey one.
+        struct Bin
         {
-            transparent=false;
+            public int count,r,g,b;
+            public void Add(byte red,byte green,byte blue){count++;r+=red;g+=green;b+=blue;}
+        }
+        internal static Vector4 EdgeTone(byte[] rgba,int w,int h)
+        {
+            var bins=new Bin[512];
+            var sum=new Bin();
+            int best=0;
+            void Sample(int x,int y)
+            {
+                int at=4*(x+y*w);
+                if(rgba[at+3]<240)return;
+                byte r=rgba[at],g=rgba[at+1],b=rgba[at+2];
+                int i=((r>>5)<<6)|((g>>5)<<3)|(b>>5);
+                bins[i].Add(r,g,b);sum.Add(r,g,b);
+                if(bins[i].count>bins[best].count)best=i;
+            }
+            int steps=Math.Min(256,Math.Max(w,h));
+            for(int i=0;i<steps;i++){
+                int x=i*w/steps,y=i*h/steps;
+                if(w>=h){Sample(x,0);Sample(x,h-1);}
+                if(h>=w){Sample(0,y);Sample(w-1,y);}
+            }
+            if(sum.count==0)return Vector4.zero;
+            var main=bins[best];
+            bool varied=main.count*5<sum.count*3;
+            float Tone(int dominant,int all)
+            {
+                float c=dominant/(float)main.count;
+                if(varied)c=Mathf.Lerp(c,all/(float)sum.count,.52f);
+                return Mathf.GammaToLinearSpace(c/255f);
+            }
+            return new Vector4(Tone(main.r,sum.r),Tone(main.g,sum.g),Tone(main.b,sum.b),varied?1:0);
+        }
+        public struct Palette
+        {
+            public bool transparent,light;
+            public Vector4 tone;
+        }
+        // Prefer contrast for dark text on clear PNG/WebP. Transparent RGB must
+        // never influence the decision. This hint applies only to a new import.
+        static bool PreferLight(byte[] rgba)
+        {
+            int count=0,total=0,step=(1+rgba.Length/16384)*4;
+            for(int i=3;i<rgba.Length;i+=step){
+                if(rgba[i]<224)continue;
+                count++;
+                total+=3*rgba[i-3]+6*rgba[i-2]+rgba[i-1];
+            }
+            return total<1280*count;
+        }
+        public static Texture2D Open(byte[] bytes,bool readable=false)=>Decode(bytes,readable,false,out _);
+        public static Texture2D Editing(byte[] bytes,out Palette palette)=>Decode(bytes,false,true,out palette);
+        static Texture2D Decode(byte[] bytes,bool readable,bool editing,out Palette palette)
+        {
+            palette=default;
             int status=md_decode(bytes,(UIntPtr)bytes.Length,out uint w,out uint h,out IntPtr pixels);
             if(status!=0)throw new InvalidDataException(status==3?"Ảnh quá lớn. Dùng tệp tối đa 32 triệu điểm ảnh.":
                 "Cần một tệp PNG, JPG hoặc WebP hợp lệ, tối đa 32 MB và 12.000 px mỗi cạnh.");
@@ -82,7 +143,9 @@ namespace MemeDuel
                         level[i-2]=lut[off+level[i-2]];
                         level[i-1]=lut[off+level[i-1]];
                     }
-                    transparent=lut!=null;
+                    palette.transparent=lut!=null;
+                    if(palette.transparent)palette.light=PreferLight(level);
+                    else palette.tone=EdgeTone(level,(int)w,(int)h);
                 }
                 tex.SetPixelData(level,0);
                 tex.Apply(!readable,!readable);
@@ -187,7 +250,7 @@ namespace MemeDuel
         public bool Customized(int id)=>id>=0&&frames.ContainsKey(id)&&!NeedsRepair(id);
         public bool IsPrivate(int id)=>frames.TryGetValue(id,out var item)&&item.IsPrivate;
         public bool Unavailable(int id)=>pending.Contains(id);
-        public Crop Frame(int id)=>frames.TryGetValue(id,out var item)?item.Copy():new Crop{id=library.cards[id].original.id,source="print"};
+        public Crop Frame(int id)=>frames.TryGetValue(id,out var item)?item.Copy():new Crop{id=library.cards[id].original.id,source="print",fill=Crop.Auto};
         public string BuiltIn(int id,bool full)
         {
             var o=library.cards[id].original;
@@ -231,6 +294,20 @@ namespace MemeDuel
             unavailableCrops.Remove(id);
             if(cache.TryGetValue(id,out var current)){cache.Remove(id);Object.Destroy(current);}
             touched.Remove(id);
+        }
+        public Texture2D SavedSquare(int id)
+        {
+            if(!Customized(id))return null;
+            Texture2D saved=null;
+            try{
+                saved=ImageFile.Open(ImageFile.LoadBlob(frames[id].output,false));
+                if(saved.width!=Edge||saved.height!=Edge)throw new InvalidDataException("Sai kích thước ảnh đã lưu.");
+                return saved;
+            }catch(Exception e) when(e is IOException||e is InvalidDataException||e is UnauthorizedAccessException){
+                if(saved)Object.Destroy(saved);
+                unavailableCrops.Add(id);
+                return null;
+            }
         }
         Texture2D Personalize(int id,Texture2D face)
         {

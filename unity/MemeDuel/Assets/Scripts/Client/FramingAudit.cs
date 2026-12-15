@@ -11,10 +11,78 @@ namespace MemeDuel
         {
             if(!works)throw new InvalidOperationException("QA • "+test);
         }
+        static Color32[] FramePixels(byte[] bytes)
+        {
+            var tex=ImageFile.Open(bytes,true);
+            try{
+                Verify(tex.width==Prints.Edge&&tex.height==Prints.Edge,"600 square");
+                return tex.GetPixels32();
+            }finally{Destroy(tex);}
+        }
+        static void CheckMargins(FramingSession edit,bool vertical)
+        {
+            Verify(!edit.Legacy&&!edit.HasAlpha&&edit.HasGap&&edit.CroppedPercent==0,"full source retained");
+            int w=Prints.Edge;
+            var source=edit.Capture();
+            var a=FramePixels(source);
+            edit.Backdrop();var b=FramePixels(edit.Capture());
+            var tones=new System.Collections.Generic.HashSet<int>();
+            for(int i=0;i<w;i++){
+                int at=vertical?i*w:i;
+                var px=a[at];
+                tones.Add((px.r<<16)|(px.g<<8)|px.b);
+                Verify(b[at].r>=245&&b[at].g>=246&&b[at].b>=250,"opaque manual matte");
+                // Check the centreline inside the original on both axes.
+                int middle=vertical?at+w/2:at+w*w/2;
+                Verify(a[middle].Equals(b[middle]),"background never overlaps the original");
+            }
+            Verify(tones.Count<=24,"outside source has flat tones, not repeated pixels");
+            edit.Undo(-1);
+            Verify(ImageFile.Hash(source)==ImageFile.Hash(edit.Capture()),"automatic colour undo");
+            edit.Fit(true);
+            edit.Position(new Vector2(2,-2));
+            edit.Zoom(.5f,new Vector2(.5f,.5f));
+            Verify(edit.crop.cover&&!edit.HasGap&&edit.CroppedPercent>0,"lock prevents gaps on pan and zoom");
+            edit.Unlock();edit.Shift(120,120);
+            Verify(!edit.crop.cover&&edit.HasGap,"manual free positioning");
+            edit.Fit(false);
+            Verify(edit.Offset==Vector2.zero&&edit.crop.scale==1&&edit.CroppedPercent==0,"reset to fit");
+        }
+        void CheckLegacyFrame(int id)
+        {
+            // The previous save format has neither a fill nor a cover field.
+            var old=JsonUtility.FromJson<Crop>("{\"source\":\"full\",\"scale\":1,\"x\":0.05,\"y\":0}");
+            Verify(old.fill==Crop.Legacy&&!old.cover,"v2 defaults");
+            string key;
+            using(var edit=new FramingSession(prints,db.cards[id],id)){
+                edit.BuiltIn(true);
+                edit.crop.fill=old.fill;
+                edit.Position(new Vector2(old.x,old.y));edit.Mark();
+                key=ImageFile.Hash(edit.Capture());
+                edit.Commit();
+            }
+            using(var edit=new FramingSession(new Prints(db),db.cards[id],id)){
+                Verify(edit.Legacy&&!edit.Dirty&&edit.Preview is Texture2D&&ImageFile.Hash(edit.Capture())==key,
+                    "v2 opens its actual stored PNG");
+                var at=edit.Offset;
+                edit.Backdrop();
+                Verify(!edit.Legacy&&edit.Dirty&&at==edit.Offset&&ImageFile.Hash(edit.Capture())!=key,
+                    "opt into the new background with the same position");
+                edit.Undo(-1);
+                Verify(edit.Legacy&&!edit.Dirty&&ImageFile.Hash(edit.Capture())==key,"undo returns to v2");
+            }
+            Verify(new Prints(db).Frame(id).output==key,"opening v2 never rewrites it");
+            prints.Commit(id,null,null,null);
+        }
+
         IEnumerator FramingTest()
         {
             Verify(isAudit,"private profile");
             int id=db.Id("Q18"),missing=db.Id("BD12");
+            Verify(FramingSession.CoverRatio(1600,100)==16&&FramingSession.CoverRatio(100,1700)>16,
+                "do not promise coverage beyond 16x");
+            var paper=ImageFile.EdgeTone(new byte[]{255,255,255,255,255,255,255,255,0,0,0,255},3,1);
+            Verify(paper.x>.999f&&paper.y>.999f&&paper.z>.999f&&paper.w==0,"paper ignores sparse black text");
             Verify(id>=0&&missing>=0&&prints.Pending(missing),"fixture IDs");
             OpenLibrary(false);
             OpenFraming(id);yield return Drawn;yield return Drawn;
@@ -36,6 +104,12 @@ namespace MemeDuel
             framer.BuiltIn(true);
             Verify(framer.crop.source=="full"&&framer.Dirty,"restore original");
             yield return Drawn;yield return Drawn;Snap("original");
+            CheckMargins(framer,false);
+            int vertical=db.Id("MM-E4");
+            using(var portrait=new FramingSession(prints,db.cards[vertical],vertical)){
+                portrait.BuiltIn(true);
+                CheckMargins(portrait,true);
+            }
             framer.Fit(true);
             float old=framer.crop.scale;
             var pivot=new Vector2(-.175f,.12f);
@@ -51,7 +125,8 @@ namespace MemeDuel
             Verify(prints.Customized(id)&&page==Place.Library,"save editor");
             var other=new Prints(db);
             var reload=other.Frame(id);
-            Verify(other.Customized(id)&&reload.IsSaved&&reload.source=="full"&&Math.Abs(reload.x-crop.x)<.0001f,"cold load");
+            Verify(other.Customized(id)&&reload.IsSaved&&reload.source=="full"&&reload.cover
+                &&reload.fill==Crop.Auto&&Math.Abs(reload.x-crop.x)<.0001f,"cold load");
             var digest=reload.output;
             OpenFraming(id);
             framer.Zoom(16,Vector2.zero);framer.Position(new Vector2(55,-72));
@@ -66,6 +141,7 @@ namespace MemeDuel
             var stable=ImageFile.Hash(ImageFile.Read(testPath));
             framer.Import(testPath);
             Verify(framer.crop.source==stable&&framer.crop.IsPrivate&&framer.Dirty,"unicode path");
+            CheckMargins(framer,false);
             byte[] png=framer.Capture();
             string bad=Path.Combine(audit,"bad.png");
             File.WriteAllText(bad,"not an image");
@@ -79,14 +155,28 @@ namespace MemeDuel
             Verify(third.IsPrivate(missing)&&!third.Pending(missing)&&third.Frame(missing).output==ImageFile.Hash(png),"import reload");
             Verify(third.Get(missing).width==660&&third.Customized(missing),"apply to face");
             Verify(third.Frame(id).output==digest,"per card separation");
+            // Move only the isolated audit profile's copy, never a user file.
+            var blob=ImageFile.Local(stable,true);
+            string moved=blob+".audit";
+            File.Move(blob,moved);
+            try{
+                using(var lost=new FramingSession(third,db.cards[missing],missing)){
+                    Verify(lost.SourceLost&&!lost.SourceReady&&!lost.Dirty&&lost.Preview is Texture2D
+                        &&ImageFile.Hash(lost.Capture())==ImageFile.Hash(png),"missing source retains PNG without a reset");
+                }
+            }finally{File.Move(moved,blob);}
             OpenFraming(missing);
             Verify(framer.SourceReady&&framer.crop.source==stable&&!framer.Dirty,"reopen after source moved");
+            framer.Import(prints.BuiltIn(db.Id("SV-12"),true));
+            Verify(framer.HasAlpha&&framer.crop.light,"private dark label uses a light matte");
+            framer.Revert();Verify(!framer.Dirty&&framer.crop.source==stable,"revert after selecting another source");
             framer.BuiltIn(false);
             Verify(framer.IsWaiting&&framer.Dirty,"pending reset preview");
             SaveFraming();
             Verify(prints.Pending(missing)&&!new Prints(db).Customized(missing),"reset import");
             OpenFraming(id);framer.BuiltIn(false);SaveFraming();
             Verify(!prints.Customized(id)&&!new Prints(db).Customized(id),"reset existing");
+            CheckLegacyFrame(id);
             int alpha=db.Id("SV-12");
             OpenFraming(alpha);framer.BuiltIn(true);
             Verify(framer.HasAlpha&&framer.crop.light,"preselected light matte for transparent clock");
@@ -100,7 +190,7 @@ namespace MemeDuel
             Verify(framer.HasAlpha&&framer.crop.light&&!framer.Dirty&&framer.crop.output==light,"matte persists");
             framer.BuiltIn(false);SaveFraming();
             Home();yield return Drawn;yield return Drawn;
-            Debug.Log("Framing PASS • drag, zoom anchor, undo, reload, reset, private WebP, invalid image, pending, preservation");
+            Debug.Log("Framing PASS • drag, zoom anchor, undo, reload, reset, private WebP, invalid image, pending, preservation, flat tones, edge lock, missing source, v2");
         }
     }
 }

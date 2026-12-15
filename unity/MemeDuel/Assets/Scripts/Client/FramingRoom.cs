@@ -9,8 +9,8 @@ using Object = UnityEngine.Object;
 
 namespace MemeDuel
 {
-    // A draft is independent of the live library until Save. The same 600 px render
-    // target feeds both previews and the stored square. The grid is a GUI overlay.
+    // Until edited, display the saved square unchanged. A draft then uses one
+    // 600 px render target for both previews and Save. The grid stays in the GUI.
     internal sealed class FramingSession:IDisposable
     {
         readonly Prints prints;
@@ -22,6 +22,8 @@ namespace MemeDuel
         public RenderTexture proof {get;private set;}
         public Crop crop {get;private set;}
         readonly Material tool;
+        Texture2D savedSquare;
+        Vector4 edgeTone;
         byte[] original;
         Crop baseline;
         readonly List<Crop> history=new List<Crop>();
@@ -31,15 +33,35 @@ namespace MemeDuel
         public bool SourceLost {get;private set;}
         public bool CanUndo=>cursor>0;
         public bool CanRedo=>cursor+1<history.Count;
-        public bool Default=>crop.source=="print"&&crop.x==0&&crop.y==0&&crop.scale==1;
-        public bool Dirty=>!Same(baseline,crop)||prints.NeedsRepair(id)&&SourceReady;
-        public bool IsWaiting=>!SourceReady && prints.Unavailable(id);
+        static bool Identity(Crop c)=>c.source=="print"&&c.x==0&&c.y==0&&c.scale==1;
+        public bool Default=>Identity(crop);
+        public bool Dirty=>(!(Default&&Identity(baseline))&&!Same(baseline,crop))||(prints.NeedsRepair(id)&&SourceReady);
+        public bool Legacy=>crop.fill==Crop.Legacy;
+        // Retain exactly what the player saved until their first change, even
+        // when an old source is no longer available or has been reframed in a patch.
+        public Texture Preview=>savedSquare&&Same(crop,baseline)?savedSquare:SourceReady?(Texture)proof:null;
+        public bool HasGap=>SourceReady&&(Extent.x+.00001f<1+2*Mathf.Abs(crop.x)||Extent.y+.00001f<1+2*Mathf.Abs(crop.y));
+        public string Background=>Legacy?"Bỏ mờ cũ":!HasAlpha&&crop.fill==Crop.Auto?"Nền tự động":crop.light?"Nền sáng":"Nền tối";
+        public bool IsWaiting=>!SourceReady&&!Preview&&prints.Unavailable(id);
         public bool Supplied=>!prints.Unavailable(id);
-        public float Cover=>SourceReady?Mathf.Min(16,Mathf.Max(source.width,source.height)/(float)Mathf.Min(source.width,source.height)):1;
+        internal static float CoverRatio(int w,int h)=>Mathf.Max(w,h)/(float)Mathf.Min(w,h);
+        public float Cover=>SourceReady?CoverRatio(source.width,source.height):1;
+        public bool CanCover=>SourceReady&&Cover<=16;
+        public float CroppedPercent
+        {
+            get{
+                if(!SourceReady)return 0;
+                float Kept(float length,float shift)=>Mathf.Clamp01((Mathf.Min(.5f,shift+length/2)-Mathf.Max(-.5f,shift-length/2))/length);
+                var size=Extent;
+                float outside=100*(1-Kept(size.x,crop.x)*Kept(size.y,crop.y));
+                return outside<.0001f?0:outside;
+            }
+        }
         public string SourceLabel=>crop.IsPrivate?"Ảnh riêng":crop.source=="full"?"Ảnh gốc":Supplied?"Bản in":"Chờ ảnh";
         public Vector2 Extent=>SourceReady?new Vector2(source.width,source.height)*(crop.scale/Mathf.Max(source.width,source.height)):Vector2.zero;
         public Vector2 Offset=>new Vector2(crop.x,crop.y);
-        static bool Same(Crop a,Crop b)=>a!=null&&b!=null&&a.source==b.source&&a.light==b.light&&a.x==b.x&&a.y==b.y&&a.scale==b.scale;
+        static bool Same(Crop a,Crop b)=>a!=null&&b!=null&&a.source==b.source&&a.light==b.light&&a.fill==b.fill
+            &&a.cover==b.cover&&a.x==b.x&&a.y==b.y&&a.scale==b.scale;
         public FramingSession(Prints library,Entry entry,int selected)
         {
             id=selected;prints=library;code=entry.original.code;title=entry.Name;
@@ -54,11 +76,8 @@ namespace MemeDuel
                 var path=Path.Combine(Application.streamingAssetsPath,"Print",code+".jpg");
                 basePrint=ImageFile.Open(ImageFile.Read(path));
                 baseline=prints.Frame(id);
-                try{LoadSource(baseline,null);}
-                catch(Exception e) when(baseline.IsSaved&&(e is IOException||e is InvalidDataException)){
-                    BuiltIn(false);
-                    SourceLost=true;
-                }
+                savedSquare=prints.SavedSquare(id);
+                Revert();
             }catch{Dispose();throw;}
         }
         public void Dispose()
@@ -66,26 +85,38 @@ namespace MemeDuel
             if(tool)Object.Destroy(tool);
             if(source)Object.Destroy(source);
             if(basePrint)Object.Destroy(basePrint);
+            if(savedSquare)Object.Destroy(savedSquare);
             if(proof){proof.Release();Object.Destroy(proof);}
             original=null;source=null;proof=null;basePrint=null;
         }
         void LoadSource(Crop next,byte[] custom)
         {
             var bytes=custom??prints.SourceBytes(id,next);
-            bool alpha=false;
-            var tex=bytes==null?null:ImageFile.Editing(bytes,out alpha);
-            HasAlpha=alpha;SourceLost=false;
+            if(bytes==null&&next.IsSaved)throw new InvalidDataException("Không còn ảnh nguồn.");
+            ImageFile.Palette palette=default;
+            var tex=bytes==null?null:ImageFile.Editing(bytes,out palette);
+            HasAlpha=palette.transparent;edgeTone=palette.tone;SourceLost=false;
             if(source)Object.Destroy(source);
             source=tex;
             original=next.IsPrivate?bytes:null;
             crop=next.Copy();
+            if(custom!=null&&HasAlpha)crop.light=palette.light;
             history.Clear();cursor=-1;
+            if(next.IsSaved&&savedSquare&&Legacy){
+                // The packaged original may have changed dimensions since v2.
+                // Do not move the old selection just by opening this screen.
+                Render();Mark();return;
+            }
+            if(crop.cover){
+                if(CanCover)crop.scale=Mathf.Max(Cover,crop.scale);
+                else crop.cover=false;
+            }
             Position(Offset);Mark();
         }
         public void BuiltIn(bool full)
         {
             if(full&&!originalAvailable)throw new InvalidDataException("Chưa xác minh được ảnh gốc của lá này.");
-            LoadSource(new Crop{id=baseline.id,source=full?"full":"print",light=full&&prints.LightBackground(id)},null);
+            LoadSource(new Crop{id=baseline.id,source=full?"full":"print",fill=Crop.Auto,light=full&&prints.LightBackground(id)},null);
         }
         public void Import(string file)
         {
@@ -94,10 +125,27 @@ namespace MemeDuel
             if(!Path.IsPathRooted(file)||file.StartsWith(@"\\",StringComparison.Ordinal)||file.StartsWith("//",StringComparison.Ordinal))
                 throw new IOException("Dùng đường dẫn đầy đủ tới tệp lưu trên máy.");
             var bytes=ImageFile.Read(Path.GetFullPath(file));
-            LoadSource(new Crop{id=baseline.id,source=ImageFile.Hash(bytes)},bytes);
+            LoadSource(new Crop{id=baseline.id,source=ImageFile.Hash(bytes),fill=Crop.Auto},bytes);
         }
-        public void Revert()=>LoadSource(baseline,null);
-        public void Backdrop(){if(!HasAlpha)return;crop.light=!crop.light;Render();Mark();}
+        public void Revert()
+        {
+            try{LoadSource(baseline,null);}
+            catch(Exception e) when(baseline.IsSaved&&(e is IOException||e is InvalidDataException||e is UnauthorizedAccessException)){
+                if(source)Object.Destroy(source);
+                source=null;original=null;HasAlpha=false;SourceLost=true;
+                crop=baseline.Copy();history.Clear();cursor=-1;Mark();
+            }
+        }
+        public void Backdrop()
+        {
+            if(!SourceReady)return;
+            if(Legacy)crop.fill=Crop.Auto;
+            else if(HasAlpha)crop.light=!crop.light;
+            else if(crop.fill==Crop.Auto){crop.fill=Crop.Plain;crop.light=true;}
+            else if(crop.light)crop.light=false;
+            else crop.fill=Crop.Auto;
+            Render();Mark();
+        }
         public void Mark()
         {
             if(cursor>=0&&Same(history[cursor],crop))return;
@@ -119,6 +167,10 @@ namespace MemeDuel
             var box=Extent;
             float dx=Mathf.Min(8f,.5f+box.x*.5f-Mathf.Min(.21f,box.x));
             float dy=Mathf.Min(8f,.5f+box.y*.5f-Mathf.Min(.21f,box.y));
+            if(crop.cover){
+                dx=Mathf.Max(0,(box.x-1)*.5f);
+                dy=Mathf.Max(0,(box.y-1)*.5f);
+            }
             crop.x=Mathf.Clamp(next.x,-dx,dx);
             crop.y=Mathf.Clamp(next.y,-dy,dy);
             Render();
@@ -127,15 +179,22 @@ namespace MemeDuel
         public void Zoom(float scale,Vector2 anchor)
         {
             if(!SourceReady)return;
-            scale=Mathf.Clamp(scale,.5f,16);
+            scale=Mathf.Clamp(scale,crop.cover?Cover:.5f,16);
             var next=anchor+(Offset-anchor)*(scale/crop.scale);
             crop.scale=scale;Position(next);
         }
         public void Fit(bool cover)
         {
-            if(!SourceReady)return;
+            if(!SourceReady||cover&&!CanCover)return;
+            if(Legacy)crop.fill=Crop.Auto;
+            crop.cover=cover;
             crop.scale=cover?Cover:1;
             Position(Vector2.zero);Mark();
+        }
+        public void Unlock()
+        {
+            if(!SourceReady||!crop.cover)return;
+            crop.cover=false;Mark();
         }
         public void Render()
         {
@@ -146,6 +205,8 @@ namespace MemeDuel
             try{
                 var extent=Extent;
                 tool.SetFloat("_Light",crop.light?1:0);
+                tool.SetFloat("_Fill",Legacy?Crop.Legacy:HasAlpha?Crop.Plain:crop.fill);
+                tool.SetVector("_Tone",edgeTone);
                 tool.SetVector("_Sheet",new Vector4(extent.x,extent.y,crop.x,-crop.y));
                 GL.sRGBWrite=QualitySettings.activeColorSpace==ColorSpace.Linear;
                 Graphics.Blit(source,proof,tool);
@@ -153,6 +214,7 @@ namespace MemeDuel
         }
         public byte[] Capture()
         {
+            if(savedSquare&&Same(crop,baseline))return ImageFile.LoadBlob(baseline.output,false);
             if(!SourceReady)throw new IOException("Hãy chọn một ảnh trước khi lưu.");
             Render();
             var before=RenderTexture.active;
@@ -168,6 +230,8 @@ namespace MemeDuel
         {
             if(Default)prints.Commit(id,null,null,null);
             else prints.Commit(id,crop,original,Capture());
+            if(savedSquare)Object.Destroy(savedSquare);
+            savedSquare=null;
             baseline=prints.Frame(id);
         }
     }
@@ -186,7 +250,7 @@ namespace MemeDuel
                 movingImage=movingZoom=picking=false;
                 Change(Place.Framing);
                 if(prints.NeedsRepair(id)&&framer.SourceReady)Tell("Bản ảnh đã căn bị thiếu. Lưu lại để khôi phục từ ảnh nguồn.",6);
-                else if(framer.SourceLost)Tell("Không tìm thấy nguồn cũ. Chọn lại ảnh hoặc khôi phục bản in. Ảnh đang dùng vẫn được giữ đến khi bạn lưu.",6);
+                else if(framer.SourceLost)Tell("Thiếu tệp nguồn. Chọn lại tệp để căn hoặc đặt lại bản in. Ảnh cũ được giữ đến khi bạn lưu.",6);
             }catch(Exception e){if(isAudit)throw;Tell("Chưa mở được khung ảnh. "+e.Message);}
         }
         void FinishDrag()
@@ -280,7 +344,10 @@ namespace MemeDuel
             }
             if(e.type!=EventType.MouseDrag&&e.type!=EventType.MouseDown)return;
             if(movingImage)framer.Position(grabOffset+(Mouse-grabAt)/editor.width);
-            else if(movingZoom)framer.Zoom(.5f*Mathf.Pow(32f,Mathf.InverseLerp(zoom.x,zoom.xMax,Mouse.x)),Vector2.zero);
+            else if(movingZoom){
+                float min=framer.crop.cover?framer.Cover:.5f;
+                framer.Zoom(min*Mathf.Pow(16/min,Mathf.InverseLerp(zoom.x,zoom.xMax,Mouse.x)),Vector2.zero);
+            }
             e.Use();
         }
         void FrameScale(float factor)
@@ -310,9 +377,9 @@ namespace MemeDuel
                 Right(R(320,122,330,41),f.SourceLabel+"    "+f.source.width+" × "+f.source.height,16,Mint);
             }
             Border(Inset(canvas,-3),Ink,movingImage?Sun:ready?Mint:Steel,0,3);
-            if(ready){
-                Picture(canvas,f.proof);
-                if(thirds||movingImage){
+            if(f.Preview){
+                Picture(canvas,f.Preview);
+                if(ready&&(thirds||movingImage)){
                     for(int i=1;i<=2;i++){
                         float offset=i*canvas.width/3;
                         Box(R(canvas.x+offset-1,canvas.y,3,canvas.height),C(0x0a0d2b,.36f));
@@ -326,9 +393,15 @@ namespace MemeDuel
                 Mid(R(68,489,564,49),"CHỜ ẢNH CỦA BẠN",28,Sun,Face.Smash);
                 Mid(R(68,551,564,42),"Chọn tệp trên máy để xem thử trong khung.",17,Pale,Face.Plain);
             }
-            Para(R(50,790,603,76),ready?
-                "Kéo để di chuyển, lăn chuột để thu phóng. Phím mũi tên dịch 1 px, giữ Shift để dịch 10 px.":
-                "Bạn vẫn có thể chơi lá này. Mỗi tệp được lưu riêng theo mã lá và chỉ hiển thị trên máy này.",17,Pale,Face.Plain,15);
+            float outside=f.CroppedPercent;
+            string fraction=outside>99?"Trên 99%":outside<1?"Dưới 1%":Mathf.RoundToInt(outside)+"%";
+            string instructions=f.SourceLost?"Thiếu ảnh nguồn. Chọn lại tệp để chỉnh. Bản đã lưu vẫn giữ nguyên.":
+                !ready?"Bạn vẫn có thể chơi lá này. Mỗi ảnh được lưu riêng theo mã lá và chỉ hiển thị trên máy này.":
+                f.Legacy?"Bản cũ vẫn giữ nguyên. Chọn “Bỏ mờ cũ” để đổi nền, rồi nhấn Ctrl + Z nếu muốn quay lại.":
+                !f.CanCover?"Ảnh quá dài để lấp khung ở mức 16×. Dùng Trọn ảnh hoặc chọn tệp có khung hình gần vuông hơn.":
+                outside>0?(f.crop.cover?"Đã khóa mép. ":"")+fraction+" ảnh nằm ngoài khung. Kéo để căn lại hoặc chọn Trọn ảnh nếu thiếu chữ.":
+                "Kéo để di chuyển, lăn chuột để thu phóng. Phím mũi tên dịch 1 px, giữ Shift để dịch 10 px.";
+            Para(R(50,790,603,76),instructions,17,Pale,Face.Plain,15);
 
             Border(R(683,144,418,627),Panel,Thin,14,2);
             Text(R(711,164,230,35),"ẢNH NGUỒN",15,Mint,Face.Bold);
@@ -343,19 +416,23 @@ namespace MemeDuel
             Box(R(711,374,359,1),Thin);
             Text(R(711,386,178,36),"THU PHÓNG",15,Mint,Face.Bold);
             Right(R(886,379,183,46),ready?(f.crop.scale*100).ToString("0.#")+" %":"—",24,Ivory,Face.Bold);
-            if(Button(R(710,430,53,46),"−",null,ready&&f.crop.scale>.5f,26))FrameScale(1/1.08f);
+            float minimum=f.crop.cover?f.Cover:.5f;
+            if(Button(R(710,430,53,46),"−",null,ready&&f.crop.scale>minimum,26))FrameScale(1/1.08f);
             if(Button(R(1020,430,52,46),"+",null,ready&&f.crop.scale<16,25))FrameScale(1.08f);
-            float u=ready?Mathf.Clamp01(Mathf.Log(f.crop.scale*2,32)):0;
+            float u=!ready?0:minimum>=16?1:Mathf.Clamp01(Mathf.Log(f.crop.scale/minimum,16/minimum));
             Box(R(zoom.x,450,zoom.width,7),Steel,3);
             Box(R(zoom.x,450,zoom.width*u,7),Mint,3);
             Border(R(zoom.x+zoom.width*u-9,444,19,19),ready?Ivory:Mute,movingZoom?Sun:Ink,10,2);
             if(Button(R(710,494,174,45),"Trọn ảnh",null,ready,16))f.Fit(false);
-            if(Button(R(897,494,175,45),"Lấp khung",null,ready,16))f.Fit(true);
+            if(Button(R(897,494,175,45),f.crop.cover?"Mở khóa mép":"Lấp khung",null,f.CanCover,16)){
+                if(f.crop.cover)f.Unlock();else f.Fit(true);
+            }
             if(Button(R(710,554,174,45),"Căn giữa",null,ready,16)){f.Position(Vector2.zero);f.Mark();}
             if(Button(R(897,554,175,45),thirds?"Ẩn lưới":"Hiện lưới",null,ready,16))thirds=!thirds;
             string delta="X   "+Mathf.RoundToInt(f.crop.x*600)+" px     Y   "+Mathf.RoundToInt(f.crop.y*600)+" px";
-            Text(R(713,609,f.HasAlpha?210:358,42),delta,16,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,12);
-            if(f.HasAlpha&&Button(R(930,609,142,41),f.crop.light?"Nền sáng":"Nền tối",null,true,15))f.Backdrop();
+            bool background=ready&&(f.HasAlpha||f.HasGap||f.Legacy);
+            Text(R(713,609,background?205:358,42),delta,16,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,12);
+            if(background&&Button(R(921,609,151,41),f.Background,f.Legacy?Mint:null,true,15))f.Backdrop();
             Box(R(711,658,359,1),Thin);
             if(Button(R(710,681,174,48),"Hoàn tác",null,f.CanUndo,16))f.Undo(-1);
             if(Button(R(897,681,175,48),"Làm lại",null,f.CanRedo,16))f.Undo(1);
@@ -367,7 +444,7 @@ namespace MemeDuel
             var card=R(1157,173,w,k*Prints.FaceH);
             Box(R(card.x+9,card.y+11,w,card.height),C(0x00041d,.7f),18);
             Picture(card,f.basePrint);
-            if(ready)Picture(R(card.x+Prints.OffsetX*k,card.y+(Prints.FaceH-Prints.Edge-Prints.OffsetY)*k,Prints.Edge*k,Prints.Edge*k),f.proof);
+            if(f.Preview)Picture(R(card.x+Prints.OffsetX*k,card.y+(Prints.FaceH-Prints.Edge-Prints.OffsetY)*k,Prints.Edge*k,Prints.Edge*k),f.Preview);
             if(Button(R(1135,793,410,59),!f.Dirty?"CHƯA CÓ THAY ĐỔI":f.Default?"KHÔI PHỤC BẢN IN":"LƯU ẢNH",Sun,f.Dirty,22,true)){SaveFraming();return;}
             Mid(R(1135,856,410,29),"Ctrl + S để lưu   /   Esc để quay lại",14,Mute,Face.Plain);
         }
