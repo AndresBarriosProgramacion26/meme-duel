@@ -201,6 +201,9 @@ fn lifecycle_and_real_duel() {
     let lobby = home.event("hosting");
     assert_eq!(lobby["code"].as_str().unwrap().len(), 64);
     assert_eq!(lobby["ip"], "127.0.0.1");
+    let remaining = lobby["remainingMs"].as_u64().unwrap();
+    assert!((1..=600000).contains(&remaining));
+    assert_eq!(lobby["seconds"], remaining.div_ceil(1000));
     assert!(!home.accepts(json!({"op":"sync"})));
     let args = json!({"op":"join","invite":lobby["invite"],"deck":"ai-hoi","familiar":3});
     {

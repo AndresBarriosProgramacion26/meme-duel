@@ -95,6 +95,21 @@ namespace MemeDuel
             if(Button(R(493,519,609,58),ended?"Xem kết quả":"Trở lại bàn",Mint,true,19))
                 overlay=returnTo=Overlay.None;
         }
+        void RematchDeck(bool canChange)
+        {
+            // Arrows stay inside the chosen list, even at the first/last deck.
+            // Only the group button can take a player out of the verified set.
+            bool full=db.IsCurated(roomDeck);
+            int start=full?db.decks.Length:0;
+            int count=full?db.curated.Length:db.decks.Length;
+            int index=roomDeck-start;
+            if(Arrow(R(452,513,52,52),-1,canChange))PickRoomDeck(start+(index+count-1)%count);
+            if(Arrow(R(882,513,52,52),1,canChange))PickRoomDeck(start+(index+1)%count);
+            Mid(R(510,504,366,36),db.PlayDeck(roomDeck).name,22,Ivory,Face.Smash,15);
+            Mid(R(510,540,366,26),RoomDeckLabel(roomDeck)+"   ·   "+(roomDeck-start+1)+" / "+count,16,full?Mint:Pale);
+            if(Button(R(950,513,198,52),"Sang "+(full?StockLabel:FullArtLabel),null,canChange,16))
+                PickRoomDeck(LastRoomDeck(!full));
+        }
         void NextRoundPanel()
         {
             if(lan==null){
@@ -105,9 +120,7 @@ namespace MemeDuel
                 return;
             }
             bool canChange=CanPickAgain;
-            if(Arrow(R(452,515,54,53),-1,canChange))PickRoomDeck((roomDeck+db.PlayCount-1)%db.PlayCount);
-            if(Arrow(R(1094,515,54,53),1,canChange))PickRoomDeck((roomDeck+1)%db.PlayCount);
-            Mid(R(516,511,568,55),db.PlayDeck(roomDeck).name+"   /   "+RoomDeckLabel(roomDeck),23,Ivory,Face.Smash,15);
+            RematchDeck(canChange);
             string label=recovering?RejoinLabel:AwaitingReceipt?"Đang gửi kết quả. Hãy giữ phòng mở.":
                 orderSent?"Đang xác nhận bộ bài…":retryVote?VoteAgain:theirReady?"Người kia đã sẵn sàng":
                 myReady?"Đã chọn bộ. Đợi bạn đấu…":roomSeat==0?"Bạn đấu đã nhận kết quả. Ván sau đổi người đi trước.":"Tái đấu sẽ đổi người đi trước";

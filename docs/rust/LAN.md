@@ -14,17 +14,17 @@ Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN tr�
 
 **Chủ phòng**
 
-1. Chọn **Tạo phòng**. Ở **Mạng trên máy của bạn**, dùng mũi tên chọn Wi-Fi hoặc Ethernet nối với máy bạn đấu. Nếu chưa thấy, bấm **Làm mới**. Mục **Nhập IPv4 thủ công** nhận địa chỉ của chính máy chủ.
+1. Chọn **Tạo phòng**. Ở **Mạng trên máy của bạn**, dùng mũi tên chọn Wi-Fi hoặc Ethernet nối với máy bạn đấu. Nếu chưa thấy, bấm **Làm mới**. Mục **Nhập IPv4 thủ công** nhận địa chỉ của chính máy chủ. Nếu game báo mạng ảo, kiểm tra lại tên mạng và địa chỉ. Khi bạn quay lại từ **Linh thú**, mạng đã chọn vẫn được ưu tiên nếu còn kết nối.
 2. Chọn người đi trước. **Bạn** là chủ phòng, **Người kia** là khách. Cũng có thể chọn **Ngẫu nhiên**. Bấm **TẠO PHÒNG LAN**.
 3. Khi thấy **ĐANG CHỜ BẠN ĐẤU**, bấm **SAO CHÉP LỜI MỜI** rồi gửi riêng cho bạn đấu. Gửi nguyên dòng `IPv4:cổng/mã`. Nút **Hiện mã** chỉ để đối chiếu. Hãy **Ẩn mã** trước khi chụp màn hình.
 
 **Người vào phòng**
 
-1. Sao chép nguyên dòng vừa nhận. Chọn thẻ **Vào phòng** rồi bấm **Dán lời mời** hoặc dán vào ô nhập. Nếu nút **Dán lời mời** không nhận ra địa chỉ và định dạng, game xóa dòng cũ để tránh vào nhầm phòng. Hãy sao chép lại cả dòng. Nếu chỉ thiếu ký tự trong mã, bạn có thể sửa tiếp trong ô.
-2. Nếu phải nhập tay, gõ địa chỉ IPv4 của chủ phòng, dấu `:`, cổng, dấu `/` rồi mã. Mã có 13 nhóm, mỗi nhóm 4 ký tự. Có thể bỏ gạch nối giữa các nhóm.
-3. Kiểm tra bộ lần cuối rồi bấm **VÀO PHÒNG**. Nếu nhập sai, sửa trực tiếp trong ô rồi thử lại. Tránh chụp màn hình có mã. Khi kết nối thành công, game xóa lời mời khỏi ô nhập và hai người tự vào trận.
+1. Sao chép nguyên dòng vừa nhận. Chọn thẻ **Vào phòng** rồi bấm **Dán lời mời** hoặc nhấn **Ctrl+V** để thay cả dòng. Mặc định game hiện địa chỉ và cổng, che mã mời. Nếu nút **Dán lời mời** không nhận ra địa chỉ và định dạng, game xóa dòng cũ để tránh vào nhầm phòng. Hãy sao chép lại cả dòng. Nếu chỉ thiếu ký tự trong mã, bấm **Hiện và sửa**. Bấm **Ẩn mã** khi đã sửa xong.
+2. Nếu phải nhập tay, bấm **Hiện và sửa** rồi nhập địa chỉ IPv4 của chủ phòng, dấu `:`, cổng, dấu `/` rồi mã. Mã có 13 nhóm, mỗi nhóm 4 ký tự. Có thể bỏ gạch nối giữa các nhóm.
+3. Kiểm tra bộ lần cuối rồi bấm **VÀO PHÒNG**. Nếu nhập sai, game che lại mã. Bấm **Hiện và sửa** để kiểm tra rồi thử lại. Tránh chụp màn hình có mã. Khi kết nối thành công, game xóa lời mời khỏi ô nhập và hai người tự vào trận.
 
-Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu cần đổi bộ trong lúc chờ, bấm **Hủy chờ**. Để đổi nửa sân hoặc linh thú, về sảnh và mở **Linh thú**. Trong cùng lần mở game, khi quay lại **Đấu với bạn** bạn sẽ thấy vai trò, bộ bài và lựa chọn đi trước lần gần nhất. Game nhớ riêng bộ mẫu và bộ đủ ảnh trong phiên. Lời mời cũ được xóa. Khi tạo lại phòng, gửi lời mời mới.
+Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Đồng hồ bên phải địa chỉ đổi màu trong phút cuối. Hết giờ, tạo lại phòng và gửi mã mới. Nếu cần đổi bộ trong lúc chờ, bấm **Hủy chờ**. Để đổi nửa sân hoặc linh thú, về sảnh và mở **Linh thú**. Trong cùng lần mở game, khi quay lại **Đấu với bạn** bạn sẽ thấy vai trò, bộ bài và lựa chọn đi trước lần gần nhất. Game nhớ riêng bộ mẫu và bộ đủ ảnh trong phiên. Lời mời cũ được xóa. Khi tạo lại phòng, gửi lời mời mới.
 
 ## Trong và sau ván đấu
 
@@ -36,7 +36,7 @@ Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu c�
 - Muốn nhường ván mà vẫn ở trong phòng, bấm **Phòng LAN → Xin thua ván này → Xin thua**. Bấm **Quay lại** nếu đổi ý trước khi xác nhận. Nếu đối thủ vừa đi, hãy trở lại bàn xem nước mới rồi quyết định. Nếu ván đã kết thúc, bấm **Xem kết quả**.
 - Nếu mất kết nối ngay lúc bấm chọn nước, hãy đợi phòng nối lại. Khi thấy **Nước vừa rồi chưa được ghi nhận**, bạn chọn lại nước muốn đi. Nếu thấy **Bàn đã đổi**, mở **Nhật ký** để xem nước đã tới chủ phòng. Game không tự gửi lại nước cũ. Khi tái đấu, nếu chưa nhận phiếu, game nhắc bấm **TÁI ĐẤU** lần nữa.
 - Khi chủ phòng thấy **Đang gửi kết quả**, hãy giữ phòng mở. Nếu bấm rời phòng quá sớm, chọn **Quay lại** trong thông báo **Đang chờ xác nhận**. Sau khi máy khách nhận gói cuối ván, người chơi trên máy đó có thể vẫn đang xem hiệu ứng.
-- Ở bảng kết quả, dùng hai mũi tên đổi bộ **trước khi** bấm **TÁI ĐẤU**. Game giữ bộ bạn vừa gửi kể cả khi hai người bấm cùng lúc. Khi cả hai đã sẵn sàng, ván mới đổi người đi trước và giữ nguyên hai nửa sân cùng linh thú.
+- Ở bảng kết quả, dùng hai mũi tên đổi bộ trong nhóm hiện tại. Bấm **Sang 35 bộ mẫu** hoặc **Sang 4 bộ đủ ảnh** để đổi nhóm. Chốt bộ trước khi bấm **TÁI ĐẤU**. Game giữ bộ bạn vừa gửi kể cả khi hai người bấm cùng lúc. Khi cả hai đã sẵn sàng, ván mới đổi người đi trước và giữ nguyên hai nửa sân cùng linh thú.
 - **Rời phòng** kết thúc phiên. Ván LAN không lưu để chơi tiếp hay xem lại. Bản lưu đấu máy và cốt truyện vẫn được giữ.
 
 ## Khi không vào được
@@ -68,9 +68,10 @@ Chế độ này dành cho mạng riêng. Giữ nguyên tường lửa và khôn
 
 | Phép thử | Kết quả |
 | --- | --- |
+| 16/12/2026 · sau khi thêm hạn mời, che mã và tách nhóm tái đấu | 6 lượt dùng hai tiến trình Unity Windows trên một máy. Khớp 419 trạng thái công khai, gồm 401 nước. Thử mã nhập sai, đổi nhóm, biên đầu và cuối nhóm, mạng ảo, nối lại và xác nhận kết quả. Mốc phút cuối và hết hạn trên giao diện được kiểm bằng cách dịch đồng hồ của lượt thử. |
 | 16/12/2026 · hai tiến trình Windows trên cùng máy, giao thức 2 | 8 lượt thử ở 1280×720, 1440×1080 và 1600×900. Khớp 621 trạng thái công khai cho 597 nước, các lần chia bài và tái đấu có đầu hàng. Mỗi ván đầu có ba lần nối lại. Cả tám lần giữ đủ hai nước đã nhận khi mở menu. Lần thử đầu hàng còn ngắt kết nối lúc thông báo kết quả đang mở. |
 | 16/12/2026 · Linux x86_64 trên WSL2 mở phòng, Unity Windows vào bằng Đấu Đồ, giao thức 2 | 35 bộ mẫu và 4 bộ đủ ảnh làm chủ phòng, mỗi bộ một ván. Hai phía khớp 2.444 trạng thái công khai trên 2.405 nước, 78 lần nối lại. |
-| 16/12/2026 · Rust LAN trên Windows | 20 phép thử đạt, gồm kiểm hộp thư khách bị chậm sau khi mất mạng. Phòng giữ kết quả chưa đọc đến khi hết hạn sau 45,010 giây trong một lượt đo. |
+| 16/12/2026 · Rust LAN trên Windows | 21 phép thử đạt, gồm cả tình huống giao diện đọc sự kiện mời hoặc nối lại muộn. Phòng giữ kết quả chưa đọc đến khi hết hạn sau 45,02 giây trong một lượt đo. |
 | `wifi06-lan` · hai tiến trình Unity Windows, giao thức LAN phiên bản 2 | Ván đầu 67 nước, hai lần nối lại khi đang mở menu. Cả 70 dòng công khai khớp sau khi đổi bộ, tái đấu và thử xin thua. Đã kiểm tra giữ lời mời nhập thiếu, cảnh báo khi khách đọc kết quả muộn và quay lại từ hộp thoại thoát. |
 | Rust LAN phiên bản 2 trên Windows, hai tiến trình `lan_peer` | 5 ván vòng lặp nội bộ, 307 nước, 6 lần nối lại, khớp 318 trạng thái công khai. Hai tiến trình cùng dùng bản Rust mới. |
 | Rust LAN phiên bản 2, `cargo test` có chạy cả kiểm thử chờ đủ 45 giây | 18 phép thử đạt. Trong 12 ván tái đấu ngay, độ trễ từ khi khách lấy kết quả tới khi chủ đọc xác nhận có trung vị 1,42 ms, lớn nhất 1,96 ms. Khách vừa nối lại rồi thoát ngay đạt 1,98 ms. Khi khách mất mạng trước khi đọc gói, chủ chờ 45,002 giây. Các số đo gồm nhịp đọc trên cùng máy. |

@@ -52,18 +52,18 @@ enum Event {
         data: CString,
         receipt: Option<(usize, ResultAck)>,
     },
-    // Use the worker's local, monotonic deadline. A stalled frame must not
-    // restart the reconnect countdown when the UI eventually polls it.
-    Reconnecting(Instant),
+    // A stalled UI must not restart a lobby or reconnection timer.
+    Timed {
+        message: Value,
+        until: Instant,
+    },
 }
 
-fn countdown(deadline: Instant, now: Instant) -> CString {
-    let ms = deadline.saturating_duration_since(now).as_millis();
-    CString::new(format!(
-        r#"{{"kind":"reconnecting","seconds":{},"remainingMs":{ms}}}"#,
-        ms.div_ceil(1000)
-    ))
-    .expect("timer event consists of an ASCII literal and two integers")
+fn countdown(mut message: Value, deadline: Instant, now: Instant) -> CString {
+    let ms = deadline.saturating_duration_since(now).as_millis() as u64;
+    message["seconds"] = ms.div_ceil(1000).into();
+    message["remainingMs"] = ms.into();
+    CString::new(message.to_string()).expect("JSON escapes embedded NUL characters")
 }
 
 pub struct Session {
@@ -146,7 +146,7 @@ impl Session {
             return None;
         }
         match self.events.try_recv() {
-            Ok(Event::Reconnecting(until)) => Some(countdown(until, Instant::now())),
+            Ok(Event::Timed { message, until }) => Some(countdown(message, until, Instant::now())),
             Ok(Event::Packet { data, receipt }) => {
                 self.shared
                     .bytes
@@ -245,9 +245,9 @@ impl Worker {
         }
         Ok(())
     }
-    pub(crate) fn reconnecting(&self, until: Instant) -> Result<()> {
+    pub(crate) fn timed(&self, message: Value, until: Instant) -> Result<()> {
         self.events
-            .try_send(Event::Reconnecting(until))
+            .try_send(Event::Timed { message, until })
             .map_err(|_| Fault::Busy)
     }
     pub(crate) fn event(&self, value: Value) -> Result<()> {
@@ -272,6 +272,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn lobby_timer_keeps_the_same_invite_but_not_expired_time() {
+        let start = Instant::now();
+        let until = start + Duration::from_secs(600);
+        let packet = json!({"kind":"hosting","ip":"127.0.0.1","invite":"test"});
+        for (ms, remaining) in [(1234, 598766), (540000, 60000), (599999, 1), (600001, 0)] {
+            let s = countdown(packet.clone(), until, start + Duration::from_millis(ms));
+            let mut result: Value = serde_json::from_slice(s.as_bytes()).unwrap();
+            let fields = result.as_object_mut().unwrap();
+            assert_eq!(fields.remove("remainingMs").unwrap(), remaining);
+            assert_eq!(fields.remove("seconds").unwrap(), (remaining + 999) / 1000);
+            assert_eq!(packet, result);
+        }
+    }
+
+    #[test]
     fn queued_timer_reports_the_remaining_window_not_a_fresh_lease() {
         let start = Instant::now();
         let until = start + Duration::from_secs(45);
@@ -283,7 +298,11 @@ mod tests {
             (45000, 0, 0),
             (52000, 0, 0),
         ] {
-            let data = countdown(until, start + Duration::from_millis(delay));
+            let data = countdown(
+                json!({"kind":"reconnecting"}),
+                until,
+                start + Duration::from_millis(delay),
+            );
             let event: Value = serde_json::from_slice(data.as_bytes()).unwrap();
             assert_eq!(
                 event,

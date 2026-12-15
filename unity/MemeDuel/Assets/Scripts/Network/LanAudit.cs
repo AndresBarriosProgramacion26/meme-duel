@@ -63,7 +63,7 @@ namespace MemeDuel
                 using(var text=new StreamReader(file,Encoding.UTF8))return text.ReadToEnd().Trim();
             }
         }
-        void CheckRoomAddresses()
+        IEnumerator CheckRoomAddresses()
         {
             // Use fixed snapshots so this also covers multiple adapters on an offline PC.
             var previous=addresses;
@@ -84,8 +84,10 @@ namespace MemeDuel
                 localAddress=1;
                 ApplyRoomAddresses(new List<LanAddress>{wifi,cable},true);
                 Verify(!enterIP&&Address==cable.IP&&roomProblem==null,"preserve second adapter");
-                ApplyRoomAddresses(new List<LanAddress>{cable,wifi},true);
-                Verify(localAddress==0&&Address==cable.IP&&roomProblem==null,"find reordered adapter");
+                ApplyRoomAddresses(new List<LanAddress>{cable,wifi},true,keepTyped:false);
+                Verify(localAddress==0&&Address==cable.IP&&roomProblem==null,"find reordered adapter on return");
+                ApplyRoomAddresses(new List<LanAddress>{wifi,cable},true,keepTyped:false);
+                Verify(localAddress==1&&Address==cable.IP,"do not revert to first adapter after wardrobe");
                 ApplyRoomAddresses(new List<LanAddress>{wifi},true);
                 Verify(!enterIP&&Address==wifi.IP&&!string.IsNullOrEmpty(roomProblem),"missing adapter warning");
                 manualIP="";
@@ -94,6 +96,24 @@ namespace MemeDuel
                 manualIP=" 172.16.0.1 ";
                 ApplyRoomAddresses(new List<LanAddress>{wifi},true);
                 Verify(enterIP&&Address=="172.16.0.1"&&roomProblem==null,"manual address survives refresh");
+                ApplyRoomAddresses(new List<LanAddress>{wifi},true,keepTyped:false);
+                Verify(!enterIP&&Address==wifi.IP&&manualIP==""&&roomProblem!=null,"forget a stale typed address");
+                var vm=new LanAddress("172.20.0.1","vEthernet (Default Switch)",110,true);
+                Verify(LanAddress.IsVirtual(vm.Label,"")&&LanAddress.IsVirtual("LAN","VirtualBox Adapter")&&
+                    !LanAddress.IsVirtual(wifi.Label,"Wireless")&&LanAddress.Compare(wifi,vm)<0,
+                    "physical link first even when only virtual link has gateway");
+                ApplyRoomAddresses(new List<LanAddress>{vm},false);
+                yield return Drawn;
+                Verify(LobbyMessage()==VirtualRoomNetwork&&CanHostHere&&controls.Exists(c=>c.label=="TẠO PHÒNG LAN"),
+                    "warn without blocking virtual LAN");
+                Snap("virtual-link");
+                ApplyRoomAddresses(new List<LanAddress>{wifi,vm},true);
+                roomProblem=LanAddress.Explain("bind");
+                yield return Drawn;
+                yield return Press("Trước",1);
+                Verify(Address==wifi.IP&&LobbyMessage()==null,"adapter change clears old error");
+                yield return Press("Sau",1);
+                Verify(Address==vm.IP&&LobbyMessage()==VirtualRoomNetwork,"virtual warning follows selection");
             }finally{
                 manualIP=typed;ApplyRoomAddresses(previous,false);
             }
@@ -113,11 +133,24 @@ namespace MemeDuel
                 yield return Press("Dán lời mời");
                 Verify(InvitePointsHere()&&inviteField==auditRoomClipboard&&roomProblem==null&&
                     controls.Exists(c=>c.label=="VÀO PHÒNG"),"local invite warns without blocking");
+                Verify(!InviteVisible&&invitePreview.Contains(wifi.IP)&&invitePreview.Contains("52/52")&&
+                    !invitePreview.Contains("AAAA"),"preview exposes only address, port and length");
                 yield return Drawn; Snap("own-invite");
+                yield return Press("Hiện và sửa");
+                Verify(InviteVisible&&inviteField==auditRoomClipboard,"explicit invitation edit");
+                // Simulate a failure while the text editor still owns focus.
+                roomProblem=LanAddress.Explain("connect");
+                Verify(!InviteVisible,"fail closed before the next repaint");
+                yield return Drawn;
+                Verify(!editInvite&&inviteField==auditRoomClipboard&&controls.Exists(c=>c.label=="Hiện và sửa"),
+                    "connection error hides the code and preserves it for correction");
+                Snap("join-error");
+                yield return Press("Hiện và sửa");
                 auditRoomClipboard=valid.Replace("127.0.0.1","192.168.1.90");
                 yield return Press("Dán lời mời");
-                Verify(!InvitePointsHere()&&roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),
-                    "a different host on the same Wi-Fi");
+                Verify(!InvitePointsHere()&&!InviteVisible&&inviteField==auditRoomClipboard&&
+                    roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),
+                    "pasting a new host during editing hides the new code");
                 yield return Press("Xóa");
                 Verify(!InvitePointsHere(),"clear local address advice");
             }finally{
@@ -137,12 +170,23 @@ namespace MemeDuel
             auditRoomClipboard=partial;
             yield return Press("Dán lời mời");
             auditRoomClipboard=null;
+            Verify(!InviteVisible&&invitePreview.Contains("51/52")&&!invitePreview.Contains("AAAA"),
+                "incomplete paste stays hidden");
+            yield return Press("Hiện và sửa");
             yield return Press("VÀO PHÒNG");
-            Verify(lan==null&&inviteField==partial&&roomProblem.Contains("51/52"),"retain incomplete invitation");
+            Verify(lan==null&&!InviteVisible&&inviteField==partial&&roomProblem.Contains("51/52"),"retain incomplete invitation");
             Verify(LanAddress.InviteError(partial+"i")==null&&LanAddress.InviteError(partial+"U")!=null,
                 "invitation alphabet");
+            yield return Press("Hiện và sửa");
+            Verify(InviteVisible&&roomProblem==null&&inviteField==partial,"edit after a rejected join");
+            inviteField+="i";
+            yield return Press("Ẩn mã");
+            Verify(!InviteVisible&&inviteField==partial+"i"&&invitePreview.Contains("52/52"),"hide corrected code");
             yield return Press("Xóa");
-            Verify(inviteField==""&&roomProblem==null,"clear invitation");
+            Verify(inviteField==""&&invitePreview==null&&roomProblem==null,"clear invitation");
+            yield return Press("Nhập tay");
+            Verify(InviteVisible,"open a blank editor");
+            yield return Press("Ẩn mã");
         }
         // The guest leaves the menu open while the host plays. Drop the
         // connection with real outstanding frames. On resume those public cues
@@ -241,6 +285,27 @@ namespace MemeDuel
             Verify(host.Contains("Bạn  ·  Bộ mẫu")&&host.Contains("Đối thủ  ·  Đủ ảnh")&&
                 guest.Contains("Bạn  ·  Đủ ảnh")&&guest.Contains("Đối thủ  ·  Bộ mẫu"),"deck labels follow seats");
         }
+        IEnumerator CheckRematchPicker()
+        {
+            string labels=roomDeckLabels;
+            int before=roomDeck;
+            bool full=db.IsCurated(before);
+            int first=full?db.decks.Length:0,last=full?db.PlayCount-1:db.decks.Length-1;
+            int other=LastRoomDeck(!full);
+            yield return Press("Trước");
+            Verify(roomDeck==(before==first?last:before-1),"previous stays inside the group");
+            yield return Press("Sau");
+            Verify(roomDeck==before,"return to original deck");
+            yield return Press("Sau");
+            int next=before==last?first:before+1;
+            Verify(roomDeck==next&&LastRoomDeck(full)==next,"next stays inside the group");
+            Snap("next-in-group");
+            yield return Press("Sang "+(full?StockLabel:FullArtLabel));
+            Verify(roomDeck==other&&db.IsCurated(roomDeck)!=full,"explicit group change");
+            Snap("switch-group");
+            yield return Press("Sang "+(full?FullArtLabel:StockLabel));
+            Verify(roomDeck==next&&roomDeckLabels==labels,"remember each group independently of current match");
+        }
         void CheckFirstRoomHistory()
         {
             // Model the first snapshot after a lost rematch opening, without touching the wire or current board.
@@ -283,16 +348,20 @@ namespace MemeDuel
             yield return Drawn;
             yield return Press("ĐẤU VỚI BẠN");
             Verify(page==Place.Rooms,"room entry");
-            CheckRoomAddresses();
+            yield return CheckRoomAddresses();
             var local=addresses;
             var typed=manualIP;
             manualIP="";
             ApplyRoomAddresses(new List<LanAddress>(),false);
             yield return Drawn;Snap("no-wifi");
-            manualIP=typed;ApplyRoomAddresses(local,false);
+            // Capture the normal first visit with synthetic addresses only.
+            ApplyRoomAddresses(new List<LanAddress>{
+                new LanAddress("192.168.1.9","Wi-Fi",0),new LanAddress("10.1.2.3","Ethernet",0)},false);
+            yield return Drawn;
             CheckInterruptedOrders();
             Verify(db.IsCurated(roomDeck)&&roomDeck==db.decks.Length+pickHome&&networkPage==0,"reviewed first network match");
             Snap("first-lobby");
+            manualIP=typed;ApplyRoomAddresses(local,false);
             yield return CheckRoomReturn();
             bool full=Option("-duelPicks")=="verified";
             if(!full)yield return Press(StockLabel);
@@ -316,7 +385,18 @@ namespace MemeDuel
                 yield return Press("TẠO PHÒNG LAN");
                 yield return NetworkWait(()=>roomInvite!=null,"listen");
                 Verify(roomCode!=null&&!showCode&&roomPort>=1024,"one-time credential");
+                Verify(InvitationSeconds>500&&InvitationSeconds<=600,"native invitation timer");
                 Snap("waiting");
+                double original=invitationUntil;
+                invitationUntil=Time.realtimeSinceStartupAsDouble+37;
+                yield return Drawn;
+                Verify(InvitationSeconds>0&&InvitationSeconds<=37&&controls.Exists(c=>c.label=="SAO CHÉP LỜI MỜI"),"final minute");
+                Snap("last-minute");
+                invitationUntil=Time.realtimeSinceStartupAsDouble-.1;
+                yield return Drawn;
+                Verify(InvitationSeconds==0&&!controls.Exists(c=>c.label=="SAO CHÉP LỜI MỜI"||c.label=="Hiện mã"),"expired credentials");
+                Snap("expired");
+                invitationUntil=original;yield return Drawn;
                 sentInvite=roomInvite;
                 using(var stream=new FileStream(note,FileMode.CreateNew,FileAccess.Write,FileShare.None))
                 using(var writer=new StreamWriter(stream,new UTF8Encoding(false)))writer.WriteLine(roomInvite);
@@ -414,17 +494,22 @@ namespace MemeDuel
             Snap("result");
             Debug.Log("LAN round 1 • seat "+roomSeat+" • moves "+Board.rev+" • result "+Board.winner+" • resumes "+lanResumed);
             if(!external){
+                yield return CheckRematchPicker();
+                // In the stock run the guest explicitly picks a different group.
+                // In the curated run both seats stay with reviewed artwork.
+                if(!full&&!host)yield return Press("Sang "+FullArtLabel);
+                int nextPick=roomDeck;
+                Verify(db.IsCurated(nextPick)==(full||!host),"rematch group before voting");
                 // Host votes first. The guest votes without reading that vote,
                 // then receives the opponent's ready frame ahead of its own.
-                string oldLabels=roomDeckLabels;
-                yield return Press("Sau");
-                Verify(roomDeckLabels==oldLabels&&LastRoomDeck(db.IsCurated(roomDeck))==roomDeck,"next pick keeps current labels");
                 string guestWaiting=Path.Combine(root,"guest","vote.waiting");
                 string hostVoted=Path.Combine(root,"vote.sent");
                 if(host){
                     yield return NetworkWait(()=>File.Exists(guestWaiting),"guest preparing vote");
                     yield return Press("TÁI ĐẤU");
                     yield return NetworkWait(()=>myReady,"host vote");
+                    Verify(!CanPickAgain&&!controls.Exists(c=>c.label=="Sau"||c.label=="Trước"||
+                        c.label=="Sang "+FullArtLabel||c.label=="Sang "+StockLabel),"lock both pickers after voting");
                     File.WriteAllText(hostVoted,"ok");
                 }else{
                     holdRoomInbox=true;
@@ -439,16 +524,14 @@ namespace MemeDuel
                 }
                 yield return NetworkWait(()=>roomRound==2,"rematch");
                 if(dealing)EndDeal();
-                Verify(match.first==(host?1:0)&&Board.rev==0&&roomDeck==(openedWith+1)%db.PlayCount,"swap");
+                Verify(match.first==(host?1:0)&&Board.rev==0&&roomDeck==nextPick,"swap and use submitted deck");
                 Verify(!orderSent&&!ResultKnown&&!ReceiptMissing,"clear previous outcome");
                 Verify(stage.FieldSkin(0)==profile.skin&&stage.FieldSkin(1)==(host?1:0),"retain skin");
                 yield return NetworkWait(()=>!dealing&&!stage.Busy,"ready after deal");
                 Snap("again");
-                if(full){
-                    int nextHost=(db.PlayIndex("verified-phong-an")+1)%db.PlayCount;
-                    int nextGuest=(db.PlayIndex("verified-dau-do")+1)%db.PlayCount;
-                    Verify(roomDeckLabels==RoomDeckLabels(host,nextHost,nextGuest),"rematch labels follow accepted decks");
-                }
+                int hostDeck=db.PlayIndex(full?"verified-meo":"sinh-vien");
+                int guestDeck=db.PlayIndex(full?"verified-phong-an":"verified-meo");
+                Verify(roomDeckLabels==RoomDeckLabels(host,hostDeck,guestDeck),"rematch labels follow accepted decks");
                 string guestPaused=Path.Combine(root,"guest","surrender.waiting");
                 string releaseGuest=Path.Combine(root,"result.release");
                 if(host){

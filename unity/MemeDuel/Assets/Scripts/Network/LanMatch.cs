@@ -103,6 +103,7 @@ namespace MemeDuel
                         case "hosting":
                             if(roomSeat!=0||NetworkMatch)throw new InvalidDataException();
                             roomInvite=e.invite;roomIP=e.ip;roomPort=e.port;roomCode=e.code;
+                            invitationUntil=Time.realtimeSinceStartupAsDouble+Math.Max(0,e.remainingMs)*.001;
                             break;
                         case "state":
                             if(e.seat!=roomSeat||e.round<1||e.packet?.state==null||frames.Count>=64)throw new InvalidDataException();

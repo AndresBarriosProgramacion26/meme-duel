@@ -69,7 +69,7 @@ pub(crate) fn run(request: Opening, ui: &Worker) -> Result<()> {
 fn reconnect(ui: &Worker) -> Result<Instant> {
     ui.pause();
     let until = Instant::now() + Duration::from_secs(REJOIN);
-    ui.reconnecting(until)?;
+    ui.timed(json!({"kind":"reconnecting"}), until)?;
     Ok(until)
 }
 
@@ -96,16 +96,17 @@ fn host(ui: &Worker, addr: SocketAddr, deck: String, style: Style, first: u8) ->
     listener.set_nonblocking(true).map_err(|_| Fault::Bind)?;
     let addr = listener.local_addr().map_err(|_| Fault::Bind)?;
     let mut listener = Listener::new(listener, ui.stop(), 1)?;
+    let mut until = Instant::now() + LOBBY;
     let mut key = {
         let code = invitation()?;
-        ui.event(
+        ui.timed(
             json!({"kind":"hosting","seat":0,"ip":addr.ip(),"port":addr.port(),
             "code":&*code,"invite":format!("{addr}/{}",&*code)}),
+            until,
         )?;
         parse_code(&code)?
     };
     let mut duel = None;
-    let mut until = Instant::now() + LOBBY;
     let mut last_warning: Option<Instant> = None;
     while !ui.stopped() {
         if Instant::now() >= until {

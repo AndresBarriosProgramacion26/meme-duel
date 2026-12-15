@@ -12,8 +12,21 @@ namespace MemeDuel
     internal sealed class LanAddress
     {
         public readonly string IP,Label;
+        public readonly bool Virtual;
         readonly int rank;
-        internal LanAddress(string address,string label,int score){IP=address;Label=label;rank=score;}
+        internal LanAddress(string address,string label,int score,bool virtualLink=false)
+        {
+            IP=address;Label=label;rank=score;Virtual=virtualLink;
+        }
+        internal static bool IsVirtual(string name,string description)=>
+            name.StartsWith("vEthernet",StringComparison.OrdinalIgnoreCase)
+            ||description.IndexOf("Virtual",StringComparison.OrdinalIgnoreCase)>=0
+            ||description.IndexOf("VMware",StringComparison.OrdinalIgnoreCase)>=0;
+        internal static int Compare(LanAddress a,LanAddress b)
+        {
+            if(a.Virtual!=b.Virtual)return a.Virtual.CompareTo(b.Virtual);
+            return a.rank==b.rank?string.CompareOrdinal(a.IP,b.IP):b.rank.CompareTo(a.rank);
+        }
         public static bool Private(string ip)
         {
             if(!IPAddress.TryParse(ip,out var value)||value.AddressFamily!=AddressFamily.InterNetwork||
@@ -23,8 +36,12 @@ namespace MemeDuel
         }
         // Give a useful correction before opening a native worker. Rust still
         // owns invitation validation, including the actual room code.
-        public static string InviteError(string value)
+        public static string InviteError(string value)=>InviteError(value,out _);
+        // Build the preview from validated fields only. A partial or unrelated
+        // paste may contain arbitrary private text, including in the address.
+        public static string InviteError(string value,out string preview)
         {
+            preview="Đã ẩn nội dung lời mời";
             var invite=value?.Trim()??"";
             int colon=invite.IndexOf(':'),slash=invite.IndexOf('/');
             if(invite.Length>160||colon<1||slash<=colon+1)
@@ -34,6 +51,7 @@ namespace MemeDuel
             string port=invite.Substring(colon+1,slash-colon-1).Trim();
             if(!int.TryParse(port,NumberStyles.None,CultureInfo.InvariantCulture,out int n)||n<1024||n>65535)
                 return "Kiểm tra số cổng giữa dấu hai chấm và dấu gạch chéo.";
+            preview=ip+"   ·   Cổng "+n+"     /     Mã đã ẩn";
             int count=0;
             for(int i=slash+1;i<invite.Length;i++){
                 char c=invite[i];
@@ -43,16 +61,17 @@ namespace MemeDuel
                     return "Mã mời có ký tự lạ. Hãy kiểm tra nhóm ký tự thứ "+(count/4+1)+".";
                 count++;
             }
-            return count==52?null:"Mã mời đang có "+count+"/52 ký tự. Bạn có thể sửa ngay trong ô hoặc dán lại cả dòng.";
+            preview+="   ·   "+count+"/52 ký tự";
+            return count==52?null:"Mã mời đang có "+count+"/52 ký tự. Bấm Hiện và sửa hoặc dán lại cả dòng.";
         }
         public static List<LanAddress> Local()
         {
             var result=new List<LanAddress>();
-            void Add(IPAddress address,string name,int score){
+            void Add(IPAddress address,string name,int score,bool virtualLink=false){
                 if(address.AddressFamily!=AddressFamily.InterNetwork)return;
                 string ip=address.ToString();
                 if(!Private(ip)||result.Exists(x=>x.IP==ip))return;
-                result.Add(new LanAddress(ip,name,score));
+                result.Add(new LanAddress(ip,name,score,virtualLink));
             }
             try {
                 foreach(var nic in NetworkInterface.GetAllNetworkInterfaces()){
@@ -64,10 +83,9 @@ namespace MemeDuel
                             if(g.Address.AddressFamily==AddressFamily.InterNetwork&&!g.Address.Equals(IPAddress.Any))gateway=true;
                         bool wifi=nic.NetworkInterfaceType==NetworkInterfaceType.Wireless80211;
                         bool ethernet=nic.NetworkInterfaceType==NetworkInterfaceType.Ethernet;
-                        bool virtualLink=nic.Name.StartsWith("vEthernet",StringComparison.OrdinalIgnoreCase)
-                            ||nic.Description.IndexOf("Virtual",StringComparison.OrdinalIgnoreCase)>=0;
-                        int score=(gateway?100:0)+(wifi?12:ethernet?10:0)-(virtualLink?8:0);
-                        foreach(var addr in info.UnicastAddresses)Add(addr.Address,nic.Name,score);
+                        bool virtualLink=IsVirtual(nic.Name,nic.Description);
+                        int score=(gateway?100:0)+(wifi?12:ethernet?10:0);
+                        foreach(var addr in info.UnicastAddresses)Add(addr.Address,nic.Name,score,virtualLink);
                     }catch(NetworkInformationException){}catch(NotSupportedException){}
                 }
             }catch(NetworkInformationException){}catch(NotSupportedException){}
@@ -75,7 +93,7 @@ namespace MemeDuel
                 try { foreach(var a in Dns.GetHostAddresses(Dns.GetHostName()))Add(a,"Mạng nội bộ",0); }
                 catch(SocketException){}catch(NotSupportedException){}
             }
-            result.Sort((a,b)=>a.rank==b.rank?string.CompareOrdinal(a.IP,b.IP):b.rank.CompareTo(a.rank));
+            result.Sort(Compare);
             return result;
         }
 
