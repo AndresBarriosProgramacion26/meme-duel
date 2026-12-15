@@ -78,7 +78,9 @@ namespace MemeDuel
                             break;
                         case "error":
                             orderSent=false;sentMove=null;
-                            string explanation=LanAddress.Explain(e.error);
+                            string explanation=e.error=="timeout"&&!NetworkMatch
+                                ?"Đã hết thời gian chờ. Hãy tạo phòng mới hoặc xin lời mời mới."
+                                :LanAddress.Explain(e.error);
                             if(e.fatal)RoomFailed(explanation);
                             else if(NetworkMatch){
                                 if(e.error=="round"||e.error=="index"||e.error=="rev"||e.error=="turn")lan.Sync();
