@@ -34,6 +34,7 @@ namespace MemeDuel
         int cue;
         ClipTimes frames;
         SealSource source;
+        public ClipRotation Rotation=>source?.Rotation??default;
         Texture2D exact;
         // One unmodified frame at native resolution. A 60 fps clip shown at
         // 30 fps can otherwise skip precisely the chosen frame of the punch.
@@ -60,7 +61,7 @@ namespace MemeDuel
                 var file=await Task.Run(()=>choice==null?FromGame(root):choice.Unchanged()?choice:null);
                 // Await resumes on the Unity thread. A skip or scene change may
                 // have disposed the celebration while the file was being probed.
-                if(disposed||!owner||file==null)return;
+                if(disposed||!owner||file==null||!file.Rotation.Valid)return;
                 cue=file.Cue();frames=file.Times;source=file;
                 host=new GameObject("X1");
                 host.SetActive(false);

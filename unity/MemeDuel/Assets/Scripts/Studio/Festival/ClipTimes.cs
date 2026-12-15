@@ -19,24 +19,33 @@ namespace MemeDuel
         [DllImport("meme_duel_clip",CallingConvention=CallingConvention.Cdecl)]
         static extern int md_frame_pts(SafeMemoryMappedViewHandle data,UIntPtr length,[Out]long[] frames,UIntPtr count);
 
-        public static ClipTimes Probe(FileStream input)
+        [DllImport("meme_duel_clip",CallingConvention=CallingConvention.Cdecl)]
+        static extern int md_clip_rotation(SafeMemoryMappedViewHandle data,UIntPtr length);
+
+        public static ClipTimes Probe(FileStream input,out int rotation)
         {
             // Map the same validated file handle at byte zero. Avoid a second
             // managed copy of a 64 MiB film or sending any path across the ABI.
+            rotation=-2;
             long[] temp=null;
             try{
                 using(var map=MemoryMappedFile.CreateFromFile(input,null,0,MemoryMappedFileAccess.Read,HandleInheritability.None,true))
                 using(var view=map.CreateViewAccessor(0,0,MemoryMappedFileAccess.Read)){
                     if(view.PointerOffset!=0||view.Capacity<input.Length)return null;
+                    var size=(UIntPtr)(ulong)input.Length;
+                    // Constant-rate files also need their display matrix. A
+                    // missing timeline never implies an upright orientation.
+                    rotation=md_clip_rotation(view.SafeMemoryMappedViewHandle,size);
+                    if(rotation<0)return null;
                     temp=ArrayPool<long>.Shared.Rent(Capacity+1);
-                    int n=md_frame_pts(view.SafeMemoryMappedViewHandle,(UIntPtr)(ulong)input.Length,temp,(UIntPtr)(Capacity+1));
+                    int n=md_frame_pts(view.SafeMemoryMappedViewHandle,size,temp,(UIntPtr)(Capacity+1));
                     if(n<2||n>Capacity||temp[0]!=0||temp[n]<=temp[n-1])return null;
                     var times=new long[n];
                     Array.Copy(temp,times,n);
                     return new ClipTimes(times,temp[n]);
                 }
             }catch(Exception){
-                // Older plugins and unusual containers still get time seeking.
+                // Time seeking is still available if the matrix was readable.
                 return null;
             }finally{if(temp!=null)ArrayPool<long>.Shared.Return(temp);}
         }

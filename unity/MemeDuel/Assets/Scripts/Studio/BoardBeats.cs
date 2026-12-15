@@ -28,7 +28,10 @@ namespace MemeDuel
         public bool Resolving=>Responding && wasReply;
         public bool Finale=>Busy&&!Responding&&beganOutro;
         public bool SealShown=>Finale&&sealVictory;
-        public float OutroTime=>Finale?Elapsed-bodyLength:0;
+        // Show the selected frame once even if a slow update crosses the
+        // whole contact window. The scene clock and the score keep running.
+        bool sealContactFrame;
+        public float OutroTime=>!Finale?0:sealVictory&&sealContactFrame?(float)SealSource.Hit:Elapsed-bodyLength;
         public float ActionTime=>Busy&&!Responding&&touchAt>0?Mathf.Clamp01(Elapsed/touchAt):0;
         public bool Striking=>Busy&&!Responding&&!Finale&&Shot.kind=="attack";
         public bool PhaseStroke=>Busy&&!Responding&&!Finale&&(phaseBanner||turnBanner);

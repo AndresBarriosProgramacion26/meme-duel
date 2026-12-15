@@ -6,6 +6,38 @@ using UnityEngine.Video;
 
 namespace MemeDuel
 {
+    // Windows VideoPlayer and our paused NV12 sample both expose the original
+    // coded pixels. Rotate only at presentation, once, around the fitted center.
+    internal readonly struct ClipRotation
+    {
+        public readonly int Degrees;
+        public ClipRotation(int degrees){Degrees=degrees;}
+        public bool Valid=>Degrees==0||Degrees==90||Degrees==180||Degrees==270;
+        public bool Sideways=>Degrees==90||Degrees==270;
+
+        public Rect Fit(Rect bounds,Texture picture)
+        {
+            float w=Sideways?picture.height:picture.width,h=Sideways?picture.width:picture.height;
+            float fit=Mathf.Min(bounds.width/w,bounds.height/h);
+            var at=bounds.center;
+            return G.R(at.x-w*fit*.5f,at.y-h*fit*.5f,w*fit,h*fit);
+        }
+
+        public void Draw(Rect frame,Texture picture,Color? tint,float radius)
+        {
+            if(Event.current.type!=EventType.Repaint||!Valid)return;
+            if(Degrees==0){G.Picture(frame,picture,tint,radius);return;}
+            var restore=GUI.matrix;
+            try{
+                var at=frame.center;
+                // A positive metadata angle is counter-clockwise. GUI Y grows downwards.
+                G.Rotate(-Degrees,at);
+                if(Sideways)frame=G.R(at.x-frame.height*.5f,at.y-frame.width*.5f,frame.height,frame.width);
+                G.Picture(frame,picture,tint,radius);
+            }finally{GUI.matrix=restore;}
+        }
+    }
+
     // A choice belongs to this player's stage only. No URI on the wire, in
     // preferences, the campaign, a deck, a match recording or the sidecar.
     internal sealed class SealSource
@@ -21,21 +53,22 @@ namespace MemeDuel
         const FileAttributes Skip=FileAttributes.ReparsePoint|FileAttributes.Offline;
         public readonly string FileName,UriText,Hash;
         public readonly ClipTimes Times;
+        public readonly ClipRotation Rotation;
         public readonly ClipStill Sample;
         // Session only. An installed file or cue sheet can never enable sound.
         public readonly bool WithSound;
         readonly string marker;
         readonly int selectedMs;
 
-        SealSource(string file,string uri,string hash,string json,ClipTimes times,int impactMs=0,ClipStill sample=null,bool withSound=false)
+        SealSource(string file,string uri,string hash,string json,ClipTimes times,ClipRotation rotation,int impactMs=0,ClipStill sample=null,bool withSound=false)
         {
-            FileName=file;UriText=uri;Hash=hash;marker=json;Times=times;selectedMs=impactMs;Sample=sample;WithSound=withSound;
+            FileName=file;UriText=uri;Hash=hash;marker=json;Times=times;Rotation=rotation;selectedMs=impactMs;Sample=sample;WithSound=withSound;
         }
 
         public SealSource WithImpact(int ms,ClipStill sample=null,bool withSound=false)
         {
             if(ms<MinMs||ms>MaxMs||Hash==null)throw new ArgumentOutOfRangeException(nameof(ms));
-            return new SealSource(FileName,UriText,Hash,null,Times,ms,sample,withSound);
+            return new SealSource(FileName,UriText,Hash,null,Times,Rotation,ms,sample,withSound);
         }
 
         public int Cue()
@@ -86,6 +119,7 @@ namespace MemeDuel
                 if(!info.Exists||(info.Attributes&Skip)!=0||info.Length<16||info.Length>MaxBytes)return null;
                 string json=null,digest=null;
                 ClipTimes times=null;
+                int rotation=-1;
                 if(installed){
                     try{
                         var sidecar=new FileInfo(Path.ChangeExtension(file,"json"));
@@ -97,14 +131,14 @@ namespace MemeDuel
                     if(stream.Length<16||stream.Length>MaxBytes)return null;
                     stream.Position=4;
                     if(stream.ReadByte()!='f'||stream.ReadByte()!='t'||stream.ReadByte()!='y'||stream.ReadByte()!='p')return null;
-                    if(index)times=ClipTimes.Probe(stream);
+                    if(index)times=ClipTimes.Probe(stream,out rotation);
                     inspect?.Invoke(stream);
                     if(preview||json!=null){
                         stream.Position=0;
                         using(var sha=SHA256.Create())digest=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","");
                     }
                 }
-                return new SealSource(file,uri.AbsoluteUri,digest,json,times);
+                return new SealSource(file,uri.AbsoluteUri,digest,json,times,new ClipRotation(rotation));
             }catch(Exception){return null;}
         }
 

@@ -26,6 +26,7 @@ namespace MemeDuel
         public long SealSourceFrame{get;private set;}
         public float SealFirstFilm{get;private set;}
         public float SealClosestHit{get;private set;}
+        internal Rect SealFilmArea{get;private set;}
         void OpenSeal()
         {
             CloseSeal();
@@ -41,6 +42,7 @@ namespace MemeDuel
         }
         void CloseSeal()
         {
+            sealContactFrame=false;SealFilmArea=default;
             sound?.EndSealScore();
             footage?.Dispose();footage=null;
             if(festival)Object.Destroy(festival);
@@ -140,10 +142,11 @@ namespace MemeDuel
             float bank=-38*(1-assemble)+4*split-22*anticipate+24*strike;
             if(insert<1)FlatPrint(sealIds[0],card,bank,frameAlpha*(1-insert),Sun,.94f);
             if(insert>0){
-                float fit=Mathf.Min(794f/film.width,660f/film.height);
-                var rect=Central(focus,film.width*fit,film.height*fit);
+                var rotation=footage.Rotation;
+                var rect=rotation.Fit(Central(focus,794,660),film);
+                SealFilmArea=rect;
                 Border(Inset(rect,-7),Alpha(Ink,insert),Alpha(Sun,insert),8,3);
-                Picture(rect,film,Alpha(Color.white,insert),4);
+                rotation.Draw(rect,film,Alpha(Color.white,insert),4);
                 long current=footage.FrameIndex;
                 if(SealFirstFilm<0)SealFirstFilm=t;
                 if(Mathf.Abs(8-t)<Mathf.Abs(8-SealClosestHit)){

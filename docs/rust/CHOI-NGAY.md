@@ -8,7 +8,8 @@ Giải nén toàn bộ thư mục vào một chỗ bạn có quyền ghi, chẳn
 - **Đấu tự do → 35 bộ mẫu → Học cách đánh**. Mở Bộ Tộc Mixi để tập gọi đồng đội theo thứ tự, hoặc chọn Chicken Gang để thử ghép ba quái cấp 2. Mọi mặt bài hiện trong 35 đường hướng dẫn đã được đối chiếu. Tự đổi nước, xem bộ phụ hoặc chơi tiếp có thể gặp những lá còn chờ ảnh.
 - **Chơi cốt truyện**. Lấy bộ Mèo Meme ở chương đầu. Nhấn **H** để xem cách đánh rồi **Enter** để đi nước gợi ý. Thử đổi nước khi bạn muốn.
 - **Xem triệu hồi → Đồng bộ**. Xem hai mèo gọi Hoàng Thượng. Để xem hết chuyển động, vào **Tùy chọn** và chọn **Triệu hồi 2D → Đầy đủ**. Có thể chọn **Giảm chuyển động**.
-- **Xem triệu hồi → Clip X1 của bạn**. Bộ sáu mảnh dùng nguyên hình trên lá. Gói này không kèm video cá nhân. Bạn có thể mở MP4 có sẵn trên máy, dừng ở đúng nhịp ra đòn rồi chọn **Áp dụng và xem**. Tiếng clip chỉ bật khi bạn chọn.
+- Bấm **Xem triệu hồi → Xem Phá Phong Ấn** để xem đủ sáu mặt gốc của Vũ Công Người Brazil. Trong trận thật, bạn cần đủ sáu mã X1–X6 tính cả trên tay và ngửa trên sân.
+- Muốn ghép clip thật, chọn **Xem triệu hồi → Clip X1 của bạn**. Gói này không kèm video cá nhân. Bạn có thể mở MP4 có sẵn trên máy, dừng ở đúng nhịp ra đòn rồi chọn **Áp dụng và xem**. Tiếng clip chỉ bật khi bạn chọn.
 
 ## Đấu với bạn
 

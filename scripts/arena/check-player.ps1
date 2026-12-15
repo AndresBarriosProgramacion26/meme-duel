@@ -12,6 +12,8 @@ param(
     [ValidateRange(1,6)][int] $Rounds = 1,
     [ValidateSet('','play','late','early','edge','absent')][string] $ExpectFilm='',
     [ValidateSet('24','30','60','30000/1001','24000/1001','25','50','120','variable','variable-b')][string] $ClipRate='30',
+    [ValidateSet(0,90,180,270)][int] $ClipRotation=0,
+    [switch] $ClipHitch,
     [int] $Timeout=420
 )
 $ErrorActionPreference='Stop'
@@ -58,6 +60,11 @@ if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 
     $probes=Join-Path $root 'arena\out\guide\cases.json'
     $flags+=@('-duelProbes',('"{0}"' -f $probes))
 }
+if ($ClipHitch) {
+    if ($Scenario -ne 'clip') {throw 'Use -ClipHitch with the clip scenario.'}
+    $flags+=@('-duelHitch','1')
+}
+if ($ClipRotation -and $Scenario -notin 'clip','clipaudio') {throw 'Use -ClipRotation with the synthetic video clock.'}
 if ($Scenario -in 'clip','clipaudio') {
     # Synthetic color clock only. Never pass a player's own file to a capture test.
     $preview=Join-Path $folder 'Clip đồng hồ.mp4'
@@ -76,8 +83,21 @@ if ($Scenario -in 'clip','clipaudio') {
         $flags+='-duelVariable'
         $flags+='1'
     }
-    & ffmpeg -hide_banner -nostdin -n -loglevel error -f lavfi -i "testsrc=size=640x360:rate=$($ClipRate):duration=10" -an -vf ($filters -join ',') -fps_mode vfr -vcodec libx264 -profile:v $encoded -colorspace bt709 -color_trc bt709 -color_primaries bt709 -pix_fmt yuv420p -threads 3 -movflags faststart $preview
+    # Rotate the coded samples *opposite* the metadata. A correct player must
+    # show the original upright clock with all twelve bits in the same order.
+    $encodedFile=$preview
+    if ($ClipRotation) {
+        $encodedFile=Join-Path $folder 'coded-clock.mp4'
+        $filters+=switch ($ClipRotation) {90 {'transpose=clock'} 180 {'hflip,vflip'} 270 {'transpose=cclock'}}
+    }
+    & ffmpeg -hide_banner -nostdin -n -loglevel error -f lavfi -i "testsrc=size=640x360:rate=$($ClipRate):duration=10" -an -vf ($filters -join ',') -fps_mode vfr -vcodec libx264 -profile:v $encoded -colorspace bt709 -color_trc bt709 -color_primaries bt709 -pix_fmt yuv420p -threads 3 -movflags faststart $encodedFile
     if ($LASTEXITCODE -ne 0) {throw 'Could not create a test clock for the X1 preview.'}
+    if ($ClipRotation) {
+        & ffmpeg -hide_banner -nostdin -n -loglevel error -display_rotation $ClipRotation -i $encodedFile -map 0:v -c:v copy -movflags faststart $preview
+        if ($LASTEXITCODE -ne 0) {throw 'Could not mark the orientation of the test clock.'}
+        $degrees=& ffprobe -v error -select_streams v:0 -show_entries stream_side_data=rotation -of default=noprint_wrappers=1:nokey=1 $preview
+        if ($LASTEXITCODE -ne 0 -or (([int]$degrees+360) % 360) -ne $ClipRotation) {throw 'Test clip rotation was not preserved.'}
+    }
     if ($Scenario -eq 'clipaudio') {
         $voiced=Join-Path $folder 'Đồng hồ âm.mp4'
         & ffmpeg -hide_banner -nostdin -n -loglevel error -i $preview -f lavfi -i 'aevalsrc=0.35*sin(2*PI*if(lt(t\,5)\,440\,880)*t):s=48000:d=10' -map 0:v -map 1:a -c:v copy -c:a aac -ac 2 -b:a 192k -movflags faststart $voiced

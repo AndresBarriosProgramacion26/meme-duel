@@ -2,6 +2,8 @@
 
 **Vũ Công Người Brazil** là tên hiển thị của bộ sáu mảnh Kẻ Nhảy Múa. Mặt X1 có khăn đỏ, 1.300 ATK, 1.800 DEF. X2 đến X6 vẫn mang các mảnh của cùng meme. Giữ nguyên mã lưu và bản in. Đối chiếu [cảnh gọi bài của Arisu ở giây 22](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s) và [lúc ra đòn ở giây 35](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=35s). Ở [phút 5 của Flex Air](https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s), nụ cười, cảnh người xem, nhịp nhảy rồi phản ứng dồn dập tạo thành trò đùa.
 
+Để xem ngay trong bản Windows, bấm **Xem triệu hồi → Xem Phá Phong Ấn** ở ô có mặt X1. Ván mẫu sẽ đi thẳng tới cảnh thắng. Để dùng một đoạn phim thật, làm theo các bước bên dưới.
+
 ## Căn trực tiếp trong bản Windows
 
 1. Mở **Xem triệu hồi → Clip X1 của bạn**. Bạn cũng có thể vào **Kho bài**, mở **Gốc meme** của một trong sáu mảnh, rồi bấm **Xem sáu lá và clip X1**. Quay lại để tiếp tục xem đúng mảnh trước đó. Bấm **Chọn MP4** hoặc **Dán đường dẫn**. Chỉ dùng tệp có sẵn trên máy, tối đa 64 MiB. Kiểm tra đúng người, đúng phiên bản và quyền dùng trước khi thử.
@@ -48,7 +50,9 @@ Nếu tệp kết thúc ngay tại mốc đánh, game giữ hình cuối qua nh�
 
 Có đoạn ghi 12 hình/giây rồi đổi sang 60 hình/giây. Cộng thêm một phần ba mươi giây có thể bỏ qua cả khung chạm đích. Với MP4 AVC một luồng hình, một vùng dữ liệu và thời gian bắt đầu từ 0 sau khi bù trễ, [bộ đọc Rust](../../arena/clip/src/clip_time.rs) dùng mốc trình chiếu của từng hình. Tối đa 108.000 hình và 24 giờ. Game dùng [Media Foundation của Windows](https://learn.microsoft.com/en-us/windows/win32/api/mfreadwrite/nf-mfreadwrite-imfsourcereader-setcurrentposition) để tìm khung khóa gần trước đó rồi đọc tiếp đến đúng mốc. Chỉ hình đã chọn được giữ cho cú đánh. Phần chuyển động đến từ chính video.
 
-Cách này chưa bao gồm video phân mảnh, nhiều luồng hình, danh sách cắt ghép phức tạp hay mọi kiểu xoay và màu HDR. Khi thiếu bảng mốc, game tua bằng đồng hồ của trình phát, độ chính xác tùy bộ giải mã. Với định dạng Windows không đọc được, hãy giữ tệp gốc và thử một bản MP4 H.264 có tốc độ cố định. Ở trang Gom ảnh, hai phím 33 mili giây vẫn là bước thời gian xấp xỉ.
+**Clip quay bằng điện thoại.** Game đọc hướng hiển thị của rãnh hình MP4. Các góc 0°, 90°, 180° và 270° dùng chung phép xoay khi xem, dừng, lùi một khung và phát đòn kết thúc. Tệp gốc được giữ nguyên. Nếu tệp khai báo lật gương, biến dạng, góc lẻ hoặc các rãnh khai báo hướng khác nhau, giữ bản gốc và xuất một bản sao đã xoay đúng chiều để thử. Khi không xác định được hướng, game dùng bộ sáu lá.
+
+Chưa kiểm hết video phân mảnh, nhiều luồng hình, danh sách cắt ghép phức tạp và màu HDR. Khi thiếu bảng mốc, game tua bằng đồng hồ của trình phát, độ chính xác tùy bộ giải mã. Với định dạng Windows không đọc được, hãy giữ tệp gốc và thử một bản MP4 H.264 có tốc độ cố định. Ở trang Gom ảnh, hai phím 33 mili giây vẫn là bước thời gian xấp xỉ.
 
 ## Dùng lại clip sau khi khởi động game
 
@@ -64,6 +68,7 @@ Cách này chưa bao gồm video phân mảnh, nhiều luồng hình, danh sách
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate 30
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate variable
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate variable-b
+.\scripts\arena\check-player.ps1 -Scenario clip -ClipHitch -ClipRate variable-b -ClipRotation 90
 .\scripts\arena\check-player.ps1 -Scenario clipaudio
 .\scripts\arena\check-player.ps1 -Scenario clipaudio -ClipRate variable-b
 .\scripts\arena\check-player.ps1 -Scenario impact
@@ -73,4 +78,4 @@ Bài thử đầu sao chép bản chơi sang `arena/out/qa`. FFmpeg cung cấp h
 
 Bài `clipaudio` tạo hai tệp đồng hồ, một tệp câm và một tệp có âm thử AAC 48 kHz ở 440 Hz rồi 880 Hz. Trình kiểm đo tín hiệu tại kênh phát của bộ giải mã trước khi loại bỏ mẫu âm bằng [OnAudioFilterRead](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MonoBehaviour.OnAudioFilterRead.html). Kiểm mức 100%, 50%, 0%, tạm dừng, tua, áp dụng, hủy và phiên phát lại. Bài thử còn đóng bốn bộ giải mã và chờ tiến trình thoát. Với MP4 có tốc độ thay đổi, khi chọn khung tĩnh, game đọc đúng mẫu qua Media Foundation và chỉ tua bộ phát khi bấm **Phát**. Đoạn kiểm không thu micro hoặc âm thanh của hệ thống.
 
-Đã thử với clip chuẩn ngang và dọc. Đoạn meme thật cần duyệt sau khi có bản gốc. Khi ghi tại tốc độ cố định, dùng [đồng hồ Game Time của Unity](https://docs.unity.com/en-us/engine/6000.0/manual/video/player/clock) để khung video đi cùng bước thời gian của bản ghi.
+Với `-ClipHitch`, kịch bản cố ý nhảy qua nhịp 8,00 trong một bước dài 170 ms. Cảnh phải vẽ khung được chọn đúng một lần ở điểm va chạm trước khi đuổi kịp thời gian hiện tại. Đã kiểm sáu lượt kết hợp 90°, 180° và 270° với nhịp hình cố định và thay đổi. Từng lượt đều đọc lại được dấu khung 246 hoặc 493 của mẫu tương ứng. Đã thử cả mẫu ngang và dọc. Đoạn meme thật cần duyệt sau khi có bản gốc. Khi ghi tại tốc độ cố định, dùng [đồng hồ Game Time của Unity](https://docs.unity.com/en-us/engine/6000.0/manual/video/player/clock) để khung video đi cùng bước thời gian của bản ghi.

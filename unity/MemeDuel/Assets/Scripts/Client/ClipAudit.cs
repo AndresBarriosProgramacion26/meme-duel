@@ -105,12 +105,30 @@ namespace MemeDuel
             for(int i=0;i<450&&page!=Place.Arena;i++)yield return Drawn;
             Verify(page==Place.Arena&&fromClipRoom&&clipDraft==null&&stage.Selection!=null
                 &&Math.Abs(stage.Selection.Cue()-actual*1000)<1&&isReview&&reel.clips[archivePick].key=="seal","test original battle");
-            bool revealed=false;
+            bool revealed=false,simulateStall=Option("-duelHitch")=="1",crossed=false;
             for(int i=0;i<1100;i++){
                 if(stage.SealFilmFrames>0&&!revealed&&stage.OutroTime>=7.15f){Snap("clip-used");revealed=true;}
+                if(simulateStall&&revealed&&!crossed&&stage.OutroTime>=7.935f){
+                    float prior=stage.OutroTime;
+                    Verify(prior<8,"enter injected hitch before contact");
+                    // Run exactly one 85 ms update at 2x, then paint it before
+                    // allowing Update to advance the replay again.
+                    replayFrozen=true;
+                    stage.Tick(.17f);
+                    yield return Drawn;
+                    replayFrozen=false;
+                    Verify(stage.OutroTime==8,"hitch retained contact");
+                    crossed=true;
+                    Debug.Log("Seal crossing • "+prior+" + 0.17 • "+stage.OutroTime);
+                }
                 if(revealed&&!stamped&&stage.OutroTime>=7.984f&&stage.OutroTime<8.017f){
                     Snap("clip-hit");
-                    int code=ClockCode(800,448,794);
+                    // Stage shake also offsets the video by up to 77 px at contact.
+                    var area=stage.SealFilmArea;
+                    Verify(area.width>790&&area.width<=795&&area.yMin>=0&&area.yMax<=900&&
+                        Mathf.Abs(area.center.x-800)<45&&Mathf.Abs(area.center.y-448)<=78,
+                        "visible landscape contact during shake");
+                    int code=ClockCode(area.center.x,area.center.y,area.width);
                     Debug.Log("X1 rendered stamp "+code+" at "+stage.OutroTime+" • expected "+draftCode);
                     Verify(code==draftCode&&code>0,"same pixels at contact");
                     stamped=true;
@@ -119,6 +137,7 @@ namespace MemeDuel
                 yield return Drawn;
             }
             Debug.Log("Clip seal hit "+stage.SealSourceHit+" at "+stage.SealClosestHit+" • "+stage.SealSourceFrame+" / "+chosen+" • "+stage.SealFilmFrames+" frames");
+            Verify(!simulateStall||crossed,"hitch case reached");
             Verify(stamped&&revealed&&stage.AtRest&&stage.SealSourceFrame==chosen&&Math.Abs(stage.SealSourceHit-actual)<.51/hz,"clock sync in a real match replay");
             ExitReview();yield return WaitForFrame("reopen",actual);
             var retained=stage.Selection;

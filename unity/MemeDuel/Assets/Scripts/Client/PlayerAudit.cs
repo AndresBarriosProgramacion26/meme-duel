@@ -109,6 +109,11 @@ namespace MemeDuel
             Change(Place.Home);OpenLibrary(false);yield return Drawn;yield return Drawn;Snap("collection");Home();
             Change(Place.Archive);clipPage=0;yield return Drawn;yield return Drawn;Snap("archive");
             Verify(reel.clips.Length==clipOrder.Length&&new HashSet<int>(clipOrder).Count==clipOrder.Length,"all scenes navigable");
+            yield return Press("Xem Phá Phong Ấn");
+            Verify(page==Place.Arena&&isReview&&!fromClipRoom&&reel.clips[archivePick].key=="seal"&&runAt<0,
+                "direct six-piece showcase");
+            ExitReview();yield return Drawn;
+            Verify(page==Place.Archive&&clipPage==0,"back to summon selection");
             clipPage=1;yield return Drawn;yield return Drawn;Snap("artstage");
             clipPage=2;yield return Drawn;yield return Drawn;Snap("fights");clipPage=0;
             StartGame(0,true);EndDeal();

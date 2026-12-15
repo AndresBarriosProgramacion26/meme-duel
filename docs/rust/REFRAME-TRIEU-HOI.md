@@ -35,7 +35,7 @@ Liên kết mô tả nguyên lý. Đọc [mã nhịp diễn](../../unity/MemeDue
 
 ## Ràng buộc dễ sót
 
-1. Sáu mã khác nhau trên tay mới đủ. Chỉ mở cảnh sau khi Rust chốt. Tua, dừng, xem nhanh hoặc thiếu tệp gốc đều giữ nguyên kết quả. Khi chơi với bạn, chỉ lộ đúng sáu mã vào lúc thắng.
+1. Đếm đủ sáu mã khác nhau trên tay và ngửa trên sân cộng lại. Lá úp và mã trùng không được cộng thêm. Chỉ mở cảnh sau khi Rust chốt. Tua, dừng, xem nhanh hoặc thiếu tệp gốc đều giữ nguyên kết quả. Khi chơi với bạn, chỉ lộ đúng sáu mã vào lúc thắng.
 2. [Tua đến vị trí](https://learn.microsoft.com/en-us/windows/win32/api/mfreadwrite/nf-mfreadwrite-imfsourcereader-setcurrentposition) có thể trả mẫu trước thời điểm chọn. Dùng dấu thời gian của mẫu thực. Ghi mốc kèm SHA-256 để đổi tệp không áp nhầm mốc cũ.
 3. Tư liệu gốc ở máy người chơi. Kiểm quyền và bản phù hợp trước khi chia sẻ. Đọc [giới hạn của clip](CLIP-X1.md). Thử lại khi không có clip, không có tiếng ở thiết bị và khi đối thủ có clip khác.
 4. Chấn động ảnh hưởng phần nhìn. Không làm thay đổi va chạm luật, vị trí logic, thứ tự bài hay bộ đếm kết nối lại. Đặt lại mọi tư thế và vết nứt khi tái đấu.

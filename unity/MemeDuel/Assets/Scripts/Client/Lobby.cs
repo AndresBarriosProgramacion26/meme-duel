@@ -197,6 +197,15 @@ namespace MemeDuel
             "MM-E4","MM-E2","CE1-MM-E1","MM-03","CE1-MM-E1","LC1",
             "TG-E3","Q16","DD23","BR-02"
         };
+        void ArchiveArt(float x,float y,string code,Color tint)
+        {
+            // The grid uses the same approved square as the album. Loading a
+            // full print waits until the actual replay or a private override.
+            var box=R(x+15,y+15,123,123);
+            Box(box,Alpha(tint,.52f),3);
+            prints.Artwork(Inset(box,2),db.Id(code));
+        }
+
         void Archive()
         {
             Header("SÂN KHẤU TRIỆU HỒI");
@@ -217,27 +226,36 @@ namespace MemeDuel
                 var color=i<6?StylesColor[i]:i==18?StylesColor[6]:i==6||i==12?Rose:i==7||i==13?Sky:i==8||i==14?Sun:Mint;
                 bool hot=Hot(rect);
                 Border(rect,hot?C(0x243769):Panel,hot?color:Thin,14,2);
-                var face=R(x+23,y+14,78,125.51f);
-                var matrix=GUI.matrix;G.Rotate(hot&&!profile.reduced?0:-4,face.center);
-                Picture(face,prints.Get(db.Id(clipCovers[i])),null,6);
-                GUI.matrix=matrix;
-                Text(R(x+123,y+13,247,38),(k+1).ToString("00"),25,color,Face.Number);
-                Text(R(x+123,y+49,306,49),clipTitles[i],26,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,17);
-                Text(R(x+123,y+101,331,30),e.label,16,Pale,Face.Bold,TextAnchor.MiddleLeft,false,12);
-                Chevron(new Vector2(x+447,y+49),1,color);
+                ArchiveArt(x,y,clipCovers[i],color);
+                Text(R(x+154,y+13,247,38),(k+1).ToString("00"),25,color,Face.Number);
+                Text(R(x+154,y+49,286,49),clipTitles[i],26,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,17);
+                Text(R(x+154,y+101,311,30),e.label,16,Pale,Face.Bold,TextAnchor.MiddleLeft,false,12);
+                Chevron(new Vector2(x+450,y+33),1,color);
                 if(Hit(rect,clipTitles[i])){PlayClip(i);return;}
             }
             bool combat=clipPage==2;
-            int start=clipPage==0?557:53;
-            Border(R(start,545,1546-start,150),Panel,Thin,13);
-            int left=start+28;
-            if(clipPage!=0){
-                Picture(R(left,559,74,119),prints.Get(db.Id(combat?"LK-02":"MM-E1")),null,6);
-                Picture(R(left+85,559,74,119),prints.Get(db.Id(combat?"BR-17":"MM-E2")),null,6);
-                left+=194;
+            if(clipPage==0){
+                var feature=R(557,544,989,153);
+                bool active=Hot(feature);
+                Border(feature,active?C(0x353050):C(0x201e3b),active?Sun:C(0x756441),14,2);
+                ArchiveArt(feature.x,feature.y,"X1",Sun);
+                Text(R(711,560,473,34),"X1 – X6    /    ĐỦ SÁU MẢNH",17,Sun,Face.Bold);
+                Text(R(711,591,475,47),"Vũ Công Người Brazil",29,Ivory,Face.Smash);
+                Text(R(711,643,505,32),profile.reduced?"Giảm chuyển động đang bật. Cảnh sẽ được rút gọn.":
+                    stage.Selection==null?"Thắng ngay khi đủ sáu mảnh trên tay và ngửa trên sân.":"Đã chọn clip X1 trên máy cho lần chơi này.",
+                    16,Pale,Face.Bold,TextAnchor.MiddleLeft,false,13);
+                var call=R(1233,592,284,57);
+                Box(call,active?Ivory:Sun,9);
+                Mid(R(1238,592,238,57),"Xem Phá Phong Ấn",20,Ink,Face.Smash);
+                Chevron(new Vector2(1486,620),1,Ink);
+                if(Hit(feature,"Xem Phá Phong Ấn")){TrySealReplay();return;}
+            }else{
+                Border(R(53,545,1493,150),Panel,Thin,13);
+                ArchiveArt(53,544,combat?"LK-02":"MM-E1",Mint);
+                Text(R(207,562,845,48),combat?"Ai đáp trả sau sẽ xử lý trước":"Tìm thêm tranh động trong mục Triệu hồi",25,Mint,Face.Smash);
+                Text(R(207,615,816,51),combat?"Tạm dừng ở từng mắt xích để xem chi phí, mục tiêu và sát thương.":
+                    "Khi bạn thay ảnh, game sẽ dùng toàn bộ mặt lá đã chỉnh.",17,Pale,Face.Bold,TextAnchor.MiddleLeft,true,14);
             }
-            Text(R(left,562,clipPage==0?883:761,48),combat?"Ai đáp trả sau sẽ xử lý trước":clipPage==1?"Tìm thêm tranh động trong mục Triệu hồi":"Đặt lá bài xuống sân",25,Mint,Face.Smash);
-            Text(R(left,615,clipPage==0?900:754,51),combat?"Tạm dừng ở từng mắt xích để xem chi phí, mục tiêu và sát thương.":clipPage==1?"Khi bạn thay ảnh, game sẽ dùng toàn bộ mặt lá đã chỉnh.":"Thử đổi mức rung bàn trong Tùy chọn. Chọn Giảm chuyển động để rút gọn màn triệu hồi.",17,Pale,Face.Bold,TextAnchor.MiddleLeft,true,14);
             if(combat){
                 if(Button(R(1072,590,202,58),"Xem luật")){Pop(Overlay.Help);return;}
                 if(Button(R(1287,590,234,58),"Đấu tự do")){GoSetup(OpenVerified);return;}

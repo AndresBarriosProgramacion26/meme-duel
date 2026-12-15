@@ -7,7 +7,7 @@ const MAX_FRAMES: usize = 108_000;
 const MAX_SECONDS: i64 = 86_400;
 const V1: u32 = 1 << 24; // FullBox version 1, flags 0
 
-fn word(b: &[u8], at: usize) -> Option<u32> {
+pub(super) fn word(b: &[u8], at: usize) -> Option<u32> {
     Some(u32::from_be_bytes(b.get(at..at + 4)?.try_into().ok()?))
 }
 
@@ -16,7 +16,7 @@ fn wide(b: &[u8], at: usize) -> Option<u64> {
 }
 
 // Each step consumes a full header or fails. Never recurse or scan media payloads.
-fn next<'a>(b: &mut &'a [u8]) -> Option<(&'a [u8], &'a [u8])> {
+pub(super) fn next<'a>(b: &mut &'a [u8]) -> Option<(&'a [u8], &'a [u8])> {
     let tag = b.get(4..8)?;
     let (head, end) = match word(b, 0)? {
         0 => (8, b.len()),
@@ -28,7 +28,7 @@ fn next<'a>(b: &mut &'a [u8]) -> Option<(&'a [u8], &'a [u8])> {
     Some((tag, payload))
 }
 
-fn fields<'a, const N: usize>(
+pub(super) fn fields<'a, const N: usize>(
     mut b: &'a [u8],
     keys: [&[u8; 4]; N],
 ) -> Option<[Option<&'a [u8]>; N]> {

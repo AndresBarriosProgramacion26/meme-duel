@@ -254,6 +254,11 @@ namespace MemeDuel
                 if((Direct||force>=.46f)&&before<moment&&Elapsed>moment+.026f)
                     Elapsed=moment+.012f;
             }
+            if(sealVictory){
+                float contact=bodyLength+(float)SealSource.Hit;
+                sealContactFrame=before<contact&&Elapsed>=contact-.00005f;
+                if(sealContactFrame)Elapsed=Mathf.Max(Elapsed,contact);
+            }
             if(Elapsed>=Duration){
                 if(Connected&&lifeTo[Shot.dest]<=0)EndContact(true);
                 Duration=0;CancelScene();return;

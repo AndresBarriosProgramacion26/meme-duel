@@ -73,6 +73,12 @@ namespace MemeDuel
                     Probing=false;
                     return;
                 }
+                if(!source.Rotation.Valid){
+                    Fail(source.Rotation.Degrees==-2
+                        ?"Chưa mở được bộ đọc hướng video. Hãy kiểm tra bản game đầy đủ và quyền đọc tệp MP4."
+                        :"Không xác định được chiều hình. Giữ bản gốc và xuất bản sao MP4 H.264 có hình đúng chiều, không kèm cờ xoay.");
+                    return;
+                }
                 Source=source;
                 host=new GameObject("X1 Preview");
                 host.SetActive(false);
@@ -96,7 +102,9 @@ namespace MemeDuel
                 if(!SealSource.Supported(p)||!p.canSetTime||p.length<=(SealSource.MinMs/1000.0+1/p.frameRate)){
                     Fail("Cần clip dài hơn 0,3 giây, tối đa 1080p và 120 hình/giây, có thể tua trên máy.");return;
                 }
-                Format=p.width+" × "+p.height+"   /   "+(Times!=null?"Tốc độ thay đổi":p.frameRate.ToString("0.##")+" hình/giây");
+                bool swap=Source.Rotation.Sideways;
+                Format=(swap?p.height:p.width)+" × "+(swap?p.width:p.height)+"   /   "+
+                    (Times!=null?"Tốc độ thay đổi":p.frameRate.ToString("0.##")+" hình/giây");
                 if(p.canSetSkipOnDrop)p.skipOnDrop=false;
                 track.Prepared(p);
                 Listen=track.Available&&Source.WithSound;

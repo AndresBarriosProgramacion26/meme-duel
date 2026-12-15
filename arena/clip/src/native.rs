@@ -1,7 +1,7 @@
 //! Unity can report seconds rounded to a nominal frame interval for a VFR
 //! movie on Windows. Read the selected sample from the same bytes instead.
 //! Only requested while paused, never in a render loop or for continuous play.
-use crate::{clip_time, nv12::Picture};
+use crate::{clip_time, nv12::Picture, orientation};
 use std::{
     ptr, slice,
     time::{Duration, Instant},
@@ -103,9 +103,13 @@ unsafe fn decode(data: &[u8], us: i64, w: u32, h: u32, rgba: &mut [u8]) -> Resul
     reader.SetStreamSelection(VIDEO, true)?;
     let source = reader.GetNativeMediaType(VIDEO, 0)?;
     let shape = (u64::from(w) << 32) | u64::from(h);
+    // Request native, unprocessed NV12. MF describes the coded rotation,
+    // whereas tkhd describes presentation. Leave both pixels and dimensions
+    // in coded order for the same GUI transform used during live playback.
+    let coded = source.GetUINT32(&MF_MT_VIDEO_ROTATION).unwrap_or(0);
     if source.GetUINT64(&MF_MT_FRAME_SIZE)? != shape
         || source.GetGUID(&MF_MT_SUBTYPE)? != MFVideoFormat_H264
-        || source.GetUINT32(&MF_MT_VIDEO_ROTATION).unwrap_or(0) != 0
+        || !orientation::compatible(orientation::rotation(data), coded)
     {
         return Ok(false);
     }

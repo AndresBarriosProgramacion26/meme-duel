@@ -57,8 +57,9 @@ namespace MemeDuel
         {
             int index=Array.FindIndex(reel.clips,c=>c?.key=="seal");
             if(index<0){Tell("Bản này thiếu cảnh Phá Phong Ấn.");return;}
+            bool returnToClip=page==Place.ClipRoom;
             PlayClip(index);
-            fromClipRoom=page==Place.Arena;
+            fromClipRoom=returnToClip&&page==Place.Arena;
         }
         void ClipKeys()
         {
@@ -90,9 +91,8 @@ namespace MemeDuel
             Border(canvas,C(0x060d24),Thin,13);
             var tex=v.Picture;
             if(tex&&tex.width>0&&tex.height>0){
-                float scale=Mathf.Min((canvas.width-6)/tex.width,(canvas.height-6)/tex.height);
-                float w=scale*tex.width,h=scale*tex.height;
-                Picture(R(canvas.center.x-w/2,canvas.center.y-h/2,w,h),tex,null,9);
+                var rotation=v.Source.Rotation;
+                rotation.Draw(rotation.Fit(Inset(canvas,3),tex),tex,null,9);
                 if(!busy&&v.Stable&&Hit(canvas,"Phát hoặc dừng",true))v.Toggle();
             }else{
                 for(int i=0;i<6;i++){

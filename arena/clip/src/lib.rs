@@ -5,7 +5,25 @@ mod clip_time;
 mod native;
 #[cfg(any(windows, test))]
 mod nv12;
+mod orientation;
 use std::{ptr, slice};
+
+/// Counter-clockwise presentation rotation of the MP4 video in degrees.
+/// Returns 0, 90, 180 or 270. Negative values mean no reliable orientation.
+/// Works independently from VFR indexing and never decodes a frame.
+///
+/// # Safety
+/// `src` must cover `size` readable bytes for the duration of the call.
+#[no_mangle]
+pub unsafe extern "C" fn md_clip_rotation(src: *const u8, size: usize) -> i32 {
+    if src.is_null() || !(16..=clip_time::MAX_BYTES).contains(&size) {
+        return -1;
+    }
+    std::panic::catch_unwind(|| orientation::rotation(unsafe { slice::from_raw_parts(src, size) }))
+        .ok()
+        .flatten()
+        .unwrap_or(-1)
+}
 
 /// Copies a VFR timeline to the caller's buffer, in presentation order.
 /// For n frames the caller must reserve n+1 entries. The last entry is the
