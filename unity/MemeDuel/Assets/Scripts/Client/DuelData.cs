@@ -209,12 +209,16 @@ namespace MemeDuel
             if(cache.TryGetValue(id,out var tex))return tex;
             var tag=id<0?"back":library.cards[id].original.code;
             var file=Path.Combine(Application.streamingAssetsPath,"Print",tag+".jpg");
+            var bytes=File.Exists(file)?File.ReadAllBytes(file):null;
             tex=new Texture2D(4,4,TextureFormat.RGB24,true,false) {
                 name=tag,wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear,anisoLevel=4
             };
-            if(!File.Exists(file)||!tex.LoadImage(File.ReadAllBytes(file),!Customized(id))) {
+            try{
+                if(bytes==null || !tex.LoadImage(bytes,!Customized(id)))
+                    throw new FileNotFoundException("Thiếu mặt bài "+tag+". Hãy chạy scripts/arena/build.ps1.");
+            }catch{
                 UnityEngine.Object.Destroy(tex);
-                throw new FileNotFoundException("Thiếu mặt bài "+tag+". Hãy chạy scripts/arena/build.ps1.");
+                throw;
             }
             if(Customized(id))tex=Personalize(id,tex);
             cache[id]=tex;
@@ -222,13 +226,16 @@ namespace MemeDuel
         }
         public void Trim()
         {
-            if(cache.Count<82)return;
+            // The grid has its own small textures. Keep fewer full inspector
+            // faces while paging, preserving the board's existing budget.
+            bool gallery=thumbnails.Trim();
+            if(cache.Count<(gallery?16:82))return;
             victims.Clear();
             foreach(var entry in touched)
                 if(entry.Value<Time.frameCount-2)victims.Add(entry.Key);
             victims.Sort((a,b)=>touched[a].CompareTo(touched[b]));
             foreach(int id in victims){
-                if(cache.Count<56)break;
+                if(cache.Count<(gallery?9:56))break;
                 UnityEngine.Object.Destroy(cache[id]);
                 cache.Remove(id);
                 touched.Remove(id);

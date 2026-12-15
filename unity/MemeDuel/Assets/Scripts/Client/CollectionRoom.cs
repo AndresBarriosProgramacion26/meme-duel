@@ -45,7 +45,8 @@ namespace MemeDuel
         readonly List<int> main = new List<int>(), extra = new List<int>();
         readonly List<Deck> slots = new List<Deck>(), undo = new List<Deck>();
         readonly HashSet<int> pins = new HashSet<int>();
-        readonly Dictionary<string, string> captions = new Dictionary<string, string>();
+        readonly Dictionary<(string, int, int, bool), string> captions = new Dictionary<(string, int, int, bool), string>();
+        float captionScale;
 
         Window modal, underneath;
         Action confirmed;
@@ -782,7 +783,7 @@ namespace MemeDuel
                 float left = affinity < 0 ? 470 : 566;
                 ArtFilters(R(left, 19, 967 - left, 48));
                 Right(R(974, 13, 142, 24), "BỘ ĐANG XEM", 13, Sky);
-                Right(R(974, 33, 142, 40), Caption(draft.name, 17, 142), 19, Ivory, Face.Smash, 13);
+                Right(R(974, 33, 142, 40), Caption(draft.name, 17, 142, false), 19, Ivory, Face.Smash, 13);
                 if (Button(R(1350, 19, 222, 48), "SỬA BỘ", Sun, true, 20, true))
                 {
                     isEditor = true;
@@ -875,7 +876,10 @@ namespace MemeDuel
         // The card itself is always shown in full in the inspector.
         void Artwork(Rect r, int id)
         {
-            if (Event.current.type == EventType.Repaint && id >= 0)
+            if (Event.current.type != EventType.Repaint || id < 0) return;
+            if (prints.TryThumbnail(id, r.width * G.Scale, out var tile))
+                GUI.DrawTexture(r, tile, ScaleMode.StretchToFill, true);
+            else
                 GUI.DrawTextureWithTexCoords(r, prints.Get(id), new Rect(.05f, .326f, .9f, .56f), true);
         }
 
@@ -886,20 +890,69 @@ namespace MemeDuel
             Picture(rect, prints.Get(id), null, rect.width * .055f);
         }
 
-        string Caption(string text, int size, int width)
+        // A translated CJK subtitle stays in one piece. In the narrow grid,
+        // skip measuring the suffix when the primary label already fills it.
+        // Detail, deck names and the search index keep the source string.
+        static int Subtitle(string text)
+        {
+            for (int i = 2; i < text.Length; i++)
+                if (text[i] >= '\u3400' && text[i] <= '\u9fff' && char.IsWhiteSpace(text[i - 1]))
+                    return i;
+            return -1;
+        }
+
+        // Mono's StringInfo already protects base + accent and surrogate
+        // pairs. Also keep emoji joined by ZWJ, modifiers and flag pairs whole.
+        static int[] LabelStops(string text, out int count)
+        {
+            int[] stops = StringInfo.ParseCombiningCharacters(text);
+            count = 0;
+            int flags = 0;
+            for (int i = 0; i < stops.Length; i++)
+            {
+                int at = stops[i];
+                int code = char.IsSurrogatePair(text, at) ? char.ConvertToUtf32(text, at) : text[at];
+                bool flag = code >= 0x1f1e6 && code <= 0x1f1ff;
+                bool join = code == 0x200d || (at > 0 && text[at - 1] == '\u200d') ||
+                            (code >= 0x1f3fb && code <= 0x1f3ff) ||
+                            (code >= 0xfe00 && code <= 0xfe0f) || (flag && flags % 2 == 1);
+                if (!join || count == 0) stops[count++] = at;
+                flags = flag ? flags + 1 : 0;
+            }
+            return stops;
+        }
+
+        string Caption(string text, int size, int width, bool card = true)
         {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return "";
-            string key = width + "|" + size + "|" + text;            if (captions.TryGetValue(key, out var cached)) return cached;
-            if (Width(text, size, Face.Bold) <= width) return captions[key] = text;
-            int lo = 0, hi = text.Length;
+            if (captionScale != G.Scale) { captionScale = G.Scale; captions.Clear(); }
+            var key = (text, size, width, card);
+            if (captions.TryGetValue(key, out var cached)) return cached;
+            int sub = card ? Subtitle(text) : -1;
+            if (sub > 0)
+            {
+                string primary = text.Substring(0, sub).TrimEnd();
+                float extent = Width(primary, size, Face.Bold);
+                if (extent <= width)
+                {
+                    // Prefer a complete alternate name to a clipped translation.
+                    bool room = extent + (text.Length - sub) * size <= width;
+                    return captions[key] = room && Width(text, size, Face.Bold) <= width ? text : primary;
+                }
+                text = primary;
+            }
+            else if (Width(text, size, Face.Bold) <= width) return captions[key] = text;
+            int[] stops = LabelStops(text, out int count);
+            int lo = 0, hi = count - 1;
+            if (Width("…", size, Face.Bold) > width) return captions[key] = "";
             while (lo < hi)
             {
                 int n = (lo + hi + 1) / 2;
-                if (Width(text.Substring(0, n) + "…", size, Face.Bold) < width) lo = n;
+                string candidate = text.Substring(0, stops[n]).TrimEnd() + "…";
+                if (Width(candidate, size, Face.Bold) <= width) lo = n;
                 else hi = n - 1;
             }
-            if (lo > 0 && char.IsHighSurrogate(text[lo - 1])) lo--;
-            return captions[key] = text.Substring(0, lo).TrimEnd() + "…";
+            return captions[key] = text.Substring(0, stops[lo]).TrimEnd() + "…";
         }
 
         void NavigationBar(Rect r)
@@ -1088,6 +1141,7 @@ namespace MemeDuel
                 Rect r = R(x + k % Columns * cell, 224 + k / Columns * 195, cell - 11, 184);
                 TileCard(r, id);
             }
+            PrepareNextGrid((int)(cell - 11) - 13);
             float center = area.center.x;
             int lo = results.Count == 0 ? 0 : page * Capacity + 1;
             int hi = Math.Min((page + 1) * Capacity, results.Count);
@@ -1095,6 +1149,50 @@ namespace MemeDuel
             SetPage(Page(R(center - 103, 818, 206, 43), page, pages));
             bool active = tab != 0 || FilterCount > 0 || pinsOnly || query.Length != 0;
             if (Button(R(end - 152, 818, 152, 43), "Xóa bộ lọc", null, active, 15)) { ResetFilters(); Filter(); }
+        }
+
+        int lastGrid = -1, lastPaint = -1, direction = 1, settled, nextFace, nextThumb;
+        int firstOnGrid = -1, nextGridStart = -1;
+
+        // Use the reader's pause to prepare just one adjacent page in the
+        // current direction. Never do speculative work on a fast scroll, a
+        // hidden gallery, or for private images. A miss still paints normally.
+        void PrepareNextGrid(int width)
+        {
+            if (Event.current.type != EventType.Repaint || isEditor || G.Block ||
+                modal != Window.None || results.Count == 0 || 132 * G.Scale > 224) return;
+            int frame = Time.frameCount;
+            if (lastPaint == frame) return;
+            int first = page * Capacity;
+            if (first >= results.Count) return;
+            if (lastGrid != page) direction = lastGrid <= page ? 1 : -1;
+            int start = first + direction * Capacity;
+            if (start >= results.Count || start < 0) start = first - direction * Capacity;
+            if (start < 0 || start >= results.Count) return;
+            if (lastPaint != frame - 1 || lastGrid != page || firstOnGrid != results[first] ||
+                nextGridStart != results[start])
+            {
+                settled = frame;
+                nextFace = nextThumb = start;
+                lastGrid = page;
+                firstOnGrid = results[first];
+                nextGridStart = results[start];
+            }
+            lastPaint = frame;
+            if (frame - settled < 2) return;
+            int end = Math.Min(results.Count, start + Capacity);
+            while (nextFace < end)
+            {
+                int pos = nextFace++;
+                int id = results[pos];
+                if ((pos == start || prints.Pending(id)) && prints.PrepareFace(id)) return;
+            }
+            for (int i = 0; i < 4 && nextThumb < end; i++)
+            {
+                int id = results[nextThumb++];
+                prints.TryThumbnail(id, 132 * G.Scale, out _, true);
+                Caption(db.cards[id].Name, 14, width);
+            }
         }
 
         void TileCard(Rect r, int id)

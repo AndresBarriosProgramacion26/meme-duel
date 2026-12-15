@@ -28,7 +28,7 @@ namespace MemeDuel
         ProfilerRecorder tracked,reserved,heap;
         Sample[] rows=new Sample[8192];
         long before,previousEnd,beforeAlloc,previousAlloc,beforeThread,beforeProcess;
-        int gcBefore,priorCached;
+        int gcBefore,priorCached,priorTiles,priorUploads;
         ulong lastTiming;
         public int Count{get;private set;}
         public int forwardCards,returnCards;
@@ -36,6 +36,7 @@ namespace MemeDuel
         struct Sample
         {
             internal int frame,page,clip,prints,added,removed,gc,readAt;
+            internal int thumbnails,uploads,released;
             internal string phase,part;
             internal double elapsed,wall,work,probe,thread,process,cpu,main,render,wait,gpu;
             internal long allocated,probeAlloc,workingSet,privateBytes,managed,heap,allocator,used,reserved,textures,textureCount;
@@ -51,6 +52,7 @@ namespace MemeDuel
             processHomeMs=creation>0&&creation<homeUtc?(homeUtc-creation)/10000.0:Missing;
             stamps=new int[cards+1];
             priorCached=prints.PerformanceCache(stamps,1,out _);
+            priorTiles=prints.PerformanceThumbnails(out priorUploads);
             allocationCounter=CanCountAllocations();
             tracked=Counter("Total Used Memory");
             reserved=Counter("Total Reserved Memory");
@@ -131,6 +133,11 @@ namespace MemeDuel
             s.prints=prints.PerformanceCache(stamps,Count+2,out s.added);
             s.removed=priorCached+s.added-s.prints;
             priorCached=s.prints;
+            s.thumbnails=prints.PerformanceThumbnails(out int totalUploads);
+            s.uploads=totalUploads-priorUploads;
+            s.released=priorTiles+s.uploads-s.thumbnails;
+            priorTiles=s.thumbnails;
+            priorUploads=totalUploads;
             previousAlloc=afterAlloc;
             previousEnd=now;
             Count++;
@@ -212,6 +219,7 @@ namespace MemeDuel
         {
             public string name,note;
             public int frames,over20Ms,over33Ms,over50Ms,loaded,evicted,gcCollections;
+            public int thumbnailUploads,thumbnailEvictions;
             public double durationMs,framesPerSecond;
             public List<Metric> metrics=new List<Metric>();
         }
@@ -224,6 +232,7 @@ namespace MemeDuel
             public int width=Screen.width,height=Screen.height,antiAliasing=QualitySettings.antiAliasing;
             public int vsync=QualitySettings.vSyncCount,targetFps=Application.targetFrameRate;
             public int frames,pages,firstHomeFrame,forwardCards,returnCards,peakCachedPrints,frameTimingLag=TimingDelay;
+            public int peakCachedThumbnails;
             public bool development=Debug.isDebugBuild,frameTimingEnabled,allocationsAvailable;
             public double unityToHomeMs,processToHomeMs,measuredMs;
             public string[] notes={
@@ -233,6 +242,7 @@ namespace MemeDuel
                 "OS CPU deltas are coarse cumulative user plus kernel time. The process may run on multiple cores. Unity CPU frame includes waits. Timing results use the documented four-frame delay and unique frame timestamps.",
                 "Working set and private commit are process values. Unity allocator and tracked memory overlap. Managed used is GC.GetTotalMemory(false). ProfilerRecorder values use the last completed counter sample.",
                 "Texture bytes and count use Unity texture counters. Print loads and evictions count changes in card-cache membership between rendered frames, excluding transient changes within a frame.",
+                "Thumbnail uploads count precompressed tiles separately from full prints. Evictions include disposal on leaving the gallery. Texture counters include both caches.",
                 "Blank CSV cells and omitted metrics are unavailable, not zeros. A negative processToHomeMs means Windows creation time was unavailable. Percentiles use nearest rank. over33Ms counts intervals above 1000/30 ms."
             };
             public List<Phase> phases=new List<Phase>();
@@ -278,7 +288,8 @@ namespace MemeDuel
             ("unity_reserved_bytes",s=>Positive(s.reserved)), ("managed_used_bytes",s=>Positive(s.managed)),
             ("managed_heap_bytes",s=>Positive(s.heap)), ("texture_bytes",s=>Positive(s.textures)),
             ("texture_count",s=>Positive(s.textureCount)), ("print_count",s=>s.prints),
-            ("print_loads",s=>s.added), ("print_evictions",s=>s.removed), ("gc0",s=>s.gc)
+            ("print_loads",s=>s.added), ("print_evictions",s=>s.removed), ("gc0",s=>s.gc),
+            ("thumbnail_count",s=>s.thumbnails), ("thumbnail_uploads",s=>s.uploads), ("thumbnail_evictions",s=>s.released)
         };
 
         static double Percentile(double[] sorted,int count,int percent)=>sorted[(count*percent+99)/100-1];
@@ -312,8 +323,11 @@ namespace MemeDuel
                     if(s.wall>50)phase.over50Ms++;
                     phase.loaded+=s.added;
                     phase.evicted+=s.removed;
+                    phase.thumbnailUploads+=s.uploads;
+                    phase.thumbnailEvictions+=s.released;
                     phase.gcCollections+=s.gc;
                     report.peakCachedPrints=Math.Max(report.peakCachedPrints,s.prints);
+                    report.peakCachedThumbnails=Math.Max(report.peakCachedThumbnails,s.thumbnails);
                     file.Write(s.frame);file.Write(',');file.Write(s.elapsed.ToString("0.######",culture));
                     file.Write(',');file.Write(s.phase);
                     file.Write(',');if(s.page>0)file.Write(s.page);

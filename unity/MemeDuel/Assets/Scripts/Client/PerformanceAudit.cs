@@ -153,7 +153,13 @@ namespace MemeDuel
 
     internal sealed partial class Prints
     {
-        internal bool PerformanceDisplayed(int id)=>touched.TryGetValue(id,out int tick)&&tick==Time.frameCount;
+        internal bool PerformanceDisplayed(int id)=>thumbnails.Displayed(id,Time.frameCount) ||
+            (touched.TryGetValue(id,out int tick)&&tick==Time.frameCount);
+        internal int PerformanceThumbnails(out int uploaded)
+        {
+            uploaded=thumbnails.Uploads;
+            return thumbnails.Count;
+        }
 
         // Compare cache membership at adjacent frame ends. No Get() calls, extra
         // references to Texture2D, or changes to the frame pins used by Trim().
