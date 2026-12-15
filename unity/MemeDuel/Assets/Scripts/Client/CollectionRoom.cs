@@ -1164,7 +1164,8 @@ namespace MemeDuel
             if (Button(R(end - 152, 818, 152, 43), "Xóa bộ lọc", null, active, 15)) { ResetFilters(); Filter(); }
         }
 
-        int lastGrid = -1, lastPaint = -1, direction = 1, settled, nextFace, nextThumb;
+        int lastGrid = -1, lastPaint = -1, direction = 1, settled, nextThumb;
+        bool prepareFirst;
         int firstOnGrid = -1, nextGridStart = -1;
 
         // Use the reader's pause to prepare just one adjacent page in the
@@ -1186,7 +1187,8 @@ namespace MemeDuel
                 nextGridStart != results[start])
             {
                 settled = frame;
-                nextFace = nextThumb = start;
+                prepareFirst = true;
+                nextThumb = start;
                 lastGrid = page;
                 firstOnGrid = results[first];
                 nextGridStart = results[start];
@@ -1194,11 +1196,11 @@ namespace MemeDuel
             lastPaint = frame;
             if (frame - settled < 2) return;
             int end = Math.Min(results.Count, start + Capacity);
-            while (!prints.Preparing && nextFace < end)
+            if (prepareFirst && !prints.Preparing)
             {
-                int pos = nextFace++;
-                int id = results[pos];
-                if ((pos == start || prints.Pending(id)) && prints.PrepareFace(id)) break;
+                // Only the selected card needs a full print in the side panel.
+                prepareFirst = false;
+                prints.PrepareFace(results[start]);
             }
             if (prints.PreviewUploaded) return;
             for (int i = 0; i < 4 && nextThumb < end; i++)

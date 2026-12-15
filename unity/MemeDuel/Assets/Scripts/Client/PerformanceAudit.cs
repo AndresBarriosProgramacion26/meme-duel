@@ -138,11 +138,13 @@ namespace MemeDuel
         internal void PerformanceTurn(int index)=>SetPage(index);
         internal int PerformanceCheck(int index,bool[] seen)
         {
-            if(page!=index||results.Count!=seen.Length||isEditor||modal!=Window.None)
+            if(page!=index||results.Count!=db.Playable||seen.Length!=db.cards.Length||isEditor||modal!=Window.None)
                 throw new InvalidOperationException("Unexpected library view");
             int start=index*Capacity,end=Math.Min(results.Count,start+Capacity);
             for(int i=start;i<end;i++){
                 int id=results[i];
+                if(db.cards[id].original.held)
+                    throw new InvalidOperationException("Retired card in active collection "+db.cards[id].original.code);
                 if(seen[id]||!prints.PerformanceDisplayed(id))
                     throw new InvalidOperationException("Repeated or undrawn card "+db.cards[id].original.code);
                 seen[id]=true;
@@ -153,7 +155,9 @@ namespace MemeDuel
 
     internal sealed partial class Prints
     {
-        internal bool PerformanceDisplayed(int id)=>thumbnails.Displayed(id,Time.frameCount) ||
+        internal bool PerformanceDisplayed(int id)=>Pending(id)?
+            ticketFrames!=null&&ticketFrames[id]==Time.frameCount:
+            thumbnails.Displayed(id,Time.frameCount) ||
             (touched.TryGetValue(id,out int tick)&&tick==Time.frameCount);
         internal int PerformanceThumbnails(out int uploaded)
         {

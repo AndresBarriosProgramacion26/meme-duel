@@ -14,15 +14,47 @@ namespace MemeDuel
         // the gallery is open. Private images never enter the shared pack.
         readonly CardThumbnails thumbnails=new CardThumbnails();
 
-        // Read the square illustration window from the full print for personalized,
-        // pending or high-DPI cards, matching the crop in card_thumbnails.rs.
+        // Empty picture slots already have a ticket and a code. Keep their text
+        // crisp at any scale and avoid decoding a 660 x 1062 print for a grid cell.
+        // A private crop immediately switches to the user's actual picture.
+        int[] ticketFrames;
+        void DrawTicket(Rect r,int id)
+        {
+            var source=library.Evidence(id);
+            var entry=library.cards[id].original;
+            float w=r.width,h=r.height;
+            Rect Part(float x,float y,float width,float height)=>
+                G.R(r.x+w*x,r.y+h*y,w*width,h*height);
+            int Small(float f)=>Mathf.Max(9,Mathf.RoundToInt(w*f));
+            Color accent=entry.kind=="trap"?Swatch.Rose:entry.kind=="spell"?Swatch.Mint:Swatch.Sun;
+            G.Box(r,Swatch.C(0x131f44));
+            G.Border(Part(.06f,.06f,.88f,.88f),Swatch.Night,Swatch.C(0x30406b),6,1);
+            if(!string.IsNullOrEmpty(source.ticket)){
+                var badge=Part(.14f,.19f,.72f,.17f);
+                G.Box(badge,accent,4);
+                G.Mid(badge,source.ticket,Small(.099f),Swatch.Ink,Face.Bold,8);
+            }
+            G.Mid(Part(.07f,.36f,.86f,.29f),entry.code,Small(.19f),Swatch.Ivory,Face.Smash,10);
+            G.Mid(Part(.07f,.65f,.86f,.17f),"Chờ ảnh gốc",Small(.10f),Swatch.Pale,Face.Plain,8);
+            if(ticketFrames==null)ticketFrames=new int[library.cards.Length];
+            ticketFrames[id]=Time.frameCount;
+        }
+
+        // Read the square illustration window from the full print for personalized
+        // or high-DPI cards, matching the crop in card_thumbnails.rs.
+        internal static readonly Rect ArtWindow=new Rect((float)OffsetX/FaceW,(float)OffsetY/FaceH,
+            (float)Edge/FaceW,(float)Edge/FaceH);
         internal void Artwork(Rect r,int id)
         {
             if(Event.current.type!=EventType.Repaint||id<0)return;
+            if(Pending(id)&&!library.cards[id].original.held){
+                DrawTicket(r,id);
+                return;
+            }
             if(TryThumbnail(id,r.width*G.Scale,out var tile))
                 GUI.DrawTexture(r,tile,ScaleMode.StretchToFill,true);
             else
-                GUI.DrawTextureWithTexCoords(r,Get(id),new Rect(.05f,.326f,.9f,.56f),true);
+                GUI.DrawTextureWithTexCoords(r,Get(id),ArtWindow,true);
         }
         internal bool TryThumbnail(int id,float pixels,out Texture2D tile,bool prepare=false)
         {

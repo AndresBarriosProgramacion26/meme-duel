@@ -84,6 +84,10 @@ namespace MemeDuel
             var paper=ImageFile.EdgeTone(new byte[]{255,255,255,255,255,255,255,255,0,0,0,255},3,1);
             Verify(paper.x>.999f&&paper.y>.999f&&paper.z>.999f&&paper.w==0,"paper ignores sparse black text");
             Verify(id>=0&&missing>=0&&prints.Pending(missing),"fixture IDs");
+            var window=Prints.ArtWindow;
+            Verify(Mathf.RoundToInt(window.x*Prints.FaceW)==30&&Mathf.RoundToInt((1-window.yMax)*Prints.FaceH)==122&&
+                Mathf.RoundToInt(window.width*Prints.FaceW)==600&&Mathf.RoundToInt(window.height*Prints.FaceH)==600,
+                "custom and high-resolution thumbnails use the full illustration");
             OpenLibrary(false);
             OpenFraming(id);yield return Drawn;yield return Drawn;
             Verify(page==Place.Framing&&framer.SourceReady&&!framer.Dirty&&framer.originalAvailable,"open editor");

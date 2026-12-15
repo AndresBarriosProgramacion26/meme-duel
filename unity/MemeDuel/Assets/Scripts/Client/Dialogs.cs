@@ -13,12 +13,18 @@ namespace MemeDuel
         void OpenLibrary(bool edit)
         {
             returnPlace=page;
+            var clock=isAudit&&scenario=="performance"?System.Diagnostics.Stopwatch.StartNew():null;
+            double examplesMs=0,indexMs=0;
             if(libraryRoom==null){
                 examples=new AlbumExamples(db);
+                if(clock!=null)examplesMs=clock.Elapsed.TotalMilliseconds;
                 libraryRoom=new CollectionRoom(db,prints,examples,ShowExample,OpenClipRoom);
+                if(clock!=null)indexMs=clock.Elapsed.TotalMilliseconds-examplesMs;
             }
             libraryRoom.Open(profile.home,profile.custom,edit);
             Change(Place.Library);
+            if(clock!=null)Debug.Log(FormattableString.Invariant(
+                $"Library setup (ms) • examples {examplesMs:0.0} • index {indexMs:0.0} • open {clock.Elapsed.TotalMilliseconds-examplesMs-indexMs:0.0}"));
         }
         void EscapeLibrary(){if(!libraryRoom.Escape())Change(returnPlace);}
         void DrawLibrary()
