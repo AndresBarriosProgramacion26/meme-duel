@@ -59,10 +59,31 @@ try {
     await page.goto(url+'catalog.html');
     await page.locator('article.cat-card').first().waitFor({state:'attached'});
     assert.equal(await page.locator('article.cat-card').count(), available);
+    const checkDD1 = async detail => {
+      const text = await detail.innerText();
+      assert.match(text, /熊猫头表情包/u);
+      assert.doesNotMatch(text, /cần pin|\[S1\]|https?:\/\//iu);
+      await detail.getByRole('button',{name:'Đóng'}).click();
+    };
+    if (dist) {
+      await page.locator('#q').fill(reviews.DD1.name);
+      await page.locator('.cat-card-action').filter({hasText:reviews.DD1.name}).click();
+      await checkDD1(page.locator('#detail[open]'));
+      await page.locator('#q').fill(reviews.RL8.name);
+      await page.locator('.cat-card-action').filter({hasText:reviews.RL8.name}).click();
+      const effect = await page.locator('#detail[open] #d-text').innerText();
+      assert.match(effect, /bỏ filter/u);
+      assert.doesNotMatch(effect, /dedup|khỏi trùng/iu);
+    }
     const search = page.locator('[data-tab=coll] input[type=search]');
     const store = async owned => {
       await page.goto(url+'gacha/index.html');
       await page.locator('[data-t=coll]').click();
+      if (dist && !owned) {
+        await search.fill('DD1');
+        await page.locator('[data-tab=coll] .ga-cell[data-id="gau-truc-mat-nguoi"]').click();
+        await checkDD1(page.locator('dialog.ga-detail[open]'));
+      }
       for (const [code,id] of history) {
         await search.fill(code);
         const cell = page.locator('[data-tab=coll] .ga-cell[data-id="'+id+'"]');

@@ -33,6 +33,11 @@ function walk(folder, prefix='') {
       continue;
     }
     assert(/\.(?:css|js|svg|txt|html|woff2)$/i.test(name),'Tệp lạ · '+name);
+    if (name.endsWith('.js')) {
+      // Also check workers. The card joke “để nháp quá lâu” is intentional.
+      const notes=/_candidates\/|·\s*cần pin|khớp lỏng|đã cân nhắc nhưng loại|bản nháp đầu|dedup(?:-report)? #?\d+|vá hai bẫy đang yếu/iu;
+      assert(!notes.test(readFileSync(full,'utf8')),'Ghi chú biên tập còn trong '+name);
+    }
     if (!name.endsWith('.html')) continue;
     pages++;
     const html=readFileSync(full,'utf8');
