@@ -128,7 +128,7 @@ LESSONS = {
          (3, "N7", 1400, 1900, True, False, 0)),
     ),
     "brainrot": Lesson(
-        135, "Ba nguyên liệu, bảy câu lệnh",
+        3631139821, "Ba nguyên liệu, bảy câu lệnh",
         "Trộn quái trên tay với hai quái ngửa để gọi Italian Brainrot (Bốn Ô), vừa tăng công vừa gây 300 sát thương.",
         (
             Move("cast", "BR-14", 1, -1,
@@ -158,7 +158,7 @@ LESSONS = {
          (3, "MM-09", 1500, 1600, False, False, 0)),
     ),
     "sinh-vien": Lesson(
-        17255074, "Một mình gánh đồ án",
+        1754748962, "Một mình gánh đồ án",
         "Chồng hai sinh viên cấp 3 lên cùng một ô. Khi đứng một mình, chủ lực được thêm 500 công trước khi nhận khiên.",
         (
             Move("summon", "SV-08", 0, 1,
@@ -309,7 +309,7 @@ LESSONS = {
          (5, "CW-E5", 2700, 0, False, False, 0)),
     ),
     "sekai": Lesson(
-        556, "Ba thành viên lên sân",
+        2254298929, "Ba thành viên lên sân",
         "Dùng lần gọi thường bổ sung của Wonderhoy! để đủ ba nguyên liệu Dung hợp và rút bù nhờ Hachune Miku.",
         (
             Move("summon", "PJ8", 2, 2,

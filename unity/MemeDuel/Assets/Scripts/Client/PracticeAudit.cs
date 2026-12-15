@@ -31,7 +31,7 @@ namespace MemeDuel
                     int clean=0;
                     for(int k=0;k<practice.clips.Length;k++)
                         if(practiceMatches[k]==practice.clips[k].shown.Length)clean++;
-                    Verify(clean>=20,"verified openings retained");
+                    Verify(clean>=23,"verified openings retained");
                     var seen=new System.Collections.Generic.HashSet<int>();
                     for(int j=0;j<clean;j++){
                         Verify(practiceMatches[trainingPick]==practice.clips[trainingPick].shown.Length&&seen.Add(trainingPick),

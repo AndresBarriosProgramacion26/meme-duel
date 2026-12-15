@@ -45,7 +45,8 @@ namespace MemeDuel
             ("mixi",54),("mixi",19705),("ckg",5),("ngot",41),("f1",4),("chiikawa",20),("sekai",147),
             ("500bro",0),("one-piece",9),("vtuber",23),("bong-da",23),("cs",6),
             ("khoi",58),("murica",20),("lol",45),("reels",17),
-            ("ca-khia",49091),("toang",13091),("doraemon",152),("f1",102),("chiikawa",822),("genshin",12)
+            ("ca-khia",49091),("toang",13091),("doraemon",152),("f1",102),("chiikawa",822),("genshin",12),
+            ("brainrot",135),("sinh-vien",17255074),("sekai",556)
         };
 
         // Validate the slot as well as the moves. A copied or stale practice file
