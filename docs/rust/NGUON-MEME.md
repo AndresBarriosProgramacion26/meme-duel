@@ -8,6 +8,16 @@ Mở **Doi-chieu-meme.html** cạnh bản chơi. Gõ mã lá, tên thường g�
 
 Ví dụ, thử tìm **Ricardo Milos**. Các nút X1–X6 cho xem từng mảnh trong cùng một bộ. Đối chiếu [tên và khăn đỏ trong Arisu ở giây 22](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s) và [đoạn chuyển từ nụ cười sang điệu nhảy trong Flex Air ở giây 301](https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s). **Vũ Công Người Brazil** là tên trên lá. Sáu ID cũ và nhân vật gốc được giữ nguyên. Trong **Kho bài** của game, bấm **Gốc meme → Xem sáu lá và clip X1** để xem cảnh thắng hoặc [căn một đoạn phim gốc trên máy](CLIP-X1.md).
 
+## Đã khớp nghĩa là gì?
+
+Đối chiếu ngày 16/12 có 649 mã đạt đồng thời hai yêu cầu. Xác nhận trò đùa và dấu hiệu nhận ra nó trước, rồi so tệp in cụ thể. Dữ liệu tách hai câu hỏi, nên có thể biết chính xác tên meme từ lâu mà vẫn phải chờ một ảnh tốt hơn. Khi thay ảnh, hãy kiểm lại theo mã băm.
+
+- **X1–X6** cùng thuộc Ricardo Milos. Tên mới giữ nguyên nhận diện cũ. Lá trang bị US18 nằm ngoài sáu mảnh dù cũng có mặt trong kết quả tìm Ricardo.
+- **5B23** dùng cách gọi đùa “Tam Thái Tử” xuất hiện trong các tiêu đề của [Bomman](https://gridvids.com/bomman) và [Dev](https://gridvids.com/dev-nguyen). Người trong bộ ba có thể thay đổi theo buổi chơi. Hình của lá này là nhóm Rambo, Dev và Nhism.
+- **N16** dùng [mẫu Conspiracy Keanu](https://www.wired.com/2014/02/bill-ted-25th-anniversary-trivia/). Câu chuyện xin rút khỏi chương trình bắt buộc là lời chế trên bản này.
+- **CW7** giữ cảnh [Rakko gọi món ở tập 54](https://times.abema.tv/articles/-/10171383?page=1) từng được dùng làm [GIF](https://chiikawawallpaper.com/gif). **PK-E4** dùng [hình tượng rồng bưu tá](https://www.3djuegos.com/tv-series/noticias/se-ha-convertido-meme-ahora-tendra-su-propio-anime-que-nadie-recuerda-como-fue-primera-aparicion-dragonite-cartero) từng được dùng trong [nhãn dán](https://tenor.com/view/dragonite-dragonite-mail-pokemon-delivery-dragonite-delivery-pkmhell-gif-4360603580668971648). Cả hai bản in là tranh vẽ lại đã có trong kho. Nguồn đối chiếu xác nhận tình huống meme. Vẫn cần xác minh riêng tác giả và quyền dùng đúng từng bức tranh.
+- **OP-E5** có ba chén bên mộ Ace, một [chi tiết người đọc từng dùng để đoán Sabo còn sống](https://mangahelpers.com/forum/threads/sabo-thread.60729/page-7). Tạm giữ nhãn thiếu căn cứ vì còn thiếu bằng chứng người xem dùng lại chính tình huống ấy như meme. Với **PT7** và **PT9**, hiện mới đối chiếu được mô tả từ chỉ mục. Cả hai đang chờ kiểm nguồn trực tiếp.
+
 ## Hai lá trông giống nhau
 
 Trong **Doi-chieu-meme.html**, chọn **Cùng hình** rồi **So ảnh với…**. Chuyển cặp bằng hai nút mũi tên hoặc phím trái và phải. Bấm **Xem** kèm mã lá để đọc nguồn và góp ý riêng cho lá đó. Ví dụ, CP8 và RL25 cùng dùng một tư thế búng tay. Chú thích của một lá có thể là lời chế riêng dù khung hình giống nhau.
