@@ -1,7 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { reviews, reviewUrl, verify, verifyCurated, identityTable } from './review.mjs'
+import { reviews, reviewUrl, verify, verifyCurated, identityTable, samePicture } from './review.mjs'
+
+test('same picture uses file digests and pinned visual matches, never just a similar name', () => {
+  const groups = samePicture()
+  assert.ok(groups.every(g => g.every(code => reviews[code].sha256 && !/^X[1-6]$/.test(code))))
+  const hashes = {A:'a'.repeat(64), B:'b'.repeat(64)}
+  const rows = {A:{sha256:hashes.A}, B:{sha256:hashes.B}, C:{sha256:hashes.A}, D:{sha256:null}}
+  assert.deepEqual(samePicture(rows, [hashes]), [['A','B','C']])
+  rows.B.sha256 = 'c'.repeat(64)
+  assert.deepEqual(samePicture(rows, [hashes]), [['A','C']])
+  assert.throws(() => samePicture(rows, [{A:'unknown'}]))
+  const cards = [{id:'first', code:'A'}, {id:'second', code:'B'}]
+  const decks = [{deck:{main:['first'], extra:['second'], id:'check'}}]
+  const approved = Object.fromEntries(['A','B'].map(k => [k,{...reviews.X1,sha256:hashes[k]}]))
+  assert.throws(() => verifyCurated(decks,cards,approved,[hashes]), /Cùng hình/)
+  approved.B.sha256='c'.repeat(64)
+  assert.equal(verifyCurated(decks,cards,approved,[hashes]),2)
+})
 
 test('only audited HTTPS links enter the public lookup', () => {
   for (const value of ['data:text/html,x', 'javascript:alert(0)', 'https://x.local', 'https://127.0.0.1/',

@@ -68,6 +68,25 @@ footer{margin-top:22px;gap:14px;align-items:flex-start;padding-top:16px}
 footer p{max-width:675px;flex:1 1 330px}
 footer p:last-child{text-align:right}
 dialog{max-width:min(92vw,530px);width:100%;background:#101e42;color:var(--cream);border:1px solid #49679a;border-radius:16px;padding:22px;margin:auto;overscroll-behavior:contain}
+#pair{margin-top:13px;background:transparent;border-color:#43628f;color:var(--mint);font-size:14px;padding:8px 14px}
+#pair:hover{color:var(--ink);background:var(--mint)}
+#compare{max-width:min(94vw,760px);max-height:94svh;overflow:auto;padding:clamp(14px,2vw,23px);background:linear-gradient(150deg,#172e56,#0a1430 72%)}
+#compare .caption{margin-bottom:3px}
+#origin-match{margin:0 0 16px;line-height:1.45}
+#twins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,30px)}
+#twins>div{display:flex;align-items:center;flex-direction:column;min-width:0;gap:9px}
+#twins img{width:min(100%,max(176px,calc((94svh - 356px) * .621)));aspect-ratio:440/708;object-fit:contain;border-radius:9px;box-shadow:0 7px 18px #03091b96}
+#twins button{min-height:44px;min-width:min(154px,100%);max-width:100%;padding:6px 10px;border:0;font-size:15px;font-weight:700;background:var(--mint);color:var(--ink)}
+#twins button:hover{background:var(--sun)}
+#twins p{font-size:14px;font-weight:700;line-height:1.36;text-align:center;margin:0;overflow-wrap:anywhere;color:var(--cream)}
+#twins span{font-size:12px;text-align:center;font-weight:bold;line-height:1.4}
+@media(min-width:671px) and (max-height:760px){#compare{padding:14px}#pair-row{margin-top:10px;padding-top:9px}#twins>div{gap:7px}#origin-match{margin-bottom:10px}}
+#twins .ok{color:var(--mint)}
+#twins .flag{color:var(--sun)}
+#pair-row{display:flex;align-items:center;justify-content:center;border-top:1px solid #375074;padding-top:11px;margin-top:15px;gap:24px}
+#pair-row button{width:50px;min-height:44px}
+#pair-row span{font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#compare h2{font-size:18px}#twins p{font-size:13px}#twins button{font-size:13px}#origin-match{font-size:13px}#twins img{border-radius:4px}}
 dialog::backdrop{background:#02081cd9}
 dialog h2{font-size:22px;color:var(--cream)}
 dialog .caption{margin-bottom:10px}

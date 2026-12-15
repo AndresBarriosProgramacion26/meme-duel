@@ -8,6 +8,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
+import {reviews, labels} from '../review.mjs';
 import {crc32, zip} from './zip.mjs';
 import {fileHints, movieContainer, position} from './files.mjs';
 
@@ -154,7 +155,7 @@ try {
     assert.deepEqual(await loc('#rows .code').allTextContents(), ['HY8']);
     await click('#row-12 .origin-open');
     assert.equal(await loc('.origin h3').innerText(), 'Sparkle Best Wingwoman');
-    assert.match(await loc('.origin').innerText(), /Còn thiếu căn cứ/);
+    assert.ok((await loc('.origin').innerText()).includes(labels.status[reviews.HY8.status]));
     const targets = await loc('.origin a').evaluateAll(nodes => nodes.map(a => [a.protocol, a.target, a.rel]));
     assert(targets.length && targets.every(t => t.join('|') === 'https:|_blank|noreferrer noopener'));
     await checkA11y('origin');

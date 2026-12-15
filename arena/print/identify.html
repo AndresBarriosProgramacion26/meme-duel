@@ -36,6 +36,7 @@
 <div class="info">
 <div id="code"></div><h2 id="title"></h2>
 <div id="tags"></div>
+<button id="pair" type="button" aria-haspopup="dialog" hidden></button>
 <div id="family" hidden><h3>Sáu mảnh cùng một vũ công</h3><nav id="seals" aria-label="Sáu mảnh Phong Ấn"></nav></div>
 <h3 id="label"></h3><p id="note"></p>
 <div id="request" hidden><b id="ticket"></b><p id="need"></p></div>
@@ -47,6 +48,12 @@
 </div>
 <footer><p>Tên meme và ảnh được kiểm riêng. Các trang tham khảo có thể dẫn tới bản chế, tin về sự kiện hoặc tư liệu của ảnh đã gỡ. Quyền dùng ảnh cần kiểm riêng.</p><p>Dữ liệu ở trên máy. Chỉ khi bạn mở một nguồn, trình duyệt mới truy cập trang đó.</p></footer>
 </main>
+<dialog id="compare" aria-labelledby="match-title">
+<div class="caption"><h2 id="match-title">Cùng một hình</h2><button class="x" aria-label="Đóng so sánh">×</button></div>
+<p id="origin-match"></p>
+<div id="twins"></div>
+<div id="pair-row"><button id="pair-back" aria-label="Cặp trước">←</button><span id="pair-position" role="status"></span><button id="pair-next" aria-label="Cặp sau">→</button></div>
+</dialog>
 <dialog id="write" aria-labelledby="dialogTitle">
 <div class="caption"><h2 id="dialogTitle">Góp ý</h2><button class="x" aria-label="Đóng">×</button></div>
 <form id="input">

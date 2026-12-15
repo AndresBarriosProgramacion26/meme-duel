@@ -59,6 +59,32 @@ function hashWebP(card) {
 }
 const catalog = read('source').cards
 export const reviews = verify(catalog, read('meme-review'), read('illustrations'), hashWebP)
+// Group identical files and separately encoded copies inspected by a person.
+// A newly replaced image must never inherit the previous comparison.
+export function samePicture(rows = reviews, pins = read('art-pairs')) {
+  const buckets = new Map()
+  for (const [code, row] of Object.entries(rows)) {
+    if (!row.sha256) continue
+    if (!buckets.has(row.sha256)) buckets.set(row.sha256, [])
+    buckets.get(row.sha256).push(code)
+  }
+  const paired = new Set()
+  for (const pin of pins) {
+    const entries = Object.entries(pin)
+    assert.equal(entries.length, 2, 'Cần hai mã trong mỗi cặp ảnh đã đối chiếu')
+    for (const [, hash] of entries) assert.match(hash, /^[a-f0-9]{64}$/)
+    if (!entries.every(([code, hash]) => rows[code]?.sha256 === hash)) continue
+    const [[,left],[,right]] = entries
+    assert.ok(left !== right && !paired.has(left) && !paired.has(right), 'Cặp đối chiếu trùng')
+    paired.add(left)
+    paired.add(right)
+    buckets.get(left).push(...buckets.get(right))
+    buckets.delete(right)
+  }
+  return [...buckets.values()].filter(group => group.length > 1)
+    .map(group => group.sort()).sort(([a],[b]) => a.localeCompare(b, 'en', {numeric:true}))
+}
+
 // Unity receives no external URLs. A local, optional HTML guide owns the source
 // links. Unresolved claims stay visible as such, including on old replays.
 export function identityTable(rows = reviews, inbox = read('art-inbox')) {
@@ -74,7 +100,7 @@ export function identityTable(rows = reviews, inbox = read('art-inbox')) {
 
 // Keep the compact app index and the public, pinned review in agreement.
 // List membership uses the original IDs from the Rust catalogue.
-export function verifyCurated(variants, cards = catalog, rows = reviews) {
+export function verifyCurated(variants, cards = catalog, rows = reviews, pins) {
   const ids = new Map(cards.map(c => [c.id, c.code])), seen = new Map()
   for (const { deck } of variants) {
     for (const id of [...deck.main, ...deck.extra]) {
@@ -84,6 +110,11 @@ export function verifyCurated(variants, cards = catalog, rows = reviews) {
       assert.ok(!seen.has(row.sha256) || seen.get(row.sha256) === code, 'Trùng ảnh ' + code + ' và ' + seen.get(row.sha256))
       seen.set(row.sha256, code)
     }
+  }
+  for (const group of samePicture(rows, pins)) {
+    const chosen = group.filter(code => seen.has(rows[code].sha256))
+    assert.ok(new Set(chosen.map(code => rows[code].sha256)).size <= 1,
+      'Cùng hình, khác tệp ' + chosen.join(' và '))
   }
   return seen.size
 }

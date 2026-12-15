@@ -3,7 +3,7 @@ import {readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync} from '
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {pictures,writeCredits} from './credits.mjs';
-import {labels,reviews} from './review.mjs';
+import {labels,reviews,samePicture} from './review.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const source=join(root,'arena/out/guide');
@@ -58,7 +58,7 @@ const references=catalog.map(c=>{
     ticket:request?batch+' / '+request.no:'',need:request?.need,
     origin:lib.pictures[code]?.page||''};
 });
-const packet=JSON.stringify({prints:lib.prints,cards:references,labels}).replaceAll('<','\\u003c');
+const packet=JSON.stringify({prints:lib.prints,cards:references,labels,groups:samePicture()}).replaceAll('<','\\u003c');
 let detail=inject(read('arena/print/identify.html'),'/*__GUIDE__*/',css);
 detail=inject(detail,'/*__STYLE__*/',read('arena/print/identify.css'));
 detail=inject(detail,'/*__DATA__*/null',packet);

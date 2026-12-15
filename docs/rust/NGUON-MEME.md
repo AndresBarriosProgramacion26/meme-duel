@@ -6,6 +6,12 @@ Mở **Doi-chieu-meme.html** cạnh bản chơi. Gõ mã lá, tên thường g�
 
 Ví dụ, thử tìm **Ricardo Milos**. Các nút X1–X6 cho xem từng mảnh trong cùng một bộ. Đối chiếu [tên và khăn đỏ trong Arisu ở giây 22](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s) và [đoạn chuyển từ nụ cười sang điệu nhảy trong Flex Air ở giây 301](https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s). **Vũ Công Người Brazil** là tên trên lá. Sáu ID cũ và nhân vật gốc được giữ nguyên. Cách đưa tệp gốc vào máy để phát ở cảnh thắng nằm trong [hướng dẫn X1](CLIP-X1.md).
 
+## Hai lá trông giống nhau
+
+Trong **Doi-chieu-meme.html**, chọn **Cùng hình** rồi **So ảnh với…**. Chuyển cặp bằng hai nút mũi tên hoặc phím trái và phải. Bấm **Xem** kèm mã lá để đọc nguồn và góp ý riêng cho lá đó. Ví dụ, CP8 và RL25 cùng dùng một tư thế búng tay. Chú thích của một lá có thể là lời chế riêng dù khung hình giống nhau.
+
+Trang gom các tệp WebP giống từng byte bằng SHA-256. Với các tệp khác nhau, người duyệt so hình trước khi ghi cặp mã và hai mã băm vào [art-pairs.json](../../arena/data/art-pairs.json). Đổi một tệp sẽ bỏ liên kết của cặp cũ. Chỉ trùng tên meme thì chưa đủ để xếp chung hình. Các mảnh X1–X6 là sáu phần riêng.
+
 ## Xem triệu hồi
 
 Trong 19 cảnh mẫu, các mặt bài xuất hiện khi phát phải có cả nguồn nhận diện và ảnh khớp. Bộ kiểm [phát lại bằng Rust](../../scripts/arena/showcase.py) duyệt từ đầu từng ván, kể cả đoạn trước điểm mở cảnh. Lần kiểm ngày 16/12/2026 có 113 mã khác nhau trong 227 trạng thái, gồm 61 trạng thái từ các điểm mở cảnh tới lúc dừng. Cảnh **Doge và Cheems** dùng hai lần gọi liên tiếp. Cảnh **Dung hợp** dùng bốn quái đã có trên sân.

@@ -38,6 +38,52 @@ try {
     if(results.length)issues.push([info,results])
   }
   await load('X1')
+  const pairs=await page.evaluate(()=>library.groups.flatMap(g=>g.flatMap((a,i)=>g.slice(i+1).map(b=>[a,b]))))
+  if(pairs.length){
+    const [a,b]=pairs[Math.min(1,pairs.length-1)]
+    await load(a)
+    assert.ok((await page.textContent('#pair')).includes(b))
+    await click('#pair')
+    await a11y('Đối chiếu hai bản in')
+    for(const [width,height] of [[1440,920],[1024,700],[375,760],[320,640]]){
+      await page.setViewportSize({width,height})
+      assert(await page.evaluate(async()=>{
+        const d=document.querySelector('#compare')
+        await document.fonts.ready
+        const pics=[...d.querySelectorAll('img')]
+        await Promise.all(pics.map(img=>img.decode()))
+        return pics.length===2 && pics.every(i=>i.naturalWidth>0) && d.scrollWidth<=d.clientWidth+1 &&
+          document.documentElement.scrollWidth<=innerWidth+1 && (innerHeight<700 || d.scrollHeight<=d.clientHeight+2)
+      }), 'Compare at '+width)
+    }
+    await a11y('So ảnh trên điện thoại')
+    if(pairs.length>1) {
+      await page.keyboard.press('ArrowLeft')
+      await page.keyboard.press('ArrowRight')
+    }
+    await click('#twins button:text-is("Xem '+b+'")')
+    assert.ok((await page.title()).startsWith(b+' '))
+    await page.setViewportSize({width:1420,height:884})
+    await click('#reset')
+    await click('#filters button:has-text("Cùng hình")')
+    assert.equal(Number.parseInt(await page.textContent('#total')),new Set(pairs.flat()).size)
+    await click('#pair')
+    const count=pairs.length
+    assert.equal(await page.textContent('#pair-position'),'Cặp 1 / '+count)
+    for(let i=0;i<count;i++) {
+      await page.evaluate(async()=>{
+        const imgs=[...document.querySelectorAll('#twins img')]
+        await Promise.all(imgs.map(img=>img.decode()))
+        if(!imgs.every(i=>i.naturalWidth>0))throw Error('Missing comparison print')
+      })
+      if(i!==count-1)await click('#pair-next')
+    }
+    assert(await page.isDisabled('#pair-next'))
+    await page.keyboard.press('Escape')
+    await click('#reset')
+  }
+  await load('X1')
+  assert(await page.isHidden('#pair'))
   await a11y('Bàn làm việc')
   await click('#comment')
   await a11y('Ghi chú')
@@ -101,7 +147,7 @@ try {
   await click('#comment')
   await a11y('Sửa trên điện thoại')
   assert.deepEqual(issues,[])
-  console.log('OK · '+engine+' · 6 màn hình axe · xuất, nạp, giữ ghi chú mới · từ chối 5 tệp · ngoại tuyến')
+  console.log('OK · '+engine+' · kiểm tra axe · so '+pairs.length+' cặp ảnh · xuất, nạp, giữ ghi chú mới · từ chối 5 tệp · ngoại tuyến')
 } finally {
   await browser.close()
   rmSync(temp,{recursive:true,force:true,maxRetries:3})

@@ -18,12 +18,60 @@ const slides=18
 const seals=['X1','X2','X3','X4','X5','X6']
 const {cards,labels,prints}=library
 const codes=new Map(cards.map(c=>[c.code,c]))
+// Every displayed relationship is bound to the two reviewed files by the
+// exporter. A meme name in common alone does not make two prints the same.
+const pairs=library.groups.flatMap(g=>g.flatMap((a,i)=>g.slice(i+1).map(b=>[a,b])))
+const linkedCodes=new Set(pairs.flat())
+let comparing=0
+function showPair(position) {
+  if(!pairs[position])return
+  comparing=position
+  const dialog=get('compare')
+  const [left,right]=pairs[position].map(code=>codes.get(code))
+  get('origin-match').textContent=left.sha256===right.sha256?
+    'Hai lá dùng cùng tệp WebP. Chọn từng lá để kiểm tra tên và cách dùng.':
+    'Hai tệp chứa cùng khung hình. Độ nét hoặc cách căn có thể khác nhau.'
+  const host=get('twins')
+  host.replaceChildren()
+  for(const item of [left,right]) {
+    const side=create('div','')
+    const image=create('img','')
+    image.src=prints+item.code+'.jpg'
+    image.alt='Bản in '+item.code+' · '+item.name
+    const jump=button('Xem '+item.code,()=>{
+      dialog.close()
+      if(subset.some(x=>x.code===item.code))select(item.code,true)
+      else reset(item.code,true)
+      get('detail').focus({preventScroll:true})
+    })
+    const verdict=item.status==='confirmed'&&item.art==='match'?'Đã khớp':
+      item.status!=='confirmed'?labels.status[item.status]:labels.art[item.art]
+    const tag=create('span',verdict,verdict==='Đã khớp'?'ok':'flag')
+    const blurb=create('p',item.name)
+    side.append(image,jump,tag,blurb)
+    host.append(side)
+  }
+  get('pair-position').textContent='Cặp '+(position+1)+' / '+pairs.length
+  get('pair-back').disabled=position===0
+  get('pair-next').disabled=position+1===pairs.length
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+}
+get('pair-back').onclick=()=>showPair(comparing-1)
+get('pair-next').onclick=()=>showPair(comparing+1)
+get('pair').onclick=()=>showPair(pairs.findIndex(pair=>pair.includes(active)))
+get('compare').onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return
+  const delta=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+  if(delta&&pairs[comparing+delta]){e.preventDefault();showPair(comparing+delta)}
+}
 const tests=[
   ['Tất cả',()=>true],
   ['Thiếu nguồn',c=>c.status==='partial'||c.status==='unresolved'],
   ['Rà ảnh',c=>c.art==='unclear'],
   ['Chờ ảnh',c=>c.art==='pending'],
   ['Đã khớp',c=>c.art==='match'&&c.status==='confirmed'],
+  ['Cùng hình',c=>linkedCodes.has(c.code)],
   ['Tạm rút',c=>c.status==='held']
 ]
 const choices=new Map(Array.from(get('kind').options,o=>[o.value,o.text]))
@@ -92,6 +140,9 @@ function display(c) {
   get('tags').replaceChildren(
     create('span',labels.status[c.status],c.status==='confirmed'?'ok':'flag'),
     create('span',labels.art[c.art],c.art==='match'?'ok':'flag'))
+  const pair=pairs.find(p=>p.includes(c.code))
+  get('pair').hidden=!pair
+  get('pair').textContent=pair?'So ảnh với '+pair.find(code=>code!==c.code)+'   ↗':''
   get('family').hidden=!seal
   for(const b of get('seals').children)b.setAttribute('aria-current',String(b.textContent===c.code))
   get('label').textContent=c.meme||'Điểm cần kiểm tra'
