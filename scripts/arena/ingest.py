@@ -27,6 +27,8 @@ LOCAL = ROOT / "arena" / "local"
 MIB = 1024 * 1024
 FILE_LIMIT, TOTAL_LIMIT = 20 * MIB, 256 * MIB
 META_LIMIT = 2 * MIB
+FILM_LIMIT = 64 * MIB
+FILM = "X1.mp4"
 MAX_ENTRIES = 400
 MAX_PIXELS = 32_000_000
 FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
@@ -108,8 +110,10 @@ def safe_paths(infos):
                 and not info.external_attr & 0x400, f"Mục {index} là liên kết hoặc tệp đặc biệt.")
         require(info.compress_type in {zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED} and
                 not info.flag_bits & (1 | 0x20 | 0x40), f"Mục {index} mã hóa hoặc dùng kiểu nén không hỗ trợ.")
-        require(0 <= info.file_size <= FILE_LIMIT and (not info.is_dir() or info.file_size == 0),
-                f"Mục {index} quá 20 MiB hoặc khai sai thư mục.")
+        movie = parts[-1].casefold() == FILM.casefold()
+        limit = FILM_LIMIT if movie else FILE_LIMIT
+        require(0 <= info.file_size <= limit and (not info.is_dir() or info.file_size == 0),
+                f"Mục {index} quá {64 if movie else 20} MiB hoặc khai sai thư mục.")
         require(info.file_size <= max(MIB, info.compress_size * 200),
                 f"Mục {index} có tỷ lệ nén bất thường.")
         total += info.file_size
@@ -186,14 +190,50 @@ def decode(data, ext):
     return w, h, notes
 
 
-def match_manifest(payload, batch, rows, selected):
+def check_movie(data):
+    """Check the container only. Never follow URLs, launch a decoder or install the clip."""
+    pos = count = 0
+    found = set()
+    error = "X1.mp4 thiếu dữ liệu. Cần tệp MP4 nguyên bản."
+    while pos < len(data):
+        require(pos + 8 <= len(data) and count < 4096, error)
+        size, kind = struct.unpack_from(">I4s", data, pos)
+        header = 8
+        if size == 1:
+            require(pos + 16 <= len(data), error)
+            size = struct.unpack_from(">Q", data, pos + 8)[0]
+            header = 16
+        elif size == 0:
+            size = len(data) - pos
+        require(header <= size <= len(data) - pos, error)
+        if count == 0:
+            require(kind == b"ftyp" and size >= header + 8, error)
+            require(data[pos + header:pos + header + 4] in
+                    {b"isom", b"iso2", b"iso4", b"iso5", b"iso6", b"avc1", b"mp41", b"mp42", b"M4V ", b"MSNV", b"dash"},
+                    "Cần MP4. Kiểm tra định dạng gốc của clip X1.")
+        if kind in (b"moov", b"mdat"):
+            require(size > header, error)
+            found.add(kind)
+        pos += size
+        count += 1
+    require(found == {b"moov", b"mdat"}, error)
+
+
+def match_manifest(payload, batch, rows, selected, film):
     try:
         data = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=unique_keys)
     except (ValueError, RecursionError):
         raise Reject("manifest.json không phải JSON hợp lệ.") from None
-    require(type(data) is dict and set(data) == {"version", "batch", "rows"}
+    required = {"version", "batch", "rows"}
+    require(type(data) is dict and set(data) in (required, required | {"film"})
             and type(data["version"]) is int and data["version"] == 1 and data["batch"] == batch,
             "manifest.json sai đợt hoặc phiên bản.")
+    require(("film" in data) == (film is not None), "Thông tin clip X1 khác manifest.json.")
+    if "film" in data:
+        require(film is not None and type(data["film"]) is dict and
+                set(data["film"]) == {"file", "bytes", "crc32"} and
+                all(type(v) is type(film[k]) and v == film[k] for k, v in data["film"].items()),
+                "Clip X1 khác thông tin trong manifest.json.")
     records = data["rows"]
     require(type(records) is list and len(records) == len(rows), "Số ảnh khác manifest.json.")
     expected = {r["no"]: r for r in rows}
@@ -232,12 +272,26 @@ def scan(archive, report, cards):
                 else:
                     report["ignored"] += 1
                 continue
+            if filename == FILM.casefold():
+                require(position(parts[:-1], cards, is_dir=True) is None,
+                        "Đặt X1.mp4 ngoài các thư mục ảnh đánh số.")
+                require("X1" not in selected, "Chỉ nhận một clip X1.mp4.")
+                image_bytes += info.file_size
+                require(image_bytes <= TOTAL_LIMIT, "Tổng ảnh và clip vượt 256 MiB.")
+                data = member(archive, info)
+                check_movie(data)
+                selected["X1"] = info
+                report["film"] = {
+                    "no": "X1", "code": "X1", "file": FILM, "bytes": len(data),
+                    "crc32": f"{info.CRC:08x}", "sha256": hashlib.sha256(data).hexdigest(),
+                }
+                continue
             ext = Path(filename).suffix
-            require(ext in FORMATS, "Chỉ nhận ảnh JPG, PNG hoặc WebP, không nhận ZIP lồng nhau.")
+            require(ext in FORMATS, "Chỉ nhận ảnh JPG, PNG, WebP và clip X1.mp4. Không nhận ZIP lồng nhau.")
             no = position(parts, cards)
             require(no not in selected, f"Trùng số {no}. Mỗi số chỉ nhận một ảnh.")
             image_bytes += info.file_size
-            require(image_bytes <= TOTAL_LIMIT, "Tổng ảnh vượt 256 MiB.")
+            require(image_bytes <= TOTAL_LIMIT, "Tổng ảnh và clip vượt 256 MiB.")
             require(info.file_size > 0, "Ảnh trống.")
             data = member(archive, info)
             w, h, notes = decode(data, ext)
@@ -254,10 +308,10 @@ def scan(archive, report, cards):
         except Reject as exc:
             report["errors"].append(f"Mục {index}. {exc}")
     report["rows"].sort(key=lambda row: int(row["no"]))
-    require(selected, "Chưa tìm thấy ảnh hợp lệ. Các số chưa có ảnh được phép để trống.")
+    require(selected, "Chưa tìm thấy ảnh hoặc clip hợp lệ. Có thể để trống số chưa có ảnh.")
     require(len(manifests) <= 1, "Chỉ được có một manifest.json.")
     if manifests:
-        match_manifest(manifests[0], report["batch"], report["rows"], selected)
+        match_manifest(manifests[0], report["batch"], report["rows"], selected, report["film"])
         report["manifest"] = True
     return selected
 
@@ -265,7 +319,8 @@ def scan(archive, report, cards):
 def stage(archive, selected, report):
     # Never extract member paths. Use a deterministic folder keyed by mappings
     # and content, an exclusive mkdir, and exclusive creates for every file.
-    signature = "|".join(r["no"] + ":" + r["code"] + ":" + r["sha256"] for r in report["rows"])
+    files = report["rows"] + ([report["film"]] if report["film"] else [])
+    signature = "|".join(r["no"] + ":" + r["code"] + ":" + r["sha256"] for r in files)
     name = report["batch"] + "-" + hashlib.sha256(signature.encode()).hexdigest()[:20]
     base = LOCAL / "anh-den"
     require(base.resolve() == base.absolute(), "Thư mục nhận ảnh không được là liên kết.")
@@ -278,7 +333,7 @@ def stage(archive, selected, report):
         raise Reject("Gói này đã có trong khu duyệt. Không ghi đè.") from None
     paths = []
     try:
-        for row in report["rows"]:
+        for row in files:
             data = member(archive, selected[row["no"]])
             require(hashlib.sha256(data).hexdigest() == row["sha256"], "ZIP đã thay đổi sau khi kiểm tra.")
             path = target / row["file"]
@@ -302,7 +357,7 @@ def stage(archive, selected, report):
 
 def inspect_zip(path, *, save=False):
     report = {"ok": False, "batch": None, "manifest": False, "rows": [],
-              "ignored": 0, "errors": [], "staged": None}
+              "ignored": 0, "errors": [], "staged": None, "film": None}
     try:
         report["batch"], cards = read_catalog()
         with Path(path).open("rb") as stream:
@@ -339,16 +394,18 @@ def main():
         for row in report["rows"]:
             print(f"{row['no']}  {row['code']:12} {row['width']} × {row['height']} px"
                   f"  · CRC32 {row['crc32']}  " + " ".join(row["warnings"]))
+        if report["film"]:
+            print(f"X1.mp4 · {report['film']['bytes']:,} byte · Đã kiểm tra vỏ MP4. Chưa xem nội dung.")
         if report["ignored"]:
             print(f"Đã bỏ qua {report['ignored']} tệp hướng dẫn hoặc tệp hệ thống.")
         for error in report["errors"]:
             print("Lỗi · " + error)
         if report["staged"]:
-            print("Đã lưu để duyệt tại " + report["staged"] + ". Chưa đưa ảnh vào game.")
+            print("Đã lưu để duyệt tại " + report["staged"] + ". Chưa đưa tệp vào game.")
         elif report["ok"]:
-            print("Kiểm tra đạt. Chưa ghi tệp. Thêm --stage để lưu ảnh riêng cho đội duyệt.")
+            print("Kiểm tra đạt. Chưa ghi tệp. Thêm --stage để lưu tệp riêng cho đội duyệt.")
         else:
-            print("Không nhận gói này. Chưa đưa ảnh vào game.")
+            print("Không nhận gói này. Chưa đưa tệp vào game.")
     return 0 if report["ok"] else 2
 
 

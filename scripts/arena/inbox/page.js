@@ -3,12 +3,14 @@ const $ = id => document.getElementById(id);
 const rowsByNo = new Map(catalog.rows.map(r => [r.no, r]));
 const cmp = new Intl.Collator('vi', {numeric: true, sensitivity: 'base'});
 const items = [];
+let film = null;
+const filmHelp = $('film-label').textContent;
 const downloadUrls = new Set();
 const itemCap = 400;
 let filter = 'all', busy = false, singleNo = '', serial = 0, generation = 0;
 const slot = no => items.find(it => it.no === no);
 const waiting = () => items.filter(it => !it.no);
-const used = () => items.reduce((sum, it) => sum + (it.blob?.size ?? 0), 0);
+const used = () => (film?.blob.size ?? 0) + items.reduce((sum, it) => sum + (it.blob?.size ?? 0), 0);
 const duplicate = it => it.blob && items.find(other => other !== it && other.no && other.identity === it.identity);
 
 // CRC32 is an integrity check, not proof of identity. Never block a different
@@ -126,6 +128,8 @@ function clearAll() {
     generation++;
     items.forEach(dispose);
     items.length = 0;
+    film = null;
+    $('video').value = '';
     for (const url of downloadUrls) URL.revokeObjectURL(url);
     downloadUrls.clear();
     for (const id of ['files', 'folders', 'single']) $(id).value = '';
@@ -135,7 +139,7 @@ function clearAll() {
     render();
 }
 
-$('clear').onclick = () => modal('Bỏ tất cả ảnh đã chọn?',
+$('clear').onclick = () => modal('Bỏ tất cả tệp đã chọn?',
     node('p', '', 'Danh sách sẽ về trạng thái ban đầu. Các tệp trên máy vẫn nguyên vẹn.'),
     () => { clearAll(); go('pick'); }, 'Bỏ tất cả');
 
@@ -280,15 +284,20 @@ function render() {
     const cautions = items.filter(it => it.no && it.warnings.length).length;
     const full = used();
     for (const id of ['pick', 'folder', 'clear', 'suggest']) $(id).disabled = busy;
-    $('save').disabled = busy || !ready || pending.length > 0 || full > TOTAL_LIMIT;
+    $('save').disabled = busy || !(ready || film) || pending.length > 0 || full > TOTAL_LIMIT;
+    $('add-film').disabled = $('remove-film').disabled = busy;
+    $('add-film').hidden = !!film;
+    $('remove-film').hidden = !film;
+    $('film-label').textContent = film ? film.name + ' · ' + (film.blob.size / MIB).toFixed(1) +
+        ' MiB · Sẽ gửi nguyên tệp dưới tên X1.mp4. Kiểm tra thông tin cá nhân trước khi gửi.' : filmHelp;
     $('total').textContent = 'Đã chọn ' + ready + ' / ' + catalog.rows.length;
     $('meter').value = ready;
-    $('size').textContent = !ready ? 'Có một ảnh là gửi được.' :
+    $('size').textContent = film ? (full / MIB).toFixed(1) + ' MiB · Có clip X1' : !ready ? 'Có một ảnh là gửi được.' :
         (full / MIB).toFixed(1) + ' MiB · ' + (cautions ? cautions + ' ảnh cần xem lại' : 'Giữ nguyên ảnh gốc');
     $('size').hidden = !!pending.length;
     $('fix').hidden = !pending.length;
     $('fix').textContent = pending.length + ' tệp cần xử lý ↑';
-    $('clear').hidden = !items.length;
+    $('clear').hidden = !items.length && !film;
     $('pending').hidden = !pending.length;
     $('pending-title').textContent = 'Cần bạn chọn lại · ' + pending.length;
     $('suggest').hidden = !pending.some(it => it.unnamed && !duplicate(it)) || ready >= catalog.rows.length;
@@ -335,6 +344,21 @@ $('suggest').onclick = () => {
 
 function broken(name, reason) {
     return {id: ++serial, name, no: '', reason};
+}
+
+// A local file picker reserves the slot explicitly. Dropping a whole
+// directory only accepts the reserved name, never an unrelated video.
+async function readFilm({file, path}, explicit) {
+    if (film) return broken(file.name, 'Đã có một clip X1. Bỏ clip cũ nếu muốn đổi.');
+    if (!explicit && (!/^x1\.mp4$/i.test(file.name) || path.split('/').slice(0, -1).some(v => /^\d+$/.test(v))))
+        return broken(file.name, 'Chỉ nhận X1.mp4 ngoài các thư mục có số. Bạn cũng có thể dùng nút Đính kèm clip.');
+    if (!/\.mp4$/i.test(file.name) || file.size < 24 || file.size > 64 * MIB)
+        return broken(file.name, 'Cần một MP4 gốc tối đa 64 MiB.');
+    if (used() + file.size > TOTAL_LIMIT) return broken(file.name, 'Tổng ảnh và clip vượt 256 MiB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.length !== file.size || String.fromCharCode(...bytes.subarray(4, 8)) !== 'ftyp')
+        return broken(file.name, 'Không nhận ra đầu tệp MP4. Kiểm tra tệp gốc.');
+    return {name: file.name, blob: new Blob([bytes], {type: 'video/mp4'}), crc: crc32(bytes)};
 }
 
 async function readImage({file, path}, target) {
@@ -440,6 +464,7 @@ async function add(gather, target = '') {
     busy = true;
     render();
     announce('Đang đọc các ảnh trên máy…');
+    const previousFilm = film;
     const before = items.length;
     let ignored = 0;
     try {
@@ -454,6 +479,13 @@ async function add(gather, target = '') {
                     continue;
                 }
                 if (index % 4 === 0) announce('Đang kiểm tra ảnh ' + (index + 1) + ' / ' + files.length + '…');
+                if (target === 'X1' || (!target && /\.mp4$/i.test(entry.file.name))) {
+                    const result = await readFilm(entry, target === 'X1');
+                    if (generation !== epoch) return;
+                    if (result.blob) film = result;
+                    else items.push(result);
+                    continue;
+                }
                 const item = await readImage(entry, target);
                 if (generation !== epoch) { dispose(item); return; }
                 items.push(item);
@@ -468,14 +500,27 @@ async function add(gather, target = '') {
             const added = items.slice(before).filter(it => it.no).length;
             const pending = waiting().length;
             let message = added ? 'Đã khớp ' + added + ' ảnh mới.' : 'Chưa có ảnh mới nào khớp số.';
+            if (!previousFilm && film) message = (added ? message + ' ' : '') + 'Đã thêm clip X1.';
             if (ignored) message += ' Bỏ qua ' + ignored + ' tệp hướng dẫn hoặc tệp hệ thống.';
             if (pending) message += ' Còn ' + pending + ' tệp cần bạn xử lý trước khi tải ZIP.';
             announce(message, !!pending);
-            refresh(target);
+            refresh(target === 'X1' ? '' : target);
         }
     }
 }
 
+$('add-film').onclick = () => $('video').click();
+$('remove-film').onclick = () => {
+    film = null;
+    render();
+    $('add-film').focus();
+    announce('Đã bỏ clip khỏi gói gửi.');
+};
+$('video').onchange = event => {
+    const files = pickedFiles(event.target.files);
+    event.target.value = '';
+    if (files.length) add(() => files, 'X1');
+};
 $('pick').onclick = () => $('files').click();
 $('folder').onclick = () => $('folders').click();
 $('folder').hidden = !('webkitdirectory' in $('folders'));
@@ -512,7 +557,7 @@ document.addEventListener('drop', e => {
 });
 
 $('save').onclick = () => {
-    if (busy || !items.length || waiting().length || used() > TOTAL_LIMIT) return;
+    if (busy || (!items.length && !film) || waiting().length || used() > TOTAL_LIMIT) return;
     const entries = [], rows = [];
     for (const {no, code} of catalog.rows) {
         const it = slot(no);
@@ -530,7 +575,12 @@ $('save').onclick = () => {
     }
     try {
         const {version, batch} = catalog;
-        entries.push({name: 'manifest.json', data: JSON.stringify({version, batch, rows}, null, 2) + '\n'});
+        const manifest = {version, batch, rows};
+        if (film) {
+            entries.push({name: 'X1.mp4', data: film.blob, crc: film.crc});
+            manifest.film = {file: 'X1.mp4', bytes: film.blob.size, crc32: film.crc.toString(16).padStart(8, '0')};
+        }
+        entries.push({name: 'manifest.json', data: JSON.stringify(manifest, null, 2) + '\n'});
         const url = URL.createObjectURL(zip(entries));
         downloadUrls.add(url);
         const link = node('a');
@@ -543,7 +593,7 @@ $('save').onclick = () => {
             downloadUrls.delete(url);
             URL.revokeObjectURL(url);
         }, 60_000);
-        announce('Đã tạo ' + link.download + ' với ' + rows.length + ' ảnh gốc. Mở mục tải xuống và gửi tệp ZIP cho đội Meme Duel.');
+        announce('Đã tạo ' + link.download + ' với ' + rows.length + ' ảnh gốc' + (film ? ' và clip X1' : '') + '. Mở mục tải xuống và gửi tệp ZIP cho đội Meme Duel.');
         $('size').textContent = 'Đã tạo ZIP · Gửi tệp này cho đội Meme Duel.';
     } catch {
         announce('Trình duyệt không tạo được ZIP. Hãy thử lại với ít ảnh hơn hoặc nén trực tiếp các ảnh theo số.', true);

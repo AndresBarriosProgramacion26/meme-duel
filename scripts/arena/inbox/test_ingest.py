@@ -143,6 +143,42 @@ class Intake(unittest.TestCase):
             self.assertFalse(ingest.inspect_zip(self.archive, save=True)["ok"])
             self.assertFalse(self.local.exists())
 
+    def test_optional_x1_movie_is_detached_from_the_numbered_photos(self):
+        # Container-only test. This is intentionally not decodable footage.
+        sample = b"\0\0\0\x10ftypisom0000\0\0\0\x09moovz\0\0\0\x09mdatk"
+        video = {"file": "X1.mp4", "bytes": len(sample), "crc32": f"{binascii.crc32(sample):08x}"}
+        receipt = {"version": 1, "batch": self.batch, "rows": [], "film": video}
+        self.pack([("Folder/X1.MP4", sample), ("manifest.json", json.dumps(receipt))])
+        result = ingest.inspect_zip(self.archive)
+        self.assertTrue(result["ok"] and result["manifest"], result)
+        self.assertFalse(result["rows"])
+        self.assertFalse(self.local.exists())
+        self.pack([("Folder/01.png", PNG), ("Folder/X1.mp4", sample)])
+        result = ingest.inspect_zip(self.archive, save=True)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["film"]["sha256"], hashlib.sha256(sample).hexdigest())
+        dest = self.local / "anh-den" / Path(result["staged"]).name
+        self.assertEqual((dest / "X1.mp4").read_bytes(), sample)
+        self.assertEqual((dest / "01.png").read_bytes(), PNG)
+        another = sample[:-1] + b"X"
+        self.pack([("01.png", PNG), ("X1.mp4", another)])
+        updated = ingest.inspect_zip(self.archive, save=True)
+        self.assertTrue(updated["ok"] and updated["staged"] != result["staged"])
+
+    def test_invalid_or_mislabeled_movies_do_not_get_staged(self):
+        sample = b"\0\0\0\x10ftypisom0000\0\0\0\x09moovz\0\0\0\x09mdatk"
+        for name in ("01.mp4", "X2.mp4", "X1.avi", "01/X1.mp4", "02/X1.MP4"):
+            self.assert_rejected([(name, sample)])
+        for broken in (PNG, b"", b"1234ftyp", sample[:-1], sample + b"x", sample.replace(b"isom", b"avif")):
+            self.assert_rejected([("X1.mp4", broken), ("01.png", PNG)])
+        self.assert_rejected([("a/X1.mp4", sample), ("b/x1.mp4", sample)], "một clip")
+        with patch.object(ingest, "FILM_LIMIT", 28):
+            self.assert_rejected([("X1.mp4", sample)], "64 MiB")
+        receipt = {"version": 1, "batch": self.batch, "rows": []}
+        for variant in (receipt, dict(receipt, film={}), dict(receipt, film={"file": "X1.mp4",
+                        "crc32": "ffffffff", "bytes": len(sample)})):
+            self.assert_rejected([("X1.mp4", sample), ("manifest.json", json.dumps(variant))], "manifest")
+
     def test_manifest_must_match_every_field_and_every_image(self):
         w, h, _ = ingest.decode(PNG, ".png")
         receipt = {"version": 1, "batch": self.batch, "rows": [{

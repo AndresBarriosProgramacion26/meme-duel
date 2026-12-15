@@ -36,10 +36,18 @@
                 <button type="button" id="folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5h7l2 3h9v11H3Z M3 11h18"/></svg>Chọn thư mục</button>
             </div>
             <small>JPG, PNG, WebP · 20 MiB mỗi ảnh · 256 MiB mỗi gói</small>
-            <input hidden type="file" id="files" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+            <input hidden type="file" id="files" accept=".jpg,.jpeg,.png,.webp,.mp4,image/jpeg,image/png,image/webp,video/mp4" multiple>
             <input hidden type="file" id="folders" multiple webkitdirectory>
             <input hidden type="file" id="single" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
         </div>
+    </section>
+    <section id="clip" aria-labelledby="clip-title">
+        <div><h2 id="clip-title">X1 · Vũ Công Người Brazil <small>Tùy chọn</small></h2>
+            <p id="film-label">Có clip gốc thì đính kèm một MP4 tối đa 64 MiB. Nếu tự nén ZIP, để X1.mp4 cạnh các ảnh đánh số.</p>
+        </div>
+        <input type="file" id="video" hidden accept=".mp4,video/mp4">
+        <button id="add-film" type="button" aria-describedby="film-label">Đính kèm clip</button>
+        <button id="remove-film" type="button" hidden>Bỏ clip</button>
     </section>
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <section id="pending" hidden aria-labelledby="pending-title">
@@ -65,7 +73,7 @@
                 <button type="button" data-mode="ready" aria-pressed="false">Đã chọn</button>
                 <button type="button" data-mode="warn" aria-pressed="false">Cần xem</button>
             </div>
-            <button type="button" class="link muted" id="clear" hidden>Bỏ tất cả ảnh</button>
+            <button type="button" class="link muted" id="clear" hidden>Bỏ tất cả</button>
         </div>
         <p class="helper" id="rules"><b>{{GROUPS}}</b> Mỗi số một ảnh, ví dụ 01.jpg hoặc 03_ten.png. Thiếu số nào cứ để trống.</p>
         <span class="sr" id="results" aria-live="polite"></span>
@@ -74,7 +82,7 @@
     </section>
     <footer>
         <img src="{{MARK}}" alt="">
-        <p>Ảnh chỉ nằm trong phiên này. Đóng hoặc tải lại trang sẽ xóa lựa chọn. Ảnh gốc có thể chứa vị trí và thông tin máy ảnh. Kiểm tra trước khi gửi.</p>
+        <p>Tệp chỉ nằm trong phiên này. Đóng hoặc tải lại trang sẽ xóa lựa chọn. Ảnh gốc có thể chứa vị trí và thông tin máy ảnh. Kiểm tra trước khi gửi.</p>
         <button type="button" id="back" class="link">Lên đầu</button>
     </footer>
 </main>

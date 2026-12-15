@@ -249,6 +249,40 @@ try {
     assert.deepEqual(await filled(), []);
     assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
 
+    // MP4 is preserved as separate, never numbered, never autoplayed media.
+    // Only the envelope is tested here. check-film.ps1 exercises real frames.
+    const film = Buffer.from('000000106674797069736f6d30303030000000096d6f6f767a000000096d6461746b', 'hex');
+    const clip = (name = 'X1.mp4', buffer = film) => ({name, buffer, mimeType: 'video/mp4'});
+    await pick([clip('unrelated.mp4'), file('01.png')]);
+    assert(await loc('#save').isDisabled());
+    assert(await loc('#add-film').isVisible());
+    await click('#queue button:not(.thumb)');
+    await loc('#video').setInputFiles(clip('clip gốc.MP4'));
+    await idle();
+    assert(await loc('#remove-film').isVisible());
+    assert(await loc('#save').isEnabled());
+    await pick([clip()]);
+    assert(await loc('#save').isDisabled());
+    await click('#queue button:not(.thumb)');
+    for (const imageCount of [1, 0]) {
+        const pendingFilm = page.waitForEvent('download');
+        await click('#save');
+        const packet = join(lab, 'movie' + imageCount + '.zip');
+        await (await pendingFilm).saveAs(packet);
+        const record = JSON.parse(py('scripts/arena/ingest.py', packet, '--json'));
+        assert(record.ok && record.manifest && record.film.sha256 === sha(film));
+        assert.equal(record.rows.length, imageCount);
+        assert(!readFileSync(packet).includes('clip gốc'));
+        await clear();
+        if (imageCount) await pick([clip()]);
+    }
+    await pick([clip('X1.mp4', png)]);
+    assert(await loc('#save').isDisabled());
+    await clear();
+    await pick([clip()]);
+    await click('#remove-film');
+    assert(await loc('#save').isDisabled());
+
     // A full batch should also survive reversed input order. Read only
     // public fixtures, never user-supplied, pending or unapproved pictures.
     const source = JSON.parse(fixture('arena/data/source.json')).cards;
