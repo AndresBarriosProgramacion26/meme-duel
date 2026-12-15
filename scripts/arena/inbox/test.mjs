@@ -19,9 +19,14 @@ for (const [text, ms] of [['00:00', 0],['05:01',301000],['01:05:01,250',3901250]
 }
 assert.equal(readCredit('  ',' '),undefined);
 assert.deepEqual(readCredit(' A\u0301nh 🎞 ', '1.02'), {source:'Ánh 🎞',atMs:1020});
+for (const source of ['Ảnh “Tú” · O’Neil', 'https://www.youtube.com/@gamethaudem',
+    'Bản gốc (https://example.org/watch?v=abc&t=301s)', 'https://example.org?author=@Minh'])
+    assert.deepEqual(readCredit(source,'05:01'), {source,atMs:301000});
 for (const invalid of ['-1','60:00','07:61','1h02','24:60:00','2.0009','25:','360000','NaN'])
     assert.throws(()=>readCredit('',invalid));
 for (const invalid of ['C:\\user\\secret.jpg','https://x:private@site.tld','file:///drive','https://site.tld/?token=no',
+    '"D:\\Anh\\anh-01.jpg"', 'Ảnh “D:/Anh/anh-01.jpg”', 'Nguồn:«\\\\share\\01.png»',
+    "(file:///temp/01.jpg)", "Nguồn:'E:\\Anh\\02.webp'", '[C:/Anh/03.png]',
     'x\n','\tx','a\u202eb','\ud800','Đ'.repeat(257)])
     assert.throws(()=>readCredit(invalid,''));
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,6 +42,17 @@ for (const {no, code} of catalog.rows) {
 }
 assert.equal(position('100-nguoi-dau-1-khi-dot.webp', available, hints).hint, '108');
 assert.equal(position('100 Người Đấu 1 Khỉ Đột (1).png', available, hints).hint, '108');
+for (const [stem, no] of [['100 Người Đấu 1 Khỉ Đột - Copy', '108'], ['80 Chữ Ký, 35 Sinh Viên_bản gốc', '29']]) {
+    const name = stem.normalize('NFD') + '.png';
+    const pending = position(name, available, hints);
+    assert.equal(pending.hint, no);
+    assert.equal(pending.no, undefined);
+    assert.equal(position('01_' + name, available, hints).conflict, true);
+    assert.equal(position(no + '/' + name, available, hints).no, no);
+    assert.equal(position(no + '_' + name, available, hints).no, no);
+}
+assert.equal(position('100_nguoi_dau_1_khi_dotx.png', available, hints).no, '100');
+assert.equal(position('80_TN13 - Copy.jpg', available, hints).no, '80');
 assert.equal(position('01_HY8(2).jpg', available, hints).hint, '12');
 assert.equal(position('01 (1).png', available, hints).no, '01');
 assert.equal(position('29/80 Chữ Ký, 35 Sinh Viên.png', available, hints).no, '29');
@@ -345,6 +361,10 @@ try {
     assert.match(await loc('#row-03 .fileinfo').innerText(), /giữ chỗ/);
     assert.equal(await loc('#meter').getAttribute('value'), '0');
     await click('#row-03 .credit');
+    await loc('#credit-source').fill('"D:\\Anh\\anh-03.jpg"');
+    await click('#confirm');
+    assert(await loc('#dialog').isVisible());
+    assert.match(await loc('#credit-error').innerText(), /đường dẫn/);
     await loc('#credit-source').fill('Kênh mẫu · tập 3');
     await loc('#credit-stamp').fill('01:60');
     await click('#confirm');
@@ -379,7 +399,7 @@ try {
     await clear();
     // A number at the start of a title or another card's code is ambiguous.
     // The person preparing the ZIP must decide, even if filenames sort neatly.
-    await pick([file('80 Chữ Ký, 35 Sinh Viên.png'), file('100 Người Đấu 1 Khỉ Đột.png', award(1)),
+    await pick([file('80 Chữ Ký, 35 Sinh Viên_bản gốc.png'), file('100 Người Đấu 1 Khỉ Đột - Copy.png', award(1)),
         file('01_HY8.png', award(2)), file('PK12.png', award(3))]);
     assert.deepEqual(await filled(), []);
     assert(await loc('#save').isDisabled() && await loc('#suggest').isHidden());
@@ -391,6 +411,12 @@ try {
     }
     assert.deepEqual(await filled(), ['12','29','66','108']);
     assert(await loc('#save').isEnabled());
+    const sources = {29:'Tác giả “Tú”',108:'https://example.org/watch?v=xyz&t=301s'};
+    for (const [no, source] of Object.entries(sources)) {
+        await click('#row-' + no + ' .credit');
+        await loc('#credit-source').fill(source);
+        await click('#confirm');
+    }
     const corrected = join(lab, 'corrected.zip');
     const fixedDownload = page.waitForEvent('download');
     await click('#save');
@@ -398,6 +424,7 @@ try {
     const fixed = JSON.parse(py('scripts/arena/ingest.py', corrected, '--json'));
     assert.deepEqual(fixed.rows.map(r => [r.code, r.sha256]), [
         ['HY8',sha(award(2))],['SV-04',sha(png)],['PK12',sha(award(3))],['N19',sha(award(1))]]);
+    assert.deepEqual(fixed.rows.map(r => r.credit?.source), [undefined, sources[29], undefined, sources[108]]);
     await clear();
     const hiddenFolder = join(lab, 'sparse', '05', '.thumbnails');
     mkdirSync(hiddenFolder, {recursive:true});

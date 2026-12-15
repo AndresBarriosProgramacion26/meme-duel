@@ -9,8 +9,19 @@ const titleKey = s => s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/
 
 export function fileHints(rows) {
     const codes = [...rows].sort((a, b) => b.code.length - a.code.length);
-    const titles = new Map(rows.filter(r => /^[0-9]+[ ._\t-]/.test(r.title)).map(r => [titleKey(r.title), r]));
+    const titles = rows.filter(r => /^[0-9]+[ ._\t-]/.test(r.title)).map(r => [titleKey(r.title), r])
+        .sort(([a], [b]) => b.length - a.length);
     return {codes, titles};
+}
+
+// Keep “100 Người Đấu 1 Khỉ Đột - Copy” attached to the title, not slot 100.
+// Prefer the longest complete title, allowing only a separate suffix.
+function titleHint(stem, hints) {
+    if (!hints) return;
+    const key = titleKey(stem);
+    for (const [title, row] of hints.titles) {
+        if (key === title || key.startsWith(title + ' ')) return row;
+    }
 }
 
 export function hiddenPath(path) {
@@ -22,7 +33,7 @@ export function position(path, available, hints) {
     const name = parts.pop();
     // Browsers commonly append " (1)" when downloading another copy.
     const stem = name.replace(/\.[^.]+$/, '').replace(/\s*\([0-9]+\)$/, '');
-    const title = hints?.titles.get(titleKey(stem));
+    const title = titleHint(stem, hints);
     const prefix = !title && stem.match(/^([0-9]+)(?=$|[ ._\t-])/);
     const labels = parts.filter(s => /^[0-9]+$/.test(s));
     if (prefix) labels.push(prefix[1]);
@@ -31,7 +42,7 @@ export function position(path, available, hints) {
     if (ids.length > 1) return {reason: 'Tên ảnh và thư mục ghi hai số khác nhau.'};
     if (hints) {
         const rest = (prefix ? stem.slice(prefix[1].length).replace(/^[ ._\t-]+/, '') : stem).toUpperCase();
-        const row = title || hints.titles.get(titleKey(rest)) || hints.codes.find(({code}) =>
+        const row = title || titleHint(rest, hints) || hints.codes.find(({code}) =>
             rest.startsWith(code) && (rest.length === code.length || /[ ._\t-]/.test(rest[code.length])));
         if (row && ids[0] !== row.no) {
             const label = 'Tên tệp nhắc đến ' + row.code + ' ở số ' + row.no;

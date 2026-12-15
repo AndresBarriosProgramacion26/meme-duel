@@ -1,5 +1,7 @@
 // The review file contains only typed data and a reproducible experiment.
 // Never accept executable text as an effect, images, approval or asserted results.
+import {hasPrivateCredit} from '../../scripts/arena/inbox/credit.mjs';
+
 export const fields = ['name', 'kind', 'style', 'level', 'atk', 'def', 'tuner', 'scale', 'skill', 'route', 'theme'];
 export const numeric = ['level', 'atk', 'def', 'scale'];
 export const limits = {meme: 140, example: 512, credit: 260, context: 1200, reason: 1600, effect: 2000};
@@ -96,7 +98,7 @@ function text(s, limit, label) {
          'Nội dung không hợp lệ hoặc quá dài ở ' + label + '.');
 }
 function publicPage(s) {
-    if (!/^https:\/\/[^\s<>"\\\u0000-\u001f\u007f]+$/i.test(s)) return false;
+    if (!/^https:\/\/[^\s<>"\\\u0000-\u001f\u007f]+$/i.test(s) || hasPrivateCredit(s)) return false;
     try {
         const url = new URL(s);
         if (url.protocol !== 'https:' || !/\.(?:[a-z]{2,}|xn--[a-z0-9-]{2,})$/i.test(url.hostname) ||
@@ -192,6 +194,8 @@ export function reviewIssues(packet, view) {
         if (!publicPage(s.example.trim())) errors.push('Cần liên kết HTTPS công khai tới một ví dụ dùng meme.');
     } else if (s.example && !publicPage(s.example.trim())) errors.push('Kiểm tra đường dẫn công khai của ví dụ.');
     if (packet.art && !s.credit.trim()) errors.push('Ghi tác giả, nguồn và tình trạng quyền dùng ảnh.');
+    // An old draft can still be opened and corrected before sharing.
+    if (hasPrivateCredit(s.credit)) errors.push('Gỡ đường dẫn trên máy hoặc thông tin riêng khỏi ghi công ảnh.');
     if (!packet.art && !fresh && !s.effect.trim() && (!packet.draft ||
         !view?.base || !changedKeys(view.base,packet.draft).length) && !s.context.trim() && !s.example.trim())
         errors.push('Chưa có thay đổi. Hãy điều chỉnh lá hoặc ghi cụ thể đề xuất ở phần nguồn và hiệu ứng.');

@@ -120,8 +120,12 @@ class Intake(unittest.TestCase):
 
     def test_card_codes_and_title_numbers_cannot_silently_change_a_slot(self):
         for name, expected in (("80 Chữ Ký, 35 Sinh Viên.png", "SV-04"),
+                               ("80 Chữ Ký, 35 Sinh Viên_bản gốc.png", "SV-04"),
+                               ("01_80-chu-ky-35-sinh-vien-ban-goc.png", "SV-04"),
                                ("100-nguoi-dau-1-khi-dot.png", "N19"),
                                ("100 Người Đấu 1 Khỉ Đột (1).png", "N19"),
+                               ("100 Người Đấu 1 Khỉ Đột - Copy.png", "N19"),
+                               ("100/100-nguoi-dau-1-khi-dot_2.png", "N19"),
                                ("01_HY8(2).png", "HY8"),
                                ("01_hy8.png", "HY8"), ("02-TG-13_meme.png", "TG-13"),
                                ("01/BD12.png", "BD12"), ("01/001.BD12.png", "BD12"),
@@ -139,6 +143,15 @@ class Intake(unittest.TestCase):
         report = ingest.inspect_zip(self.archive)
         self.assertTrue(report["ok"], report)
         self.assertEqual([r["code"] for r in report["rows"]], ["SV-04", "N19"])
+
+    def test_numbered_titles_with_suffixes_keep_explicit_matching_slots(self):
+        self.pack([(unicodedata.normalize("NFD", "29/80 Chữ Ký, 35 Sinh Viên_bản gốc.png"), PNG),
+                   ("108_100 Người Đấu 1 Khỉ Đột - Copy.png", OTHER),
+                   ("100_nguoi_dau_1_khi_dotx.webp", WEBP), ("80_TN13 - Copy.jpg", JPEG)])
+        report = ingest.inspect_zip(self.archive)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual([(r["no"], r["code"]) for r in report["rows"]],
+                         [("29", "SV-04"), ("80", "TN13"), ("100", "MM-13"), ("108", "N19")])
 
     def test_hidden_thumbnails_are_not_contributions(self):
         for path in ("05/.thumbnails/preview.png", ".album/02.png", "06/.photo.png",
@@ -256,7 +269,7 @@ class Intake(unittest.TestCase):
         self.assert_rejected([("01.png", PNG), ("manifest.json", b"{}"), ("a/manifest.json", b"{}")])
 
     def test_v2_credits_by_photo_in_folders_and_explicit_json_only(self):
-        source = "Tác giả 📷 https://example.org/meme?a=1&b=2"
+        source = "Tác giả “Tú” 📷 O’Neil (https://example.org/@clip?v=abc&t=301s)"
         row = self.photo_row()
         row["credit"] = {"source": " \ufeff" + unicodedata.normalize("NFD", source) + "  ", "atMs": 0}
         record = {"version": 2, "batch": self.batch, "rows": [self.photo_row("07", OTHER), row]}
@@ -317,6 +330,8 @@ class Intake(unittest.TestCase):
         invalid += [{"source": value} for value in (
             None, True, 0, [], {}, "", "  ", "\u00a0\ufeff ", "📷" * 128 + "x", "a" * 513,
             "E:/Images/photo.png", r"Ảnh C:\Images\test.png", r"\\share\test", "file:///test", "data:image/png",
+            r'"D:\Anh\anh-01.jpg"', "Ảnh “D:/Anh/anh-01.jpg”", r"Nguồn:«\\share\01.png»",
+            "(file:///temp/01.jpg)", r"Nguồn:'E:\Anh\02.webp'", "[C:/Anh/03.png]",
             "javascript:void(0)", "https://demo@example.org/image", "https://example.org/?access_token=example",
             "https://example.org/?a=1&api_key=x", "HTTPS://example.org/?AUTH=example",
             "\ud800", "\udfff", "X\ud901Y", "a\n", "\tA", "a\u0000b", "\u007f", "\u0085", "\u009f",

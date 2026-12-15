@@ -37,7 +37,7 @@ DEVICE = re.compile(r"^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9¹²³
 # Mirror inbox/credit.mjs. A source is untrusted text, never a path or URL to open.
 CREDIT_UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069\ud800-\udfff]")
 CREDIT_PRIVATE = re.compile(
-    r"(?:^|[\s\ufeff])(?:[a-z]:[\\/]|\\\\|file:|data:|javascript:)|https?://[^/\s\ufeff]+@"
+    r"""(?:^|[\s\ufeff"'‘’“”«»(\[<{:=])(?:[a-z]:[\\/]|\\\\|file:|data:|javascript:)|https?://[^/?#\s\ufeff]+@"""
     r"|[?&](?:access_token|token|auth|password|signature|api_key)=")
 # JS trim characters that remain after rejecting forbidden controls.
 CREDIT_EDGES = (" \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008"
@@ -64,6 +64,16 @@ def unique_keys(pairs):
 def title_key(text):
     text = unicodedata.normalize("NFD", text).lower().replace("đ", "d")
     return re.sub(r"[^a-z0-9]+", " ", re.sub(r"[\u0300-\u036f]", "", text)).strip()
+
+
+def title_hint(stem, titles):
+    # A complete numeric title can precede a note or a filename suffix such as “- Copy”.
+    if titles:
+        key = title_key(stem)
+        for title in sorted(titles, key=len, reverse=True):
+            if key == title or key.startswith(title + " "):
+                return titles[title]
+    return None
 
 
 def read_catalog():
@@ -148,13 +158,13 @@ def position(parts, cards, is_dir=False, titles=None):
         # Keep this in sync with inbox/files.mjs. Never turn a title into
         # the serial of another card, or infer a slot from a card code alone.
         stem = re.sub(r"\s*\([0-9]+\)$", "", Path(parts[-1]).stem)
-        hint = (titles or {}).get(title_key(stem))
+        hint = title_hint(stem, titles)
         prefix = not hint and re.match(r"^([0-9]+)(?=$|[ ._\t-])", stem)
         if prefix:
             labels.append(prefix[1])
             stem = stem[prefix.end():].lstrip(" ._\t-")
         name = stem.upper()
-        hint = hint or (titles or {}).get(title_key(name))
+        hint = hint or title_hint(name, titles)
         if name and not hint:
             for no, code in sorted(cards.items(), key=lambda pair: -len(pair[1])):
                 if name == code or (name.startswith(code) and name[len(code)] in " ._\t-"):

@@ -60,7 +60,7 @@ try {
     const fresh={...packet,intent:'new',draft:{...packet.draft,name:'Huh? Cat'},
         source:{...packet.source,meme:'Huh? Cat',context:'Mẫu phản ứng.'}};
     for (const example of ['','http://example.org','javascript:void(0)','https://127.0.0.1/x',
-        'https://example.org/test','https://sample.invalid/meme','https://local.test/x',
+        'https://example.org/test','https://sample.invalid/meme','https://local.test/x','https://youtu.be/test?auth=test',
         'https://user:password@example.com','https://a.local','https://example.com?api_key=abcd']) {
         await assert.rejects(review(file({...fresh,source:{...fresh.source,example}})),/HTTPS/);
     }
@@ -95,6 +95,19 @@ try {
     assert.doesNotMatch(mixed,/đối chứng/);
     const prints=JSON.parse(readFileSync(new URL('../../arena/data/studio-art.json',import.meta.url),'utf8'));
     const art={sha256:prints[code].jpeg,width:600,height:600,scale:1,x:0,y:0,paper:'ink'};
+    // Old drafts remain repairable, but private paths cannot travel in a review credit.
+    for (const credit of ['"D:\\Anh\\anh-01.jpg"', 'Tên tác giả\n“D:/Anh/02.png”',
+        'Ảnh (file:///anh.webp)', '«\\\\share\\01.png»', 'https://youtu.be/test?token=demo']) {
+        const entry={...fresh,trial:null,art,source:{...fresh.source,credit}};
+        const draft={...entry,purpose:'draft'};
+        assert.deepEqual(decodePacket(JSON.stringify(draft)),draft);
+        await assert.rejects(review(file(entry)),/ghi công ảnh/);
+    }
+    const credit='Tác giả “Tú” · O’Neil\nhttps://www.youtube.com/@gamethaudem';
+    const example='https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s';
+    const timed=await review(file({...fresh,trial:null,art,source:{...fresh.source,credit,example}}));
+    assert.equal(timed.source.credit,credit);
+    assert.equal(timed.source.example,example);
     const jpeg=await review(file({...fresh,source:{...fresh.source,credit:'Kiểm đối chiếu JPEG.'},art}));
     assert.match(jpeg.notices.join(' '),/Tệp ảnh trùng với MM-01/);
     assert.equal(jpeg.photoHashMatches,null);

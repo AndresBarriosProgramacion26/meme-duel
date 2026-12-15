@@ -1,5 +1,10 @@
 // Optional, untrusted notes travel with an image, even when its number changes.
 // The picker never navigates to, fetches or renders a link entered here.
+// Windows “Copy as path” includes quotes. Check pasted paths inside prose too.
+export function hasPrivateCredit(source) {
+    return /(?:^|[\s"'‘’“”«»(\[<{:=])(?:[a-z]:[\\/]|\\\\|file:|data:|javascript:)|https?:\/\/[^/?#\s]+@|[?&](?:access_token|token|auth|password|signature|api_key)=/iu.test(source);
+}
+
 export function readCredit(value, time) {
     const source=value.normalize('NFC').trim();
     const credit={};
@@ -7,7 +12,7 @@ export function readCredit(value, time) {
     if (source) {
         if (new TextEncoder().encode(source).length>512)
             throw Error('Nguồn dài hơn 512 byte. Hãy rút gọn về tên tác giả hoặc liên kết bài gốc.');
-        if (/(?:^|\s)(?:[a-z]:[\\/]|\\\\|file:|data:|javascript:)|https?:\/\/[^/\s]+@|[?&](?:access_token|token|auth|password|signature|api_key)=/iu.test(source))
+        if (hasPrivateCredit(source))
             throw Error('Bỏ đường dẫn máy, thông tin đăng nhập hoặc mã chia sẻ riêng trước khi gửi.');
         credit.source=source;
     }
