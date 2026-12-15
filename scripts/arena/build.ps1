@@ -49,6 +49,9 @@ try {
     if (!$SkipRust) {
         cargo build --workspace --locked --release
         Assert-DuelSuccess 'Rust'
+        # A retired print may still appear in the lead-in to someone else's example.
+        cargo run --release --locked -p meme-duel-core --example album_lines -- --check
+        Assert-DuelSuccess 'Album (regenerate with cargo run --release --locked -p meme-duel-core --example album_lines)'
     }
     $lab=Join-Path $target 'release\meme-lab.exe'
     Copy-DuelFile (Join-Path $target 'release\meme_duel_core.dll') (Join-Path $plugin 'meme_duel_core.dll')
