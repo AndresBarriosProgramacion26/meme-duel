@@ -7,10 +7,10 @@ import {fileURLToPath} from 'node:url';
 import {FILE_LIMIT} from '../scripts/arena/inbox/files.mjs';
 import {enginePath} from './sim/build.mjs';
 import {runStudio} from './sim/bridge.mjs';
-import {decodePacket,previewRequest,matchRequest,reviewIssues,changedKeys,indexEvidence,maxProposalBytes} from './shared/proposal.mjs';
+import {decodePacket,previewRequest,matchRequest,reviewIssues,changedKeys,indexEvidence,trialNotes,maxProposalBytes} from './shared/proposal.mjs';
+import {studioReviews} from './art-index.mjs';
 
-const registry=new URL('../arena/data/meme-review.json',import.meta.url);
-const identityNotes=indexEvidence(Object.entries(JSON.parse(readFileSync(registry,'utf8'))));
+const identityNotes=indexEvidence(Object.entries(studioReviews()));
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 function bytesFor(file,limit) {
@@ -40,7 +40,7 @@ export async function review(file,{photo,recheck=false}={}) {
         decision:'Cần người duyệt kiểm tra meme, quyền dùng và cân bằng.'
     };
     if (intent==='new') result.notices.push(code+' là mã mẫu thử. Lá đề xuất chưa được cấp mã.');
-    result.notices.push(...identityNotes(packet));
+    result.notices.push(...identityNotes(packet),...trialNotes(packet,view));
     if (!result.sameBuild) result.notices.push('Đã chạy lại trên bản khác. Không coi kết quả này là tái hiện bản cũ.');
     if (photo) {
         if (!art) throw Error('Đề xuất không khai báo ảnh.');

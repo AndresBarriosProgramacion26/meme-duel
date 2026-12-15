@@ -31,4 +31,6 @@ node studio/test/browser.mjs
 
 The portable package is `arena/out/Meme-Duel-Studio.zip`. The optional `--art` build uses locally staged game art for internal checks. Review artwork permissions before distributing any copy. Use `--offline` when Cargo prerequisites are already available.
 
+Both Studio and the reviewer flag exact matches against registered WebP files and printed JPEGs. Run `node studio/art-index.mjs --check` to check the source fingerprints without the Art directory. After approving an image change, [rebuild the prints and refresh the index](README.md#kiểm-tra-ảnh-đã-dùng). Name-only edits and prose-only suggestions leave gameplay unchanged. Their trials serve as controls.
+
 Maintainers can replay `node studio/review.mjs De-xuat-MM-01.json` with an optional second path to verify the image digest. A different WASM build requires explicit `--recheck` and records both fingerprints. The tool accepts bounded data, rejects duplicate or unexpected fields, and runs the Rust simulation again. It cannot merge a card or approve a change. Include independent tests and maintainer review before shipping.

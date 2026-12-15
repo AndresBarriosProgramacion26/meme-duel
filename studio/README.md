@@ -52,6 +52,20 @@ node studio/test/browser.mjs
 
 Thêm `--art` ở lệnh cuối để kiểm tra bản cục bộ. Biến `STUDIO_BROWSER` nhận `chromium`, `firefox` hoặc `webkit` sau khi cài trình duyệt tương ứng của Playwright. Bài kiểm tra ngắt mạng, chạy các cỡ khung, kiểm tra bằng axe, chỉnh lá, đổi loại, xem nguồn, căn ảnh, xuất, mở lại và chạy lại ván. Kiểm tra tự động chưa thay thế thử nghiệm với người dùng trình đọc màn hình.
 
+## Kiểm tra ảnh đã dùng
+
+Studio dò tệp trùng từng byte với WebP đã duyệt hoặc JPEG 600 × 600 trong game. Ảnh nén lại có thể không trùng mã băm. Bản gọn và công cụ duyệt đọc [chỉ mục](../arena/data/studio-art.json) mà không cần thư mục Art. Chạy `node studio/art-index.mjs --check` để kiểm nguồn. Studio bỏ qua mã chờ ảnh và mã tạm rút.
+
+Sau khi duyệt thay đổi ảnh hoặc khung cắt, người bảo trì dựng lại bản in rồi cập nhật chỉ mục từ gốc kho.
+
+```sh
+cargo run --locked --release -p meme-duel-arena --bin meme-lab -- art unity/MemeDuel/Assets/StreamingAssets/Art
+node studio/art-index.mjs --write
+node studio/art-index.mjs --check-art
+```
+
+Nếu nguồn đổi mà JPEG vẫn giữ nguyên, hãy kiểm lại tệp và vùng cắt trước khi cập nhật. Chỉ sửa ghi chú `memo` không làm đổi dấu vân tay ảnh.
+
 ## Duyệt độc lập
 
 ```sh
@@ -60,6 +74,8 @@ node studio/review.mjs De-xuat-moi-MM-01.json anh-goc.webp
 ```
 
 Trình kiểm tra chỉ đọc. JSON có hai mục đích `draft` và `review`. Chỉ nhận `review`, giới hạn 64 KiB. Từ chối khóa trùng, trường lạ, mã duyệt, kết quả tự khai, tham số mô phỏng quá mức hoặc sai phiên bản. Dựng lại WASM từ nhánh tin cậy. Nếu người gửi dùng bản Rust khác, `--recheck` chạy trên bộ luật hiện tại và ghi rõ hai dấu vân tay. Chạy thành công xác nhận dạng tệp, tính hợp lệ theo luật và các ván được lặp lại. Đối chiếu SHA-256 chỉ xác nhận tệp giống bản đã chọn.
+
+Nếu chỉ đổi tên lá hoặc ghi đề nghị cơ chế mới, hai bản vẫn dùng cùng luật. Loạt đấu khi đó chỉ để đối chứng. Khi chỉnh cả chỉ số và viết đề nghị, kết quả chỉ phản ánh những thay đổi mà lõi đã thực thi.
 
 Người duyệt xem lý do và nguồn, kiểm tra cách chặn, hai lượt đi trước, số ván có thực sự dùng lá, các bộ dễ bị áp đảo và [mốc cân bằng](../docs/rust/CAN-BANG.md). Không dùng tỉ lệ thắng của vài cặp làm căn cứ duyệt. Không có lệnh tự nhập đề xuất vào game. Mọi thay đổi chính thức đi qua dữ liệu, kiểm thử, người phát triển và quy trình duyệt của dự án.
 

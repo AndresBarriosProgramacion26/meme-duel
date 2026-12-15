@@ -27,7 +27,11 @@ export function indexEvidence(entries) {
     };
     for (const [code,r] of entries) {
         if (r.status==='confirmed' && r.meme) add(names,titleKey(r.meme),code);
-        if (r.sha256) add(photos,r.sha256,code+' · '+r.name);
+        if (r.sha256) {
+            const label=code+' · '+r.name;
+            add(photos,r.sha256,label);
+            if (r.jpeg && r.jpeg!==r.sha256) add(photos,r.jpeg,label);
+        }
     }
     return ({intent,draft,source,art})=>{
         const notes=[];
@@ -41,6 +45,21 @@ export function indexEvidence(entries) {
         return notes;
     };
 }
+
+export function trialNotes(packet,view) {
+    const notes=[];
+    const prose=packet.source.effect.trim();
+    if (prose) notes.push('Đề nghị cơ chế mới chỉ được lưu bằng chữ. Máy chưa mô phỏng phần này.');
+    if (packet.trial && packet.draft && view?.ok) {
+        const edits=changedKeys(view.base,packet.draft);
+        if (edits.length===1 && edits[0]==='name')
+            notes.push('Đổi tên chỉ thay chữ trên lá và trong nhật ký. Hai bản dùng cùng luật nên loạt đấu chỉ để đối chứng.');
+        else if (!edits.length && prose)
+            notes.push('Hai bản dùng cùng luật. Kết quả trùng nhau chỉ giúp kiểm tra phép thử đối chứng.');
+    }
+    return notes;
+}
+
 export const signature = obj => JSON.stringify(obj, (_, val) =>
     val && typeof val === 'object' && !Array.isArray(val) ?
         Object.fromEntries(Object.keys(val).sort().map(k => [k, val[k]])) : val);

@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'vite';
 import {pictures, pageUrl} from '../scripts/arena/credits.mjs';
 import {evidenceRecords} from '../scripts/arena/meme-evidence.mjs';
-import {reviews, labels} from '../scripts/arena/review.mjs';
+import {labels} from '../scripts/arena/review.mjs';
+import {studioReviews,checkedPrint} from './art-index.mjs';
 import {zip} from '../scripts/arena/inbox/zip.mjs';
 import {buildEngine, enginePath} from './sim/build.mjs';
 import {runStudio} from './sim/bridge.mjs';
@@ -32,6 +33,7 @@ function add(name, bytes) {
     if (input.includes('--zip')) entries.push({name, data:bytes});
 }
 
+const reviews=studioReviews();
 if (!input.includes('--reuse-engine')) await buildEngine({offline:input.includes('--offline')});
 const bytes = readFileSync(enginePath);
 const engine = await WebAssembly.compile(bytes);
@@ -56,10 +58,10 @@ for (const original of source) {
         throw Error('Dựng lại WASM theo dữ liệu hiện tại ở mã '+code);
     const {name, familyName:family, kind, extra, theme, style, title} = result.base;
     const row = evidenceRecords.get(code);
-    const {status,art:frame,note,meme,sources,sha256} = reviews[code];
+    const {status,art:frame,note,meme,sources,sha256,jpeg} = reviews[code];
     if (original.held && result.decks.length) throw Error('Bộ bài còn mã đã rút '+code);
     const evidence = {
-        review:{status,frame,note,meme,sources,sha256},
+        review:{status,frame,note,meme,sources,sha256,jpeg},
         label:row['Ý hoặc meme ghi trong hồ sơ'], history:row['Dạng tư liệu'], note:row['Điểm cần rà'],
         pages:[...new Set(['Trang đối soát', 'Trang đối soát khác','Trang trong hồ sơ','Trang ngữ cảnh riêng']
             .flatMap(key => String(row[key] || '').split(' | ')).map(pageUrl).filter(Boolean))],
@@ -67,11 +69,7 @@ for (const original of source) {
     };
     const pic = prints[code];
     const art = pic && pic.mode!=='pending' ? 'art/'+code+'.jpg' : '';
-    if (art) {
-        const id = original.art || original.id;
-        if (!/^[a-z0-9_-]+$/i.test(id)) throw Error('Đường dẫn ảnh không hợp lệ '+code);
-        add(art,readFileSync(join(assets,'Art',id+'.jpg')));
-    }
+    if (art) add(art,checkedPrint(code,jpeg));
     cards.push({code,name,family,kind,extra,theme,style,title,art,pic,evidence,held:!!original.held,locked:!!result.locked});
 }
 if (cards.length!==rules.size || cards.length!==evidenceRecords.size) throw Error('Thiếu mã.');

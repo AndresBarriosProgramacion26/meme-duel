@@ -1,5 +1,5 @@
 import {catalog,by,node,para,block,issueList,link,types,subtypes} from './dom.mjs';
-import {limits,changedKeys,reviewIssues,indexEvidence,validateShape} from '../shared/proposal.mjs';
+import {limits,changedKeys,reviewIssues,indexEvidence,trialNotes,validateShape} from '../shared/proposal.mjs';
 
 const identityNotes=indexEvidence(catalog.cards.map(c=>[c.code,{name:c.name,...c.evidence.review}]));
 
@@ -82,6 +82,8 @@ export function showReview(packet,view,additional=[]) {
     if (fresh || packet.art || keys.includes('name')) root.append(para(
         (fresh?'Lá mới chưa được cấp mã. ':'')+
         'Hồ sơ dưới đây chỉ đối chiếu lá gốc. Tên và ảnh bạn đề xuất vẫn cần được xác minh.'));
+    const notes=trialNotes(packet,view);
+    if (notes.length) root.append(block('notice',...notes.map(para)));
     const hints=identityNotes(packet);
     const errors=reviewIssues(packet,view).concat(additional);
     try {validateShape({...packet,purpose:'review'});} catch(e) {errors.push(e.message);}

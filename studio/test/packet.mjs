@@ -8,6 +8,7 @@ import {decodePacket,defaults,fromCard,matchRequest,validateShape} from '../shar
 import {enginePath} from '../sim/build.mjs';
 import {runStudio} from '../sim/bridge.mjs';
 import {review} from '../review.mjs';
+import './art-index.mjs';
 
 const bytes=readFileSync(enginePath);
 const code='MM-01';
@@ -66,6 +67,22 @@ try {
     const checked=await review(file(fresh));
     assert.equal(checked.proposedName,'Huh? Cat');
     assert.match(checked.notices.join(' '),/chưa được cấp mã/);
+    assert.doesNotMatch(checked.notices.join(' '),/chỉ để đối chứng/);
+    const renamed=await review(file({...fresh,draft:{...fromCard(base),name:'Huh? Cat'}}));
+    assert.match(renamed.notices.join(' '),/Đổi tên.*chỉ để đối chứng/);
+    assert.equal(renamed.report.changed,0);
+    const proposal={...packet,source:{...packet.source,effect:'Đề xuất một cách rút khác.'}};
+    const prose=await review(file({...proposal,draft:fromCard(base)}));
+    assert.match(prose.notices.join(' '),/chưa mô phỏng.*đối chứng/);
+    assert.deepEqual(prose.report.before,prose.report.after);
+    const mixed=(await review(file(proposal))).notices.join(' ');
+    assert.match(mixed,/chưa mô phỏng/);
+    assert.doesNotMatch(mixed,/đối chứng/);
+    const prints=JSON.parse(readFileSync(new URL('../../arena/data/studio-art.json',import.meta.url),'utf8'));
+    const art={sha256:prints[code].jpeg,width:600,height:600,scale:1,x:0,y:0,paper:'ink'};
+    const jpeg=await review(file({...fresh,source:{...fresh.source,credit:'Kiểm đối chiếu JPEG.'},art}));
+    assert.match(jpeg.notices.join(' '),/Tệp ảnh trùng với MM-01/);
+    assert.equal(jpeg.photoHashMatches,null);
     for (const name of [base.name.toUpperCase(),base.name.replace(' ','  '),'Mèo Lịch Sự'.normalize('NFD')]) {
         await assert.rejects(review(file({...fresh,draft:{...fresh.draft,name}})),/tên meme khác|đã dùng/i);
     }

@@ -15,6 +15,10 @@ const tests={chromium,firefox,webkit};
 const browserType=tests[kind];
 assert(browserType,'Chọn chromium, firefox hoặc webkit.');
 const pageFile=join(root,'arena/out/studio',local?'local':'portable','Meme-Duel-Studio.html');
+const prints=JSON.parse(readFileSync(join(root,'arena/data/studio-art.json'),'utf8'));
+const packed=readFileSync(pageFile,'utf8');
+assert(packed.includes('"jpeg":"'+prints['MM-01'].jpeg+'"'));
+if (!local) assert(!packed.includes('art/MM-01.jpg'));
 const axeSource=readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'),'utf8');
 const temp=mkdtempSync(join(tmpdir(),'md-ui-'));
 const executablePath=kind==='chromium' ? [
@@ -273,6 +277,8 @@ try {
     assert(await q('#download').isDisabled());
     assert.match(await q('#record h3').textContent(),/^Hồ sơ gốc · MM-01/);
     await field('src-reason','Thử nguồn của một meme có thật.');
+    await field('src-effect','Đề xuất thêm điều kiện rút.');
+    assert.match(await q('#delta').textContent(),/chưa mô phỏng/);
     await field('src-meme','Huh? Cat');
     await field('src-context','Được dùng làm phản ứng ngơ ngác.');
     await field('src-example','https://example.org/?token=missing');
@@ -282,7 +288,8 @@ try {
     await field('src-example','https://knowyourmeme.com/memes/huh-cat');
     assert.match(await q('#approval').textContent(),/MM-01/);
     assert(await q('#download').isEnabled());
-    const photo=join(root,'public/cards/meo-ha.webp');
+    const photo=local?join(root,'unity/MemeDuel/Assets/StreamingAssets/Art/meo-ha.jpg'):
+        join(root,'public/cards/meo-ha.webp');
     await click('#frame');
     await checkA11y('Căn ảnh');
     await size(320,660);
@@ -307,7 +314,8 @@ try {
     await assert.rejects(review(proposed.path,{photo:join(root,'arena/assets/app-icon.png')}));
     const draft=await save('#save');
     assert.equal(draft.file.purpose,'draft');
-    assert(!readFileSync(draft.path,'utf8').includes('meo-ha.webp'));
+    assert.doesNotMatch(readFileSync(draft.path,'utf8'),/meo-ha\.(webp|jpg)/);
+    assert.equal(draft.file.source.effect,'Đề xuất thêm điều kiện rút.');
     await pick('MM-02');
     await q('#upload').setInputFiles(draft.path);
     await page.waitForFunction(()=>document.getElementById('code').textContent==='MỚI');
