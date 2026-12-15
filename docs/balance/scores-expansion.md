@@ -2885,7 +2885,7 @@ Lượt Wrapped ngày 2026-12-03 ghi cả điểm trước và sau chỉnh ở m
 - **US15** tìm 1 lá từ bộ +450
 - **US16** +800 ATK tới hết lượt +240; cấm làm nguyên liệu / vật tế 2 lượt +300
 - **US17** gọi 2 quái murica từ tay (thế thủ) +700; hồi sinh 1 ×0.3 (có Naruto run) +135; Extra chỉ ra Synchro murica -100; 1 Hoá Đơn -180
-- **US18** +500 ATK lâu dài +350; lấy 1 lá từ mộ/Extra ×0.5 (lấy lại lá "Kẻ Nhảy Múa") +175; 2 Hoá Đơn -360
+- **US18** +500 ATK lâu dài +350; lấy 1 lá từ mộ/Extra ×0.5 (lấy lại lá "Vũ Công Người Brazil") +175; 2 Hoá Đơn -360
 - **US19** xoá mọi Hoá Đơn (~3) +540; Stonks +counter (tối đa 4) / hồi 200 mỗi Hoá Đơn +150
 - **US20** vô hiệu 1 hiệu ứng bất kỳ +750; 2 Hoá Đơn -360
 - **US21** hồi sinh 1 +450; 1 Hoá Đơn -180

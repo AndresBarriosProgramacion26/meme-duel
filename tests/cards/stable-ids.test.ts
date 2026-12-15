@@ -21,6 +21,18 @@ it('đồng nhất từng ID giữa kho, bộ sưu tập, bộ mẫu và engine'
   for (const { list } of DECKS) expect([...list.main, ...list.extra].every(id => found.has(id))).toBe(true);
 });
 
+it('giữ sáu mã và ID cũ sau khi đặt tên Vũ Công Người Brazil', () => {
+  const ids = ['ke-nhay-mua-bi-phong-an', 'tay-phai-cua-ke-nhay-mua', 'tay-trai-cua-ke-nhay-mua',
+    'chan-phai-cua-ke-nhay-mua', 'chan-trai-cua-ke-nhay-mua', 'phan-giua-cua-ke-nhay-mua'];
+  for (const [i, id] of ids.entries()) {
+    const name = CARD_DB[id]!.name;
+    expect(name).toMatch(/Vũ Công Người Brazil$/);
+    const code = 'X' + (i + 1);
+    expect(library.find(c => c.code === code)).toMatchObject({id, name});
+    expect(packs.find(c => c.code === code)).toMatchObject({id, name});
+  }
+});
+
 it('phân biệt BR-03 và RL3 cùng tên kể cả khi chỉ đọc một file hoặc đảo thứ tự đọc', () => {
   const pair = files.filter(f => /expansion-(01|20)\.md/.test(f.file));
   for (const list of [pair, [...pair].reverse(), [pair[0]!], [pair[1]!]]) {

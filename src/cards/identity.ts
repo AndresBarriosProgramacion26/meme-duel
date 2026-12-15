@@ -24,6 +24,13 @@ const renamed = [
   ['oldest anarchy server in minecraft', 'oldest-anarchy-server-in-minecraft', '2b2t-server-khong-luat-le'],
 ] as const;
 const names = new Map<string, string>([
+  // X1–X6 dùng chung tên nhân vật mới. Các bộ và băng cũ vẫn lưu cùng sáu ID.
+  ['vũ công người brazil', 'ke-nhay-mua-bi-phong-an'],
+  ['tay phải của vũ công người brazil', 'tay-phai-cua-ke-nhay-mua'],
+  ['tay trái của vũ công người brazil', 'tay-trai-cua-ke-nhay-mua'],
+  ['chân phải của vũ công người brazil', 'chan-phai-cua-ke-nhay-mua'],
+  ['chân trái của vũ công người brazil', 'chan-trai-cua-ke-nhay-mua'],
+  ['phần giữa của vũ công người brazil', 'phan-giua-cua-ke-nhay-mua'],
   ['thì? :)', 'thi-mat-cuoi'],
   ['ゴゴゴゴ', 'gogogogo'],
   ['we look like a bunch of w*nkers', 'we-look-like-a-bunch-of-wnkers'],

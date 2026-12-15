@@ -622,12 +622,12 @@ OP26	Solo	Rival	effect	Đồng đội	4	zoro-ngu-trua	Zoro Ngủ Trưa	1300	1500
 OP27	Chill	Chase	effect	Đồng đội	6	kizaru-oi-dang-so-qua	Kizaru "Ôi, Đáng Sợ Quá~"	2300	1800
 OP29	Raise	Base	normal	Đồng đội	0	robin-say-you-want-to-live	Robin, SAY YOU WANT TO LIVE!!!	0	0
 OP30	Weak	CrossDraw	quickplay	Đồng đội	0	gear-5-mat-loi	Gear 5 Mắt Lồi	0	0
-X1	Archive	Cover	effect	Trở lại	3	ke-nhay-mua-bi-phong-an	Kẻ Nhảy Múa Bị Phong Ấn	1300	1800
-X2	Archive	Base	effect	Trở lại	1	tay-phai-cua-ke-nhay-mua	Tay Phải của Kẻ Nhảy Múa	200	800
-X3	Archive	Base	effect	Trở lại	1	tay-trai-cua-ke-nhay-mua	Tay Trái của Kẻ Nhảy Múa	200	800
-X4	Archive	Base	effect	Trở lại	1	chan-phai-cua-ke-nhay-mua	Chân Phải của Kẻ Nhảy Múa	200	1000
-X5	Archive	Base	effect	Trở lại	1	chan-trai-cua-ke-nhay-mua	Chân Trái của Kẻ Nhảy Múa	200	1000
-X6	Archive	Base	effect	Trở lại	1	phan-giua-cua-ke-nhay-mua	Phần Giữa của Kẻ Nhảy Múa	200	1200
+X1	Archive	Cover	effect	Trở lại	3	ke-nhay-mua-bi-phong-an	Vũ Công Người Brazil	1300	1800
+X2	Archive	Base	effect	Trở lại	1	tay-phai-cua-ke-nhay-mua	Tay Phải của Vũ Công Người Brazil	200	800
+X3	Archive	Base	effect	Trở lại	1	tay-trai-cua-ke-nhay-mua	Tay Trái của Vũ Công Người Brazil	200	800
+X4	Archive	Base	effect	Trở lại	1	chan-phai-cua-ke-nhay-mua	Chân Phải của Vũ Công Người Brazil	200	1000
+X5	Archive	Base	effect	Trở lại	1	chan-trai-cua-ke-nhay-mua	Chân Trái của Vũ Công Người Brazil	200	1000
+X6	Archive	Base	effect	Trở lại	1	phan-giua-cua-ke-nhay-mua	Phần Giữa của Vũ Công Người Brazil	200	1200
 PK-E1	Burn	Finish	xyz	Thú cưng	4	pikachu-gigantamax	Pikachu Gigantamax	3100	2000
 PK-E4	Draw	Base	link	Thú cưng	2	dragonite-dua-thu	Dragonite Đưa Thư	2050	0
 PK1	Ghost	Chase	effect	Thú cưng	4	pikachu-khong-chiu-vao-bong	Pikachu Không Chịu Vào Bóng	1600	1000

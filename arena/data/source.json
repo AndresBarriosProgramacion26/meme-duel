@@ -3223,7 +3223,7 @@
     },
     {
       "id": "chan-phai-cua-ke-nhay-mua",
-      "name": "Chân Phải của Kẻ Nhảy Múa",
+      "name": "Chân Phải của Vũ Công Người Brazil",
       "code": "X4",
       "family": "phong-an",
       "art": "chan-phai-cua-ke-nhay-mua",
@@ -3269,7 +3269,7 @@
     },
     {
       "id": "chan-trai-cua-ke-nhay-mua",
-      "name": "Chân Trái của Kẻ Nhảy Múa",
+      "name": "Chân Trái của Vũ Công Người Brazil",
       "code": "X5",
       "family": "phong-an",
       "art": "chan-trai-cua-ke-nhay-mua",
@@ -9993,7 +9993,7 @@
     },
     {
       "id": "ke-nhay-mua-bi-phong-an",
-      "name": "Kẻ Nhảy Múa Bị Phong Ấn",
+      "name": "Vũ Công Người Brazil",
       "code": "X1",
       "family": "phong-an",
       "art": "ke-nhay-mua-bi-phong-an",
@@ -10013,7 +10013,7 @@
       "arrows": [],
       "materials": 0,
       "ritual": "",
-      "reference": "Ở Standby Phase của bạn, nếu bạn có lá này cùng \"Tay Phải\", \"Tay Trái\", \"Chân Phải\", \"Chân Trái\", \"Phần Giữa\" của Kẻ Nhảy Múa trên tay: công khai chúng, bạn thắng ván đấu."
+      "reference": "Ở Standby Phase của bạn, nếu bạn có lá này cùng \"Tay Phải\", \"Tay Trái\", \"Chân Phải\", \"Chân Trái\", \"Phần Giữa\" của Vũ Công Người Brazil trên tay: công khai chúng, bạn thắng ván đấu."
     },
     {
       "id": "keo-dan-mat",
@@ -15319,7 +15319,7 @@
     },
     {
       "id": "phan-giua-cua-ke-nhay-mua",
-      "name": "Phần Giữa của Kẻ Nhảy Múa",
+      "name": "Phần Giữa của Vũ Công Người Brazil",
       "code": "X6",
       "family": "phong-an",
       "art": "phan-giua-cua-ke-nhay-mua",
@@ -15888,7 +15888,7 @@
       "arrows": [],
       "materials": 0,
       "ritual": "",
-      "reference": "Trang bị cho 1 quái: +300 ATK. Nếu quái được trang bị là \"Kẻ Nhảy Múa Bị Phong Ấn\" hoặc lá \"…của Kẻ Nhảy Múa\": nó không bị phá bởi chiến đấu. Khi lá này vào mộ: thêm 1 lá có \"Kẻ Nhảy Múa\" trong tên từ mộ lên tay, rồi nhận 2 Hoá Đơn. Liên kết Murica × Phong Ấn (X1)."
+      "reference": "Trang bị cho 1 quái: +300 ATK. Nếu quái được trang bị là \"Vũ Công Người Brazil\" hoặc lá \"…của Vũ Công Người Brazil\": nó không bị phá bởi chiến đấu. Khi lá này vào mộ: thêm 1 lá có \"Vũ Công Người Brazil\" trong tên từ mộ lên tay, rồi nhận 2 Hoá Đơn. Liên kết Murica × Phong Ấn (X1)."
     },
     {
       "id": "quang-hai-dang-lam-tho-tren-san-co",
@@ -18429,7 +18429,7 @@
     },
     {
       "id": "tay-phai-cua-ke-nhay-mua",
-      "name": "Tay Phải của Kẻ Nhảy Múa",
+      "name": "Tay Phải của Vũ Công Người Brazil",
       "code": "X2",
       "family": "phong-an",
       "art": "tay-phai-cua-ke-nhay-mua",
@@ -18453,7 +18453,7 @@
     },
     {
       "id": "tay-trai-cua-ke-nhay-mua",
-      "name": "Tay Trái của Kẻ Nhảy Múa",
+      "name": "Tay Trái của Vũ Công Người Brazil",
       "code": "X3",
       "family": "phong-an",
       "art": "tay-trai-cua-ke-nhay-mua",

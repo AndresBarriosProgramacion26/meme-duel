@@ -6375,7 +6375,7 @@
   },
   {
     "id": "ke-nhay-mua-bi-phong-an",
-    "name": "Kẻ Nhảy Múa Bị Phong Ấn",
+    "name": "Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "bong-toi",
@@ -6419,7 +6419,7 @@
   },
   {
     "id": "tay-phai-cua-ke-nhay-mua",
-    "name": "Tay Phải của Kẻ Nhảy Múa",
+    "name": "Tay Phải của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6435,7 +6435,7 @@
   },
   {
     "id": "tay-trai-cua-ke-nhay-mua",
-    "name": "Tay Trái của Kẻ Nhảy Múa",
+    "name": "Tay Trái của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6451,7 +6451,7 @@
   },
   {
     "id": "chan-phai-cua-ke-nhay-mua",
-    "name": "Chân Phải của Kẻ Nhảy Múa",
+    "name": "Chân Phải của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6467,7 +6467,7 @@
   },
   {
     "id": "chan-trai-cua-ke-nhay-mua",
-    "name": "Chân Trái của Kẻ Nhảy Múa",
+    "name": "Chân Trái của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6483,7 +6483,7 @@
   },
   {
     "id": "phan-giua-cua-ke-nhay-mua",
-    "name": "Phần Giữa của Kẻ Nhảy Múa",
+    "name": "Phần Giữa của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",

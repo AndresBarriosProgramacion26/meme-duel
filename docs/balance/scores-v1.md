@@ -203,12 +203,12 @@ Sinh tự động bởi `node docs/balance/build.mjs` (đừng sửa tay). Công
 
 | Mã | Lá | Loại | Ngân sách | Điểm gốc | % gốc | Điểm mới | % mới | Đánh giá | Chi tiết giá (mới) / ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| X1 | Kẻ Nhảy Múa Bị Phong Ấn | effect L3 | 1900 | 1500 | — | 1500 | — | thắng đặc biệt | chỉ số 1500 · thắng đặc biệt +0 · **đã chỉnh** |
-| X2 | Tay Phải của Kẻ Nhảy Múa | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
-| X3 | Tay Trái của Kẻ Nhảy Múa | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
-| X4 | Chân Phải của Kẻ Nhảy Múa | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
-| X5 | Chân Trái của Kẻ Nhảy Múa | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
-| X6 | Phần Giữa của Kẻ Nhảy Múa | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
+| X1 | Vũ Công Người Brazil | effect L3 | 1900 | 1500 | — | 1500 | — | thắng đặc biệt | chỉ số 1500 · thắng đặc biệt +0 · **đã chỉnh** |
+| X2 | Tay Phải của Vũ Công Người Brazil | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
+| X3 | Tay Trái của Vũ Công Người Brazil | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
+| X4 | Chân Phải của Vũ Công Người Brazil | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
+| X5 | Chân Trái của Vũ Công Người Brazil | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
+| X6 | Phần Giữa của Vũ Công Người Brazil | normal L1 | 700 | 350 | — | 350 | — | thắng đặc biệt | chỉ số 350 |
 
 ## Tổng hợp theo hệ
 

@@ -17,7 +17,7 @@ Ngày: 2026-12-01 · Phiên: card-expansion-usa · Tổng: **27 lá** (22 Main +
 
 **Đã tra `meme-registry.md` và các file 25–28 (registry chưa có):** chưa có meme nước Mỹ nào. Đã có và chỉ làm **lá liên kết**:
 - **Stonks** (Q18, Phép Duy trì, Hội AE) → US19.
-- **Kẻ Nhảy Múa Bị Phong Ấn** (X1–X6, Ricardo, quần cờ Mỹ) → US18.
+- **Vũ Công Người Brazil** (X1–X6, Ricardo, quần cờ Mỹ) → US18.
 - **Naruto run** (CP25, NR21) → US17 và US-E4 (Storm Area 51 là meme riêng, chưa có).
 - "Tôi Có Thể Làm Cả Ngày" (CP34, Captain America) không dùng lại.
 
@@ -62,7 +62,7 @@ Ngày: 2026-12-01 · Phiên: card-expansion-usa · Tổng: **27 lá** (22 Main +
 | US15 | Quẹt Thẻ Ở Walmart | Phép Thường `murica` | — | Thêm 1 lá `murica` bất kỳ từ bộ lên tay. Mỗi lượt chỉ kích hoạt được 1 lá có tên này. | Walmart, "cái gì cũng có", mua trả góp bằng thẻ [KĐ] |
 | US16 | Burger King Foot Lettuce | Phép Nhanh `murica` | — | Chọn 1 quái của đối thủ: −800 ATK tới hết lượt, và không thể dùng làm nguyên liệu Synchro/Xyz/Link/Dung hợp hay để Hiến tế tới hết lượt kế tiếp ("không ai muốn đụng vào"). | Ảnh nhân viên giẫm lên rau diếp (4chan, 2012), câu "Number 15: Burger King foot lettuce" [K2] |
 | US17 | Storm Area 51: Họ Không Thể Cản Tất Cả Chúng Ta | Phép Thường · **Tag:** `murica` + `naruto` | — | Triệu hồi đặc biệt tối đa 2 quái `murica` từ 4 sao trở xuống từ tay ở thế thủ. Nếu "Chạy Kiểu Naruto" (CP25) hoặc "Naruto Run Đúng Chuẩn" (NR21) ở trên sân hoặc trong mộ của bạn: có thể triệu hồi thêm 1 quái từ mộ, và lượt này các quái đó không thể bị chọn làm mục tiêu bởi Bẫy. Rồi nhận 1 Hoá Đơn. Lượt này bạn chỉ có thể triệu hồi từ Extra Deck quái Synchro `murica`. **Liên kết Murica × Naruto run.** | Sự kiện đùa "Storm Area 51" (20/9/2019), "Naruto run nhanh hơn đạn" [K4] |
-| US18 | Quần Đùi Cờ Mỹ | Phép Trang bị · **Tag:** `murica` + `phong-an` | — | Trang bị cho 1 quái: +300 ATK. Nếu quái được trang bị là "Kẻ Nhảy Múa Bị Phong Ấn" hoặc lá "…của Kẻ Nhảy Múa": nó không bị phá bởi chiến đấu. Khi lá này vào mộ: thêm 1 lá có "Kẻ Nhảy Múa" trong tên từ mộ lên tay, rồi nhận 2 Hoá Đơn. **Liên kết Murica × Phong Ấn (X1).** | Quần đùi cờ Mỹ của Ricardo Milos, đã là X1 "Kẻ Nhảy Múa Bị Phong Ấn" [KĐ] |
+| US18 | Quần Đùi Cờ Mỹ | Phép Trang bị · **Tag:** `murica` + `phong-an` | — | Trang bị cho 1 quái: +300 ATK. Nếu quái được trang bị là "Vũ Công Người Brazil" hoặc lá "…của Vũ Công Người Brazil": nó không bị phá bởi chiến đấu. Khi lá này vào mộ: thêm 1 lá có "Vũ Công Người Brazil" trong tên từ mộ lên tay, rồi nhận 2 Hoá Đơn. **Liên kết Murica × Phong Ấn (X1).** | Quần đùi cờ Mỹ của Ricardo Milos, đã là X1 "Vũ Công Người Brazil" [KĐ] |
 | US19 | Đảo Nợ Là Stonks | Phép Thường · **Tag:** `murica` + `hoi-ae` | — | Mỗi bộ bài chỉ được có 1 lá tên này. Xoá mọi Hoá Đơn của bạn. Nếu bạn điều khiển "Stonks" (Q18): đặt lên nó 1 counter cho mỗi Hoá Đơn bị xoá (tối đa 4). Nếu không: hồi 200 LP cho mỗi Hoá Đơn bị xoá. **Liên kết Murica × Stonks.** | "Stonks" đã là Q18. Lá này nhắc tên, không dùng lại câu meme. |
 | US20 | Cho Tôi Gặp Quản Lý! | Bẫy Counter `murica` | — | Chi phí: nhận 1 Hoá Đơn ("phí làm phiền quản lý"). Khi đối thủ kích hoạt hiệu ứng lá: vô hiệu kích hoạt đó. | "Karen" và câu "Can I speak to the manager?" [KĐ] |
 | US21 | Đừng Gọi Xe Cứu Thương! | Bẫy Thường `murica` | — | Khi quái `murica` của bạn bị phá: triệu hồi đặc biệt nó từ mộ; nó +800 ATK tới hết lượt ("tôi ổn mà"). Rồi nhận 1 Hoá Đơn ("xe cứu thương 3000 đô"). | Meme "đừng gọi xe cứu thương, tôi không trả nổi" về chi phí y tế Mỹ [KĐ] |
@@ -78,7 +78,7 @@ Ngày: 2026-12-01 · Phiên: card-expansion-usa · Tổng: **27 lá** (22 Main +
 - **Chuối đa năng:** US5 tính được L1–4 cho Synchro `murica`, nên với một quái L4 sẽ ra mọi Synchro Murica L5–8. US12 cộng 1 Level cho cả đội để chỉnh phép cộng.
 - **Mua chịu:** US13, US14, US15, US21 cộng Hoá Đơn → US-E5 lên tới 5000 ATK và không phải trả lãi khi còn trên sân. Trước khi US-E5 rời sân thì dùng US19 trả hết nợ.
 - **Phản khoá:** gặp Ai Hỏi hay Bẫy Duy trì: US9, US-E1. US11 bốc bài mỗi lần phá được lá khoá.
-- **Liên kết:** US17 + CP25/NR21 trải sân ra Link-3 US-E4. US18 bảo vệ mảnh Kẻ Nhảy Múa và kéo mảnh từ mộ lên. US19 nạp counter cho Stonks (Q18).
+- **Liên kết:** US17 + CP25/NR21 trải sân ra Link-3 US-E4. US18 bảo vệ mảnh Vũ Công Người Brazil và kéo mảnh từ mộ lên. US19 nạp counter cho Stonks (Q18).
 
 ---
 
