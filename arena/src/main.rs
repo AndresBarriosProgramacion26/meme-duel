@@ -20,6 +20,7 @@ fn main() -> Result<()> {
                 .unwrap_or(20261215),
         ),
         Some("art") => art::export(path),
+        Some("framing-input") => art::framing_input(dir),
         Some("catalog") => {
             fs::create_dir_all(path)?;
             fs::write(path.join("library.json"), serde_json::to_vec(catalog())?)?;
@@ -27,7 +28,7 @@ fn main() -> Result<()> {
         }
         _ => {
             println!(
-                "meme-lab balance <folder> [seeds] [base-seed] | art <folder> | catalog <folder>"
+                "meme-lab balance <folder> [seeds] [base-seed] | art <folder> | framing-input <code> | catalog <folder>"
             );
             Ok(())
         }

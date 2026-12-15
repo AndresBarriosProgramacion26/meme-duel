@@ -6,6 +6,8 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const read=name=>JSON.parse(readFileSync(join(root,name),'utf8'));
 const credits=read('public/cards/credits.json');
 const edits=read('arena/data/illustrations.json');
+const inbox=read('arena/data/art-inbox.json');
+const requests=new Map(inbox.rows.map(r=>[r.code,r]));
 const byline=read('arena/data/attribution.json');
 const motion=read('arena/data/portraits.json');
 const clean = text=>String(text??'').replace(/[\r\n\t ]+/g,' ').trim();
@@ -30,7 +32,7 @@ export function pageUrl(value){
 }
 const link=(url,text)=>url?`<a href="${safe(url)}" target="_blank" rel="noopener noreferrer">${safe(text)} ↗</a>`:safe(text);
 const notes={
-    source:'Căn lại từ ảnh gốc', expanded:'Mở rộng ngoài rìa', extend:'Nới viền từ ảnh gốc',
+    source:'Căn lại từ ảnh gốc', expanded:'Mở rộng ngoài rìa', extend:'Giữ khung gốc trên nền phẳng',
     pending:'Chờ ảnh', print:'Bản vuông'
 };
 export function pictures(cards,assets){
@@ -86,22 +88,26 @@ q.oninput=show;show();
 export function writeCredits(out,lib,style){
     const cards=[...lib.cards].sort((a,b)=>a.original.code.localeCompare(b.original.code,'en',{numeric:true}));
     const list=cards.map(c=>({...lib.pictures[c.original.code],o:c.original}));
-    const pending=list.filter(c=>c.mode==='pending');
+    const pending=list.filter(c=>c.mode==='pending').map(c=>{
+      const ref=requests.get(c.o.code);
+      if(!ref || ref.category!=='missing')throw Error('Thiếu số nhận ảnh '+c.o.code);
+      return {...c,no:ref.no,memo:ref.need};
+    }).sort((a,b)=>Number(a.no)-Number(b.no));
     const art=list.filter(c=>c.mode!=='pending');
     const card=({o})=>`<td><a href="Bo-bai.html#${o.code}">${o.code}</a></td><td><strong>${safe(o.name)}</strong></td>`;
     const head=title=>`<table><thead><tr><th>Mã</th><th>Tên lá</th>${title}</tr></thead><tbody>`;
     const write=(file,page)=>writeFileSync(join(out,file),page);
-    write('Can-bo-sung-anh.csv','\ufeff'+[['Mã lá','Tên lá','Tên tệp gợi ý','Ảnh cần tìm'],...pending.map(({o,memo})=>[o.code,o.name,o.code+'.png',memo])].map(columns).join('\r\n')+'\r\n');
+    write('Can-bo-sung-anh.csv','\ufeff'+[['Số','Mã lá','Tên lá','Tên tệp gợi ý','Ảnh cần tìm'],...pending.map(({o,no,memo})=>[no,o.code,o.name,no+'.jpg',memo])].map(columns).join('\r\n')+'\r\n');
     write('Can-bo-sung-anh.html',frame('Còn '+pending.length+' lá chờ ảnh',
-        `<p>Chọn mã để xem lá. Các lá này vẫn dùng được trong trận. Bản in giữ chỗ bằng mã và tên.</p>
-        <p>Khi có ảnh, mở <b>Kho bài → Chờ ảnh → Căn ảnh</b> trong game. Bấm <b>Chọn tệp…</b> hoặc <b>Dán đường dẫn</b> để nạp ảnh PNG, JPEG hay WebP. Kéo ảnh để căn rồi bấm <b>Lưu ảnh</b>. Dùng tệp gốc đủ khung, tối đa 32 MB, 32 triệu điểm ảnh và 12.000 px mỗi chiều. Bạn có thể dùng tên tệp gợi ý khi gom ảnh để gửi.</p>
+        `<p>Số nhận ảnh được giữ cố định trong đợt ${safe(inbox.batch)}. Mở <a href="Gom-anh.html">Gom ảnh</a> để chọn nhiều tệp và nén chung. Được phép để trống số chưa có ảnh.</p>
+        <p>Khi có ảnh, mở <b>Kho bài → Chờ ảnh → Căn ảnh</b> trong game. Bấm <b>Chọn tệp…</b> hoặc <b>Dán đường dẫn</b> để nạp ảnh PNG, JPEG hay WebP. Kéo ảnh để căn rồi bấm <b>Lưu ảnh</b>. Dùng tệp gốc đủ khung, tối đa 32 MB, 32 triệu điểm ảnh và 12.000 px mỗi chiều. Khi gửi theo số, hãy giữ phần mở rộng của tệp gốc.</p>
         <p>Với bình luận, giấy tờ hoặc hóa đơn, chỉ dùng bản đã che thông tin cá nhân. Ảnh được căn trên máy, bản in lưu riêng ở 600 × 600 px. Danh sách này ghi nhận lúc đóng gói.</p>
         <p><a class="action" href="Can-bo-sung-anh.csv" download>Tải bảng CSV</a></p>`,
-        head('<th>Gợi ý tên tệp</th><th>Ảnh cần tìm</th>')+pending.map(c=>`<tr>${card(c)}<td>${c.o.code}.png</td><td>${safe(c.memo)}</td></tr>`).join('')+'</tbody></table>',style));
+        head('<th>Gợi ý tên tệp</th><th>Ảnh cần tìm</th>')+pending.map(c=>`<tr>${card(c)}<td>${c.no}.jpg</td><td>${safe(c.memo)}</td></tr>`).join('')+'</tbody></table>',style));
     const tagged=art.filter(c=>c.author).length;
     write('Nguon-anh.html',frame('Nguồn của '+art.length+' tranh',
         `<p>Danh sách chỉ gồm tranh có trong bản cài. Trò chơi dùng ảnh vuông 600 × 600 px, một số ảnh được căn lại hoặc nới biên từ bản có sẵn. ${tagged} lá có dòng ghi công riêng. Những dòng ghi “Ghi chú cũ” phản ánh thông tin ban đầu của kho, chưa xác minh quyền phát hành.</p>
-        <p>Bấm vào tên miền để mở trang tham chiếu trên Internet. Một số liên kết dẫn tới nơi chia sẻ. Cần đối chiếu tác giả và giấy phép trước khi phát hành rộng rãi. Ảnh có ghi CC BY-SA được chia sẻ theo chính phiên bản CC BY-SA đã nêu, kể cả phần chỉnh ảnh và hoạt ảnh phái sinh tương ứng. <a href="Licenses/Apache-2.0.txt">Apache 2.0</a> · <a href="Licenses/GFDL-1.2.txt">GNU FDL 1.2</a>.</p>
+        <p>Bấm vào tên miền để mở trang tham chiếu trên Internet. Một số liên kết dẫn tới nơi chia sẻ. Các hình có nội dung ở rìa được kiểm riêng trước khi đóng gói. Cần đối chiếu tác giả và giấy phép trước khi phát hành rộng rãi. Ảnh có ghi CC BY-SA được chia sẻ theo chính phiên bản CC BY-SA đã nêu, kể cả phần chỉnh ảnh và hoạt ảnh phái sinh tương ứng. <a href="Licenses/Apache-2.0.txt">Apache 2.0</a> · <a href="Licenses/GFDL-1.2.txt">GNU FDL 1.2</a>.</p>
         <p>LK-12 · Hình gà trống của Muhammad Mahdi Karim và bản chỉnh hình này được giữ theo GNU FDL 1.2. CE1-F1-1 · Contains public sector information licensed under the Open Government Licence v3.0.</p>`,
         head('<th>Nguồn và ghi công</th><th>Thay đổi ở bản game</th>')+art.map(c=>`<tr>${card(c)}<td>${link(c.page,c.domain||'Thiếu liên kết gốc')}
             ${c.author?`<span>${safe(c.author)}</span><small>${link(c.terms,c.license)}</small>${c.detail?`<small>${safe(c.detail)}</small>`:''}`:c.note?`<small>Ghi chú cũ · ${safe(c.note)}</small>`:'<small>Chưa xác nhận giấy phép</small>'}

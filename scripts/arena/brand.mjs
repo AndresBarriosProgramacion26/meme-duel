@@ -63,7 +63,13 @@ const logos={
     '<path d="M26 115 117 24H170L26 168ZM230 139 137 232h-51l144-144Z" fill="'+blue+'"/>'+
     '<g transform="translate(139 138) scale(1.1)">'+badge()+'</g>','application')
 };
+const pinned=new Set();
 for(const [id,s] of Object.entries(logos)){
+ const master=join(dir,id+'.svg'),png=join(art,id+'.png');
+ // Rasterizing the same SVG can differ by one level on a few pixels across
+ // browser builds and GPUs. A normal staging pass reuses the reviewed PNG.
+ if(!process.argv.includes('--refresh')&&existsSync(png)&&existsSync(master)&&
+     readFileSync(master,'utf8').replaceAll('\r\n','\n')===s)pinned.add(id);
  writeFileSync(join(dir,id+'.svg'),s);
  copyFileSync(join(dir,id+'.svg'),join(print,id+'.svg'));
 }
@@ -72,6 +78,10 @@ const browser=await chromium.launch({executablePath,headless:true});
 try {
  const p=await browser.newPage();
  for(const [id,svg] of Object.entries(logos)){
+  if(pinned.has(id)){
+   copyFileSync(join(art,id+'.png'),join(print,id+'.png'));
+   continue;
+  }
   const w=+svg.match(/width="(\d+)"/)[1], h=+svg.match(/height="(\d+)"/)[1];
   const scale=w>500?2:w>400?3:4;
   await p.setViewportSize({width:w*scale,height:h*scale});

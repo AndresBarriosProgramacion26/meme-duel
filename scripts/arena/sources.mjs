@@ -1,6 +1,7 @@
 // Pin the exact registered source found by matching the original published WebP byte for byte.
 // All originals stay local. Never pass unreviewed search candidates to the Windows player.
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync,existsSync,readdirSync,unlinkSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -15,7 +16,9 @@ const plan=read('arena/data/illustrations.json');
 const refused=read('public/cards/rejected.json');
 const out=join(root,'unity/MemeDuel/Assets/StreamingAssets/Source');
 const check=process.argv.includes('--check');
+const lab=join(process.env.CARGO_TARGET_DIR||join(root,'target'),'release',process.platform==='win32'?'meme-lab.exe':'meme-lab');
 const problems=[],safe=new Map();
+let restricted=0;
 for(const {original:c} of catalog){
  const code=c.code;
  const active=plan[code];
@@ -39,6 +42,19 @@ for(const {original:c} of catalog){
    problems.push(code+' đổi nội dung, cần kiểm nguồn lại.');
    continue;
  }
+ // Only the approved native image belongs in the manual framing room.
+ // Some candidate files contain an entire phone UI or unrelated comments.
+ if(active?.sourceRegion){
+   restricted++;
+   if(!inputsOnly) {
+     if(!existsSync(lab))throw Error('Cần build meme-lab trước khi xuất ảnh cho trình căn.');
+     const framed=execFileSync(lab,['framing-input',code],{cwd:root,windowsHide:true,maxBuffer:32*1024*1024});
+     if(framed.toString('ascii',0,4)!=='RIFF'||framed.toString('ascii',8,12)!=='WEBP')
+       throw Error('Không tạo được vùng đã duyệt '+code);
+     safe.set(code+'.webp',framed);
+     continue;
+   }
+ }
  safe.set(code+'.webp',raw);
 }
 if(problems.length) throw Error(problems.join('\n'));
@@ -58,4 +74,4 @@ for(const f of readdirSync(out)){
  if(check)throw Error('Tệp dư '+f);
  unlinkSync(join(out,f));
 }
-console.log('Cho phép căn từ bản trước cắt',safe.size,'/',catalog.length);
+console.log('Cho phép căn từ nguồn',safe.size,'/',catalog.length,'· vùng giới hạn',restricted);

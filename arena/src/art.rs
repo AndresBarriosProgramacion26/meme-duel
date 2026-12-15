@@ -18,6 +18,8 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
+mod paper;
+
 const EDGE: u32 = 600;
 const QUALITY: u8 = 96;
 const CARD_COUNT: usize = 933;
@@ -272,6 +274,10 @@ fn stamp(source: u64, job: &Job, background: Option<&[u8]>) -> Vec<u8> {
         background,
     )
         .hash(&mut hash);
+    if job.mode == Mode::Extend {
+        // Opaque WebP files can also have an explicit paper colour.
+        ("paper-v1", job.matte).hash(&mut hash);
+    }
     if let Some(align) = &job.align {
         ("border-v1", align).hash(&mut hash);
     }
@@ -323,8 +329,8 @@ fn select(image: &DynamicImage, region: Option<Region>, square: bool) -> Result<
     Ok(image.crop_imm(x, y, w, h))
 }
 
-// Two moving averages approximate a smooth triangular kernel along an edge.
-// The radius increases outwards. Row zero reproduces the edge exactly.
+// Only used for colour registration of an already supplied outpaint.
+// No source pixels or straight-paper margins pass through this filter.
 fn diffuse(line: &mut [[u32; 4]], radius: usize) {
     if radius == 0 {
         return;
@@ -349,8 +355,6 @@ fn diffuse(line: &mut [[u32; 4]], radius: usize) {
     }
 }
 
-// Read only the nearest 1–4 rows (or columns) of the authentic image.
-// No copies, reflections, or blur of the central image are drawn into its own bounds.
 // The JPEG has no alpha channel. This is the existing .card .art matte in arena/print.
 // A light or dark backdrop for transparent lettering can be specified per illustration.
 const DEFAULT_MATTE: [u8; 3] = [9, 13, 38];
@@ -362,70 +366,6 @@ fn over_matte(p: &mut Rgba<u8>, matte: [u8; 3]) {
             *v = ((a * u32::from(*v) + (255 - a) * u32::from(bg) + 127) / 255) as u8;
         }
         p[3] = 255;
-    }
-}
-
-// Do not spread a cutout silhouette into its unused margins. Sample only the two
-// edges facing the missing area so a few isolated transparent pixels are harmless.
-fn clear_margins(src: &RgbaImage) -> bool {
-    let (w, h) = src.dimensions();
-    let horizontal = w >= h;
-    let edge = w.max(h);
-    let mut clear = 0;
-    for u in 0..edge {
-        let pair = if horizontal {
-            [(u, 0), (u, h - 1)]
-        } else {
-            [(0, u), (w - 1, u)]
-        };
-        for (x, y) in pair {
-            clear += u32::from(src.get_pixel(x, y)[3] == 0);
-        }
-    }
-    clear >= edge
-}
-
-fn fill_strips(dst: &mut RgbaImage, src: &RgbaImage, at: [u32; 2], matte: [u8; 3]) {
-    let edge = dst.width();
-    let horizontal = src.width() == edge;
-    let short = src.height().min(src.width());
-    let offset = if horizontal { at[1] } else { at[0] };
-    let coords = |u, v| if horizontal { (u, v) } else { (v, u) };
-    for (first, missing) in [(true, offset), (false, edge - short - offset)] {
-        if missing == 0 {
-            continue;
-        }
-        let mut line = vec![[0u32; 4]; edge as usize];
-        for d in 0..missing {
-            let count = (1 + d).min(4).min(short);
-            for u in 0..edge {
-                let mut sum = [0u32; 4];
-                for k in 0..count {
-                    let (x, y) = coords(u, if first { k } else { short - k - 1 });
-                    let mut pixel = *src.get_pixel(x, y);
-                    // Keep the seam pixel exact. Do not diffuse hidden RGB from later rows.
-                    if d != 0 {
-                        over_matte(&mut pixel, matte);
-                    }
-                    for i in 0..4 {
-                        sum[i] += u32::from(pixel[i])
-                    }
-                }
-                line[u as usize] = sum.map(|c| (c + count / 2) / count)
-            }
-            let radius = d as usize;
-            diffuse(&mut line, radius);
-            diffuse(&mut line, radius);
-            let v = if first {
-                offset - d - 1
-            } else {
-                offset + short + d
-            };
-            for (u, px) in line.iter().enumerate() {
-                let (x, y) = coords(u as u32, v);
-                dst.put_pixel(x, y, Rgba(px.map(|c| c as u8)));
-            }
-        }
     }
 }
 
@@ -623,11 +563,7 @@ fn compose(src: &DynamicImage, job: &Job, background: Option<&[u8]>) -> Result<D
                 format!("Phần bù vượt 20% cạnh ở ảnh {w}×{h}. Cần xác nhận wide: true").into(),
             );
         }
-        let mut blank = RgbaImage::new(edge, edge);
-        if !clear_margins(&src) {
-            fill_strips(&mut blank, &src, shift, job.matte.unwrap_or(DEFAULT_MATTE));
-        }
-        blank
+        paper::square(&src, shift, job.matte)
     };
     image::imageops::replace(&mut dst, &src, i64::from(x), i64::from(y));
     let stride = edge as usize * 4;
@@ -774,6 +710,36 @@ fn build(plan: Plan, dir: &Path) -> Result<usize> {
         }
     }
     Ok(written)
+}
+
+// Export only the approved native rectangle to the framing editor. A few
+// source files include a phone UI, unrelated comments or baked-in blur.
+// Do not include metadata or pixels outside the reviewed coordinates.
+pub fn framing_input(code: &str) -> Result<()> {
+    use image::codecs::webp::WebPEncoder;
+    let data = fs::read("arena/data/illustrations.json")?;
+    let Manifest(mut manifest) = serde_json::from_slice(&data)?;
+    let spec = manifest.remove(code).ok_or("Mã lạ")?;
+    if spec.mode != Mode::Extend {
+        return Err("Chỉ áp dụng cho ảnh nới viền".into());
+    }
+    let region = spec.source_region.ok_or("Thiếu vùng ảnh được duyệt")?;
+    let file = spec.original.ok_or("Thiếu ảnh gốc")?;
+    let root = Path::new(".").canonicalize()?;
+    let approved = root.join("public/cards").canonicalize()?;
+    let raw = resolve_input(&root, &approved, code, &file, true)?;
+    let image = image::open(raw)?;
+    let input = select(&image, Some(region), false)?;
+    let pixels = input.to_rgba8();
+    let (w, h) = pixels.dimensions();
+    let stdout = std::io::stdout();
+    WebPEncoder::new_lossless(stdout.lock()).write_image(
+        &pixels,
+        w,
+        h,
+        image::ExtendedColorType::Rgba8,
+    )?;
+    Ok(())
 }
 
 pub fn export(dir: &Path) -> Result<()> {
@@ -983,7 +949,7 @@ mod tests {
     }
 
     #[test]
-    fn extend_is_bounded_and_diffuses_only_the_missing_strips() {
+    fn extend_preserves_every_pixel_and_adds_plain_margins() {
         let mut j = job(Mode::Extend);
         for (w, h) in [(10, 8), (8, 10), (8, 8)] {
             let src = pattern(w, h);
@@ -997,16 +963,40 @@ mod tests {
         j.wide = true;
         let p = compose(&horizontal, &j, None).unwrap().into_rgba8();
         assert_intact(&p, &horizontal, 0, 6);
-        assert_eq!(p.get_pixel(0, 5), p.get_pixel(0, 6));
-        assert_eq!(p.get_pixel(0, 14), p.get_pixel(0, 13));
-        assert!(p.get_pixel(8, 0)[0].abs_diff(p.get_pixel(9, 0)[0]) < 30);
+        for y in [0, 1, 2, 3, 4, 5, 14, 15, 16, 17, 18, 19] {
+            let sample = p.get_pixel(0, if y < 6 { 0 } else { 19 });
+            assert!((0..20).all(|x| p.get_pixel(x, y) == sample));
+        }
         let vertical = pattern(8, 20);
         j.at = Some([1, 0]);
         let v = compose(&vertical, &j, None).unwrap().into_rgba8();
         assert_intact(&v, &vertical, 1, 0);
-        assert_eq!(v.get_pixel(0, 2), v.get_pixel(1, 2));
+        assert!((0..20).all(|y| v.get_pixel(0, y) == v.get_pixel(0, 0)));
+        assert!((9..20).all(|x| v.get_pixel(x, 2) == v.get_pixel(19, 19)));
         j.at = Some([13, 0]);
         assert!(compose(&vertical, &j, None).is_err());
+    }
+
+    #[test]
+    fn printed_paper_is_uniform_with_an_off_centre_strip_and_a_caption() {
+        let mut j = job(Mode::Extend);
+        j.wide = true;
+        j.at = Some([0, 14]);
+        let src = DynamicImage::ImageRgba8(RgbaImage::from_fn(20, 4, |x, y| {
+            let k = if y == 0 && x != 4 { 255 } else { 6 };
+            Rgba([k, k, k, 255])
+        }));
+        let p = compose(&src, &j, None).unwrap().into_rgba8();
+        assert_intact(&p, &src, 0, 14);
+        assert_eq!(p.get_pixel(4, 13).0, [255; 4]);
+        assert_eq!(p.get_pixel(4, 18).0, [6, 6, 6, 255]);
+        let first = stamp(2, &j, None);
+        j.matte = Some([95, 122, 43]);
+        assert_ne!(first, stamp(2, &j, None));
+        let p = compose(&src, &j, None).unwrap().into_rgba8();
+        assert_intact(&p, &src, 0, 14);
+        assert_eq!(p.get_pixel(4, 13).0, [95, 122, 43, 255]);
+        assert_eq!(p.get_pixel(4, 18).0, [95, 122, 43, 255]);
     }
 
     #[test]
@@ -1023,7 +1013,7 @@ mod tests {
     }
 
     #[test]
-    fn transparent_rgb_never_bleeds_into_a_cutout_or_diffused_strip() {
+    fn transparent_rgb_never_bleeds_into_a_cutout_or_margin() {
         let mut j = job(Mode::Extend);
         j.wide = true;
         for clear in [true, false] {

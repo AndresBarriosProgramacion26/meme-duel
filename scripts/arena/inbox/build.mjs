@@ -21,15 +21,15 @@ const {version, batch, rows: raw} = data('art-inbox');
 if (version !== 1 || !/^[A-Z0-9-]{1,20}$/.test(batch) || !Array.isArray(raw) || !raw.length || raw.length > 999)
     throw Error('Kiểm tra phiên bản và đợt nhận ảnh.');
 const seen = new Set();
-let replacements = false;
 const rows = raw.map(({no, code, title, need, category, preview}, index) => {
     if (no !== String(index + 1).padStart(2, '0') || !source.has(code) || seen.has(code) ||
         !/^[A-Z0-9-]+$/.test(code) || ![title, need].every(s => typeof s === 'string' && s.trim()) ||
-        !['missing', 'replacement'].includes(category) || (replacements && category === 'missing') ||
+        !['missing', 'replacement'].includes(category) ||
         (preview !== undefined && typeof preview !== 'boolean'))
         throw Error('Kiểm tra dòng ' + (index + 1) + ' trong art-inbox.json.');
     seen.add(code);
-    replacements ||= category === 'replacement';
+    if ((category === 'missing') !== (edits[code]?.mode === 'pending'))
+        throw Error('Trạng thái ảnh cần đồng bộ với kho ' + code);
     const item = {no, code, title, need, category};
     // Only include a public, already-rendered game JPEG. Never embed raw files,
     // unapproved candidates, alternate images or assets marked private/pending.
@@ -51,12 +51,17 @@ const rows = raw.map(({no, code, title, need, category, preview}, index) => {
     }
     return item;
 });
-const groups = ['missing', 'replacement'].flatMap(category => {
-    const part = rows.filter(r => r.category === category);
-    if (!part.length) return [];
-    const range = part.length === 1 ? part[0].no : part[0].no + '–' + part.at(-1).no;
-    return [range + (category === 'missing' ? ' ưu tiên' : ' tùy chọn')];
-}).join(', ') + '.';
+// New requests are appended. Never renumber the initial 01–41 batch.
+for (const [code, entry] of Object.entries(edits))
+    if (entry.mode === 'pending' && !seen.has(code)) throw Error('Chưa có số nhận ảnh ' + code);
+const spans = [];
+for (const {no, category} of rows) {
+    if (spans.at(-1)?.category === category) spans.at(-1).last = no;
+    else spans.push({category, first: no, last: no});
+}
+const groups = spans.map(({category, first, last}) =>
+    (first === last ? first : first + '–' + last) + (category === 'missing' ? ' ưu tiên' : ' tùy chọn')
+).join(', ') + '.';
 
 const script = [
     'const catalog = ' + JSON.stringify({version, batch, rows}).replaceAll('<', '\\u003c') + ';',

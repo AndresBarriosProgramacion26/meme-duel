@@ -11,6 +11,12 @@ mkdirSync(out,{recursive:true});
 const executablePath=[process.env.MEME_CHROMIUM,chromium.executablePath(),'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p));
 const browser=await chromium.launch({executablePath,headless:true});
 const errors=[];
+const config=name=>JSON.parse(readFileSync(join(root,'arena','data',name+'.json'),'utf8'));
+const spec=config('illustrations'),motion=config('portraits'),requests=config('art-inbox').rows;
+const active=config('source').cards.filter(c=>spec[c.code]?.mode!=='pending');
+const pending=requests.filter(r=>r.category==='missing');
+assert.equal(active.length+pending.length,933);
+for(const c of pending)assert.equal(spec[c.code]?.mode,'pending',c.code);
 const queryCounts={
     'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
     'Link 3':10,'Xyz 4':15,'Thang 4':5,'Thang':46,'Bộ phụ':96,'Quái Nghi lễ':4,'Nghi lễ':6,'Bẫy phản công':41,
@@ -60,9 +66,9 @@ try{
         assert.equal(await count(),total,term);
     }
     await clicked('#clear');
-    await page.selectOption('#art','motion');assert.equal(await count(),12);
-    await page.selectOption('#art','wide');assert.equal(await count(),354);
-    await page.selectOption('#art','pending');assert.equal(await count(),26);
+    await page.selectOption('#art','motion');assert.equal(await count(),Object.keys(motion).length);
+    await page.selectOption('#art','wide');assert.equal(await count(),active.filter(c=>['extend','expanded'].includes(spec[c.code]?.mode)).length);
+    await page.selectOption('#art','pending');assert.equal(await count(),pending.length);
     await clicked('#reset');
     await clicked('#shelf button');
     await check('card',true);
@@ -101,8 +107,12 @@ try{
             await check(file+'-'+w,screen);
             assert.deepEqual(await page.evaluate(()=>Array.from(document.links).filter(a=>!a.href.startsWith('file:')&&!/^https?:/.test(a.href)).map(a=>a.href)),[]);
             if(file==='Can-bo-sung-anh'||file==='Nguon-anh'){
-                const n=file==='Nguon-anh'?907:26;
+                const n=file==='Nguon-anh'?active.length:pending.length;
                 assert.equal(await page.locator('tbody tr').count(),n);
+                if(file==='Can-bo-sung-anh'){
+                    assert.deepEqual(await page.locator('tbody tr td:nth-child(3)').allTextContents(),pending.map(r=>r.no+'.jpg'));
+                    assert.ok(existsSync(join(dir,'Gom-anh.html')));
+                }
                 await page.fill('#q',file==='Nguon-anh'?'mm01':'mm08');
                 assert.equal(await page.locator('tbody tr:visible').count(),1);
             }
