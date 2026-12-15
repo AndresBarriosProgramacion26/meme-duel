@@ -44,7 +44,7 @@ cargo test --locked --workspace --release
 cargo run --release --locked -p meme-duel-core --example album_lines -- --check
 ```
 
-Shared data and web checks use Node.js 24 or newer.
+Shared data and web checks use Node.js 24 or newer. The image tests also require `ffmpeg` and `ffprobe` on PATH.
 
 ```sh
 npm ci

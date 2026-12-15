@@ -39,6 +39,10 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: Install ffmpeg and ffprobe for image fixtures
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm ci
       - run: node scripts/arena/export.mjs --check
       - run: node scripts/arena/sources.mjs --inputs-only

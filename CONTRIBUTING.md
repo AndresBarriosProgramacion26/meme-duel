@@ -44,7 +44,7 @@ cargo test --locked --workspace --release
 cargo run --release --locked -p meme-duel-core --example album_lines -- --check
 ```
 
-Dữ liệu dùng chung và giao diện web cần Node.js 24 trở lên.
+Dữ liệu dùng chung và giao diện web cần Node.js 24 trở lên. Kiểm thử ảnh dùng thêm `ffmpeg` và `ffprobe` trong PATH.
 
 ```sh
 npm ci
