@@ -232,12 +232,14 @@ namespace MemeDuel
                 }
             }else if(!NetworkMatch&&Board.actor==1)Observe(Engine.Bot(Board.rev,match.level),null);
         }
-        bool Ongoing(string file)
+        bool Ongoing(string file)=>OngoingMatch(file)!=null;
+        MatchFile OngoingMatch(string file)
         {
-            if(!Journal.Has(file))return false;
+            if(!Journal.Has(file))return null;
             try{
-                return ReadMatch(file,out var saved)!=null&&!saved.Over;
-            }catch(Exception){return false;}
+                var loaded=ReadMatch(file,out var saved);
+                return loaded!=null&&!saved.Over?loaded:null;
+            }catch(Exception){return null;}
         }
     }
 }

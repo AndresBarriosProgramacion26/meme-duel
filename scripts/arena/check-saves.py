@@ -22,7 +22,7 @@ def replay(game, clip):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("rev", nargs="*", default=["dcb8a3a", "a0a077c", "38efc41", "e3fe643"])
+    parser.add_argument("rev", nargs="*", default=["dcb8a3a", "a0a077c", "38efc41", "e3fe643", "8334bc3"])
     parser.add_argument("--dll", type=Path, default=DEFAULT_DLL)
     args = parser.parse_args()
     game = Duel(args.dll)
@@ -38,6 +38,18 @@ def main():
             print(f"{rev} {kind} · {len(clips)} tapes · {states} positions")
             total += states
     print(f"Verified {total} positions through resume, review and save")
+    data = ROOT / "arena" / "data"
+    old = json.loads((data / "practice-archive.json").read_bytes())["clips"]
+    current = json.loads((data / "practice.json").read_bytes())["clips"]
+    seeds = {(c["key"], c["tape"]["seed"]) for c in current}
+    for clip in old:
+        key, tape = clip["key"], clip["tape"]
+        draw = (key, tape["seed"])
+        if (draw in seeds or tape["decks"][0]["id"] != key or len(clip["hints"]) != len(tape["moves"])
+                or not all(clip["hints"])):
+            raise ValueError(f"Invalid historic opening {draw}")
+        seeds.add(draw)
+    print(f"Archived guidance · {len(old)} lessons · {sum(replay(game, c) for c in old)} positions")
 
 
 if __name__ == "__main__":

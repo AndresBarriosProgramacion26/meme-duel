@@ -31,7 +31,7 @@ namespace MemeDuel
                     int clean=0;
                     for(int k=0;k<practice.clips.Length;k++)
                         if(practiceMatches[k]==practice.clips[k].shown.Length)clean++;
-                    Verify(clean>=23,"verified openings retained");
+                    Verify(clean==practice.clips.Length,"each practice opening uses verified pictures");
                     var seen=new System.Collections.Generic.HashSet<int>();
                     for(int j=0;j<clean;j++){
                         Verify(practiceMatches[trainingPick]==practice.clips[trainingPick].shown.Length&&seen.Add(trainingPick),
@@ -42,7 +42,7 @@ namespace MemeDuel
                     Snap("checked-openings");
                     Debug.Log("Checked lesson art • "+clean+" / "+practice.clips.Length);
                 }
-                if(n==6||line.codes.Length>=6||n==db.decks.Length-1){
+                if(n==6||line.codes.Length>=6||n==db.decks.Length-1||n==10||n==20||n==27){
                     Snap("intro-"+n);
                     yield return Press("Đọc "+line.codes[0]);
                     Verify(inspectId==db.Id(line.codes[0])&&overlay==Overlay.Inspect,"see starter");
@@ -100,6 +100,40 @@ namespace MemeDuel
                 Home();
             }
             Verify(profile.learned.Length==35&&Journal.Read<Profile>("player").learned.Length==35,"completed every lesson");
+            // Resume old saves from move one and check the real second hint.
+            // Test files are isolated in the QA profile.
+            var archived=JsonUtility.FromJson<Highlights>(Resources.Load<TextAsset>("GameArt/practice-archive").text);
+            Verify(archived.clips.Length>=12,"previous lesson data");
+            int restored=0;
+            foreach(var past in archived.clips){
+                int n=db.Preset(past.key);
+                var tape=past.tape;
+                Verify(tape.seed!=practice.clips[n].tape.seed&&past.hints.Length==tape.moves.Length,"previous seed "+past.key);
+                tape.moves=new []{tape.moves[0]};
+                var saved=new MatchFile{episode=-1,tape=tape,level=1,practice=past.key,
+                    home=tape.decks[0].name,away=tape.decks[1].name};
+                Journal.Store(PracticeFile(n),saved);
+                profile.home=n;
+                GoSetup();
+                yield return Drawn;
+                yield return Press("Học cách đánh");
+                Verify(resumeTraining&&olderTraining,"older lesson detected "+past.key);
+                if(restored==0){
+                    Snap("previous-hand");
+                    yield return Press("Tập lại từ đầu");
+                    yield return Press("Quay lại");
+                }
+                yield return Press("Tiếp tục ván tập");
+                yield return WaitForHuman(false);
+                Verify(Board.rev==1&&isHint&&Lesson()?.tape.seed==tape.seed&&reasonHint==past.hints[1]&&
+                    Board.actions[picked].Equals(Lesson().tape.moves[1]),"previous hint "+past.key);
+                Do(picked);
+                Verify(Board.rev==2&&SaveGame()&&Journal.Read<MatchFile>(PracticeFile(n)).tape.seed==tape.seed,
+                    "previous lesson still playable "+past.key);
+                Home();
+                restored++;
+            }
+            Debug.Log("Historical coaching • "+restored+" previous hands, moves and hints");
             // An alternative move never earns a second mark or keeps giving a scripted hint.
             StartPractice(6);stage.CancelScene();EndDeal();
             var plan=Lesson();int alternative=Array.FindIndex(Board.actions,x=>x.verb=="summon"&&!x.Equals(plan.tape.moves[0]));

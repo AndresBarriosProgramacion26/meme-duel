@@ -37,7 +37,9 @@ Phiên bản này chỉ đổi lá thứ 38 trong bộ chính Phong Ấn, từ C
 
 Ở đợt đo này cả 933 mã đều đang mở. [Bảng luật](../../arena/data/rules.tsv) phân 515 quái, 276 phép và 142 bẫy vào 91 hiệu ứng chính cùng 21 nhánh bổ sung ngoài `Base`. Có 96 quái bộ phụ. So với [dữ liệu web](../../arena/data/source.json), 21 lá đổi giữa quái, phép hoặc bẫy, 163 lá đổi kiểu, 20 lá đổi cấp hoặc hạng và 195 lá đổi công hoặc thủ. Các nhóm có thể trùng nhau.
 
-Mỗi bộ có 40 lá chính với 21–37 mã khác nhau và 1–10 lá phụ. Cả 35 bộ có [đường chơi chính và dự phòng](../../arena/data/strategy.tsv) cùng [bài tập mở màn](../../arena/data/practice.json). Các ván đo dùng tay bài xào theo seed của giải, không chạy theo lời gợi ý của bài tập.
+Mỗi bộ có 40 lá chính với 21–37 mã khác nhau và 1–10 lá phụ. Cả 35 bộ có [đường chơi chính và dự phòng](../../arena/data/strategy.tsv) cùng [bài tập mở màn](../../arena/data/practice.json). Khi theo đúng các gợi ý, cả 35 bài chỉ lộ những mặt đã khớp nguồn và ảnh, kể cả các lá rút thêm cùng các nguyên liệu. Ra khỏi hướng dẫn hoặc chủ động mở toàn bộ danh sách bài phụ có thể thấy thêm các mã khác. Các ván đo dùng tay bài xào theo seed của giải.
+
+Lần cập nhật 16/12 thay 12 đường mở màn, giữ nguyên bộ và luật. Kiểm 139 nước và 174 trạng thái bằng [kịch bản Python](../../scripts/arena/practice.py). [Gợi ý bản trước](../../arena/data/practice-archive.json) vẫn hoạt động khi tải ván cũ có cùng bộ, thứ tự và các nước đã đi. Trong cửa sổ học, **Tiếp tục ván tập** giữ bài cũ. **Tập lại từ đầu** mở bài mới sau khi người chơi xác nhận.
 
 | Bộ | Nước đi và điều kiện cần nhớ |
 |---|---|

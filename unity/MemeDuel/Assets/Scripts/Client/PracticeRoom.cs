@@ -12,7 +12,19 @@ namespace MemeDuel
     {
         bool Training=>!isReview&&episode<0&&!string.IsNullOrEmpty(match?.practice);
         int trainingPick;
-        bool resumeTraining;
+        bool resumeTraining,olderTraining;
+        Highlights archivedPractice;
+        // The new lesson list is the only one offered to new players. Pull old
+        // instructions into memory only when resuming an older draw.
+        Moment FindDrill(Moment current,ulong seed)
+        {
+            if(current.tape.seed==seed)return current;
+            if(archivedPractice==null)
+                archivedPractice=JsonUtility.FromJson<Highlights>(Resources.Load<TextAsset>("GameArt/practice-archive").text);
+            foreach(var past in archivedPractice.clips)
+                if(past.key==current.key&&past.tape.seed==seed)return past;
+            return null;
+        }
         int[] practiceMatches;
         int trainingArt;
         int nextMatchedPractice;
@@ -51,7 +63,9 @@ namespace MemeDuel
                         if(prints.Matched(db.Id(code)))practiceMatches[i]++;
             }
             trainingPick=index;
-            resumeTraining=Ongoing(PracticeFile(index));
+            var prior=OngoingMatch(PracticeFile(index));
+            resumeTraining=prior!=null;
+            olderTraining=resumeTraining&&prior.tape.seed!=practice.clips[index].tape.seed;
             int count=practice.clips[index].shown.Length;
             trainingReview="Ảnh khớp meme trong bài mẫu    "+practiceMatches[index]+" / "+count;
             nextMatchedPractice=-1;
@@ -90,7 +104,9 @@ namespace MemeDuel
             Box(R(220,626,1160,2),Thin);
             Text(R(223,642,710,42),"Bạn đi trước    /    Máy dùng bộ "+t.decks[1].name+"    /    Lưu riêng từng bộ",18,Mint,Face.Bold,TextAnchor.MiddleLeft,false,15);
             Right(R(940,642,436,42),trainingReview,18,practiceMatches[trainingPick]==line.shown.Length?Mint:Sun,Face.Bold,14);
-            Text(R(223,686,1154,38),"Enter để theo gợi ý. Bạn có thể đổi nước hoặc đấu tiếp với máy sau bài tập.",18,Pale,Face.Plain,TextAnchor.MiddleLeft,false,14);
+            Text(R(223,686,1154,38),olderTraining
+                ?"Ván đã lưu dùng bài cũ. Chọn Tiếp tục để giữ tay bài ấy, hoặc Tập lại để học bài đang xem."
+                :"Enter để theo gợi ý. Bạn có thể đổi nước hoặc đấu tiếp với máy sau bài tập.",18,olderTraining?Sun:Pale,Face.Plain,TextAnchor.MiddleLeft,false,14);
             if(Button(R(224,756,174,58),"Quay lại")){ClosePopup();return;}
             if(Button(R(412,756,301,58),"Bài khác đã khớp ảnh",null,nextMatchedPractice>=0,17)){
                 PickTraining(nextMatchedPractice);return;

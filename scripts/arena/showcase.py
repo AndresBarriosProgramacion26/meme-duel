@@ -8,12 +8,14 @@ import argparse
 import ctypes
 import json
 import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "arena" / "data"
 OUTPUT = DATA / "showcase.json"
-DEFAULT_DLL = ROOT / os.getenv("CARGO_TARGET_DIR", "target") / "release" / "meme_duel_core.dll"
+LIBRARY = {"win32": "meme_duel_core.dll", "darwin": "libmeme_duel_core.dylib"}.get(sys.platform, "libmeme_duel_core.so")
+DEFAULT_DLL = ROOT / os.getenv("CARGO_TARGET_DIR", "target") / "release" / LIBRARY
 
 # Stock decks and audited seeds. A changed deck or bot must not silently
 # substitute another hand on the public shelf. The Xyz line plays second.

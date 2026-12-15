@@ -68,7 +68,7 @@ namespace MemeDuel
             var line=practice.clips[index];
             return line.key==m.practice&&file==PracticeFile(index)&&t.first==0&&t.decks[0].id==m.practice&&
                 t.decks[1].id==line.tape.decks[1].id&&
-                (t.seed==line.tape.seed||previousDrills.Contains((line.key,t.seed)));
+                (FindDrill(line,t.seed)!=null||previousDrills.Contains((line.key,t.seed)));
         }
 
         MatchFile ReadMatch(string file,out Board final)

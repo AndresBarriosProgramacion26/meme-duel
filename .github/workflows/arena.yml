@@ -29,6 +29,13 @@ jobs:
           cargo test --locked --workspace --release
           cargo test --locked -p meme-duel-lan --example lan_peer --release
           cargo run --release --locked -p meme-duel-core --example album_lines -- --check
+      - name: Replay lessons, story, showcase and archived guidance on Linux
+        run: |
+          cargo build --release --locked -p meme-duel-core
+          python3 scripts/arena/practice.py --check
+          python3 scripts/arena/check-story.py
+          python3 scripts/arena/showcase.py --check
+          python3 scripts/arena/check-saves.py "$(git rev-parse HEAD)"
   catalog:
     runs-on: ubuntu-latest
     # A cold hosted mirror can take over 15 minutes to fetch the codecs.

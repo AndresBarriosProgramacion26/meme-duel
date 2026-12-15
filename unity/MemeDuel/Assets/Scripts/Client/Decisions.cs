@@ -79,10 +79,11 @@ namespace MemeDuel
         {
             if(!human||match==null)return null;
             if(!Training&&(episode<0||tutorials?.clips==null||episode>=tutorials.clips.Length))return null;
-            var lesson=Training?practice.clips[db.Preset(match.practice)]:tutorials.clips[episode];
             var actual=match.tape;
-            var expected=lesson.tape;
-            if(actual?.moves==null||expected?.moves==null||(!Training&&match.level!=lesson.level)||
+            if(actual?.moves==null)return null;
+            var lesson=Training?FindDrill(practice.clips[db.Preset(match.practice)],actual.seed):tutorials.clips[episode];
+            var expected=lesson?.tape;
+            if(expected?.moves==null||(!Training&&match.level!=lesson.level)||
                 Board.rev>=expected.moves.Length||actual.moves.Length!=Board.rev||
                 actual.version!=expected.version||expected.first!=actual.first||expected.seed!=actual.seed)return null;
             for(int j=0;j<2;j++){
