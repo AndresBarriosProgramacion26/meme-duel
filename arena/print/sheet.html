@@ -3,6 +3,10 @@
 <link rel="stylesheet" href="./card.css">
 <style>
 #rack{display:flex;flex-wrap:wrap;background:#050818;align-content:start}
+/* 81 CSS px at the 1.5× print scale falls on a half-pixel. Use the
+   same art rectangle as FramingStore (30,122,600,600). A layout margin
+   rounds to 1/64 of a CSS pixel and still interpolates adjacent rows. */
+#rack > .card .art{transform:translateY(calc(1px / 3))}
 #show{width:1980px;height:1032px;overflow:hidden;position:relative;isolation:isolate;background:radial-gradient(ellipse at 60% 120%,#15389a,transparent 67%),linear-gradient(115deg,#0c1440,#07102d 50%,#121043);padding:48px 67px}
 #show:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#526dff55 20%,transparent 22%) 0 0/10px 10px;mask-image:linear-gradient(110deg,black,transparent 27% 75%,black)}
 #show:after{content:"";position:absolute;inset:-300px 0 -500px 1420px;transform:skew(-29deg);z-index:-1;background:linear-gradient(90deg,#69ffdc13 0 8%,transparent 8% 12%,#69ffdc0b 12% 25%,transparent 25% 51%,#9579ff0c 51% 88%,transparent 88% 94%,#3d6aff1a 94%);border-left:1px solid #54ffe530}

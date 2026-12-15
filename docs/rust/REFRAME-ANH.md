@@ -70,3 +70,25 @@ Cho người chơi căn khung thủ công, giữ đủ mặt và chữ. Lưu ri�
 Match each card to a documented meme template and the specific version the community used. Record the provenance, identifying details and usage terms of each file separately. Use only existing images and footage on hand. Leave missing artwork pending. Do not invent a replacement character or redraw the scene. For X1–X6, change only the display names. Keep all six card codes, persistent IDs and original images.
 
 Let players frame each image manually without losing faces or captions. Save edits separately and keep the original print recoverable. Use a marker in the local X1 MP4 to line up the hit with the 8.00-second mark in the victory scene. Keep that choice local to the game session and show the six prints if the clip is unavailable. For contributions, send one ZIP using the assigned row numbers. Preserve gaps, skip reserved row 03 and place the optional `X1.mp4` at the archive root. Check the manifest when present and verify file integrity before reviewing the content.
+
+## Khi nhìn mờ dù hai tệp cùng bề ngang
+
+Có ba điểm cần đối chiếu. Mở bản người góp gửi ở 100%, mở bản vuông trong `StreamingAssets/Art` rồi đặt cạnh đúng vùng ảnh trong `StreamingAssets/Print`. Với ảnh 600 × 600, vùng này bắt đầu ở x = 30, y = 122 trong bản in 660 × 1.062. Nếu cả ba đã mềm, cần nguồn tốt hơn. Nếu chỉ phần hai bên bị nhòe, mở lại cách đặt nền. Nếu cả mặt in mất nét ngang, hãy kiểm tọa độ theo pixel của thiết bị.
+
+Ở tỉ lệ in 1,5 lần, mốc 81 px của CSS rơi đúng vào 121,5 px. Trình duyệt nội suy hai hàng liền nhau. [Mẫu in](../../arena/print/sheet.html) dời riêng ô ảnh 1/3 px CSS. [Kiểm tra bố cục](../../arena/print/card.js) chặn sai kích thước lúc in. [Phép đo sau in](../../scripts/arena/check-prints.mjs) dùng Chromium đọc từng cặp JPEG ở kích cỡ thật, bỏ qua lá chưa có ảnh và phần khung. Dùng các lệnh sau khi đã dựng dữ liệu, Art và Print.
+
+```powershell
+node scripts/arena/check-prints.mjs
+node scripts/arena/check-prints.mjs --codes MM-E1,X1,X2
+node scripts/arena/check-prints.mjs --assets arena/out/Windows/MemeDuel_Data/StreamingAssets
+```
+
+Mỗi mặt có 37 × 37 mẫu. So độ sáng của bản in với hàng đúng và với trung bình của hai hàng kề nhau. `highMAE` lấy trung bình trị tuyệt đối sai số trên các điểm có độ chênh giữa hai hàng lớn hơn 60/255. Phép đo này chỉ kiểm xem quá trình in có làm lệch hình. Nó không đánh giá đúng meme, độ phân giải thật của ảnh gốc hay hình ở mức thu nhỏ trên bàn.
+
+| Đợt kiểm | Mặt | Điểm tương phản cao | Sai số trung bình so với hàng gốc |
+|---|---:|---:|---:|
+| Trước khi căn hàng | 791 | 12.396 | 47,79 |
+| Căn hàng, giữ đúng các tệp Art vừa so | 791 | 12.396 | 1,69 |
+| Bản Windows sau khi dàn riêng sáu ảnh | 797 | 12.452 | 1,69 |
+
+So sánh trước và sau loại PT4, Q2, AE-05, AH-E1, CK-12 và CS19 vì sáu lá này thay nền hoặc vị trí. Kiểm riêng chúng bằng mắt. Sau khi duyệt thay đổi JPEG, cập nhật [chỉ mục dành cho Studio](../../studio/README.md) để công cụ nhận ra cả bản góp bị trùng.

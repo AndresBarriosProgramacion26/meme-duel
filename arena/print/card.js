@@ -61,6 +61,13 @@ async function fit(){
    const picture=c.querySelector(".image"), art=c.querySelector(".art").getBoundingClientRect();
    if((picture&&(picture.naturalWidth!==600||picture.naturalHeight!==600))||art.width!==400||art.height!==400)
      faults.push(["art",picture?.src,art.width,art.height]);
+   if(c.parentElement.id==='rack'&&devicePixelRatio===1.5){
+     const box=c.getBoundingClientRect();
+     const pixels=[(art.left-box.left)*devicePixelRatio,(art.top-box.top)*devicePixelRatio,
+       art.width*devicePixelRatio,art.height*devicePixelRatio,box.width*devicePixelRatio,box.height*devicePixelRatio];
+     if([30,122,600,600,660,1062].some((v,i)=>Math.abs(pixels[i]-v)>.001))
+       faults.push(["unaligned print",picture?.src,pixels]);
+   }
    const fault=fitCard(c);
    if(fault)faults.push(fault);
  }
