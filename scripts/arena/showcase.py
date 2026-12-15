@@ -46,6 +46,7 @@ LABELS = {
     "silverback": "Một Con Khỉ Đột",
 }
 SEALS = {f"X{i}" for i in range(1, 7)}
+SEAL_FINISH = "Đủ 6 mảnh Phong Ấn"
 PENDING = {code for code, meta in json.loads((DATA / "illustrations.json").read_bytes()).items()
            if meta["mode"] == "pending"}
 
@@ -205,7 +206,7 @@ def seal(game):
             if not (game.advance("cast", "TG-16") or game.advance("cast", "SV-14")):
                 continue
             game.advance("summon", pieces.pop(), 3)
-        if game.state["winner"] == 0:
+        if game.state["winner"] == 0 and game.state["reason"] == SEAL_FINISH:
             return game.capture("seal")
     raise ValueError("No six-seal finish")
 
@@ -311,7 +312,10 @@ def verify(game, clip):
               and any(e["kind"] == "damage" and e["side"] == 1 and e["n"] == 1200 for e in cues))
     else:
         shown = home["hand"] + [u["id"] for u in home["units"] if not u["hidden"]]
-        ok = last["winner"] == 0 and "finish" in kinds and SEALS.issubset(map(game.code, shown))
+        # Six pieces in the final frame alone cannot prove the cause of victory.
+        ok = (last["winner"] == 0 and last["reason"] == SEAL_FINISH
+              and any(e["kind"] == "finish" and e["side"] == 0 for e in cues)
+              and SEALS.issubset(map(game.code, shown)))
     if not ok or last["chain"] or last["rev"] != end:
         raise ValueError(f"{key} did not resolve as advertised")
     print(f"{key:10} seed {tape['seed']:5}  rev {step:2}..{end:2}  {', '.join(e['kind'] for e in cues)}")

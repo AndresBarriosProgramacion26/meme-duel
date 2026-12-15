@@ -2325,3 +2325,123 @@ fn rickroll_ward_destroys_one_target_then_draws_only_when_it_resolves() {
         .flatten()
         .any(|x| x.face && x.piece == pc("PN25")));
 }
+
+#[test]
+fn archive_finishes_above_the_hand_limit_before_discard() {
+    let mut g = game();
+    g.p[0].hand = ["X1", "X2", "X3", "X4", "X5", "PK4", "TG-16", "Q13"]
+        .map(pc)
+        .to_vec();
+    g.p[0].deck.push(pc("X6"));
+
+    let mut discard = g.clone();
+    go(&mut discard, Verb::End);
+    assert_eq!(discard.phase(), Phase::Discard);
+    for _ in 0..2 {
+        let a = select(&discard, |a| a.verb == Verb::Discard && a.from == 5);
+        discard.play(a).unwrap();
+    }
+    assert_eq!(discard.p[0].hand.len(), 6);
+    assert_eq!(discard.active(), 1);
+    assert!(!discard.over());
+
+    go(&mut g, Verb::Cast);
+    assert_eq!(g.winner(), 0);
+    assert_eq!(g.reason, "Đủ 6 mảnh Phong Ấn");
+    assert_eq!(g.p[0].hand.len(), 8);
+    assert_eq!(g.view(1).sides[0].hand, vec![HIDDEN; 8]);
+    assert!(g.actions().is_empty());
+}
+
+#[test]
+fn archive_counter_window_and_winning_draw_never_reveal_the_hand() {
+    let mut g = game();
+    g.p[0].field[0] = Some(fighter(pc("PK4"), 1600));
+    g.p[1].hand = ["X1", "X2", "X3", "X4", "X5"].map(pc).to_vec();
+    g.p[1].deck.push(pc("X6"));
+    set(&mut g, 0, 0, sk(Skill::Counter));
+    set(&mut g, 1, 0, pc("SV-16"));
+    go(&mut g, Verb::Battle);
+    go(&mut g, Verb::Attack);
+    go(&mut g, Verb::Trigger);
+    let before = g.view(0);
+    assert_eq!(before.chain.len(), 2);
+    assert_eq!(before.sides[1].hand, vec![HIDDEN; 5]);
+    assert!(!g.over());
+    let mut alternate = g.clone();
+    let other = &mut alternate.p[1];
+    std::mem::swap(&mut other.hand[0], other.deck.last_mut().unwrap());
+    assert_eq!(before, alternate.view(0));
+
+    let mut stopped = g.clone();
+    go(&mut stopped, Verb::Trigger);
+    assert!(!stopped.over());
+    assert_eq!(stopped.p[1].hand.len(), 5);
+    assert_eq!(stopped.p[1].deck.last().unwrap().id, pc("X6").id);
+
+    go(&mut g, Verb::Pass);
+    assert_eq!(g.winner(), 1);
+    assert_eq!(g.reason, "Đủ 6 mảnh Phong Ấn");
+    assert_eq!(g.view(0).sides[1].hand, vec![HIDDEN; 6]);
+    assert_eq!(g.p[1].hand.last().unwrap().id, pc("X6").id);
+    let cues = g.events();
+    assert_eq!(cues.last().unwrap().kind, "finish");
+    assert!(cues.iter().all(|e| e.id != pc("X6").id as i32));
+    go(&mut alternate, Verb::Pass);
+    assert_eq!(g.view(0), alternate.view(0));
+    assert_ne!(g.view(1), alternate.view(1));
+}
+
+#[test]
+fn archive_sixth_piece_does_not_override_a_failed_second_draw() {
+    let mut g = game();
+    g.p[0].hand = ["X1", "X2", "X3", "X4", "X5", "PK4", "PT30"]
+        .map(pc)
+        .to_vec();
+    g.p[0].deck = vec![pc("X6")];
+    let filter = select(&g, |a| a.verb == Verb::Cast && a.to == 5);
+    g.play(filter).unwrap();
+    assert_eq!(g.p[0].hand.last().unwrap().id, pc("X6").id);
+    assert_eq!(g.winner(), 1);
+    assert_eq!(g.reason, "Cạn bộ khi rút bài");
+    assert_eq!(g.events().iter().filter(|e| e.kind == "finish").count(), 1);
+}
+
+#[test]
+fn phong_an_tuner_can_draw_the_sixth_piece_on_the_opponents_turn() {
+    let deck = catalog().preset("phong-an").unwrap();
+    let tuner = pc("N15");
+    assert!(deck.main.contains(&tuner.card().id));
+    assert!(tuner.card().tuner && tuner.card().level == 3);
+    let mut g = game();
+    g.p[0].field[0] = Some(fighter(pc("PK4"), 1800));
+    g.p[1].field[2] = Some(Unit::new(tuner, true));
+    g.p[1].hand = ["X1", "X2", "X3", "X4", "X5"].map(pc).to_vec();
+    g.p[1].deck.push(pc("X6"));
+    go(&mut g, Verb::Battle);
+    go(&mut g, Verb::Attack);
+    assert_eq!(g.winner(), 1);
+    assert_eq!(g.reason, "Đủ 6 mảnh Phong Ấn");
+    assert_eq!(g.p[1].grave.last().unwrap().id, tuner.id);
+    assert_eq!(g.p[1].hand.last().unwrap().id, pc("X6").id);
+}
+
+#[test]
+fn archive_opening_draw_can_finish_for_either_seat_before_any_input() {
+    // These two stock shuffles deal five different seals, with the sixth on top.
+    for (home, away, seed, seat) in [
+        ("phong-an", "meo", 1_042_028, 0),
+        ("meo", "phong-an", 11_173_124, 1),
+    ] {
+        let g = Game::preset(home, away, seed, seat).unwrap();
+        assert_eq!(g.revision(), 0);
+        assert_eq!(g.winner(), seat as i32);
+        assert_eq!(g.reason, "Đủ 6 mảnh Phong Ấn");
+        assert_eq!(g.p[seat].units().count(), 0);
+        assert_eq!(g.view(1 - seat).sides[seat].hand, vec![HIDDEN; 6]);
+        assert_eq!(Game::replay(g.tape()).unwrap().view(0), g.view(0));
+        assert!(g.events().iter().all(|e| e.id < 0));
+        assert_eq!(g.events().last().unwrap().kind, "finish");
+        assert!(g.actions().is_empty());
+    }
+}
