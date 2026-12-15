@@ -57,7 +57,12 @@ fn all_933_official_prints_match_the_live_catalog_and_round_trip() {
         assert_eq!(p["familyName"], c.family_name);
         assert_eq!(p["arrows"], raw["original"]["arrows"]);
         assert_eq!(p["limit"], c.limit);
-        assert!(!obj["decks"].as_array().unwrap().is_empty());
+        assert_eq!(
+            obj["decks"].as_array().unwrap().is_empty(),
+            c.held,
+            "{}",
+            c.code
+        );
         for use_in in obj["decks"].as_array().unwrap() {
             let deck = db.preset(use_in["id"].as_str().unwrap()).unwrap();
             let copies = deck

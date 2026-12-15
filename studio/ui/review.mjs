@@ -1,4 +1,4 @@
-import {by,node,para,block,issueList,link,types,subtypes} from './dom.mjs';
+import {catalog,by,node,para,block,issueList,link,types,subtypes} from './dom.mjs';
 import {limits,changedKeys,reviewIssues,validateShape} from '../shared/proposal.mjs';
 
 const sourceFields = {
@@ -37,15 +37,23 @@ function format(card,key) {
 export function sourceRecord(c,packet) {
     const {evidence:e,pic}=c;
     const root=by('record');
-    root.replaceChildren(node('h3','Hồ sơ mẫu · '+c.code),para(e.label),para(e.history));
-    if (e.note) root.append(block('warning',e.note));
-    if (e.ticket) root.append(para(e.ticket+' · '+e.need));
+    const r=e.review;
+    const status=catalog.labels.status[r.status]+' · '+catalog.labels.art[r.frame];
+    root.replaceChildren(node('h3',c.code+' · '+(r.meme||c.name)),
+        block(r.status==='confirmed'&&r.frame==='match'?'notice':'warning',status),para(r.note));
+    if (!c.held && e.ticket) root.append(para(e.ticket+' · '+e.need));
+    const detail=node('div',null,'sources');
+    for (const [n,url] of r.sources.entries()) {
+        const frame=url.endsWith('&t=301s')?'Flex Air · 05∶01':url.endsWith('&t=22s')?'Arisu · 00∶22':'';
+        detail.append(link(url,frame||'Nguồn '+(n+1)+' · '+new URL(url).hostname.replace(/^www\./,'')));
+    }
+    root.append(detail);
+    if (!r.sources.length) root.append(para('Chưa có dẫn chứng độc lập cho mẫu này.'));
     const details=node('details');
-    details.append(node('summary','Đối chiếu nguồn và ảnh'));
-    details.append(para('Hồ sơ cũ là đầu mối để kiểm tra. Cần xác minh đúng câu đùa và đúng khung hình riêng.'));
-    for (const url of e.pages) details.append(link(url,'Tư liệu · '+new URL(url).hostname));
-    if (!e.pages.length) details.append(para('Chưa có dẫn chứng độc lập trong hồ sơ.'));
-    if (pic && !e.waiting) {
+    details.append(node('summary','Hồ sơ cũ và ghi công ảnh'),para(e.label),para(e.history));
+    if (e.note) details.append(para(e.note));
+    for (const url of e.pages.filter(u=>!r.sources.includes(u))) details.append(link(url,'Tư liệu cũ · '+new URL(url).hostname));
+    if (pic && !e.waiting && !c.held) {
         details.append(node('b',pic.label));
         if (pic.page) details.append(link(pic.page,'Nguồn ảnh · '+pic.domain));
         if (pic.author) {

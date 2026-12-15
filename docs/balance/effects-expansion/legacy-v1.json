@@ -1,7 +1,7 @@
 [
   {
     "id": "che-do-khong-lam-phien",
-    "name": "Chế độ không làm phiền",
+    "name": "The Silent Protector",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -31,7 +31,7 @@
   },
   {
     "id": "phong-chat-bi-khoa",
-    "name": "Phòng chat bị khoá",
+    "name": "Dr. Evil – Zip It!",
     "kind": "spell",
     "subtype": "field",
     "tags": [
@@ -81,7 +81,7 @@
   },
   {
     "id": "group-anti-fan",
-    "name": "Group anti-fan",
+    "name": "Angry Mob",
     "kind": "spell",
     "subtype": "field",
     "tags": [
@@ -126,7 +126,7 @@
   },
   {
     "id": "qua-la-met-moi",
-    "name": "Quá là mệt mỏi",
+    "name": "I’m Tired, Boss",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -163,7 +163,7 @@
   },
   {
     "id": "mat-ngu",
-    "name": "Mất ngủ",
+    "name": "Brain Before Sleep",
     "kind": "trap",
     "subtype": "continuous",
     "tags": [
@@ -198,7 +198,7 @@
   },
   {
     "id": "group-zalo-100-nguoi",
-    "name": "Group Zalo 100 người",
+    "name": "Hóng Chuyện Trong Nhóm Chat",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -694,7 +694,7 @@
   },
   {
     "id": "livestream-flex",
-    "name": "Livestream flex",
+    "name": "You Get a Car!",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -903,7 +903,7 @@
   },
   {
     "id": "gay-som",
-    "name": "Gáy sớm",
+    "name": "Putting on Clown Makeup",
     "kind": "trap",
     "subtype": "counter",
     "tags": [
@@ -1084,7 +1084,7 @@
   },
   {
     "id": "im-lang-la-vang",
-    "name": "Im lặng là vàng",
+    "name": "Silence Crab",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -1111,7 +1111,7 @@
   },
   {
     "id": "plot-armor",
-    "name": "Plot armor",
+    "name": "Neo Stopping Bullets",
     "kind": "spell",
     "subtype": "quickplay",
     "tags": [
@@ -1351,7 +1351,7 @@
   },
   {
     "id": "anh-em-chi-cot",
-    "name": "Anh em chí cốt",
+    "name": "Tụi Mình Vừa Thành Bạn Thân À?",
     "kind": "spell",
     "subtype": "quickplay",
     "tags": [
@@ -1396,7 +1396,7 @@
   },
   {
     "id": "di-dau-cung-co-nhau",
-    "name": "Đi đâu cũng có nhau",
+    "name": "Hakuna Matata",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -1465,7 +1465,7 @@
   },
   {
     "id": "anh-em-bon-be",
-    "name": "Anh em bốn bể",
+    "name": "Avengers – Portals",
     "kind": "trap",
     "subtype": "continuous",
     "tags": [

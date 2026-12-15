@@ -1,5 +1,7 @@
 # Cân bằng 35 bộ mẫu Meme Duel
 
+Đây là mốc đo trước khi [tạm rút bốn mã](CAN-BANG-TAM-RUT.md). Lần kiểm sau đối chiếu sáu vị trí thay thế trong năm bộ trên 30.720 cặp ván. Kho đang mở có 929 lá.
+
 **Bộ mẫu v2.1 · Luật Rust v2 · Đo ngày 15/12/2026.** Trên 28.560 ván kiểm giữa hai bot Chiến thuật, cả 35 bộ đều nằm trong khoảng 40–60% thắng. Toang thấp nhất với **43,87%**, Triều Đình cao nhất với **58,82%**. Người đi trước thắng **53,98%** số ván.
 
 Phiên bản này chỉ đổi lá thứ 38 trong bộ chính Phong Ấn, từ Chằm Zn sang Xỉu Ngang. Trên cùng lịch kiểm 1.632 ván của bộ này, số lần thắng nhờ đủ sáu mảnh tăng từ **695 lên 749**, còn tổng số ván thắng tăng từ **782 lên 784**. [Phép thử riêng với 34 đối thủ](PHONG-AN.md) dùng thêm 34.816 ván cho mỗi phương án để phân biệt thay đổi nhỏ với dao động của tay bài.
@@ -33,7 +35,7 @@ Phiên bản này chỉ đổi lá thứ 38 trong bộ chính Phong Ấn, từ C
 
 ## Thiết kế theo tình huống meme
 
-Kho giữ nguyên 933 mã đang mở. [Bảng luật](../../arena/data/rules.tsv) phân 515 quái, 276 phép và 142 bẫy vào 91 hiệu ứng chính cùng 21 nhánh bổ sung ngoài `Base`. Có 96 quái bộ phụ. So với [dữ liệu web](../../arena/data/source.json), 21 lá đổi giữa quái, phép hoặc bẫy, 163 lá đổi kiểu, 20 lá đổi cấp hoặc hạng và 195 lá đổi công hoặc thủ. Các nhóm có thể trùng nhau.
+Ở đợt đo này cả 933 mã đều đang mở. [Bảng luật](../../arena/data/rules.tsv) phân 515 quái, 276 phép và 142 bẫy vào 91 hiệu ứng chính cùng 21 nhánh bổ sung ngoài `Base`. Có 96 quái bộ phụ. So với [dữ liệu web](../../arena/data/source.json), 21 lá đổi giữa quái, phép hoặc bẫy, 163 lá đổi kiểu, 20 lá đổi cấp hoặc hạng và 195 lá đổi công hoặc thủ. Các nhóm có thể trùng nhau.
 
 Mỗi bộ có 40 lá chính với 21–37 mã khác nhau và 1–10 lá phụ. Cả 35 bộ có [đường chơi chính và dự phòng](../../arena/data/strategy.tsv) cùng [bài tập mở màn](../../arena/data/practice.json). Các ván đo dùng tay bài xào theo seed của giải, không chạy theo lời gợi ý của bài tập.
 

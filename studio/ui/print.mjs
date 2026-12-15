@@ -22,10 +22,10 @@ new ResizeObserver(()=>{
     if (shown?.offsetWidth) fitCard(shown);
 }).observe(by('canvas'));
 
-function mount(root,{card,src,placement,why}) {
+function mount(root,{card,src,placement,why,artTicket}) {
     // Only render the Rust-validated card or its explicit suggestion. Game
     // renderCard escapes free text. src is a build-time path or a local blob.
-    root.innerHTML=renderCard({...card,original:card,previewArt:src,waiting:!src});
+    root.innerHTML=renderCard({...card,original:card,previewArt:src,waiting:!src,artTicket});
     const shown=root.firstElementChild;
     const img=shown.querySelector('img');
     if (img) {
@@ -44,8 +44,10 @@ export function print(record,card,{fresh,art,localURL,original}) {
     const override=art && !original;
     const src=override ? localURL : (fresh && !original ? '' : record.art);
     const why=override ? 'Chọn lại tệp gốc để xem bản căn' : fresh && !original ? 'Chọn ảnh cho meme mới'
-        : catalog.withArt ? 'Chờ ảnh đúng meme' : 'Chọn ảnh để xem thử';
-    last={card,src,placement:override ? art : null,why};
+        : record.held ? 'Tạm rút khỏi bộ chơi' : catalog.withArt ? 'Chờ ảnh đúng meme' : 'Chọn ảnh để xem thử';
+    const ticket=!override&&(!fresh||original)&&!record.held&&record.evidence.waiting;
+    const artTicket=ticket ? record.evidence.ticket.replace('/', ' / ') : '';
+    last={card,src,placement:override ? art : null,why,artTicket};
     by('code').textContent=fresh && !original ? 'MỚI' : card.code;
     for (const [id,on] of [['base',original],['draft',!original]]) by(id).setAttribute('aria-pressed',String(on));
     const root=by('print'), shown=mount(root,last);

@@ -88,7 +88,7 @@ q.oninput=show;show();
 export function writeCredits(out,lib,style){
     const cards=[...lib.cards].sort((a,b)=>a.original.code.localeCompare(b.original.code,'en',{numeric:true}));
     const list=cards.map(c=>({...lib.pictures[c.original.code],o:c.original}));
-    const pending=list.filter(c=>c.mode==='pending').map(c=>{
+    const pending=list.filter(c=>c.mode==='pending'&&!c.o.held).map(c=>{
       const ref=requests.get(c.o.code);
       if(!ref || ref.category!=='missing')throw Error('Thiếu số nhận ảnh '+c.o.code);
       return {...c,no:ref.no,memo:ref.need};
@@ -107,8 +107,8 @@ export function writeCredits(out,lib,style){
     const tagged=art.filter(c=>c.author).length;
     write('Nguon-anh.html',frame('Nguồn của '+art.length+' tranh',
         `<p>Danh sách chỉ gồm tranh có trong bản cài. Trò chơi dùng ảnh vuông 600 × 600 px, một số ảnh được căn lại hoặc nới biên từ bản có sẵn. ${tagged} lá có dòng ghi công riêng. Những dòng ghi “Ghi chú cũ” phản ánh thông tin ban đầu của kho, chưa xác minh quyền phát hành.</p>
-        <p>Bấm vào tên miền để mở trang tham chiếu trên Internet. Một số liên kết dẫn tới nơi chia sẻ. Các hình có nội dung ở rìa được kiểm riêng trước khi đóng gói. Cần đối chiếu tác giả và giấy phép trước khi phát hành rộng rãi. Ảnh có ghi CC BY-SA được chia sẻ theo chính phiên bản CC BY-SA đã nêu, kể cả phần chỉnh ảnh và hoạt ảnh phái sinh tương ứng. <a href="Licenses/Apache-2.0.txt">Apache 2.0</a> · <a href="Licenses/GFDL-1.2.txt">GNU FDL 1.2</a>.</p>
-        <p>LK-12 · Hình gà trống của Muhammad Mahdi Karim và bản chỉnh hình này được giữ theo GNU FDL 1.2. CE1-F1-1 · Contains public sector information licensed under the Open Government Licence v3.0.</p>`,
+        <p>Bấm vào tên miền để mở trang tham chiếu trên Internet. Một số liên kết dẫn tới nơi chia sẻ. Các hình có nội dung ở rìa được kiểm riêng trước khi đóng gói. Cần đối chiếu tác giả và giấy phép trước khi phát hành rộng rãi. Ảnh có ghi CC BY-SA được chia sẻ theo chính phiên bản CC BY-SA đã nêu, kể cả phần chỉnh ảnh và hoạt ảnh phái sinh tương ứng. <a href="Licenses/Apache-2.0.txt">Apache 2.0</a>.</p>
+        <p>CE1-F1-1 · Contains public sector information licensed under the Open Government Licence v3.0.</p>`,
         head('<th>Nguồn và ghi công</th><th>Thay đổi ở bản game</th>')+art.map(c=>`<tr>${card(c)}<td>${link(c.page,c.domain||'Thiếu liên kết gốc')}
             ${c.author?`<span>${safe(c.author)}</span><small>${link(c.terms,c.license)}</small>${c.detail?`<small>${safe(c.detail)}</small>`:''}`:c.note?`<small>Ghi chú cũ · ${safe(c.note)}</small>`:'<small>Chưa xác nhận giấy phép</small>'}
         </td><td>${c.label}${c.motion?`<em>Tranh động 2D</em>${safe(c.motion)}`:''}</td></tr>`).join('')+'</tbody></table>',style));

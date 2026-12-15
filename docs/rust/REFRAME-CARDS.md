@@ -14,7 +14,7 @@ Chọn **Set design** vì mục tiêu bao gồm “phân loại hợp lý hơn�
 
 ## Những ràng buộc tìm được từ bản đang chơi
 
-- [Bộ mẫu](../../src/game/decks.ts) phân biệt kho phục vụ kiểm thử với kho cho người chơi. Căn cứ phạm vi là 933 mã đang mở, trong đó có 96 quái bộ phụ và 35 bộ mẫu. Các quyết định ở [danh sách ẩn](../../src/cards/hidden.ts) vẫn có hiệu lực.
+- [Bộ mẫu](../../src/game/decks.ts) phân biệt kho phục vụ kiểm thử với kho cho người chơi. Lúc lập kế hoạch có 933 mã đang mở, trong đó có 96 quái bộ phụ và 35 bộ mẫu. Các quyết định ở [danh sách ẩn](../../src/cards/hidden.ts) vẫn có hiệu lực.
 - [Luật cũ](../../src/engine/legal.ts) đã phân biệt triệu hồi thường, úp quái, hiến tế, Nghi lễ, Link, Xyz, Đồng bộ, Dung hợp và Pendulum. [Trạng thái gốc](../../src/engine/types.ts) còn phân biệt sáu pha, nguyên liệu, nguồn hiệu ứng và lần chuyển vùng. Đây là các tình huống phải kiểm, kể cả khi viết lại cách xử lý.
 - Theo [dữ liệu bài](../../arena/data/source.json), hồ sơ Phong Ấn có 6 mã X1–X6. Trong 3 phép Nghi lễ đang hiện, SV-11 không còn đích Sinh Viên Nghi lễ trong kho mở. PK13 giữ đúng mối liên hệ với hai quái tiến hoá. Phải xử lý công dụng của từng lá trước khi đổi loại hàng loạt.
 - Bản thử đầu có ngân sách nhịp và một công thức ghép đôi chung. Cả hai làm mất sự khác biệt của các đường triệu hồi. Bản bàn giao lấy giới hạn lượt và nguyên liệu làm căn cứ. Theo [sổ luật](https://www.yugioh-card.com/en/downloads/rulebook/SD_RuleBook_EN_10.pdf) và [điều chỉnh 2021](https://www.yugioh-card.com/en/play/2021_rules_update/), một quái cấp 5–6 thường cần một vật hiến tế, cấp 7 trở lên thường cần hai. Dung hợp, Đồng bộ và Xyz có thể đi vào hàng quái chính. Cần tách trường hợp Link và Pendulum ngửa từ bộ phụ.

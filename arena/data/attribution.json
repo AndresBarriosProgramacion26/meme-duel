@@ -82,12 +82,6 @@
     "url": "https://creativecommons.org/licenses/by/2.0/",
     "page": "https://commons.wikimedia.org/wiki/File:Hamilton_-_2016_Monaco_GP_02.jpg"
   },
-  "CE1-MM5": {
-    "author": "DrL at English Wikipedia",
-    "license": "CC BY-SA 2.5",
-    "url": "https://creativecommons.org/licenses/by-sa/2.5/",
-    "page": "https://commons.wikimedia.org/wiki/File:Blackcat-Lilith.jpg"
-  },
   "CE1-MX-E1": {
     "author": "Tim Walker",
     "license": "CC BY 2.0",
@@ -193,20 +187,6 @@
     "url": "https://commons.wikimedia.org/wiki/File:Persian_cat_Matahari_sleeping_over_%27Wild-Life_Conservation%27.jpg#Licensing",
     "page": "https://commons.wikimedia.org/wiki/File:Persian_cat_Matahari_sleeping_over_%27Wild-Life_Conservation%27.jpg"
   },
-  "LK-12": {
-    "author": "Muhammad Mahdi Karim",
-    "license": "GFDL 1.2 only (ghi công gần ảnh, kèm bản giấy phép, giữ cùng giấy phép)",
-    "url": "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
-    "page": "https://commons.wikimedia.org/wiki/File:Rooster_crowing_close-up.jpg",
-    "note": "Mục Permission nhắc ghi công nổi bật gần ảnh, phát hành cùng bản giấy phép. Chỉ phiên bản 1.2."
-  },
-  "LK-13": {
-    "author": "Chưa nêu tác giả (nguồn USGS)",
-    "license": "Public domain tại Hoa Kỳ (cơ quan liên bang, PDM 1.0)",
-    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
-    "page": "https://commons.wikimedia.org/wiki/File:Monopterus_albus_4.jpg",
-    "note": "Mục Author ghi thiếu thông tin. Địa chỉ nguồn do USGS lưu trữ."
-  },
   "MM-10": {
     "author": "Breawycker",
     "license": "CC BY-SA 4.0",
@@ -248,12 +228,6 @@
     "license": "CC BY-SA 3.0",
     "url": "https://creativecommons.org/licenses/by-sa/3.0/",
     "page": "https://commons.wikimedia.org/wiki/File:Kitty_meowing.jpg"
-  },
-  "MM-19": {
-    "author": "Theeyes 07",
-    "license": "CC0 1.0",
-    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
-    "page": "https://commons.wikimedia.org/wiki/File:THE_SILENCE_IN_CAT'S_EYES.jpg"
   },
   "MM-20": {
     "author": "Josephguy15 2.0",

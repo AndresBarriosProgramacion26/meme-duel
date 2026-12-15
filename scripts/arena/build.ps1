@@ -77,6 +77,8 @@ try {
         Assert-DuelSuccess 'Small album prints'
         node scripts/arena/sources.mjs
         Assert-DuelSuccess 'Sources'
+        node scripts/arena/web-frames.mjs --rendered
+        Assert-DuelSuccess 'Approved web frames'
         node scripts/arena/print.mjs
         Assert-DuelSuccess 'Print'
         node scripts/arena/album.mjs

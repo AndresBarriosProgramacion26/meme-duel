@@ -3,6 +3,7 @@ import {readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync} from '
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {pictures,writeCredits} from './credits.mjs';
+import {labels,reviews} from './review.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const source=join(root,'arena/out/guide');
@@ -18,6 +19,9 @@ const inject=(html,key,content)=>{
 mkdirSync(dir,{recursive:true});
 mkdirSync(join(out,'Licenses'),{recursive:true});
 const lib=JSON.parse(readFileSync(join(source,'library.json'),'utf8'));
+const catalog=lib.cards;
+lib.heldCodes=lib.cards.filter(c=>c.original.held).map(c=>c.original.code);
+lib.cards=lib.cards.filter(c=>!c.original.held);
 lib.prints=player?'MemeDuel_Data/StreamingAssets/Print/':'cards/';
 lib.aliases=read('arena/data/search.txt').trim().split(/\r?\n/).map(line=>line.split('|'));
 lib.pictures=pictures(lib.cards,assets);
@@ -40,6 +44,21 @@ page=inject(page,'/*__SCRIPT__*/',read('arena/print/gallery.js'));
 page=inject(page,'/*__LIBRARY__*/null',data);
 writeFileSync(join(out,'Bo-bai.html'),page);
 writeCredits(out,lib,css);
-const help=inject(read('arena/print/quickstart.html'),'/*__GUIDE__*/',css);
+const {batch,rows}=JSON.parse(read('arena/data/art-inbox.json'));
+const inbox=new Map(rows.filter(r=>r.category!=='reserved').map(r=>[r.code,r]));
+const references=catalog.map(c=>{
+  const code=c.original.code;
+  const request=c.original.held ? null : inbox.get(code);
+  return {...reviews[code],code,group:c.family_name||c.theme||c.original.family,
+    ticket:request?batch+' / '+request.no:'',need:request?.need,
+    origin:lib.pictures[code]?.page||''};
+});
+const packet=JSON.stringify({prints:lib.prints,cards:references,labels}).replaceAll('<','\\u003c');
+let detail=inject(read('arena/print/identify.html'),'/*__GUIDE__*/',css);
+detail=inject(detail,'/*__STYLE__*/',read('arena/print/identify.css'));
+detail=inject(detail,'/*__DATA__*/null',packet);
+detail=inject(detail,'/*__SCRIPT__*/',read('arena/print/identify.js'));
+writeFileSync(join(out,'Doi-chieu-meme.html'),detail);
+const help=inject(inject(read('arena/print/quickstart.html'),'/*__GUIDE__*/',css),'{{PLAYABLE}}',String(lib.cards.length));
 writeFileSync(join(out,'Choi-ngay.html'),help);
 console.log('Kho bài · '+lib.cards.length+' lá · '+lib.decks.length+' bộ · '+(player?'Windows':'Bản xem riêng'));

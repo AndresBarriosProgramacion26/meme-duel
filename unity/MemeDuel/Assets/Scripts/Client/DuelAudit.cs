@@ -338,13 +338,14 @@ namespace MemeDuel
             Find("LINK", 29); Find("đồng bộ", 24); Find("synchro", 24);
             Find("Link 3", 10); Find("Xyz 4", 15); Find("Thang 4", 5); Find("Thang", 46);
             Find("Bộ phụ", 96); Find("tốc độ 2", 162); Find("Quái Nghi lễ", 4); Find("Nghi lễ", 6);
-            Find("Bẫy phản công", 41); Find("Mèo “Hả?”", 1); Find("Đồng đội", 128);
+            Find("Bẫy phản công", 41); Find("Mèo “Hả?”", 1); Find("Đồng đội", 127); Find("N4", 0); Find("N22", 0);
             Find("Công 2.300", 9); Find("ATK 2,300", 9); Find("Thắng", 6);
             Find("MM-01", 1); Find("mm01", 1);
             if(selected!=db.Id("MM-01"))throw new Exception("Compact search mismatch");
             var two = db.cards[db.Id("PT27")];
             if(two.Connection(db.cards[db.Id("AE-01")])!="Nhóm Hội Anh Em")throw new Exception("Cross-group labels mismatch");
-            Find("", db.cards.Length);
+            Find("BR-13", 0); Find("BR-12", 0);
+            Find("", db.Playable);
             Select(db.Id("MM-01"), false);
         }
 

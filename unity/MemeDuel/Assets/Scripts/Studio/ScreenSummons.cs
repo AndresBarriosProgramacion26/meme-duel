@@ -269,7 +269,7 @@ namespace MemeDuel
             }else if(!turn&&!flip){
                 var from=order>0?new Vector2(800+order*53,392):new Vector2(target.x+(zone.side==0?33:-33),
                     zone.side==0?786:91);
-                if(entering&&touchAt>.5f)from=target+new Vector2(0,-156);
+                if(entering&&touchAt>.5f)from=QuickPortrait?QuickOrigin(target):target+new Vector2(0,-156);
                 pos=Vector2.Lerp(from,target,f);
             }
             float heavy=big||entering?force:0;
@@ -308,6 +308,25 @@ namespace MemeDuel
             int face=zone.concealed||flip&&f<.5f?-1:zone.id;
             if(order==0)ShownId=face;
             FlatPrint(face,card,rotation,alpha,hue,tail*(big?1:.51f));
+        }
+        // The small portrait folds into the print where the normal flight starts.
+        // Clamp the rise on the opponent's half, below the buttons and above its slot.
+        const float QuickFlight=.59f;
+        Vector2 QuickOrigin(Vector2 target)=>new Vector2(target.x,Mathf.Max(272,target.y-117));
+        void DrawReaction(float t)
+        {
+            if(t>=QuickFlight+.08f||destination==null)return;
+            float u=Mathf.Clamp01(t/(QuickFlight+.08f));
+            float rise=Ease(0,.16f,t);
+            float fold=Ease(QuickFlight-.08f,QuickFlight+.08f,t);
+            float alpha=rise*(1-fold);
+            if(alpha<.001f)return;
+            var anchor=QuickOrigin(Bounds(destination).center);
+            float size=(296+36*Sin(Mathf.PI*u))*Mathf.Lerp(.83f,1,rise)*Mathf.Lerp(1,.75f,fold);
+            var center=anchor-new Vector2(0,19*Sin(u*Mathf.PI));
+            bool painted=false;
+            ShowPortrait(Central(center,size,size),u,alpha,ref painted);
+            PortraitOnScreen=painted;
         }
         public void DrawPrints()
         {
@@ -355,9 +374,11 @@ namespace MemeDuel
                     }else ShownId=-1;
                 }
             }
-            bool flying=dramatic?t>=exit:simpleFly;
+            if(QuickPortrait)DrawReaction(t);
+            float start=dramatic?exit:QuickPortrait?QuickFlight:0;
+            bool flying=(dramatic||simpleFly)&&t>=start;
             if(flying){
-                float p=Mathf.InverseLerp(dramatic?exit:0,touchAt,t);
+                float p=Mathf.InverseLerp(start,touchAt,t);
                 Arrival(destination,p,0,dramatic);
                 for(int j=0;j<secondary.Count;j++)
                     Arrival(secondary[j],Mathf.InverseLerp(.04f*(j+1),1,p),j+1,false);

@@ -20,9 +20,10 @@ function renderCard(c){
  const type=types[c.kind]+' '+subtypes[c.style]+(c.tuner?' • Tuner':'')+(c.scale?' • Thang '+c.scale:'');
 
  const url=c.previewArt||'../../unity/MemeDuel/Assets/StreamingAssets/'+ 'Art/'+encodeURIComponent(o.art||o.id)+'.jpg';
- const face=c.waiting?'<div class="pending"><strong>'+E(o.code)+'</strong><span>Chờ ảnh từ bạn</span></div>':'<img class="image" alt="" src="'+E(url)+'">';
+ const tag=c.artTicket?'<b>'+E(c.artTicket)+'</b>':'';
+ const face=c.waiting?'<div class="pending">'+tag+'<strong>'+E(o.code)+'</strong><span>'+(o.held?'Lưu để đối chiếu':'Chờ ảnh gốc')+'</span></div>':'<img class="image" alt="" src="'+E(url)+'">';
  const arrows=c.style==='link'?'<div class="link-arrows">'+pos.map((a,i)=>'<b class="'+(o.arrows.includes(a)?'on':'')+'">'+labels[i]+'</b>').join('')+'</div>':'';
- const credit=o.code==='LK-12'?'<div class="byline">Ảnh gốc · Muhammad Mahdi Karim<br>GNU FDL 1.2</div>':'<div class="brand">MEME DUEL</div>';
+ const credit='<div class="brand">MEME DUEL</div>';
  const foot=unit?'<div class="stat">'+power+'<small>ATK</small>'+c.atk+'</div><hr/><div class="stat">'+(arrows||guard+'<small>DEF</small>'+c.def)+'</div>':
  credit+'<hr/><div class="speed">TỐC ĐỘ '+c.speed+'</div>';
  return '<article class="card '+c.kind+' '+c.style+(c.extra?' extra':'')+'"><div class="shell">'+

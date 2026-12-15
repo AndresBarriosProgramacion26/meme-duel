@@ -33,7 +33,7 @@ class Intake(unittest.TestCase):
         local = patch.object(ingest, "LOCAL", self.local)
         local.start()
         self.addCleanup(local.stop)
-        self.batch, self.cards = ingest.read_catalog()
+        self.batch, self.cards, self.reserved = ingest.read_catalog()
 
     def pack(self, entries, method=zipfile.ZIP_DEFLATED):
         with warnings.catch_warnings():
@@ -164,6 +164,26 @@ class Intake(unittest.TestCase):
         self.pack([("01.png", PNG), ("X1.mp4", another)])
         updated = ingest.inspect_zip(self.archive, save=True)
         self.assertTrue(updated["ok"] and updated["staged"] != result["staged"])
+
+    def test_original_video_and_impact_cue_are_bound_in_separate_files(self):
+        sample = b"\0\0\0\x10ftypisom0000\0\0\0\x09moovz\0\0\0\x09mdatk"
+        video = {"file": "X1.mp4", "bytes": len(sample), "crc32": f"{binascii.crc32(sample):08x}"}
+        receipt = {"version": 1, "batch": self.batch, "rows": [], "film": video}
+        for ms in (False, 299, -1, 86_400_001, "8200", 8.2, {}, None):
+            video["impactMs"] = ms
+            self.assert_rejected([("X1.mp4", sample), ("manifest.json", json.dumps(receipt))], "manifest")
+        names = set()
+        for ms in (300, 8200, 3100):
+            video["impactMs"] = ms
+            self.pack([("X1.mp4", sample), ("manifest.json", json.dumps(receipt))])
+            result = ingest.inspect_zip(self.archive, save=True)
+            self.assertTrue(result["ok"], result)
+            dest = self.local / "anh-den" / Path(result["staged"]).name
+            self.assertEqual((dest / "X1.mp4").read_bytes(), sample)
+            self.assertEqual(json.loads((dest / "X1.json").read_text(encoding="utf-8")),
+                             {"version": 1, "sha256": hashlib.sha256(sample).hexdigest(), "impactMs": ms})
+            names.add(dest)
+        self.assertEqual(len(names), 3)
 
     def test_invalid_or_mislabeled_movies_do_not_get_staged(self):
         sample = b"\0\0\0\x10ftypisom0000\0\0\0\x09moovz\0\0\0\x09mdatk"

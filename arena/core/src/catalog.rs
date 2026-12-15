@@ -21,6 +21,9 @@ pub const MAX_TURNS: u32 = 60;
 pub struct Original {
     pub id: String,
     pub code: String,
+    // Kept addressable by ID so an earlier saved match is still deterministic.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub held: bool,
     pub name: String,
     pub family: String,
     pub kind: Kind,
@@ -342,7 +345,7 @@ impl Catalog {
                 }
             }
         }
-        self.validate(deck)
+        self.validate_for(deck, saved)
     }
     pub fn code(&self, code: &str) -> Option<Id> {
         self.codes.get(code).copied()
@@ -351,6 +354,9 @@ impl Catalog {
         self.decks.iter().find(|d| d.id == id)
     }
     pub fn validate(&self, deck: &Deck) -> Result<(), String> {
+        self.validate_for(deck, false)
+    }
+    fn validate_for(&self, deck: &Deck, saved: bool) -> Result<(), String> {
         if !deck.has_valid_size() {
             return Err("Cần đúng 40 lá chính và tối đa 15 lá phụ.".into());
         }
@@ -363,6 +369,12 @@ impl Catalog {
                 }
                 let i = self.id(key).ok_or_else(|| format!("Không có lá {key}."))?;
                 let c = &self.cards[i];
+                if c.held && !saved {
+                    return Err(format!(
+                        "{} đang chờ xác nhận meme. Hãy đổi lá này.",
+                        c.code
+                    ));
+                }
                 if c.extra != extra {
                     return Err(format!("{} đặt sai bộ.", c.name));
                 }

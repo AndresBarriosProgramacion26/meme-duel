@@ -36,11 +36,12 @@ namespace MemeDuel
             OpenLibrary(true);
             yield return Drawn;yield return Drawn;
             var draft=libraryRoom.Draft;
-            Verify(examples.Count==db.cards.Length,"example for every card");
+            Verify(examples.Count==db.Playable,"example for every playable card");
             int spells=0,traps=0,monsters=0,pictures=0,steps=0;
             for(int id=0;id<db.cards.Length;id++){
                 var c=db.cards[id];
                 string code=c.original.code;
+                if(c.original.held){Verify(!examples.Has(id),"suspended print "+code);continue;}
                 var tape=examples.Example(id,out int step);
                 var start=Engine.Review(tape,step);
                 var move=tape.moves[step];
@@ -74,7 +75,7 @@ namespace MemeDuel
                 // Let the real player run at least one full example of every animated
                 // print, plus a normal summon, a spell, a chain and a missing image.
                 bool hero=SpotlightArt.Supports(code);
-                if(!hero&&code!="MM-01"&&code!="PN25"&&code!="MM-E3"&&code!="PK14"&&code!="CK-E2"){
+                if(!hero&&code!="MM-03"&&code!="PN25"&&code!="MM-E3"&&code!="PK14"&&code!="CK-E2"){
                     if(id%30==0)yield return Drawn;
                     continue;
                 }
@@ -96,7 +97,8 @@ namespace MemeDuel
                 bool art=false;
                 for(int frameNo=0;frameNo<1800&&(playingReplay||stage.Busy);frameNo++){
                     yield return Drawn;
-                    if(!art&&stage.PortraitOnScreen&&stage.SummonedCode==code&&stage.Elapsed>=2.05f){
+                    if(!art&&stage.PortraitOnScreen&&stage.SummonedCode==code&&stage.Elapsed>=(stage.QuickPortrait?.35f:2.05f)){
+                        if(stage.QuickPortrait)Verify(stage.Channel<0&&!stage.Spotlight&&stage.Weight==0,"simple arrival "+code);
                         art=true;pictures++;Snap("art-"+code);
                     }
                 }

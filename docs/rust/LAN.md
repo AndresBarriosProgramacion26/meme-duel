@@ -59,10 +59,12 @@ Chế độ này dành cho mạng riêng. Giữ nguyên tường lửa và khôn
 
 | Phép thử | Kết quả |
 | --- | --- |
+| `meme05-lan` · hai tiến trình Windows sau khi rút bốn mã | 52 nước, hai lần nối lại và 55 dòng công khai khớp ở cả hai ghế, gồm cả phần thử tái đấu. |
+| `bridge04` · chủ Linux trong WSL2 và khách Windows, cùng bản luật mới | 35 ván trên 35 bộ, 2.826 nước và 70 lần nối lại. Đã đối chiếu 2.861 trạng thái công khai, gồm 35 bàn ban đầu. |
 | `duo02-lan` · hai tiến trình Unity Windows trên cùng một máy | Hai tệp `public.trace` khớp cả 32 dòng, gồm 30 ở ván đầu và 2 ở ván tái đấu có đầu hàng. Kịch bản còn kiểm bài ẩn, gửi lặp, nối lại, đổi bộ, đổi người đi trước và bản lưu đấu máy. |
 | `bridge03` · Unity Windows vào máy chủ Rust chạy Linux x86_64 trong WSL2 qua IPv4 riêng | 35 ván, mỗi bộ mẫu làm chủ một lần. Khách dùng **Ai Hỏi** cả 35 ván. Có 3.069 nước, 70 lần nối lại và 3.104 mã băm trạng thái công khai khớp từng bước, tính cả 35 bàn ban đầu. |
 
-Hai phép thử trên cùng dùng một máy vật lý. **Chưa xác nhận trên hai máy Windows vật lý.** Chiều ngược lại, máy chủ Windows và khách WSL2, chưa kết nối thành công. Kịch bản tự động dùng nước gợi ý và rút ngắn hiệu ứng. Mã băm đối chiếu phần công khai của bàn, không so nội dung tay riêng của hai người.
+Các phép thử ở đây cùng dùng một máy vật lý. **Chưa xác nhận trên hai máy Windows vật lý.** Chiều ngược lại, máy chủ Windows và khách WSL2, chưa kết nối thành công. Kịch bản tự động dùng nước gợi ý và rút ngắn hiệu ứng. Mã băm đối chiếu phần công khai của bàn, không so nội dung tay riêng của hai người.
 
 ## Chạy lại cho người bảo trì
 

@@ -14,6 +14,7 @@ namespace MemeDuel
     {
         public string id, code, name, family, kind, art, rarity, style, reference;
         public int level, atk, def, limit;
+        public bool held;
         public string[] arrows, tags;
     }
     [Serializable] internal sealed class Entry
@@ -52,13 +53,16 @@ namespace MemeDuel
     {
         public int version;
         public Entry[] cards;
+        public int Playable { get; private set; }
         public Deck[] decks;
         public Plan[] plans;
         Dictionary<string,int> ids;
         public void Index()
         {
             ids=new Dictionary<string,int>(StringComparer.Ordinal);
+            Playable=0;
             for (int n=0;n<cards.Length;n++) {
+                if(!cards[n].original.held)Playable++;
                 ids[cards[n].original.id]=n;
                 ids[cards[n].original.code]=n;
             }

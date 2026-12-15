@@ -64,7 +64,7 @@ def read_catalog():
                 "Danh sách số hoặc mã lá không hợp lệ.")
         cards[no] = code
     require(0 < len(cards) <= 999, "Cần kiểm tra danh sách nhận ảnh.")
-    return data["batch"], cards
+    return data["batch"], cards, {row["no"] for row in data["rows"] if row["category"] == "reserved"}
 
 
 def check_envelope(stream):
@@ -230,10 +230,17 @@ def match_manifest(payload, batch, rows, selected, film):
             "manifest.json sai đợt hoặc phiên bản.")
     require(("film" in data) == (film is not None), "Thông tin clip X1 khác manifest.json.")
     if "film" in data:
-        require(film is not None and type(data["film"]) is dict and
-                set(data["film"]) == {"file", "bytes", "crc32"} and
-                all(type(v) is type(film[k]) and v == film[k] for k, v in data["film"].items()),
+        record = data["film"]
+        required_fields = {"file", "bytes", "crc32"}
+        require(film is not None and type(record) is dict and
+                set(record) in (required_fields, required_fields | {"impactMs"}) and
+                all(type(record[k]) is type(film[k]) and record[k] == film[k] for k in required_fields),
                 "Clip X1 khác thông tin trong manifest.json.")
+        if "impactMs" in record:
+            ms = record["impactMs"]
+            require(type(ms) is int and 300 <= ms <= 86_400_000,
+                    "Mốc căn nhịp X1 trong manifest.json không hợp lệ.")
+            film["impactMs"] = ms
     records = data["rows"]
     require(type(records) is list and len(records) == len(rows), "Số ảnh khác manifest.json.")
     expected = {r["no"]: r for r in rows}
@@ -248,7 +255,7 @@ def match_manifest(payload, batch, rows, selected, film):
                 f"Ảnh {no} khác tên, mã, kích thước hoặc CRC trong manifest.json.")
 
 
-def scan(archive, report, cards):
+def scan(archive, report, cards, reserved):
     manifests = []
     selected = {}
     hashes = {}
@@ -295,6 +302,8 @@ def scan(archive, report, cards):
             require(info.file_size > 0, "Ảnh trống.")
             data = member(archive, info)
             w, h, notes = decode(data, ext)
+            if no in reserved:
+                notes.append('Số giữ chỗ từ đợt trước, chỉ lưu riêng.')
             fingerprint = hashlib.sha256(data).hexdigest()
             if fingerprint in hashes:
                 raise Reject(f"Ảnh {no} trùng nội dung với số {hashes[fingerprint]}.")
@@ -321,6 +330,9 @@ def stage(archive, selected, report):
     # and content, an exclusive mkdir, and exclusive creates for every file.
     files = report["rows"] + ([report["film"]] if report["film"] else [])
     signature = "|".join(r["no"] + ":" + r["code"] + ":" + r["sha256"] for r in files)
+    film = report["film"]
+    if film and "impactMs" in film:
+        signature += "|impactMs=" + str(film["impactMs"])
     name = report["batch"] + "-" + hashlib.sha256(signature.encode()).hexdigest()[:20]
     base = LOCAL / "anh-den"
     require(base.resolve() == base.absolute(), "Thư mục nhận ảnh không được là liên kết.")
@@ -340,6 +352,12 @@ def stage(archive, selected, report):
             with path.open("xb") as stream:
                 paths.append(path)
                 stream.write(data)
+        if film and "impactMs" in film:
+            path = target / "X1.json"
+            with path.open("x", encoding="utf-8", newline="\n") as stream:
+                paths.append(path)
+                json.dump({"version": 1, "sha256": film["sha256"], "impactMs": film["impactMs"]}, stream)
+                stream.write("\n")
         relative = "arena/local/anh-den/" + name
         receipt = dict(report, ok=True, staged=relative)
         path = target / "bao-cao.json"
@@ -359,13 +377,13 @@ def inspect_zip(path, *, save=False):
     report = {"ok": False, "batch": None, "manifest": False, "rows": [],
               "ignored": 0, "errors": [], "staged": None, "film": None}
     try:
-        report["batch"], cards = read_catalog()
+        report["batch"], cards, reserved = read_catalog()
         with Path(path).open("rb") as stream:
             count = check_envelope(stream)
             with zipfile.ZipFile(stream) as archive:
                 require(len(archive.infolist()) == count, "Số mục trong ZIP không khớp.")
                 safe_paths(archive.infolist())
-                selected = scan(archive, report, cards)
+                selected = scan(archive, report, cards, reserved)
                 if not report["errors"] and save:
                     report["staged"] = stage(archive, selected, report)
                 report["ok"] = not report["errors"]
@@ -396,6 +414,8 @@ def main():
                   f"  · CRC32 {row['crc32']}  " + " ".join(row["warnings"]))
         if report["film"]:
             print(f"X1.mp4 · {report['film']['bytes']:,} byte · Đã kiểm tra vỏ MP4. Chưa xem nội dung.")
+            if "impactMs" in report["film"]:
+                print(f"Mốc ra đòn X1 ở {report['film']['impactMs']} ms. Cần đối chiếu khi phát.")
         if report["ignored"]:
             print(f"Đã bỏ qua {report['ignored']} tệp hướng dẫn hoặc tệp hệ thống.")
         for error in report["errors"]:

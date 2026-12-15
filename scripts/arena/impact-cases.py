@@ -27,28 +27,32 @@ class Case(NamedTuple):
 
 
 CASES = {
-    "hit-heavy": Case("Đòn trực tiếp 3.200 công", "dau-do", "reels", 30, 0, 26, 27),
-    "hit-final": Case("Mèo Chonky chốt ván", "f1", "meo", 135, 1, 55, 56),
-    "heal": Case("Còn 300 LP, hồi thêm 1.400", "meo", "ai-hoi", 96, 1, 70, 71),
-    "lp-run": Case("Ba đòn từ 8.000 LP về 0", "ngot", "500bro", 52, 1, 10, 13),
+    "hit-heavy": Case("Đòn trực tiếp 3.200 công", "dau-do", "reels", 560, 1, 11, 12),
+    "hit-final": Case("Mèo Chonky chốt ván", "vocaloid", "meo", 1002404, 1, 70, 71),
+    "heal": Case("Còn 300 LP, hồi thêm 1.400", "mixi", "naruto", 202834, 0, 16, 17),
+    "lp-run": Case("Ba đòn từ 8.000 LP về 0", "vtuber", "500bro", 52, 1, 10, 13),
     "p0-deal": Case("Bạn đủ sáu ngay lúc chia", "phong-an", "meo", 1042028, 0, 0, 0),
     "p1-deal": Case("Máy đủ sáu ngay lúc chia", "meo", "phong-an", 11173124, 1, 0, 0),
     "p0-all-hand": Case("Rút mảnh thứ sáu đầu lượt", "phong-an", "f1", 1042028, 1, 4, 5),
-    "p0-face5": Case("Năm mảnh ngửa, một mảnh trên tay", "phong-an", "meo", 65617, 0, 33, 34),
-    "p0-return": Case("Press F lấy lại mảnh từ mộ", "phong-an", "meo", 34674, 1, 28, 29),
-    "p1-face2": Case("Máy gọi mảnh thứ hai trên sân", "ckg", "phong-an", 72614, 0, 8, 9),
-    "p1-parry": Case("Máy chặn đòn và hồi sinh mảnh cuối", "ai-hoi", "phong-an", 20816, 0, 48, 49),
-    "seal-vs-lp": Case("Đủ sáu mảnh nhưng LP về 0", "phong-an", "hoi-ae", 1004846, 1, 26, 27),
+    "p0-face5": Case("Năm mảnh ngửa, một mảnh trên tay", "phong-an", "dau-do", 64375, 1, 55, 56),
+    "p0-return": Case("Press F lấy lại mảnh từ mộ", "phong-an", "500bro", 24445, 0, 25, 26),
+    "p1-face2": Case("Máy gọi mảnh thứ hai trên sân", "naruto", "phong-an", 72614, 0, 8, 9),
+    "p1-parry": Case("Máy chặn đòn và hồi sinh mảnh cuối", "hoi-ae", "phong-an", 37043, 1, 47, 48),
+    "seal-vs-lp": Case("Đủ sáu mảnh nhưng LP về 0", "phong-an", "hoi-ae", 1771613837, 1, 25, 26),
 }
 
 # Deliberate, legal inputs at the listed seat-0 revisions. In the conflict
 # case, protect X4 from destruction, then draw X6 in response to the attack.
 # The shield keeps X4 on the board, but cannot protect LP.
 LOCAL_MOVES = {
+    "hit-heavy": {7: ("end",)},
+    # Bring seat 0 to 3,200 LP before Chonky Cat attacks with 3,850 ATK.
+    "hit-final": {44: ("end",), 68: ("end",)},
+    "heal": {0: ("end",), 15: ("cast", "MX17"), 16: ("cast", "MX10")},
     "lp-run": {7: ("end",)},
     "seal-vs-lp": {
-        8: ("end",), 18: ("summon", "X4", 2), 19: ("cast", "TG-17", 2),
-        20: ("set", "RP5", 2), 21: ("end",), 26: ("trigger", "RP5"),
+        6: ("end",), 16: ("summon", "X4", 2), 17: ("cast", "TG-16"),
+        18: ("cast", "TG-17", 2), 19: ("set", "RP5", 2), 20: ("end",), 25: ("trigger", "RP5"),
     },
 }
 
@@ -121,10 +125,12 @@ def check_strikes(game, key, frames):
 def check_heal(game, key, states):
     earlier, before, last = states[-3:]
     check([lp(s) for s in (earlier, before, last)] == [600, 300, 1700]
-          and any(e["kind"] == "damage" and e["side"] == 0 and e["n"] == 300
-                  for e in before["cues"]), key, "Damage before recovery")
+          and [(e["kind"], e["side"], game.code(e["id"]), e["n"]) for e in before["cues"]] == [
+              ("spell", 0, "MX17", 0), ("roll", 0, None, 0),
+              ("draw", 0, None, 0), ("damage", 0, None, 300),
+          ], key, "Damage before recovery")
     check([(e["kind"], e["side"], game.code(e["id"]), e["n"]) for e in last["cues"]] ==
-          [("spell", 0, "MM-14", 0), ("heal", 0, None, 1400)] and last["winner"] == -2,
+          [("spell", 0, "MX10", 0), ("heal", 0, None, 1400)] and last["winner"] == -2,
           key, "Actual recovery")
     return "300 → 1700 LP"
 
@@ -189,8 +195,10 @@ def check_seal(game, key, frames):
               and cues[:2] == [("summon", 1, "X6"), ("draw", 1, None)], key, "Second CPU seal")
     elif key == "p1-parry":
         check(first["chain"] and first["chain"][-1]["verb"] == "attack"
+              and game.code(first["chain"][-1]["id"]) == "AE-E1"
+              and "X1" in map(game.code, first["sides"][1]["grave"])
               and face(last) == face(first) | {"X1"} and "X1" not in face(first)
-              and cues[:3] == [("trap", 1, "TG-18"), ("summon", 1, "X1"), ("cancel", 0, "Q2")],
+              and cues[:3] == [("trap", 1, "TG-18"), ("summon", 1, "X1"), ("cancel", 0, "AE-E1")],
               key, "Expected a winning CPU trap against the local attack")
     return f"seat {winner} · {SEAL_FINISH}"
 

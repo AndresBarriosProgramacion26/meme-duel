@@ -9,7 +9,7 @@ param(
     [ValidateRange(1,65535)][int] $Port,
     [ValidateSet('demo','chapter','effects','sample','lab','impact','festival')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
-    [ValidateSet('','play','absent')][string] $ExpectFilm='',
+    [ValidateSet('','play','late','early','absent')][string] $ExpectFilm='',
     [int] $Timeout=420
 )
 $ErrorActionPreference='Stop'

@@ -24,18 +24,18 @@ Lấy **mã lá** làm điểm bắt đầu. Tìm `AH-02` trong [rules.tsv](../.
 
 ## Hai băng mẫu chạy được
 
-**Gọi Đồng bộ** · [Băng synchro](../../arena/data/showcase.json) dùng Mèo Meme gặp Ai Hỏi, seed 105. MM-01 `Reveal + Pair` cấp 2 là Tuner. Gọi thường ở ô 1, xem hàng sau và rút 1 lá. `Pair` gọi MM-03 cấp 4 vào ô 0 ở thế thủ và bỏ qua `Highroll`. Còn 33 lá trong bộ chính. Nước `Fuse` dùng mặt nạ 3, tức hai ô 0 và 1, để gọi MM-E1 cấp 6. Sự kiện `extra` ghi đúng hai nguyên liệu ở `paid`.
+**Gọi Đồng bộ** · [Băng synchro](../../arena/data/showcase.json) dùng Mèo Meme gặp Ai Hỏi, seed 1488. MM-01 `Reveal + Pair` cấp 2 là Tuner. Gọi thường ở ô 1, xem hàng sau và rút 1 lá. `Pair` gọi MM-03 cấp 4 vào ô 0 ở thế thủ và bỏ qua `Highroll`. Còn 33 lá trong bộ chính. Nước `Fuse` dùng mặt nạ 3, tức hai ô 0 và 1, để gọi MM-E1 cấp 6. Sự kiện `extra` ghi đúng hai nguyên liệu ở `paid`.
 
-**Đáp trả** · Băng `chain` dùng Ai Hỏi gặp Brainrot, seed 0. Ghế 0 còn 4.850 LP ở đầu bước 16.
+**Đáp trả** · Băng `chain` dùng Ai Hỏi gặp Brainrot, seed 330. Ghế 0 còn 5.100 LP ở đầu bước 18.
 
 | rev trước lệnh | Ghế | Nước đi |
 | ---: | ---: | --- |
-| 16 | 0 | AH-03 tự gọi nhờ `Chase`. Hiệu ứng vào sân `Scout` đang chờ. |
-| 17 | 1 | BR-19 dùng `Surprise`, tốc độ 2. Bẫy này gây sát thương và rút bài, vẫn để lần gọi tiếp tục. |
-| 18 | 0 | AH-02 dùng `Counter`, tốc độ 3. Dù có nhánh `Hand`, lần này lá đã úp trên sân nên lệnh là `Trigger`. |
-| 19 | 1 | BR-17 dùng `Counter`, tốc độ 3, để chặn AH-02. |
+| 18 | 0 | AH-05 tự gọi nhờ `Chase`. Hiệu ứng vào sân `Draw` đang chờ. |
+| 19 | 1 | BR-19 dùng `Surprise`, tốc độ 2. Bẫy này gây sát thương và rút bài, vẫn để lần gọi tiếp tục. |
+| 20 | 0 | AH-02 dùng `Counter`, tốc độ 3. Dù có nhánh `Hand`, lần này lá đã úp trên sân nên lệnh là `Trigger`. |
+| 21 | 1 | BR-17 dùng `Counter`, tốc độ 3, để chặn AH-02. |
 
-Khi xử lý ngược, `Sting` của BR-17 gây 300 sát thương vì có đồng đội phù hợp. AH-02 bị chặn. BR-19 gây thêm 600, rút 1 lá và ở lại hàng sau. AH-03 vào sân rồi tìm hỗ trợ. Ghế 0 còn **3.950 LP**. Nếu ghế 1 chọn `Pass` ở bước 19, AH-02 chặn BR-19, BR-17 vẫn úp và ghế 0 còn **4.850 LP**. [Kiểm thử hai nhánh](../../studio/sim/tests/recipes.rs) đối chiếu cả thứ tự sự kiện và kết quả phát lại.
+Khi xử lý ngược, `Sting` của BR-17 gây 300 sát thương vì có đồng đội phù hợp. AH-02 bị chặn. BR-19 gây thêm 600, rút 1 lá và ở lại hàng sau. AH-05 vào sân rồi rút một lá. Ghế 0 còn **4.200 LP**, ghế 1 còn **7.700 LP**. Nếu ghế 1 chọn `Pass` ở bước 21, AH-02 chặn BR-19, BR-17 vẫn úp và ghế 0 còn **5.100 LP**. [Kiểm thử hai nhánh](../../studio/sim/tests/recipes.rs) đối chiếu cả thứ tự sự kiện và kết quả phát lại.
 
 ## Thử một ý tưởng
 

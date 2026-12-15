@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; script-src 'sha256-{{HASH}}'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src blob:; script-src 'sha256-{{HASH}}'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Gom ảnh · Meme Duel · {{BATCH}}</title>
 <link rel="icon" href="{{MARK}}">
@@ -47,7 +47,25 @@
         </div>
         <input type="file" id="video" hidden accept=".mp4,video/mp4">
         <button id="add-film" type="button" aria-describedby="film-label">Đính kèm clip</button>
+        <button id="show-timing" type="button" hidden aria-expanded="false" aria-controls="timing">Căn nhịp ra đòn</button>
         <button id="remove-film" type="button" hidden>Bỏ clip</button>
+    </section>
+    <section id="timing" hidden aria-labelledby="timing-title">
+        <div id="monitor"></div>
+        <div class="control">
+            <h2 id="timing-title">Chọn lúc chạm đòn</h2>
+            <p>Tua tới khung hình muốn khớp với cú đánh ở giây 8 của cảnh thắng. Chỉ mốc bạn đánh dấu mới đi cùng tệp gốc.</p>
+            <p id="clock-note" role="status"></p>
+            <div id="adjust" hidden>
+                <div class="timing-row"><button id="toggle-film" type="button">Phát</button>
+                <label for="time-film">Thời gian trong clip</label><output id="clock" for="time-film"></output></div>
+                <input id="time-film" type="range" min="0" max="1" step="1" value="0">
+                <div class="timing-row"><button id="back-film" type="button">−0,03 s</button><button id="next-film" type="button">+0,03 s</button>
+                <button id="mark-film" class="primary" type="button">Đánh dấu cú đánh</button></div>
+                <div class="timing-row"><button id="test-film" type="button">Xem đoạn đã chọn</button><button id="reset-film" type="button">Bỏ mốc</button></div>
+                <small>Khung xem tắt tiếng. Tệp gửi đi vẫn giữ âm thanh gốc.</small>
+            </div>
+        </div>
     </section>
     <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
     <section id="pending" hidden aria-labelledby="pending-title">
@@ -75,7 +93,7 @@
             </div>
             <button type="button" class="link muted" id="clear" hidden>Bỏ tất cả</button>
         </div>
-        <p class="helper" id="rules"><b>{{GROUPS}}</b> Mỗi số một ảnh, ví dụ 01.jpg hoặc 03_ten.png. Thiếu số nào cứ để trống.</p>
+        <p class="helper" id="rules"><b>{{GROUPS}}</b> Mỗi số một ảnh, ví dụ 01.jpg hoặc 04_ten.png. Thiếu số nào cứ để trống.</p>
         <span class="sr" id="results" aria-live="polite"></span>
         <ul class="rows" id="rows"></ul>
         <p id="empty" hidden>Không có lá phù hợp. <button class="link" id="reset" type="button">Xem tất cả</button></p>

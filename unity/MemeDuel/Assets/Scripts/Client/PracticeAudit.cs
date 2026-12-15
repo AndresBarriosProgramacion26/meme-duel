@@ -26,7 +26,7 @@ namespace MemeDuel
                 yield return Press("Học cách đánh");
                 var line=practice.clips[n];
                 Verify(overlay==Overlay.Training&&!resumeTraining,"new practice "+line.key);
-                if(n==6||line.codes.Length==6||n==db.decks.Length-1){
+                if(n==6||line.codes.Length>=6||n==db.decks.Length-1){
                     Snap("intro-"+n);
                     yield return Press("Đọc "+line.codes[0]);
                     Verify(inspectId==db.Id(line.codes[0])&&overlay==Overlay.Inspect,"see starter");

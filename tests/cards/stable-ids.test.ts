@@ -1,5 +1,9 @@
-import { artId, waitingForArt, RENAMED_IDS } from '../../src/cards/identity';
-import { makeResolver } from '../../src/ui/gacha/images';
+import { artId, waitingForArt, RENAMED_IDS, HELD, PENDING_ART } from '../../src/cards/identity';
+import { publishedImage } from '../../src/cards/published-art';
+import { attachCardImages, makeResolver } from '../../src/ui/gacha/images';
+import titles from '../../src/cards/meme-titles.json';
+import spec from '../../arena/data/illustrations.json';
+import { loadCardImages, withImage } from '../../design/data/card-images';
 import manifest from '../../public/cards/_candidates/index.json';
 import { expect, it } from 'vitest';
 import { parseCatalog } from '../../design/data/catalog-md';
@@ -19,6 +23,36 @@ it('đồng nhất từng ID giữa kho, bộ sưu tập, bộ mẫu và engine'
   expect(packs.map(c => c.id).sort()).toEqual(ids);
   const found = new Set(packs.map(c => c.id));
   for (const { list } of DECKS) expect([...list.main, ...list.extra].every(id => found.has(id))).toBe(true);
+});
+
+it('dùng cùng tên đã đối chiếu nhưng vẫn mua và chơi bằng ID từ trước', () => {
+  const catalog = new Map(library.map(c => [c.id, c.name]));
+  const shop = new Map(packs.map(c => [c.id, c.name]));
+  for (const [id, title] of Object.entries(titles)) {
+    expect(title).toBe(title.trim());
+    expect(title).not.toMatch(/[\t\r\n]/);
+    expect(CARD_DB[id]?.name, id).toBe(title);
+    expect(catalog.get(id), id).toBe(title);
+    expect(shop.get(id), id).toBe(title);
+  }
+  const byCode = (code: string) => packs.find(c => c.code === code)!;
+  expect(byCode('RL24').id).not.toBe(byCode('Q20').id);
+  expect(byCode('BR-14').id).not.toBe(byCode('BR-10').id);
+  expect(byCode('CE1-MM-E1').name).toBe('Chonky Cat');
+});
+
+it('giữ các lá chờ đối chứng trong lịch sử, ngừng phát qua gói và bộ mẫu', () => {
+  const held = packs.filter(c => HELD.has(c.id));
+  expect(held.map(c => c.code).sort()).toEqual(['BR-12', 'BR-13', 'N22', 'N4']);
+  for (const { list } of DECKS) {
+    expect([...list.main, ...list.extra].some(id => HELD.has(id))).toBe(false);
+  }
+  const save = fresh();
+  const before = JSON.stringify(save);
+  const pull = openPack(save, { id: 'hold', name: 'hold', hue: 0, blurb: '', filter: c => HELD.has(c.id) },
+    packs, () => .5);
+  expect(pull).toBeNull();
+  expect(JSON.stringify(save)).toBe(before);
 });
 
 it('giữ sáu mã và ID cũ sau khi đặt tên Vũ Công Người Brazil', () => {
@@ -75,7 +109,11 @@ it('giữ ảnh đã duyệt cho mọi ID, kể cả lá từng rút gọn tên'
     expect(artId(c.id), c.id).toBe(key);
     expect(byId[artId(c.id)]?.official, c.id).toBe(true);
   }
-  expect(packs.filter(c => waitingForArt(c.id)).map(c => c.code)).toEqual(['BD12']);
+  const pending = Object.entries(spec).filter(([, rule]) => rule.mode === 'pending').map(([code]) => code).sort();
+  expect(pending).toContain('BD12');
+  expect(packs.filter(c => waitingForArt(c.id)).map(c => c.code).sort()).toEqual(pending);
+  expect([...PENDING_ART].sort()).toEqual(pending);
+  for (const id of HELD.keys()) expect(waitingForArt(id)).toBe(true);
 });
 
 it('không dùng bí danh sưu tập để ghi đè một lá khác', () => {
@@ -83,4 +121,25 @@ it('không dùng bí danh sưu tập để ghi đè một lá khác', () => {
     expect(CARD_DB[from], from).toBeUndefined();
     expect(CARD_DB[to], to).toBeDefined();
   }
+});
+
+it('cả ba trang chỉ dùng ảnh đã duyệt, gồm đúng phần ảnh trong vùng giới hạn', async () => {
+  const shots = await loadCardImages();
+  const visible = packs.map(c => ({...c, image: '/cards/_candidates/old.webp'}));
+  const count = attachCardImages(visible, '/game/');
+  const rules = new Map<string, { mode: string; sourceRegion?: number[] }>(Object.entries(spec));
+  let restricted = 0;
+  for (const c of visible) {
+    const rule = rules.get(c.code);
+    const art = artId(c.id);
+    const expected = rule?.mode === 'pending' ? undefined : rule?.sourceRegion
+      ? `cards/frames/${art}.jpg` : `cards/${art}.webp`;
+    if (rule?.sourceRegion) restricted++;
+    expect(c.image, c.code).toBe(expected && '/game/' + expected);
+    expect(publishedImage(c.id), c.code).toBe(expected && '/' + expected);
+    expect(withImage(c, shots).image, c.code).toBe(expected && '/' + expected);
+  }
+  expect(count).toBe(visible.length - PENDING_ART.size);
+  expect(restricted).toBeGreaterThan(0);
+  expect(publishedImage('../_candidates')).toBeUndefined();
 });

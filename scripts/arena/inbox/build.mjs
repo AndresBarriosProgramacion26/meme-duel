@@ -15,7 +15,9 @@ const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 const local = name => read(join(here, name));
 const data = name => JSON.parse(read(join(root, 'arena/data', name + '.json')));
 const inline = (path, mime) => 'data:' + mime + ';base64,' + readFileSync(path).toString('base64');
-const source = new Map(data('source').cards.map(c => [c.code, c.art || c.id]));
+const cards = data('source').cards;
+const held = new Set(cards.filter(c => c.held).map(c => c.code));
+const source = new Map(cards.map(c => [c.code, c.art || c.id]));
 const edits = data('illustrations');
 const {version, batch, rows: raw} = data('art-inbox');
 if (version !== 1 || !/^[A-Z0-9-]{1,20}$/.test(batch) || !Array.isArray(raw) || !raw.length || raw.length > 999)
@@ -24,11 +26,12 @@ const seen = new Set();
 const rows = raw.map(({no, code, title, need, category, preview}, index) => {
     if (no !== String(index + 1).padStart(2, '0') || !source.has(code) || seen.has(code) ||
         !/^[A-Z0-9-]+$/.test(code) || ![title, need].every(s => typeof s === 'string' && s.trim()) ||
-        !['missing', 'replacement'].includes(category) ||
+        !['missing', 'replacement', 'reserved'].includes(category) ||
+        (held.has(code) !== (category === 'reserved')) ||
         (preview !== undefined && typeof preview !== 'boolean'))
         throw Error('Kiểm tra dòng ' + (index + 1) + ' trong art-inbox.json.');
     seen.add(code);
-    if ((category === 'missing') !== (edits[code]?.mode === 'pending'))
+    if ((category !== 'replacement') !== (edits[code]?.mode === 'pending'))
         throw Error('Trạng thái ảnh cần đồng bộ với kho ' + code);
     const item = {no, code, title, need, category};
     // Only include a public, already-rendered game JPEG. Never embed raw files,
@@ -53,20 +56,20 @@ const rows = raw.map(({no, code, title, need, category, preview}, index) => {
 });
 // New requests are appended. Never renumber the initial 01–41 batch.
 for (const [code, entry] of Object.entries(edits))
-    if (entry.mode === 'pending' && !seen.has(code)) throw Error('Chưa có số nhận ảnh ' + code);
+    if (entry.mode === 'pending' && !seen.has(code) && !held.has(code)) throw Error('Chưa có số nhận ảnh ' + code);
 const spans = [];
 for (const {no, category} of rows) {
     if (spans.at(-1)?.category === category) spans.at(-1).last = no;
     else spans.push({category, first: no, last: no});
 }
 const groups = spans.map(({category, first, last}) =>
-    (first === last ? first : first + '–' + last) + (category === 'missing' ? ' ưu tiên' : ' tùy chọn')
+    (first === last ? first : first + '–' + last) + (category === 'reserved' ? ' giữ chỗ' : category === 'missing' ? ' ưu tiên' : ' tùy chọn')
 ).join(', ') + '.';
 
 const script = [
     'const catalog = ' + JSON.stringify({version, batch, rows}).replaceAll('<', '\\u003c') + ';',
     ...['zip.mjs', 'files.mjs'].map(name => local(name).replace(/^export /gm, '')),
-    local('page.js')
+    local('timing.js'), local('page.js')
 ].join('\n');
 if (/<\/script/i.test(script)) throw Error('Lỗi ghép mã vào HTML.');
 const fonts = join(root, 'arena/assets/fonts');
@@ -91,15 +94,15 @@ const bom = '\ufeff';
 const column = text => '"' + (/^[\s]*[=+\-@]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"';
 const csv = bom + [
     ['Số', 'Mã lá', 'Tên lá', 'Mức ưu tiên', 'Ảnh cần tìm', 'Ví dụ tên ảnh', 'Đợt'],
-    ...rows.map(r => [r.no, r.code, r.title, r.category === 'missing' ? 'Ưu tiên' : 'Tùy chọn', r.need, r.no + '.jpg', batch])
+    ...rows.map(r => [r.no, r.code, r.title, r.category === 'reserved' ? 'Giữ chỗ' : r.category === 'missing' ? 'Ưu tiên' : 'Tùy chọn', r.need, r.category === 'reserved' ? '' : r.no + '.jpg', batch])
 ].map(cols => cols.map(column).join(',')).join('\r\n') + '\r\n';
 const help = bom + [
     'MEME DUEL · GOM ẢNH · ' + batch, '', groups,
     '1. Giải nén tệp này. Đặt một ảnh vào từng thư mục có số trùng với danh sách bên dưới.',
-    '2. Thiếu số nào cứ để trống. Dùng ảnh tĩnh JPG, PNG hoặc WebP, tối đa 20 MiB/ảnh và 256 MiB/gói.',
+    '2. Bỏ qua các số giữ chỗ. Thiếu số nào cứ để trống. Dùng ảnh tĩnh JPG, PNG hoặc WebP, tối đa 20 MiB/ảnh và 256 MiB/gói.',
     '3. Nếu có clip gốc Vũ Công Người Brazil, đặt một X1.mp4 tối đa 64 MiB cạnh các thư mục ảnh. Có thể bỏ qua.',
     '4. Nén ảnh và clip đã chọn thành một tệp ZIP rồi gửi cho đội Meme Duel.',
-    'Hoặc đặt tên ảnh theo số như 01.jpg, 03_ten.webp rồi nén thẳng. Không cần dùng ứng dụng.',
+    'Hoặc đặt tên ảnh theo số như 01.jpg, 04_ten.webp rồi nén thẳng. Không cần dùng ứng dụng.',
     'Nếu tên ảnh đã bắt đầu bằng số, hãy để đúng số thư mục. Không nén lồng nhiều tệp ZIP.',
     'Giữ nguyên ảnh gốc được phép dùng. Kiểm tra thông tin cá nhân và vị trí trong ảnh trước khi gửi.',
     'Nếu có, gửi thông tin về nguồn và quyền sử dụng trong tin nhắn kèm theo.', '',

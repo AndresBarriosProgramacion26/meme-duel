@@ -9,25 +9,25 @@ AH-01	Mute	Memo	effect	Đối đáp	4	ai-hoi	Ai hỏi?	1700	1000
 AH-02	Counter	Hand	counter	Đối đáp	0	seen-khong-rep	Seen không rep	0	0
 AH-03	Scout	Chase	effect	Đối đáp	6	bo-truong-tra-loi	Bộ trưởng trả lời?	2200	1600
 AH-04	Pivot	Pair	effect	Đối đáp	2	hoi-cham	Hỏi chấm	600	600
-AH-05	Draw	Chase	effect	Đối đáp	4	ua-alo	Ủa alo?	1500	1500
-AH-06	Ghost	Cross	effect	Đối đáp	4	khum-quan-tam	Khum quan tâm	1800	800
-AH-07	Focus	Relay	effect	Đối đáp	1	dang-soan-tin	Đang soạn tin…	350	0
+AH-05	Draw	Chase	effect	Đối đáp	4	ua-alo	Unsettled Tom	1500	1500
+AH-06	Ghost	Cross	effect	Đối đáp	4	khum-quan-tam	Thấy Chưa, Chẳng Ai Quan Tâm	1800	800
+AH-07	Focus	Relay	effect	Đối đáp	1	dang-soan-tin	Chờ Tin Nhắn Đến Hóa Xương	350	0
 AH-08	Chill	Relay	effect	Đối đáp	4	can-loi	Cạn lời	1400	1600
-AH-09	Drain	BoostHost	effect	Đối đáp	5	thue-bao-quy-khach	Thuê bao quý khách…	2100	1200
-AH-10	Pact	Heritage	effect	Đối đáp	4	hoi-gi-noi-nay	Hỏi gì nói nấy	1900	1200
+AH-09	Drain	BoostHost	effect	Đối đáp	5	thue-bao-quy-khach	Sad Pablo Escobar	2100	1200
+AH-10	Pact	Heritage	effect	Đối đáp	4	hoi-gi-noi-nay	Ai Hỏi Mà Mày Trả Lời?	1900	1200
 AH-11	Parry	CrossDraw	normal	Đối đáp	0	bo-dep	Bơ đẹp	0	0
 AH-12	Nope	Sip	counter	Đối đáp	0	y-kien-hay-day-nhung	Ý kiến hay đấy nhưng…	0	0
-AH-13	Deny	Sting	counter	Đối đáp	0	ai-muon	Ai mượn?	0	0
+AH-13	Deny	Sting	counter	Đối đáp	0	ai-muon	Y U NO	0	0
 AH-14	Clean	Base	continuous	Đối đáp	0	tat-thong-bao	Tắt thông báo	0	0
-AH-15	Block	CrossDraw	quickplay	Đối đáp	0	block	Block	0	0
+AH-15	Block	CrossDraw	quickplay	Đối đáp	0	block	Moe Tống Barney Ra Khỏi Quán	0	0
 AH-16	Collect	Base	normal	Đối đáp	0	hong-bien	Hóng biến	0	0
-AH-17	Quiet	Base	continuous	Đối đáp	0	che-do-khong-lam-phien	Chế độ không làm phiền	0	0
-AH-18	Jam	Base	field	Đối đáp	0	phong-chat-bi-khoa	Phòng chat bị khoá	0	0
+AH-17	Quiet	Base	continuous	Đối đáp	0	che-do-khong-lam-phien	The Silent Protector	0	0
+AH-18	Jam	Base	field	Đối đáp	0	phong-chat-bi-khoa	Dr. Evil – Zip It!	0	0
 AH-19	Surprise	Base	continuous	Đối đáp	0	hoi-lam-the	Hỏi lắm thế	0	0
-AH-20	RevealAll	Sting	normal	Đối đáp	0	im-lang-la-vang	Im lặng là vàng	0	0
-AH-E1	Chill	Kin	link	Đối đáp	1	seen-9-gio-truoc	Seen 9 giờ trước	800	0
-AH-E2	Cache	Backbeat	link	Đối đáp	2	rep-tin-nhan	Rep tin nhắn	1650	0
-AH-E3	Mute	Rival	link	Đối đáp	2	ai-hoi-bo-truong	Ai Hỏi – Bộ Trưởng	1800	0
+AH-20	RevealAll	Sting	normal	Đối đáp	0	im-lang-la-vang	Silence Crab	0	0
+AH-E1	Chill	Kin	link	Đối đáp	1	seen-9-gio-truoc	Left on Read	800	0
+AH-E2	Cache	Backbeat	link	Đối đáp	2	rep-tin-nhan	Boy and Girl Texting	1650	0
+AH-E3	Mute	Rival	link	Đối đáp	2	ai-hoi-bo-truong	Colonel Toad	1800	0
 AH-E4	Ghost	Cross	link	Đối đáp	3	khong-ai-hoi	Không Ai Hỏi	2450	0
 AH-E5	Drain	Leader	link	Đối đáp	4	hoi-dong-khong-ai-hoi	Hội Đồng Không Ai Hỏi	3000	0
 CP5	Solo	Relay	effect	Đối đáp	4	muc-ngoi-cua-so	Mực Ngồi Cửa Sổ	1500	1500
@@ -42,7 +42,7 @@ PN1	Clap	Sip	normal	Đối đáp	0	ok	OK.	0	0
 PN6	Quiet	Base	continuous	Đối đáp	0	cam-sua-bay	Cấm Sủa Bậy	0	0
 PN21	Draw	Base	effect	Đối đáp	3	a-ra-the	À Ra Thế	1100	1300
 PT9	Parry	CrossDraw	normal	Lên sóng	0	lam-on-dung-lam-vay	Làm Ơn Đừng Làm Vậy	0	0
-PT24	Thorns	Backbeat	effect	Đối đáp	4	im-lang-khong-phai-toi-hien-ma-la-ban-chua-du-tu-cach-de-lam-phien-den-toi	Im Lặng Không Phải Tôi Hiền Mà Là Bạn Chưa Đủ Tư Cách Để Làm Phiền Đến Tôi	1500	1500
+PT24	Thorns	Backbeat	effect	Đối đáp	4	im-lang-khong-phai-toi-hien-ma-la-ban-chua-du-tu-cach-de-lam-phien-den-toi	Tôi Nhịn Không Phải Tôi Hiền	1500	1500
 Q1	Deny	Sting	counter	Thi đấu	0	skill-issue	Skill issue	0	0
 Q2	Burn	Finish	effect	Đối đáp	4	ratio	Ratio	1600	1200
 Q3	Wind	CrossDraw	quickplay	Lên sóng	0	ight-imma-head-out	Ight imma head out	0	0
@@ -51,11 +51,11 @@ RP3	Focus	Heritage	effect	Đối đáp	4	ngoi-cho-mot-minh	Ngồi Chờ Một M�
 RP9	Ghost	Cross	effect	Đối đáp	3	cuoi-mim-va-im-lang	Cười Mỉm Và Im Lặng	1100	1300
 TN1	Solo	Rival	effect	Đối đáp	3	o-thi-tran-nay-ai-cung-di-quay-tru-toi	Ở Thị Trấn Này Ai Cũng Đi Quẩy Trừ Tôi	1000	1200
 TN15	Surprise	Sip	normal	Đối đáp	0	philomena-cunk-hoi	Philomena Cunk Hỏi	0	0
-BD-E1	Squad	Leader	xyz	Thi đấu	4	u23-thuong-chau	U23 Thường Châu	2400	2000
+BD-E1	Squad	Leader	xyz	Thi đấu	4	u23-thuong-chau	Tôi Đang Rất Là Nhạy Cảm Đấy Nhé, Hế!	2400	2000
 BD-E4	Pierce	Salvage	xyz	Thi đấu	4	cai-chan-trai-ma-thuat	Cái Chân Trái Ma Thuật	2600	1600
 BD1	Focus	Pair	effect	Thi đấu	4	quang-hai-dang-lam-tho-tren-san-co	Quang Hải Đang Làm Thơ Trên Sân Cỏ	1700	1000
 BD2	Boost	CrossDraw	quickplay	Thi đấu	0	treo-bong-kieu-la-vang-roi	Treo Bóng Kiểu Lá Vàng Rơi	0	0
-BD3	Revenge	Crowd	normal	Thi đấu	0	sieu-pham-giua-troi-tuyet-trang-thuong-chau	Siêu Phẩm Giữa Trời Tuyết Trắng Thường Châu	0	0
+BD3	Revenge	Crowd	normal	Thi đấu	0	sieu-pham-giua-troi-tuyet-trang-thuong-chau	Cầu Vồng Trong Tuyết	0	0
 BD4	Parry	CrossDraw	normal	Thi đấu	0	dung-hinh-tranh-viet-vi	Đứng Hình Tránh Việt Vị	0	0
 BD5	Guard	Chase	effect	Thi đấu	4	bi-bon-cau-thu-kep	Bị Bốn Cầu Thủ Kẹp	1400	1200
 BD7	Ambush	Crowd	normal	Thi đấu	0	dung-co-dung-vao-hoc-tro-cua-toi	Đừng Có Đụng Vào Học Trò Của Tôi!	0	0
@@ -63,10 +63,10 @@ BD8	Counter	Crowd	counter	Thi đấu	0	thay-park-xem-trom-var	Thầy Park Xem Tr
 BD10	Hype	Sip	normal	Thi đấu	0	kim-sang-sik-nhay-hip-hop	Kim Sang-sik Nhảy Hip-hop	0	0
 BD11	Team	Crowd	normal	Thi đấu	0	xin-cam-on-viet-nam-vo-dich	Xin Cảm Ơn, Việt Nam Vô Địch	0	0
 BD12	Gamble	Base	continuous	Thi đấu	0	tam-anh-may-man-cua-nguoi-ham-mo	Tấm Ảnh May Mắn Của Người Hâm Mộ	0	0
-BD13	Highroll	Cross	effect	Thi đấu	3	khoanh-khac-chua-he	Khoảnh Khắc Chúa Hề	1100	900
-BD14	Burn	Relay	effect	Thi đấu	3	binh-luan-cuoi-dau-ruot	Bình Luận Cười Đau Ruột	1000	1200
+BD13	Highroll	Cross	effect	Thi đấu	3	khoanh-khac-chua-he	Ngày Mai Lại Được Xem Tuyển Đá	1100	900
+BD14	Burn	Relay	effect	Thi đấu	3	binh-luan-cuoi-dau-ruot	Pha Phối Hợp Xứng Đáng Đưa Vào Sách Giáo Khoa	1000	1200
 BD17	Reload	Base	normal	Thi đấu	0	di-bao-ca-dem	Đi Bão Cả Đêm	0	0
-BD20	Legacy	Kin	effect	Thi đấu	4	cau-thu-ghi-ban-an-mung-kieu-ronaldo-nhung-truot-chan	Cầu Thủ Ghi Bàn Ăn Mừng Kiểu Ronaldo… Nhưng Trượt Chân	1600	800
+BD20	Legacy	Kin	effect	Thi đấu	4	cau-thu-ghi-ban-an-mung-kieu-ronaldo-nhung-truot-chan	Ronaldo Ngã Ngửa Khi Ăn Mừng Siuuu	1600	800
 BR-01	Double	Returnee	effect	Lan truyền	4	tralalero-tralala	Tralalero Tralala	1600	1000
 BR-02	Burn	Returnee	effect	Lan truyền	7	bombardiro-crocodilo	Bombardiro Crocodilo	2750	1800
 BR-03	Triple	Relay	effect	Lan truyền	4	tung-tung-tung-sahur	Tung Tung Tung Sahur	1700	900
@@ -80,7 +80,7 @@ BR-10	Chill	Pair	effect	Lan truyền	4	frigo-camelo	Frigo Camelo	1650	1900
 BR-11	Highroll	Cross	effect	Lan truyền	3	trippi-troppi	Trippi Troppi	1450	1100
 BR-12	Boast	Chase	effect	Lan truyền	4	banh-mi-ten-lua	Bánh Mì Tên Lửa	1600	1200
 BR-13	Pop	Relay	effect	Lan truyền	1	ca-ro-cam-dep-lao	Cá Rô Cầm Dép Lào	600	200
-BR-14	Gather	Base	field	Lan truyền	0	lo-duc-brainrot-ai	Lò Đúc Brainrot AI	0	0
+BR-14	Gather	Base	field	Lan truyền	0	lo-duc-brainrot-ai	Frigo Camelo (Phép Sân)	0	0
 BR-15	Merge	Sting	normal	Lan truyền	0	bay-cau-prompt	Bảy Câu Prompt	0	0
 BR-16	Hype	Sip	normal	Lan truyền	0	doc-ten-ba-lan	Đọc Tên Ba Lần	0	0
 BR-17	Counter	Sting	counter	Lan truyền	0	tay-chum-kieu-y	Tay Chụm Kiểu Ý	0	0
@@ -92,11 +92,11 @@ BR-23	Copy	Cross	effect	Lan truyền	3	trulimero-trulicina	Trulimero Trulicina	1
 BR-24	Pact	Cross	effect	Lan truyền	4	glorbo-fruttodrillo	Glorbo Fruttodrillo	1550	1500
 BR-25	Highroll	BoostHost	effect	Lan truyền	2	burbaloni-luliloli	Burbaloni Luliloli	750	1800
 BR-26	Trade	Heritage	effect	Lan truyền	3	svinino-bombondino	Svinino Bombondino	1350	600
-BR-E1	Pierce	Kin	fusion	Lan truyền	6	ca-map-sau-bom-giay	Cá Mập Sấu Bom Giày	2300	1800
-BR-E2	Triple	Kin	fusion	Lan truyền	5	khuc-go-mua-ba-le	Khúc Gỗ Múa Ba Lê	2300	1800
-BR-E3	Double	Finish	fusion	Lan truyền	8	brainrot-hop-the	Brainrot Hợp Thể	2500	2400
-BR-E4	Swarm	Leader	fusion	Lan truyền	10	hoi-dong-brainrot	Hội Đồng Brainrot	3500	3000
-BR-E5	Viral	Finish	fusion	Lan truyền	7	khi-chuoi-sieu-cap	Khỉ Chuối Siêu Cấp	2600	2000
+BR-E1	Pierce	Kin	fusion	Lan truyền	6	ca-map-sau-bom-giay	Tralalero Tralala vs Bombardiro Crocodilo	2300	1800
+BR-E2	Triple	Kin	fusion	Lan truyền	5	khuc-go-mua-ba-le	Ballerina Cappuccina và Tung Tung Tung Sahur	2300	1800
+BR-E3	Double	Finish	fusion	Lan truyền	8	brainrot-hop-the	Italian Brainrot (Bốn Ô)	2500	2400
+BR-E4	Swarm	Leader	fusion	Lan truyền	10	hoi-dong-brainrot	Italian Brainrot	3500	3000
+BR-E5	Viral	Finish	fusion	Lan truyền	7	khi-chuoi-sieu-cap	Chimpanzini Bananini (Dung Hợp)	2600	2000
 BR-E6	Burn	Salvage	fusion	Lan truyền	8	anh-em-nem-bom	Anh Em Ném Bom	2450	2000
 CE1-BR1	Leech	Rival	effect	Lan truyền	4	bobrito-bandito	Bobrito Bandito	1600	1000
 CE1-BR2	Recruit	Relay	effect	Lan truyền	5	orangutini-ananassini	Orangutini Ananassini	2250	1700
@@ -117,16 +117,16 @@ CK-10	Pop	Relay	effect	Đối đáp	3	boc-phot	Bóc phốt	1300	700
 CK-11	Ping	Crowd	normal	Đối đáp	0	ca-khia	Cà khịa	0	0
 CK-12	DrainLife	Crowd	normal	Đối đáp	0	khau-nghiep	Khẩu nghiệp	0	0
 CK-13	Rescue	Sting	normal	Đối đáp	0	et-o-et	Ét ô ét	0	0
-CK-14	Hype	Base	continuous	Đối đáp	0	livestream-flex	Livestream flex	0	0
+CK-14	Hype	Base	continuous	Đối đáp	0	livestream-flex	You Get a Car!	0	0
 CK-15	Boost	CrossDraw	quickplay	Đối đáp	0	dinh-noc-kich-tran-bay-phap-phoi	Đỉnh nóc kịch trần bay phấp phới	0	0
-CK-16	Shrink	Sting	normal	Đối đáp	0	lam-gi-kho-coi-vay-troi	Làm gì khó coi vậy trời	0	0
-CK-17	Weak	Base	field	Đối đáp	0	group-anti-fan	Group anti-fan	0	0
-CK-18	Charge	Sting	normal	Đối đáp	0	mai-dinh	Mãi đỉnh	0	0
+CK-16	Shrink	Sting	normal	Đối đáp	0	lam-gi-kho-coi-vay-troi	Side Eyeing Chloe	0	0
+CK-17	Weak	Base	field	Đối đáp	0	group-anti-fan	Angry Mob	0	0
+CK-18	Charge	Sting	normal	Đối đáp	0	mai-dinh	Đỉnh Kout!!!	0	0
 CK-19	Reflect	Base	continuous	Đối đáp	0	ca-khia-den-cung	Cà khịa đến cùng	0	0
 CK-20	Nope	Sip	counter	Đối đáp	0	noi-it-hieu-nhieu	Nói ít hiểu nhiều	0	0
 CK-E1	Thorns	Salvage	fusion	Đối đáp	7	thi-max-cap	Thì? Max cấp	2650	2000
 CK-E2	Swerve	Rival	fusion	Đối đáp	8	con-cai-nit-toi-thuong	Còn cái nịt Tối Thượng	3000	2000
-CK-E3	Double	Finish	fusion	Đối đáp	6	bao-thu-vo-doi	Báo thủ vô đối	2250	1500
+CK-E3	Double	Finish	fusion	Đối đáp	6	bao-thu-vo-doi	Joker Đốt Tiền	2250	1500
 CK-E4	Burn	Backbeat	fusion	Đối đáp	9	trum-khau-nghiep	Trùm khẩu nghiệp	3600	2500
 CK-E5	Mute	Leader	fusion	Đối đáp	5	anti-fan-cung	Anti-fan cứng	2550	2550
 CP2	Weak	CrossDraw	quickplay	Đối đáp	0	bot-bien-che-nhao	BọT bIểN cHế NhẠo	0	0
@@ -157,7 +157,7 @@ CW-E5	Pierce	Leader	link	Thú cưng	2	hachiware-hoa-kimera	Hachiware Hóa Kimera
 CW1	Legacy	Chase	effect	Thú cưng	2	chiikawa-khoc	Chiikawa Khóc	750	800
 CW2	Ward	Kin	effect	Thú cưng	3	nantoka-nare-roi-se-on-thoi	Nantoka Nare! (Rồi Sẽ Ổn Thôi!)	1400	1000
 CW3	Rally	Relay	effect	Thú cưng	3	hachiware-om-dan-hat	Hachiware Ôm Đàn Hát	1150	1200
-CW4	Signal	Pair	effect	Thú cưng	3	ura-yaha	Ura! Yaha!	1600	600
+CW4	Signal	Pair	effect	Thú cưng	3	ura-yaha	Usagi – Fūn? (フゥーン？)	1600	600
 CW5	Leech	Relay	effect	Thú cưng	2	usagi-cuop-do-an	Usagi Cướp Đồ Ăn	1000	300
 CW6	Boast	Memo	effect	Thú cưng	2	momonga-doi-duoc-khen	Momonga Đòi Được Khen	1100	500
 CW7	Heal	Cover	effect	Thú cưng	6	rakko-an-parfait	Rakko Ăn Parfait	2550	1600
@@ -218,22 +218,22 @@ DD-E4	Double	Rival	link	Đối đáp	3	gau-truc-kim-quan-truong	Gấu Trúc Kim 
 DD-E5	Thorns	Cover	xyz	Đối đáp	4	nhin-gi-nhin-may-thi-sao	Nhìn Gì? Nhìn Mày Thì Sao? 你瞅啥？瞅你咋地	2400	1600
 DD1	Copy	Pair	effect	Đối đáp	4	gau-truc-mat-nguoi	Gấu Trúc Mặt Người 熊猫头	1300	1000
 DD2	Rally	Relay	effect	Đối đáp	3	kim-quan-truong-cuoi-ha-ha	Kim Quán Trường Cười Ha Hả 金馆长	1000	600
-DD3	Highroll	Cross	effect	Đối đáp	2	toi-la-ai-toi-dang-o-dau-toi-dang-lam-gi	Tôi Là Ai? Tôi Đang Ở Đâu? Tôi Đang Làm Gì? 我是谁我在哪我要干什么	300	300
-DD4	Ghost	Memo	effect	Đối đáp	1	toi-chi-ra-ngoai-mua-xi-dau	Tôi Chỉ Ra Ngoài Mua Xì Dầu 打酱油	100	100
+DD3	Highroll	Cross	effect	Đối đáp	2	toi-la-ai-toi-dang-o-dau-toi-dang-lam-gi	Tôi Là Ai? Tôi Đang Ở Đâu? 我是谁我在哪	300	300
+DD4	Ghost	Memo	effect	Đối đáp	1	toi-chi-ra-ngoai-mua-xi-dau	Đi Ngang Bán Xì Dầu 路过卖酱油	100	100
 DD5	Ward	Kin	effect	Đối đáp	3	nam-thang	Nằm Thẳng 躺平	0	2100
 DD6	Pivot	Relay	effect	Đối đáp	4	city-khong-city-city-city	City Không City? City不City	1600	1000
 DD7	Squad	Kin	effect	Đối đáp	4	toi-va-cac-ban-nho-cua-toi-deu-kinh-ngac	Tôi Và Các Bạn Nhỏ Của Tôi Đều Kinh Ngạc 我和我的小伙伴都惊呆了	1400	1400
 DD8	Boast	Chase	effect	Đối đáp	6	toi-da-dung-het-suc-manh-hong-hoang	Tôi Đã Dùng Hết Sức Mạnh Hồng Hoang 洪荒之力	2300	1000
 DD9	Comeback	Returnee	effect	Đối đáp	2	toi-kho-qua-roi	Tôi Khó Quá Rồi 我太难了	300	600
 DD10	Trade	Heritage	effect	Đối đáp	4	cau-co-ap-luc-toi-co-ap-luc	Cậu Có Áp Lực, Tôi Có Áp Lực 你有壓力，我有壓力	1800	600
-DD11	Gather	Base	field	Đối đáp	0	nhom-chat-dau-do	Nhóm Chat Đấu Đồ 斗图群	0	0
+DD11	Gather	Base	field	Đối đáp	0	nhom-chat-dau-do	Nào, Cùng Làm Tổn Thương Nhau! 来啊！互相伤害	0	0
 DD12	HealUp	Crowd	normal	Đối đáp	0	thom-that	Thơm Thật! 真香	0	0
 DD13	Boost	CrossDraw	quickplay	Đối đáp	0	duang	Duang~	0	0
 DD14	Return	Sting	quickplay	Đối đáp	0	gia-quan-bang-me-cau-goi-ve-an-com	Giả Quân Bằng, Mẹ Cậu Gọi Về Ăn Cơm 贾君鹏，你妈妈喊你回家吃饭	0	0
-DD15	Nope	Sip	counter	Đối đáp	0	toi-chim-toi-chim	Tỏi Chim, Tỏi Chim 蒜鸟蒜鸟	0	0
+DD15	Nope	Sip	counter	Đối đáp	0	toi-chim-toi-chim	Thôi Bỏ Đi, Ai Cũng Vất Vả 蒜鸟～都不涌溢	0	0
 DD16	Clap	Sip	normal	Đối đáp	0	rat-man-dieu	Rất Mạn Diệu 很曼妙	0	0
 DD17	Reflect	Sting	normal	Đối đáp	0	no-zuo-no-die	No Zuo No Die 不作死就不会死	0	0
-DD18	Wind	CrossDraw	quickplay	Đối đáp	0	di-lam-thi-co-ban-tan-lam-thi-khong-co-ban	Đi Làm Thì Cơ Bản, Tan Làm Thì Không Cơ Bản	0	0
+DD18	Wind	CrossDraw	quickplay	Đối đáp	0	di-lam-thi-co-ban-tan-lam-thi-khong-co-ban	Ngoại Hình Bình Thường, Phối Đồ Không Tầm Thường 长相基础，穿搭就不基础	0	0
 DD19	Charge	Sting	normal	Đối đáp	0	dat-muc-tieu-nho-truoc-da-vi-du-kiem-mot-tram-trieu	Đặt Mục Tiêu Nhỏ Trước Đã, Ví Dụ Kiếm Một Trăm Triệu 先定一个小目标，比如先挣它一个亿	0	0
 DD20	Weak	CrossDraw	quickplay	Đối đáp	0	noi-quyen	Nội Quyển 内卷	0	0
 DO1	Recruit	Pair	effect	Thú cưng	2	doraemon-oi	"Doraemon Ơi!"	700	300
@@ -249,7 +249,7 @@ F1-2	Wind	CrossDraw	quickplay	Thi đấu	0	box-box	Box, Box	0	0
 F1-7	Counter	Hand	counter	Thi đấu	0	we-are-checking	We Are Checking	0	0
 F1-8	Fresh	Sip	normal	Thi đấu	0	plan-b	Plan B	0	0
 F1-9	Surprise	Sip	normal	Thi đấu	0	ferrari-clown-pitwall	Ferrari Clown Pitwall	0	0
-F1-10	Solo	Chase	effect	Thi đấu	5	leave-me-alone-i-know-what-i-m-doing	Leave Me Alone, I Know What I'm Doing	2100	1500
+F1-10	Solo	Chase	effect	Thi đấu	5	leave-me-alone-i-know-what-i-m-doing	Just Leave Me Alone, I Know What to Do	2100	1500
 F1-11	Ghost	Relay	effect	Thi đấu	3	bwoah	Bwoah	1150	1000
 F1-12	Parry	CrossDraw	normal	Thi đấu	0	bo-dua-di-du-thuyen	Bỏ Đua Đi Du Thuyền	0	0
 F1-13	Shrink	Crowd	normal	Thi đấu	0	gp2-engine-gp2	GP2 Engine, GP2!	0	0
@@ -282,36 +282,36 @@ GI11	Legacy	Chase	effect	Trở lại	4	furina-khoc	Furina Khóc	1700	1500
 GI12	Drain	Rival	effect	Trở lại	4	neuvillette-buon-thi-troi-mua	Neuvillette Buồn Thì Trời Mưa	1850	1300
 GI13	Burn	Relay	effect	Trở lại	4	kaeya-lai-treu-diluc	Kaeya Lại Trêu Diluc	1600	1000
 GI16	Heal	Cover	effect	Trở lại	4	long-qiqi-den-pha-50-50-cua-ban	I Pulled a Qiqi	1350	1800
-GI19	Gamble	Sip	normal	Trở lại	0	toi-thua-50-50-cho-diluc-ke-thu-truyen-kiep	Tôi Thua 50/50 Cho Diluc, Kẻ Thù Truyền Kiếp	0	0
+GI19	Gamble	Sip	normal	Trở lại	0	toi-thua-50-50-cho-diluc-ke-thu-truyen-kiep	Tôi Thua 50/50 Cho Diluc	0	0
 GI21	Focus	Returnee	effect	Trở lại	3	cocogoat-tang-ca	Cocogoat Tăng Ca	1550	1400
 GI22	Comeback	Rival	effect	Trở lại	4	mona-khong-co-mora	Mona Không Có Mora	1700	1300
 GI23	Cache	Backbeat	effect	Trở lại	3	qiqi-quen-mat-roi	Qiqi Quên Mất Rồi	1200	1500
 GI24	Guard	Relay	effect	Trở lại	4	wanderer-va-cai-mu-to	Wanderer Và Cái Mũ To	1850	900
 GI25	Copy	Relay	effect	Trở lại	2	uoc-gi-minh-la-slime	Ước Gì Mình Là Slime	400	0
 AE-01	Rally	Pair	effect	Đồng đội	4	anh-em-oi	Anh em ơi	1400	1200
-AE-02	Swarm	Relay	effect	Đồng đội	3	goi-hoi	Gọi hội	1000	1000
+AE-02	Swarm	Relay	effect	Đồng đội	3	goi-hoi	Apes Together Strong	1000	1000
 AE-03	Pact	Chase	effect	Đồng đội	4	ae-minh-cu-the-thoi-he-he	Ae mình cứ thế thôi hẹ hẹ	1700	1300
-AE-04	Highroll	Memo	effect	Đồng đội	4	dai-dai-di	Đại đại đi	1600	800
+AE-04	Highroll	Memo	effect	Đồng đội	4	dai-dai-di	Just Do It!	1600	800
 AE-05	Signal	Relay	effect	Đồng đội	3	ten-ten	Tẻn tẻn	900	1500
 AE-06	Squad	Returnee	effect	Đồng đội	4	hoi-chi-em-ban-di	Hội chị em bạn dì	1400	1600
 AE-07	Ghost	Kin	effect	Đồng đội	4	chill-guy	Chill guy	1200	2000
 AE-08	Trend	Cross	effect	Đồng đội	3	city-boy	City boy	1400	600
 AE-09	Swarm	Relay	effect	Đồng đội	4	quay-len	Quẩy lên	1600	600
-AE-10	Backup	Pair	effect	Đồng đội	3	thang-ban-than	Thằng bạn thân	1200	1200
-AE-11	Gather	Base	normal	Đồng đội	0	tap-hop-anh-em	Tập hợp anh em	0	0
+AE-10	Backup	Pair	effect	Đồng đội	3	thang-ban-than	Có Gì Hài Hơn 24? 25!	1200	1200
+AE-11	Gather	Base	normal	Đồng đội	0	tap-hop-anh-em	Avengers… Assemble!	0	0
 AE-12	HealUp	Crowd	normal	Đồng đội	0	keo-nhau	Kèo nhậu	0	0
-AE-14	Team	Crowd	normal	Đồng đội	0	anh-em-chi-cot	Anh em chí cốt	0	0
-AE-15	Ambush	Crowd	normal	Đồng đội	0	danh-hoi-dong	Đánh hội đồng	0	0
+AE-14	Team	Crowd	normal	Đồng đội	0	anh-em-chi-cot	Tụi Mình Vừa Thành Bạn Thân À?	0	0
+AE-15	Ambush	Crowd	normal	Đồng đội	0	danh-hoi-dong	Angry Mob Simpsons	0	0
 AE-16	Rescue	Crowd	normal	Đồng đội	0	ae-dau-het-roi	Ae đâu hết rồi	0	0
-AE-17	Collect	Base	field	Đồng đội	0	group-zalo-100-nguoi	Group Zalo 100 người	0	0
-AE-18	Hype	Sip	normal	Đồng đội	0	di-dau-cung-co-nhau	Đi đâu cũng có nhau	0	0
+AE-17	Collect	Base	field	Đồng đội	0	group-zalo-100-nguoi	Hóng Chuyện Trong Nhóm Chat	0	0
+AE-18	Hype	Sip	normal	Đồng đội	0	di-dau-cung-co-nhau	Hakuna Matata	0	0
 AE-19	Reload	Base	normal	Đồng đội	0	toi-luon-bac-tai	Tới luôn bác tài	0	0
-AE-20	Clap	Base	continuous	Đồng đội	0	anh-em-bon-be	Anh em bốn bể	0	0
-AE-E1	Squad	Finish	xyz	Đồng đội	4	dong-nhu-kien	Đông như kiến	1950	1800
-AE-E2	Pact	Cross	xyz	Đồng đội	3	hoi-anh-em-cot-cheo	Hội Anh Em Cột Chèo	1550	1500
-AE-E3	Guard	Leader	xyz	Đồng đội	4	dai-ca-khu-pho	Đại ca khu phố	3150	2000
-AE-E4	Rally	Kin	xyz	Đồng đội	4	ae-minh-cu-the-thoi	Ae mình cứ thế thôi	1850	2000
-AE-E5	Swarm	Salvage	xyz	Đồng đội	3	tiec-tat-nien	Tiệc tất niên	2400	1700
+AE-20	Clap	Base	continuous	Đồng đội	0	anh-em-bon-be	Avengers – Portals	0	0
+AE-E1	Squad	Finish	xyz	Đồng đội	4	dong-nhu-kien	Đi Bão AFF Cup 2018	1950	1800
+AE-E2	Pact	Cross	xyz	Đồng đội	3	hoi-anh-em-cot-cheo	Không Gì Mạnh Hơn Gia Đình	1550	1500
+AE-E3	Guard	Leader	xyz	Đồng đội	4	dai-ca-khu-pho	The Godfather	3150	2000
+AE-E4	Rally	Kin	xyz	Đồng đội	4	ae-minh-cu-the-thoi	Anh Em Mình Cứ Thế Thôi, Hẹ Hẹ Hẹ Hẹ	1850	2000
+AE-E5	Swarm	Salvage	xyz	Đồng đội	3	tiec-tat-nien	Gatsby Nâng Ly	2400	1700
 CP3	Filter	Sip	normal	Lên sóng	0	tri-tuong-tuong	Trí Tưởng Tượng	0	0
 CP4	Swap	Crowd	normal	Đồng đội	0	minh-wumbo-ban-wumbo	Mình Wumbo, Bạn Wumbo	0	0
 CP12	Guard	Cover	effect	Đồng đội	4	big-chungus	Big Chungus	1200	1200
@@ -335,7 +335,7 @@ TN2	Charge	Crowd	normal	Đồng đội	0	huss-huss-huss	Huss Huss Huss	0	0
 TN11	Reload	Base	normal	Đồng đội	0	duoc-roi-di-thoi	Được Rồi Đi Thôi	0	0
 HY-E1	Pierce	Rival	synchro	Trở lại	8	kafka-tho-san-stellaron	Kafka, Thợ Săn Stellaron	2700	2200
 HY-E2	Double	Backbeat	synchro	Trở lại	7	herta-that-khong-phai-con-roi	Herta — Kuru Kuru Kururin	2150	2000
-HY-E3	Viral	Finish	synchro	Trở lại	8	firefly-sam	Firefly, SAM	2800	1800
+HY-E3	Viral	Finish	synchro	Trở lại	8	firefly-sam	What If I Hugged Firefly?	2800	1800
 HY-E5	Pact	Leader	synchro	Trở lại	6	proxy-belle-va-wise	Proxy Belle Và Wise	2200	2200
 HY1	Cache	Returnee	effect	Trở lại	3	khai-pha-gia-luc-thung-rac	Khai Phá Giả Lục Thùng Rác	1000	1000
 HY2	Pivot	Relay	effect	Trở lại	4	kuru-kuru-kururin	Kuru Kuru Kururin!	1500	1300
@@ -344,9 +344,9 @@ HY4	Mute	Cross	effect	Trở lại	4	silver-wolf-hack-game	Silver Wolf Hack Game	
 HY5	Reveal	Relay	effect	Trở lại	4	march-7th-xin-chup-mot-tam	March 7th Xin Chụp Một Tấm	1300	1500
 HY7	Guard	Cover	effect	Trở lại	6	ong-noi-welt	Ông Nội Welt	2300	2000
 HY8	Copy	Relay	effect	Trở lại	4	sparkle-la-goat	Sparkle Là Goat	1700	1000
-HY9	Highroll	Kin	effect	Trở lại	4	di-danh-bac-thoi	Đi Đánh Bạc Thôi	1500	1500
+HY9	Highroll	Kin	effect	Trở lại	4	di-danh-bac-thoi	Keep Gambling	1500	1500
 HY12	Shrink	PassOn	normal	Trở lại	0	thua-50-50-cho-bailu-roi	Thua 50/50 Cho Bailu Rồi	0	0
-HY13	Collect	Base	continuous	Trở lại	0	nhiem-vu-hang-ngay	Nhiệm Vụ Hằng Ngày	0	0
+HY13	Collect	Base	continuous	Trở lại	0	nhiem-vu-hang-ngay	Phần Thưởng Đăng Nhập Của Tôi!	0	0
 HY14	Signal	Pair	effect	Trở lại	1	bangboo-en-nah-ah	Bangboo "En Nah! Ah!"	300	300
 HY15	Comeback	Relay	effect	Trở lại	3	nicole-chay-tui	Nicole Cháy Túi	1200	900
 HY17	Ghost	Memo	effect	Trở lại	4	ellen-joe-muon-tan-ca	Ellen Joe Muốn Tan Ca	1700	900
@@ -425,14 +425,14 @@ LK-03	Copy	Cross	effect	Đối đáp	7	plot-twist	Plot twist	2400	2000
 LK-04	Repost	Returnee	effect	Đối đáp	3	hu-hon-chim-en	Hú hồn chim én	1500	600
 LK-05	Comeback	Chase	effect	Đối đáp	6	toi-cong-chuyen	Tới công chuyện	2450	1200
 LK-06	Plain	Base	normal	Đối đáp	4	toi-biet-nhung-khong-the-chung-minh	Tôi biết nhưng không thể chứng minh	1400	1600
-LK-07	Thorns	Cover	effect	Đối đáp	5	gay-ong-dap-lung-ong	Gậy ông đập lưng ông	1800	1600
-LK-08	Drain	Pair	effect	Đối đáp	1	chon-sai-nen-van-minh	Chọn sai nền văn minh	600	300
+LK-07	Thorns	Cover	effect	Đối đáp	5	gay-ong-dap-lung-ong	Baton Roue	1800	1600
+LK-08	Drain	Pair	effect	Đối đáp	1	chon-sai-nen-van-minh	He Chose… Poorly	600	300
 LK-09	Chill	Chase	effect	Đối đáp	4	tuong-the-nao	Tưởng thế nào	1700	1200
 LK-10	Legacy	Relay	effect	Đối đáp	2	an-hanh	Ăn hành	1000	800
-LK-12	Surprise	Sip	normal	Đối đáp	0	gay-som	Gáy sớm	0	0
-LK-13	Kick	Sting	normal	Đối đáp	0	luon-leo	Lươn lẹo	0	0
+LK-12	Surprise	Sip	normal	Đối đáp	0	gay-som	Putting on Clown Makeup	0	0
+LK-13	Kick	Sting	normal	Đối đáp	0	luon-leo	Anthony Adams Rubbing Hands Together	0	0
 LK-14	Ambush	Sting	normal	Đối đáp	0	tuong-ngon	Tưởng ngon	0	0
-LK-15	Shell	Base	equip	Đối đáp	0	plot-armor	Plot armor	0	0
+LK-15	Shell	Base	equip	Đối đáp	0	plot-armor	Neo Stopping Bullets	0	0
 LK-16	Swap	Sting	normal	Đối đáp	0	quay-dau-la-bo	Quay đầu là bờ	0	0
 LK-17	Boost	CrossDraw	quickplay	Đối đáp	0	van-nay-tui-ganh	Ván này tui gánh	0	0
 LK-18	Team	Base	field	Đối đáp	0	san-khau-lat-keo	Sân khấu lật kèo	0	0
@@ -457,7 +457,7 @@ Q6	Snare	Hand	normal	Đối đáp	0	rickroll	Rickroll	0	0
 TL-01	Scout	Relay	effect	Đối đáp	4	toi-hoi	Tôi hỏi	1600	1000
 LL2	Thorns	Pair	effect	Thi đấu	3	captain-teemo-reporting-for-duty	Captain Teemo Reporting For Duty!	1000	800
 LL3	Comeback	Chase	effect	Thi đấu	5	yasuo-0-10-power-spike	Yasuo 0/10 Power Spike	2000	1000
-LL4	Reveal	Memo	effect	Thi đấu	4	what-was-that	What Was That?!	1600	1000
+LL4	Reveal	Memo	effect	Thi đấu	4	what-was-that	What We See / What Faker Sees	1600	1000
 LL5	Eclipse	Crowd	quickplay	Thi đấu	0	ff-15	ff 15	0	0
 LL6	Deny	Crowd	counter	Thi đấu	0	report-jungle	Report Jungle	0	0
 LL7	Ping	Base	continuous	Thi đấu	0	all-chat-toxic	All Chat Toxic	0	0
@@ -474,18 +474,18 @@ LL17	Clean	Base	continuous	Thi đấu	0	mua-mat-di	Mua Mắt Đi!	0	0
 LL18	Swerve	Rival	effect	Thi đấu	4	lee-sin-da-nguoc	Lee Sin Đá Ngược	1700	1200
 LL19	Revenge	Crowd	normal	Thi đấu	0	penta-kill	PENTA KILL	0	0
 LL20	Pierce	Salvage	effect	Thi đấu	6	darius-up-ro	Darius Úp Rổ	2400	1600
-LL21	Double	Finish	effect	Thi đấu	4	katarina-mains	Katarina Mains	1700	900
+LL21	Double	Finish	effect	Thi đấu	4	katarina-mains	Kiss Cam – My Sister	1700	900
 LL22	Rally	Kin	effect	Thi đấu	1	yuumi-bam-dong-doi	Give Yuumi a Gun	0	0
-CE1-MM-E1	Pivot	Cross	synchro	Thú cưng	9	meo-chonky-ngoi-len-ghe-sep	Mèo Chonky Ngồi Lên Ghế Sếp	2750	3000
+CE1-MM-E1	Pivot	Cross	synchro	Thú cưng	9	meo-chonky-ngoi-len-ghe-sep	Chonky Cat	2750	3000
 CE1-MM1	Signal	Pair	effect	Thú cưng	2	chipi-chipi-chapa-chapa	Chipi Chipi Chapa Chapa	700	600
 CE1-MM2	Heal	Relay	effect	Thú cưng	3	happy-happy-happy	Happy Happy Happy	1100	1000
 CE1-MM3	Shrink	Sip	normal	Thú cưng	0	meo-luom	Mèo Lườm	0	0
 CE1-MM4	Ward	Kin	effect	Thú cưng	4	meo-o-banh-mi	Mèo Ổ Bánh Mì	1250	2000
-CE1-MM5	Ambush	Sip	normal	Thú cưng	0	meo-den-di-ngang-duong	Mèo Đen Đi Ngang Đường	0	0
+CE1-MM5	Ambush	Sip	normal	Thú cưng	0	meo-den-di-ngang-duong	Oh No Black Cat	0	0
 CP16	Drain	Rival	effect	Thú cưng	3	meo-cau-co	Mèo Cau Có	800	1000
 CP17	Double	BoostHost	effect	Thú cưng	3	meo-cau-vong-banh-quy	Mèo Cầu Vồng Bánh Quy	1000	1000
 CP18	Scout	Backbeat	effect	Thú cưng	4	meo-tom-cuoi-nham-hiem	Mèo Tom Cười Nham Hiểm	1650	1000
-LC1	Copy	Cross	fusion	Thú cưng	6	meo-brainrot-lai	Mèo Brainrot Lai	2400	1700
+LC1	Copy	Cross	fusion	Thú cưng	6	meo-brainrot-lai	I Had Fun Once. It Was Awful.	2400	1700
 LC2	Pact	Cross	effect	Thú cưng	5	meo-cua-tong-tai	Mèo Của Tổng Tài	2000	1500
 MM-01	Reveal	Pair	effect	Thú cưng	2	meo-ha	Mèo "Hả?"	600	400
 MM-02	Pivot	BoostHost	effect	Thú cưng	1	meo-xoay-u-i-a	Mèo Xoay Ú Ì Á	300	300
@@ -507,7 +507,7 @@ MM-18	Gather	Base	normal	Thú cưng	0	goi-sen	Gọi Sen	0	0
 MM-19	Snare	CrossDraw	normal	Thú cưng	0	meo-nhin-cham-cham	Mèo Nhìn Chằm Chằm	0	0
 MM-20	Rescue	Base	continuous	Thú cưng	0	sen-hau-ha	Sen Hầu Hạ	0	0
 MM-E1	Rally	Leader	synchro	Thú cưng	6	hoang-thuong	Hoàng Thượng	2300	1800
-MM-E2	Repost	Base	synchro	Thú cưng	8	meo-chin-mang	Mèo Chín Mạng	2800	2400
+MM-E2	Repost	Base	synchro	Thú cưng	8	meo-chin-mang	The Cat King	2800	2400
 MM-E3	Double	Finish	synchro	Thú cưng	5	meo-xoay-vo-cuc	Mèo Xoay Vô Cực	1950	1400
 MM-E4	Guard	Cover	synchro	Thú cưng	7	meo-to-dung	Mèo To Đùng	2750	2500
 MM-E5	Phoenix	Salvage	synchro	Thú cưng	4	meo-den-ve-nha	Mèo Đen Về Nhà	1650	1000
@@ -523,7 +523,7 @@ CE1-MX1	Ward	Relay	effect	Lên sóng	3	toc-truong-doi-mu-bao-hiem-hong	Tộc Tr�
 CE1-MX2	Wind	CrossDraw	quickplay	Lên sóng	0	toc-truong-nhay-du	Tộc Trưởng Nhảy Dù	0	0
 CE1-MX3	Hype	Base	continuous	Lên sóng	0	toc-truong-keo-violin	Tộc Trưởng Kéo Violin	0	0
 CE1-MX4	Guard	Chase	effect	Lên sóng	6	toc-truong-cosplay-do-doc	Tộc Trưởng Cosplay Đô Đốc	2200	1800
-CE1-MX5	Legacy	Cross	effect	Lên sóng	2	toc-truong-tu-ti-voi-hinh-anh	Tộc Trưởng Tự Ti Với Hình Ảnh	400	1400
+CE1-MX5	Legacy	Cross	effect	Lên sóng	2	toc-truong-tu-ti-voi-hinh-anh	Độ Mixi Mặc Vest	400	1400
 MX-E5	Repost	Rival	link	Lên sóng	2	hi-anh-em-hen-mai-live	Hí Anh Em, Hẹn Mai Live	1850	0
 MX1	Recruit	Pair	effect	Lên sóng	3	hi-anh-em	Hí Anh Em	1000	1000
 MX2	Scout	Relay	effect	Lên sóng	4	alo-vu-ha-vu	Alo Vũ Hả Vũ?	1500	1200
@@ -585,10 +585,10 @@ CE1-NG2	Trend	Memo	effect	Lên sóng	4	thang-ngot-toc-vang	Thắng Ngọt Tóc V
 CE1-NG3	Ping	Crowd	normal	Lên sóng	0	thang-ngot-le-luoi	Thắng Ngọt Lè Lưỡi	0	0
 NG1	Rally	Pair	effect	Lên sóng	4	thang-ngot	Thắng Ngọt	1600	1200
 NG3	Recruit	Relay	effect	Lên sóng	3	dung-la-con-nho-keo-con	Đúng Là Con Nhỏ Kẹo Con	800	800
-NG4	Boost	CrossDraw	quickplay	Lên sóng	0	kha-khen-ong-troi	Kha Khen Ông Trời	0	0
+NG4	Boost	CrossDraw	quickplay	Lên sóng	0	kha-khen-ong-troi	Khá Khen Ông Trời	0	0
 NG5	Nope	Sip	counter	Lên sóng	0	khum-bit-noi-j	Khum Bít Nói J	0	0
 NG6	Focus	Backbeat	effect	Lên sóng	2	muon-diem-cao-thi	Muốn Điểm Cao Thì…	600	800
-NG7	Nope	Sip	counter	Lên sóng	0	con-lang-nghe-toi-lam-gi	Còn Lặng Nghe Tôi Làm Gì	0	0
+NG7	Nope	Sip	counter	Lên sóng	0	con-lang-nghe-toi-lam-gi	Còn Lắng Nghe Tôi Làm Gì?	0	0
 NG8	Silence	CrossDraw	counter	Lên sóng	0	thang-ngot-sybau	Thắng Ngọt Sybau	0	0
 NG9	RevealAll	CrossDraw	normal	Lên sóng	0	full-hd-khong-che	Full HD Không Che	0	0
 NG10	Fresh	Sip	normal	Lên sóng	0	cuoc-song-is-not-cuoc-doi-anymore	Cuộc Sống Is Not Cuộc Đời Anymore	0	0
@@ -619,7 +619,7 @@ OP23	Troll	Crowd	normal	Đồng đội	0	oda-nghi-tuan	Oda Nghỉ Tuần	0	0
 OP24	Intercept	Crowd	counter	Đồng đội	0	benh-khong-the-vao-hon-dao-nay	Bệnh "Không Thể Vào Hòn Đảo Này"	0	0
 OP25	Hype	Base	continuous	Đồng đội	0	binks-sake	Binks' Sake	0	0
 OP26	Solo	Rival	effect	Đồng đội	4	zoro-ngu-trua	Zoro Ngủ Trưa	1300	1500
-OP27	Chill	Chase	effect	Đồng đội	6	kizaru-oi-dang-so-qua	Kizaru "Ôi, Đáng Sợ Quá~"	2300	1800
+OP27	Chill	Chase	effect	Đồng đội	6	kizaru-oi-dang-so-qua	Kizaru Bắn Chìa Khóa	2300	1800
 OP29	Raise	Base	normal	Đồng đội	0	robin-say-you-want-to-live	Robin, SAY YOU WANT TO LIVE!!!	0	0
 OP30	Weak	CrossDraw	quickplay	Đồng đội	0	gear-5-mat-loi	Gear 5 Mắt Lồi	0	0
 X1	Archive	Cover	effect	Trở lại	3	ke-nhay-mua-bi-phong-an	Vũ Công Người Brazil	1300	1800
@@ -634,7 +634,7 @@ PK1	Ghost	Chase	effect	Thú cưng	4	pikachu-khong-chiu-vao-bong	Pikachu Không C
 PK2	RevealAll	Sip	normal	Thú cưng	0	who-s-that-pokemon	Who's That Pokémon?	0	0
 PK3	Repost	Pair	effect	Thú cưng	4	ash-mai-mai-10-tuoi	Ash Mãi Mãi 10 Tuổi	1750	1500
 PK4	Plain	Base	normal	Thú cưng	1	magikarp-dung-splash	Magikarp Dùng Splash!	0	0
-PK5	Pop	Salvage	ritual	Thú cưng	7	gyarados-noi-gian	Gyarados Nổi Giận	2800	1800
+PK5	Pop	Salvage	ritual	Thú cưng	7	gyarados-noi-gian	Magikarp Hóa Gyarados	2800	1800
 PK6	Boost	CrossDraw	quickplay	Thú cưng	0	it-s-super-effective	It's Super Effective!	0	0
 PK7	Parry	Hand	normal	Thú cưng	0	it-s-not-very-effective	It's Not Very Effective…	0	0
 PK8	Guard	Kin	effect	Thú cưng	6	snorlax-chan-duong	Snorlax Chặn Đường	1000	3000
@@ -650,33 +650,33 @@ PK19	Chill	Relay	effect	Thú cưng	3	slowpoke-phan-ung-cham	Slowpoke Phản Ứn
 PK20	Ward	BoostHost	effect	Thú cưng	2	metapod-dung-harden	Metapod Dùng Harden	600	2000
 PK21	Filter	Sip	normal	Thú cưng	0	giao-su-oak-chau-la-trai-hay-gai	Giáo Sư Oak: Cháu Là Trai Hay Gái?	0	0
 PK22	Recruit	Cross	effect	Thú cưng	3	eevee	Eevee	1600	1000
-RL-E1	Trend	Backbeat	synchro	Lan truyền	7	nhung-meme-den-tu-nam-2030	Những Meme Đến Từ Năm 2030	2350	2000
-RL-E2	Repost	Base	synchro	Lan truyền	5	meme-tiktok-ma-ban-se-thay-o-lan-dau-thai-thu-911	Meme Tiktok Mà Bạn Sẽ Thấy Ở Lần Đầu Thai Thứ 911	2000	1600
+RL-E1	Trend	Backbeat	synchro	Lan truyền	7	nhung-meme-den-tu-nam-2030	The Future Is Now, Old Man	2350	2000
+RL-E2	Repost	Base	synchro	Lan truyền	5	meme-tiktok-ma-ban-se-thay-o-lan-dau-thai-thu-911	9 + 10 = 21	2000	1600
 RL-E3	Guard	Cover	synchro	Lan truyền	9	nhung-meme-nang-nhat-internet	Những Meme NẶNG Nhất Internet	3000	2500
-RL-E4	Ghost	Cross	synchro	Lan truyền	6	nhung-thu-ma-den-ai-cung-khong-the-tao	Những Thứ Mà Đến AI Cũng Không Thể Tạo	2350	2000
+RL-E4	Ghost	Cross	synchro	Lan truyền	6	nhung-thu-ma-den-ai-cung-khong-the-tao	Cursed Cat	2350	2000
 RL2	Pivot	Relay	effect	Lan truyền	3	meme-nay-khong-he-oi-oi-oi-ti-nao	Meme Này Không Hề Oi Oi Oi Tí Nào	1000	800
 RL3	Triple	Memo	effect	Lan truyền	1	meme-nay-se-lam-ban-thung-thung-thung-thung-sahur	Tung Tung Tung Sahur	300	300
 RL4	Ward	Chase	effect	Lan truyền	2	toi-ghet-loai-rickroll-moi-nay-tren-tiktok	Never Gonna Give You Up	700	500
 RL6	Viral	Pair	effect	Lan truyền	4	nha-rang-tao-noi-dung	Nhà Ráng Tạo Nội Dung	1500	1300
-RL8	Reveal	Heritage	effect	Lan truyền	4	toi-khong-the-tin-vao-video-tren-reels-duoc-nua	Tôi Không Thể Tin Vào Video Trên Reels Được Nữa	1300	1800
+RL8	Reveal	Heritage	effect	Lan truyền	4	toi-khong-the-tin-vao-video-tren-reels-duoc-nua	I Don’t Believe My Eyes	1300	1800
 RL11	Focus	Cover	effect	Lan truyền	6	tiktok-xung-dang-giai-nobel-khoa-hoc	Tiktok Xứng Đáng Giải Nobel Khoa Học	2350	1500
 RL12	Copy	Cross	effect	Lan truyền	4	tiktok-dang-dan-tro-thanh-instagram	Tiktok Đang Dần Trở Thành Instagram	1550	1300
 RL15	Jam	Base	field	Lan truyền	0	reels-facebook-da-khien-toi-so-hai	Reels Facebook Đã Khiến Tôi Sợ Hãi	0	0
 RL16	Quiet	Sting	normal	Lan truyền	0	qua-du-reels-cho-ngay-hom-nay	That’s Enough Internet for Today	0	0
 RL18	Gamble	Sip	normal	Lan truyền	0	ke-dien-nao-da-lam-ra-nhung-game-tiktok-nay	Kẻ Điên Nào Đã Làm Ra Những Game Tiktok Này?	0	0
-RL19	Hype	Sip	normal	Lan truyền	0	nhung-thu-hai-toi-muc-khien-ban-khong-biet-phai-dat-tieu-de-cho-video-la-gi	Những Thứ Hài Tới Mức Khiến Bạn Không Biết Phải Đặt Tiêu Đề Cho Video Là Gì	0	0
+RL19	Hype	Sip	normal	Lan truyền	0	nhung-thu-hai-toi-muc-khien-ban-khong-biet-phai-dat-tieu-de-cho-video-la-gi	Speechless	0	0
 RL20	Troll	Sting	normal	Lan truyền	0	hinh-phat-cho-ke-thau-dem-xem-tiktok	Hình Phạt Cho Kẻ Thâu Đêm Xem Tiktok	0	0
 RL21	Reflect	Sting	normal	Lan truyền	0	toi-da-hoi-han-khi-dung-instagram	Tôi Đã Hối Hận Khi Dùng Instagram	0	0
 RL23	Replay	Base	normal	Lan truyền	0	tiktok-lai-chung-nao-tat-nay	Here We Go Again	0	0
-RL24	Boast	Relay	effect	Lan truyền	4	meme-ma-se-khien-ban-tro-thanh-boi-pho	Meme Mà Sẽ Khiến Bạn Trở Thành Boi Phố	1700	800
+RL24	Boast	Relay	effect	Lan truyền	4	meme-ma-se-khien-ban-tro-thanh-boi-pho	GigaChad (Reels)	1700	800
 RL25	Deny	Sting	counter	Lan truyền	0	meme-ma-se-khien-cho-kenh-ban-bay-mau-dung-theo-nghia-den	Meme Mà Sẽ Khiến Cho Kênh Bạn Bay Màu (Đúng Theo Nghĩa Đen)	0	0
-RL27	Recover	Base	normal	Lan truyền	0	nhung-khoanh-khac-cu-nhung-kim-cuong	Những Khoảnh Khắc Cũ Nhưng Kim Cương	0	0
+RL27	Recover	Base	normal	Lan truyền	0	nhung-khoanh-khac-cu-nhung-kim-cuong	A Diamond in a Banana!	0	0
 RL28	Plain	Base	normal	Lan truyền	1	chung-toi-don-gian-la-phan-giai-144p	Chúng Tôi Đơn Giản Là Phân Giải 144p	0	300
 RL29	Surprise	Hand	normal	Lan truyền	0	meme-that-nghiep-danh-cho-nhung-nguoi-that-nghiep	Job Application Jumpscare	0	0
 RL30	Rescue	Sting	normal	Lan truyền	0	video-hai-toi-muc-toi-qua-so-de-cong-khai-tu-nam-ngoai-toi-quen	Video Hài Tới Mức Tôi Quá Sợ Để Công Khai Từ Năm Ngoái (Tôi Quên)	0	0
 PJ2	Rally	Kin	effect	Lên sóng	3	tenma-saki	Tenma Saki	1400	1000
 PJ3	Highroll	Relay	effect	Lên sóng	4	shizuku-lac-duong	Shizuku Lạc Đường	1600	1000
-PJ4	Ward	Chase	effect	Lên sóng	3	airi-khong-bo-cuoc	Airi Không Bỏ Cuộc	1100	900
+PJ4	Ward	Chase	effect	Lên sóng	3	airi-khong-bo-cuoc	Cả Đời Tôi Chỉ Dính Nhờ Băng Keo Da Báo	1100	900
 PJ5	Comeback	Rival	effect	Lên sóng	4	akito-va-the-mot-sao	Akito Và Thẻ Một Sao	1500	1000
 PJ6	Legacy	Cross	effect	Lên sóng	4	toya-mat-full-combo	Toya Mất Full Combo	1700	1500
 PJ7	Trend	Relay	effect	Lên sóng	4	tenma-tsukasa-ngoi-sao-tuong-lai	I Am a Star!	1500	800
@@ -690,11 +690,11 @@ CE1-SV-E1	Solo	Rival	xyz	Trở lại	3	do-an-nhom-mot-nguoi-ganh	Đồ Án Nhóm
 CE1-SV-E2	Rally	Leader	link	Trở lại	2	lop-truong	Lớp Trưởng	1550	0
 CE1-SV1	Fresh	Sip	normal	Trở lại	0	thi-xong-quen-sach	Thi Xong Quên Sạch	0	0
 CE1-SV2	Deny	PassOn	counter	Trở lại	0	diem-f-do-chot	Điểm F Đỏ Chót	0	0
-CE1-SV3	Drain	Rival	effect	Trở lại	3	di-hoc-muon-bi-ghi-ten	Đi Học Muộn Bị Ghi Tên	900	1200
+CE1-SV3	Drain	Rival	effect	Trở lại	3	di-hoc-muon-bi-ghi-ten	Đi Học Muộn Một Phút	900	1200
 CE1-SV4	Filter	Sip	normal	Trở lại	0	co-oi-cho-em-chep-kip	Cô Ơi Cho Em Chép Kịp	0	0
 CP30	Copy	Cross	effect	Trở lại	3	mr-bean-chep-bai	Mr. Bean Chép Bài	1000	1000
 LC5	Pact	Cross	effect	Trở lại	2	sinh-vien-nuoi-meo	Sinh Viên Nuôi Mèo	700	900
-PN30	Scout	BoostHost	effect	Trở lại	4	iq-cang-cuc	IQ Căng Cực	1600	1000
+PN30	Scout	BoostHost	effect	Trở lại	4	iq-cang-cuc	Big Brain Wojak	1600	1000
 PN31	Replay	Base	continuous	Trở lại	0	luu-ve-may	Lưu Về Máy	0	0
 PT7	RevealAll	Base	continuous	Trở lại	0	canh-tuong-thuc-te-khi-di-hoc	Cảnh Tượng Thực Tế Khi Đi Học	0	0
 PT20	Draw	Base	effect	Trở lại	3	kien-thuc-ki-quai-nay-da-duoc-tiep-thu	Kiến Thức Kì Quái Này Đã Được Tiếp Thu	1000	1200
@@ -703,10 +703,10 @@ RP1	Charge	PassOn	normal	Trở lại	0	can-cu-thi-bu-sieng-nang	Cần Cù Thì B
 SV-01	Recruit	Chase	effect	Trở lại	2	tan-sinh-vien	Tân Sinh Viên	600	400
 SV-02	Focus	Returnee	effect	Trở lại	4	sinh-vien-cay-dem	Sinh Viên Cày Đêm	1700	1000
 SV-03	Ward	Relay	effect	Trở lại	3	hoc-den-khi-tan-da	Học Đến Khi Tan Đá	1000	1200
-SV-04	Backup	Memo	effect	Trở lại	1	di-hoc-ho	Đi Học Hộ	0	0
+SV-04	Backup	Memo	effect	Trở lại	1	di-hoc-ho	80 Chữ Ký, 35 Sinh Viên	0	0
 SV-05	Highroll	Chase	effect	Trở lại	4	trung-tu	Trúng Tủ	1800	800
-SV-06	Pivot	Kin	effect	Trở lại	3	hoc-lech-tu	Học Lệch Tủ	1200	1000
-SV-07	Pact	Relay	effect	Trở lại	4	ban-cung-phong-cung-chin-roi	Bạn Cùng Phòng Cũng Chín Rồi	1400	1400
+SV-06	Pivot	Kin	effect	Trở lại	3	hoc-lech-tu	Quiz Kid – Chuyền Giấy	1200	1000
+SV-07	Pact	Relay	effect	Trở lại	4	ban-cung-phong-cung-chin-roi	Hai Đứa Toang Rồi, Ít Ra Còn Có Nhau	1400	1400
 SV-08	Swarm	Pair	effect	Trở lại	3	hoc-nhom-toan-buon-chuyen	Học Nhóm Toàn Buôn Chuyện	1100	1100
 SV-09	Mute	BoostHost	effect	Trở lại	2	thi-online-treo-thoi-khoa-bieu	Thi Online Treo Thời Khoá Biểu	500	1500
 SV-11	Shell	Base	equip	Trở lại	0	bao-ve-do-an	Bảo Vệ Đồ Án	0	0
@@ -747,15 +747,15 @@ PN7	Filter	Sip	normal	Trở lại	0	roi-nao	Rơi Não	0	0
 PN20	Raise	Base	normal	Trở lại	0	thuc-tinh-de	Thức Tỉnh Đê	0	0
 PT8	Filter	Sip	normal	Trở lại	0	toi-bi-ngu-dung-bat-toi-lam-gi	Tôi Bị Ngu, Đừng Bắt Tôi Làm Gì	0	0
 PT12	Payback	Crowd	normal	Trở lại	0	ghi-am-thu-giong-hat-cua-minh-xong-dem-ra-nghe	Ghi Âm Thử Giọng Hát Của Mình Xong Đem Ra Nghe	0	0
-PT16	Reflect	PassOn	normal	Trở lại	0	dam-lam-dau-con-ha-cho-chua-luon	Đấm Làm Đau Con Hả? Cho Chừa Luôn	0	0
+PT16	Reflect	PassOn	normal	Trở lại	0	dam-lam-dau-con-ha-cho-chua-luon	Dám Làm Đau Con Tao Hả? Cho Chừa Luôn	0	0
 PT21	Weak	CrossDraw	quickplay	Lên sóng	0	oe-oe-oe-tao-oi-ne	Ọe Ọe Ọe Tao Ói Nè	0	0
-PT22	Legacy	Cross	effect	Trở lại	4	tuoi-tre-vo-tu-nam-ay-gio-vo-dung	Tuổi Trẻ Vô Tư Năm Ấy… Giờ Vô Dụng	1800	1000
+PT22	Legacy	Cross	effect	Trở lại	4	tuoi-tre-vo-tu-nam-ay-gio-vo-dung	Đứa Trẻ Vô Tư Năm Ấy… Giờ Vô Dụng	1800	1000
 PT29	Thorns	Cover	effect	Trở lại	3	nghe-noi-ma-va-ca-mo-hoi	Nghe Nói Mà Vã Cả Mồ Hôi	1000	1300
 Q11	Highroll	Heritage	effect	Trở lại	4	task-failed-successfully	Task failed successfully	1400	1800
 Q12	Ambush	Hand	normal	Trở lại	0	coffin-dance	Coffin dance	0	0
 Q13	Recover	Base	normal	Trở lại	0	press-f	Press F	0	0
 Q14	Solo	Returnee	effect	Trở lại	2	doomer	Doomer	700	700
-RP2	HealUp	Crowd	normal	Trở lại	0	banh-mi-kep-pho-mai-le-hoi-vip	Bánh Mì Kẹp Phô Mai Lễ Hội VIP	0	0
+RP2	HealUp	Crowd	normal	Trở lại	0	banh-mi-kep-pho-mai-le-hoi-vip	Bánh Mì Phô Mai Ở Fyre Festival	0	0
 RP5	Weak	CrossDraw	quickplay	Trở lại	0	chao-ga-nguyen-long	Cháo Gà Nguyên Lông	0	0
 TG-01	Last	Relay	effect	Trở lại	2	toang-roi	Toang rồi	800	400
 TG-02	Ward	Returnee	effect	Trở lại	4	toi-on	Tôi ổn :)	1600	1000
@@ -765,17 +765,17 @@ TG-05	Chill	BoostHost	effect	Trở lại	4	thu-hai	Thứ Hai	1400	1600
 TG-06	Legacy	Memo	effect	Trở lại	1	cuoi-thang-het-tien	Cuối tháng hết tiền	0	0
 TG-07	Trade	Relay	effect	Trở lại	4	chet-chum	Chết chùm	1500	1500
 TG-08	Scout	Pair	effect	Trở lại	2	cuu	Cứu	800	1000
-TG-09	Plain	Base	normal	Trở lại	4	vo-tri	Vô tri	2000	600
+TG-09	Plain	Base	normal	Trở lại	4	vo-tri	Where Banana	2000	600
 TG-10	Swerve	Rival	effect	Trở lại	3	ra-de-ma-o	Ra đê mà ở	1300	800
 TG-11	Guard	Cover	ritual	Trở lại	8	cot-song-cua-team	Cột sống của team	3000	2600
 TG-12	Phoenix	Kin	ritual	Trở lại	6	hoi-sinh-sau-deadline	Hồi sinh sau deadline	2500	2000
 TG-13	Rite	Base	ritual	Trở lại	0	le-cung-deadline	Lễ cúng deadline	0	0
 TG-14	Erase	PassOn	normal	Trở lại	0	thoi-xong	Thôi xong	0	0
-TG-15	Jam	PassOn	quickplay	Trở lại	0	qua-la-met-moi	Quá là mệt mỏi	0	0
+TG-15	Jam	PassOn	quickplay	Trở lại	0	qua-la-met-moi	I’m Tired, Boss	0	0
 TG-16	Reload	Base	normal	Trở lại	0	luong-ve	Lương về	0	0
 TG-17	Shell	Base	field	Trở lại	0	phong-tro-8-met-vuong	Phòng trọ 8 mét vuông	0	0
 TG-18	Rescue	PassOn	normal	Trở lại	0	hoi-sinh	Hồi sinh	0	0
-TG-19	Troll	Base	continuous	Trở lại	0	mat-ngu	Mất ngủ	0	0
+TG-19	Troll	Base	continuous	Trở lại	0	mat-ngu	Brain Before Sleep	0	0
 TG-20	Wind	CrossDraw	quickplay	Trở lại	0	nghi-viec	Nghỉ việc	0	0
 TG-E1	Trade	Heritage	synchro	Trở lại	8	toang-toan-tap	Toang Toàn Tập	2800	2200
 TG-E2	Chill	Rival	synchro	Trở lại	6	cham-zn-cuoi-tuan	Chằm Zn Cuối Tuần	2150	1800
@@ -788,7 +788,7 @@ CE1-F1-2	Swap	Crowd	normal	Thi đấu	0	valtteri-it-s-james	Valtteri, It's James
 CE1-F1-4	Boost	Base	field	Thi đấu	0	rain-master	Rain Master	0	0
 CE1-VT2	Clap	Sip	normal	Lên sóng	0	peanuts-peanuts	Peanuts Peanuts	0	0
 CN3	Erase	Base	normal	Tự do	0	yeu-quai-an-mot-gay-cua-lao-ton	Yêu Quái, Ăn Một Gậy Của Lão Tôn! 妖怪，吃俺老孙一棒	0	0
-CN4	HealUp	Crowd	normal	Trở lại	0	an-thit-duong-tang-truong-sinh-bat-lao	Ăn Thịt Đường Tăng Trường Sinh Bất Lão	0	0
+CN4	HealUp	Crowd	normal	Trở lại	0	an-thit-duong-tang-truong-sinh-bat-lao	Ngộ Không Lui Ra, Một Mình Vi Sư Là Đủ!	0	0
 CN5	Nope	Base	counter	Tự do	0	than-thiep-lam-khong-duoc-a	Thần Thiếp Làm Không Được A! 臣妾做不到啊	0	0
 CN6	Ambush	Base	normal	Tự do	0	dung-ma-ma-cham-kim	Dung Ma Ma Châm Kim	0	0
 CN8	Jam	Sting	quickplay	Đối đáp	0	bing-chilling	Bing Chilling 冰淇淋	0	0
@@ -814,9 +814,9 @@ DD22	Boast	Finish	effect	Tự do	4	van-hoc-versailles	Văn Học Versailles 凡�
 DD23	Repost	Base	effect	Trở lại	3	buong-xuoi	Buông Xuôi 摆烂	1000	800
 DD24	Burn	Rival	effect	Tự do	4	sat-thu-kem-que	Sát Thủ Kem Que 雪糕刺客	1700	500
 DD25	Boost	CrossDraw	quickplay	Đối đáp	0	tuyet-tuyet-tu	Tuyệt Tuyệt Tử 绝绝子	0	0
-DD26	Shrink	Sting	normal	Đối đáp	0	pha-phong-roi	Phá Phòng Rồi 破防了	0	0
+DD26	Shrink	Sting	normal	Đối đáp	0	pha-phong-roi	Vỡ Òa Rồi 破防了	0	0
 DD27	Kick	Sting	normal	Đối đáp	0	lui-lui-lui	Lùi! Lùi! Lùi! 退！退！退！	0	0
-DD28	Quiet	Base	normal	Tự do	0	chet-xa-hoi	Chết Xã Hội 社死	0	0
+DD28	Quiet	Base	normal	Tự do	0	chet-xa-hoi	Quê Muốn Độn Thổ 大型社死现场	0	0
 HY29	Weak	Base	quickplay	Tự do	0	dr-ratio-do-ngoc	Dr. Ratio: Đồ Ngốc	0	0
 JJ-E6	Signal	Cross	link	Đồng đội	4	made-in-heaven	Made in Heaven	2800	0
 JJ24	Ghost	Cross	effect	Lan truyền	4	my-name-is-yoshikage-kira	My Name Is Yoshikage Kira	1400	1400
@@ -830,7 +830,7 @@ PN4	Eclipse	Base	quickplay	Tự do	0	keo-dan-mat	Keo Dán Mắt	0	0
 PN14	Charge	Base	equip	Thi đấu	0	thuong-phuong-bao-kiem	Thượng Phương Bảo Kiếm	0	0
 PN16	Deny	Sting	counter	Lên sóng	0	mo-cua-fbi-day	Mở Cửa, FBI Đây!	0	0
 PN17	Crash	Crowd	normal	Đồng đội	0	chien-tranh-meme	Chiến Tranh Meme	0	0
-PN18	Rally	Kin	effect	Đồng đội	4	ta-da-toi	Ta Đã Tới	1700	600
+PN18	Rally	Kin	effect	Đồng đội	4	ta-da-toi	Like a Boss	1700	600
 PN22	Reflect	Sting	normal	Đối đáp	0	may-da-kich-hoat-bai-bay-cua-tao	Mày Đã Kích Hoạt Bài Bẫy Của Tao!	0	0
 PN25	Clean	Base	continuous	Đối đáp	0	chong-rickroll	Chống Rickroll	0	0
 PN26	Parry	Base	continuous	Đối đáp	0	nguoi-khong-duoc-qua	Ngươi Không Được Qua!	0	0
@@ -845,7 +845,7 @@ Q20	Solo	Rival	xyz	Tự do	4	gigachad	Gigachad	1950	2200
 RL26	Gather	Base	normal	Lan truyền	0	video-nay-rat-meme-chi-la-toi-khong-chung-minh-duoc-dieu-do	Pepe Silvia	0	0
 RP7	Trend	Rival	effect	Tự do	4	anh-the-dep-trai-nhat-don	Ảnh Thẻ Đẹp Trai Nhất Đồn	1700	1100
 TL-02	Plain	Base	normal	Thú cưng	1	mat-cuoi	Mặt cười :)	300	300
-TL-03	Gather	Base	normal	Đồng đội	0	goi-dong-bon	Gọi đồng bọn	0	0
+TL-03	Gather	Base	normal	Đồng đội	0	goi-dong-bon	News Team, Assemble!	0	0
 TL-04	Hype	Sip	normal	Lên sóng	0	tuyet-doi-dien-anh	Tuyệt đối điện ảnh	0	0
 TL-05	RevealAll	PassOn	normal	Trở lại	0	sao-ke	Sao kê	0	0
 TL-06	Highroll	Cross	effect	Lan truyền	7	6-7	6-7	2500	2000
@@ -912,9 +912,9 @@ VC24	Weak	CrossDraw	quickplay	Lên sóng	0	melt	Melt	0	0
 VC27	Ambush	CrossDraw	normal	Lên sóng	0	meltdown	Meltdown	0	0
 VC32	Rescue	CrossDraw	normal	Lên sóng	0	servant-of-evil	Servant of Evil	0	0
 CE1-VT-E1	Mute	Backbeat	link	Lên sóng	2	evil-neuro	Evil Neuro	1550	0
-CE1-VT1	Charge	Base	continuous	Lên sóng	0	pekodam	Pekodam	0	0
+CE1-VT1	Charge	Base	continuous	Lên sóng	0	pekodam	Pekora – Pardun?	0	0
 CE1-VT3	Heal	Cover	effect	Lên sóng	3	mogu-mogu	Mogu Mogu	1000	1100
-CE1-VT4	Signal	Memo	effect	Lên sóng	4	wah	WAH!	1400	1400
+CE1-VT4	Signal	Memo	effect	Lên sóng	4	wah	Ninomae Ina’nis Drake Meme	1400	1400
 CE1-VT5	Recruit	Relay	effect	Lên sóng	4	kikkeriki	Kikkeriki	1600	1000
 VT1	Pivot	Memo	effect	Lên sóng	4	peko-peko	Peko Peko	1500	1300
 VT2	Draw	Pair	effect	Lên sóng	3	a	A	800	1000
@@ -930,5 +930,5 @@ VT11	Clap	Base	continuous	Lên sóng	0	kusa	草 (Kusa)	0	0
 VT12	Revenge	Base	continuous	Lên sóng	0	superchat-doc-ten	Shut Up and Take My Money!	0	0
 VT18	Ghost	Relay	effect	Lên sóng	4	neuro-sama	Neuro-sama — Filtered.	1600	1200
 VT19	HealUp	Crowd	normal	Lên sóng	0	heart-heart-heart	Heart Heart Heart	0	0
-VT20	Guard	Cover	effect	Lên sóng	2	con-rua-lap-trinh	Vedal the Tutel	500	1500
+VT20	Guard	Cover	effect	Lên sóng	2	con-rua-lap-trinh	Vedal trong VRChat	500	1500
 VT22	Counter	CrossDraw	counter	Lên sóng	0	unicorn	Unicorn	0	0

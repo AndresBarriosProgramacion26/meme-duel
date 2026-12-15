@@ -1,5 +1,7 @@
 # Meme Duel Studio
 
+The default view covers 929 playable cards. Choose **Tạm rút** or enter BR-12, BR-13, N4 or N22 to see four retired records. They have no active preset for bot trials. Search for **Ricardo Milos** to see all six X1–X6 seals and one separate equipment card, US18. Under **Đề xuất**, check meme evidence and picture fit independently. Links open only on request.
+
 [Vietnamese guide](README.md) · [Contributing](../CONTRIBUTING.en.md)
 
 Open **Meme-Duel-Studio.html** after extracting the archive. It runs offline in a browser with WebAssembly and Web Workers. It keeps drafts in memory until you save them. No game installation or web server is required.

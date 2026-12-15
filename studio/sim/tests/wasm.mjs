@@ -165,7 +165,10 @@ async function fullMatrix(run) {
   const read = name => readFileSync(new URL("../../../arena/data/" + name, import.meta.url), "utf8");
   const sources = ["source.json", "rules.tsv", "presets.json", "strategy.tsv"];
   const snapshot = sources.map(read);
-  const codes = JSON.parse(snapshot[0]).cards.map(c => c.code);
+  const cards = JSON.parse(snapshot[0]).cards;
+  const codes = cards.map(c => c.code);
+  const held = cards.filter(c => c.held).map(c => c.code).sort();
+  assert.deepEqual(held, ["BR-12", "BR-13", "N22", "N4"]);
   const decks = JSON.parse(snapshot[2]).decks;
   assert.equal(codes.length, 933);
   let locked = 0, duels = 0, played = 0, changed = 0, maxBytes = 0;
@@ -175,6 +178,11 @@ async function fullMatrix(run) {
     assert.equal(out.ok, true, code);
     assert.deepEqual(out.card, out.base);
     assert.equal(out.code, code);
+    if (held.includes(code)) {
+      assert.deepEqual(out.decks, []);
+      assert.equal((await run({ ...match, code, draft:out.suggested })).ok, false);
+      continue;
+    }
     if (out.locked) { locked++; continue; }
     const home = out.decks[0].id;
     const q = { ...match, code, home, away: home, pairs: 1, bot: i % 4, draft: out.suggested };
@@ -208,7 +216,7 @@ async function fullMatrix(run) {
   assert.equal(styles.size, 14);
   assert.deepEqual(sources.map(read), snapshot);
   console.log(JSON.stringify({
-    prints: codes.length, locked, duels, played, changed, maxBytes,
+    prints: codes.length, held:held.length, locked, duels, played, changed, maxBytes,
     draftSkills: skills.size, draftRoutes: routes.size, subtypes: styles.size,
   }));
 }

@@ -5,6 +5,7 @@ const safe=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;
 const fold=value=>String(value??'').normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const byName=(a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'});
 const compact=value=>fold(value).replaceAll(' ','');
+const heldCodes=new Set(library.heldCodes.map(compact));
 const unique=values=>[...new Set(values)].sort(byName);
 const options=(id,rows)=>rows.forEach(([key,name])=>$(id).add(new Option(name,key)));
 const kind={monster:'Quái',spell:'Phép',trap:'Bẫy'};
@@ -59,7 +60,9 @@ function matcher(input){
     if(term==='thang'&&input.trim().normalize().toLowerCase()==='thắng')
         return c=>c.original.name.normalize().toLowerCase().includes('thắng');
     if(!term)return ()=>true;
-    const exact=codes.get(compact(input));
+    const code=compact(input);
+    if(heldCodes.has(code))return ()=>false;
+    const exact=codes.get(code);
     if(exact)return c=>c===exact;
     if(fields.has(term))return fields.get(term);
     if(names.has(term))return c=>fold(c.original.name)===term;
@@ -150,6 +153,7 @@ function view(i){
         ${c.recipe?`<h3>Cách gọi</h3><p>${safe(c.recipe)}</p>`:''}
         ${p.motion?`<h3>Tranh động 2D</h3><p>${safe(p.motion)}</p>`:''}
         <button id="group" class="accent">Lá phối hợp · ${links}</button>
+        <a href="Doi-chieu-meme.html#${safe(o.code)}">Xem nguồn meme</a>
         <h3>Có trong bộ mẫu</h3>
         ${slot.map(d=>`<button class="deckChoice" data-deck="${safe(d.id)}">${safe(d.name)} · ${[...d.main,...d.extra].filter(x=>x===o.id).length}</button>`).join('')||'<p>Dùng trong bộ tự xếp.</p>'}
         <details><summary>So với bản web${changed(c)?' · Đã đổi loại':''}</summary>

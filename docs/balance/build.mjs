@@ -20,12 +20,14 @@ const ARCH = {
   'trung-lap': { attribute: 'gio', race: 'Cư Dân Mạng' },
   'phong-an': { attribute: 'bong-toi', race: 'Cư Dân Mạng' },
 };
+const titles = new Map(Object.entries(JSON.parse(readFileSync(here('../../src/cards/meme-titles.json'), 'utf8'))));
 const CARDS = [];
 let SECTION = '';
 const sec = (s) => { SECTION = s; };
 // meta: { code, p: items, b: budgetOverride, was: {atk,def,p,text}, why, md: [[from,to],...], note }
 function add(def, meta) {
   def.id ??= slug(def.name);
+  def.name = titles.get(def.id) ?? def.name;
   if (CARDS.some((c) => c.def.id === def.id)) throw new Error('trùng id ' + def.id);
   CARDS.push({ def, meta: { section: SECTION, ...meta } });
 }

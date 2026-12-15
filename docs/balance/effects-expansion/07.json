@@ -1566,7 +1566,7 @@
   },
   {
     "id": "kha-khen-ong-troi",
-    "name": "Kha Khen Ông Trời",
+    "name": "Khá Khen Ông Trời",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -1739,7 +1739,7 @@
   },
   {
     "id": "con-lang-nghe-toi-lam-gi",
-    "name": "Còn Lặng Nghe Tôi Làm Gì",
+    "name": "Còn Lắng Nghe Tôi Làm Gì?",
     "kind": "spell",
     "subtype": "quickplay",
     "tags": [

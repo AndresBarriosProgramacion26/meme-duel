@@ -27,7 +27,7 @@ namespace MemeDuel
                 var line=practice.clips[i];
                 if(line.key!=db.decks[i].id||line.tape.version!=db.version||line.tape.first!=0||
                     line.tape.decks[0].id!=line.key||line.hints.Length!=line.tape.moves.Length||
-                    line.codes.Length<1||line.codes.Length>6||Array.Exists(line.codes,c=>db.Id(c)<0))
+                    line.codes.Length<1||line.codes.Length>7||Array.Exists(line.codes,c=>db.Id(c)<0))
                     throw new InvalidOperationException("Lỗi bài tập "+db.decks[i].name);
                 if(Learned(i))done.Add(line.key);
             }
@@ -49,13 +49,14 @@ namespace MemeDuel
             Right(R(1064,153,315,62),(Learned(trainingPick)?"Đã tập    /    ":"")+t.moves.Length+" bước",21,Mint,Face.Bold);
             Para(R(224,223,1147,72),line.tip,21,Pale,Face.Plain,16);
             float spacing=Mathf.Min(205,1158f/line.codes.Length);
+            float width=Mathf.Min(166,spacing-14), height=width*Prints.FaceH/Prints.FaceW;
             for(int i=0;i<line.codes.Length;i++){
                 int id=db.Id(line.codes[i]);
                 float x=800+spacing*(i-(line.codes.Length-1)*.5f);
-                var face=R(x-83,309,166,267);
-                if(Hot(face))Border(R(face.x-4,face.y-4,174,275),Panel,Mint,11,3);
+                var face=R(x-.5f*width,576-height,width,height);
+                if(Hot(face))Border(R(face.x-4,face.y-4,width+8,height+8),Panel,Mint,11,3);
                 Picture(face,prints.Get(id),null,7);
-                Mid(R(x-92,585,184,34),line.codes[i],16,Sun,Face.Bold);
+                Mid(R(x-spacing*.5f,585,spacing,34),line.codes[i],16,Sun,Face.Bold);
                 if(Hit(face,"Đọc "+line.codes[i])){Inspect(id);return;}
             }
             Box(R(220,626,1160,2),Thin);

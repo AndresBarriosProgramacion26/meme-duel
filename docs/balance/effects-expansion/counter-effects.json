@@ -929,7 +929,7 @@
   },
   {
     "id": "kizaru-oi-dang-so-qua",
-    "name": "Kizaru \"Ôi, Đáng Sợ Quá~\"",
+    "name": "Kizaru Bắn Chìa Khóa",
     "kind": "monster",
     "monsterType": "effect",
     "level": 6,
@@ -1547,7 +1547,7 @@
   },
   {
     "id": "im-lang-khong-phai-toi-hien-ma-la-ban-chua-du-tu-cach-de-lam-phien-den-toi",
-    "name": "Im Lặng Không Phải Tôi Hiền Mà Là Bạn Chưa Đủ Tư Cách Để Làm Phiền Đến Tôi",
+    "name": "Tôi Nhịn Không Phải Tôi Hiền",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,
@@ -1581,7 +1581,7 @@
   },
   {
     "id": "ta-da-toi",
-    "name": "Ta Đã Tới",
+    "name": "Like a Boss",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,

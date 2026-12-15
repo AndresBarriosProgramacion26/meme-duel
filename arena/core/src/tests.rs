@@ -2,6 +2,42 @@
 //! Only setup is allowed to change state directly. Full matches use legal stock decks.
 use super::*;
 
+#[test]
+fn unverified_memes_remain_in_old_recordings_only() {
+    let db = catalog();
+    let mut held = db
+        .cards
+        .iter()
+        .filter(|c| c.held)
+        .map(|c| c.code.as_str())
+        .collect::<Vec<_>>();
+    held.sort_unstable();
+    assert_eq!(held, ["BR-12", "BR-13", "N22", "N4"]);
+    for deck in &db.decks {
+        db.validate(deck).unwrap();
+    }
+    let home = db.preset("brainrot").unwrap();
+    let away = db.preset("meo").unwrap().clone();
+    for code in held {
+        let mut historical = home.clone();
+        historical.main[16] = card(db.code(code).unwrap()).id.clone();
+        let decks = [historical, away.clone()];
+        assert!(db.validate(&decks[0]).unwrap_err().contains(code));
+        assert!(Game::start(decks.clone(), 75, 0).is_err());
+        let mut saved = Replay {
+            version: RULESET,
+            seed: 75,
+            first: 0,
+            moves: vec![],
+            decks,
+        };
+        let prior = Game::replay(&saved).unwrap();
+        assert_eq!(prior.tape().decks, saved.decks);
+        saved.moves.push(prior.actions()[0]);
+        assert_eq!(Game::replay(&saved).unwrap().tape().moves, saved.moves);
+    }
+}
+
 fn pc(code: &str) -> Piece {
     let n = catalog()
         .code(code)

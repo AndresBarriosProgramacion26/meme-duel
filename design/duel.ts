@@ -721,4 +721,4 @@ document.addEventListener('focusin', (e) => {
 fx(() => playDuelStartFx({ me: state.me.name, opp: state.opp.name }));
 banner('me');
 render();
-attachImages(CARDS, render); // ảnh ứng viên tải xong thì vẽ lại sân và tay bài
+attachImages(CARDS, render); // ảnh đã duyệt tải xong thì vẽ lại sân và tay bài

@@ -35,7 +35,7 @@ namespace MemeDuel
                 if(row==null||row.moves==null||row.step<0||row.step>=row.moves.Length||row.moves.Length>3000||
                     row.first<0||row.first>1||row.seed<0)continue;
                 int id=db.Id(row.code);
-                if(id<0||db.cards[id].original.code!=row.code||rows.ContainsKey(id))continue;
+                if(id<0||db.cards[id].original.held||db.cards[id].original.code!=row.code||rows.ContainsKey(id))continue;
                 if(db.decks[db.Preset(row.home)].id!=row.home||db.decks[db.Preset(row.away)].id!=row.away)continue;
                 rows.Add(id,row);
             }

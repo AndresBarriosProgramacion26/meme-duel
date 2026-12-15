@@ -867,7 +867,7 @@
   },
   {
     "id": "chet-xa-hoi",
-    "name": "Chết Xã Hội 社死",
+    "name": "Quê Muốn Độn Thổ 大型社死现场",
     "tags": [],
     "kind": "spell",
     "subtype": "normal",
@@ -1054,7 +1054,7 @@
   },
   {
     "id": "toi-khong-the-tin-vao-video-tren-reels-duoc-nua",
-    "name": "Tôi Không Thể Tin Vào Video Trên Reels Được Nữa",
+    "name": "I Don’t Believe My Eyes",
     "tags": [
       "reels"
     ],

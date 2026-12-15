@@ -15,35 +15,35 @@ DATA = ROOT / "arena" / "data"
 OUTPUT = DATA / "showcase.json"
 DEFAULT_DLL = ROOT / os.getenv("CARGO_TARGET_DIR", "target") / "release" / "meme_duel_core.dll"
 
-# Each opening begins with a real Pair summon and ends with a specific boss.
+# The ritual evolves a single Magikarp. The other four openings start with Pair.
 # Each row includes the preset, opener, final verb, host and destination slot.
 OPENINGS = {
     "fusion": ("brainrot", "BR-10", "merge", "BR-E4", 2),
     "synchro": ("meo", "MM-01", "fuse", "MM-E1", 2),
     "xyz": ("hoi-ae", "AE-01", "fuse", "AE-E1", 2),
-    "ritual": ("toang", "TG-08", "ritual", "TG-11", 2),
+    "ritual": ("pokemon", "PK4", "ritual", "PK5", 2),
     "link": ("ai-hoi", "AH-04", "fuse", "AH-E2", 5),
 }
 LABELS = {
-    "fusion": "Hội Đồng Brainrot",
+    "fusion": "Italian Brainrot",
     "synchro": "Hoàng Thượng",
-    "xyz": "Đông như kiến",
-    "ritual": "Cột sống của team",
-    "link": "Rep tin nhắn",
+    "xyz": "Đi Bão AFF Cup 2018",
+    "ritual": "Magikarp Hóa Gyarados",
+    "link": "Boy and Girl Texting",
     "pendulum": "Hai thang 1 và 8",
     "chain": "Chuỗi phản công",
     "reflect": "Lật kèo từ tay",
-    "seal": "Sáu mảnh Phong Ấn",
+    "seal": "Vũ Công Người Brazil",
     "giant": "Mèo To Đùng",
-    "black": "Mèo Đen Về Nhà",
-    "boss": "Mèo Chonky Ngồi Lên Ghế Sếp",
+    "black": "The Cat King",
+    "boss": "Chonky Cat",
     "duel": "Phá quái ở ô chung",
     "direct": "3.050 công vào điểm gốc",
-    "final": "Chốt ván với 2.100 công",
+    "final": "Chốt ván với 3.200 công",
     "smile": "Thì? :)",
-    "chicken": "Gà Chiên Vàng",
-    "trophy": "Thắng Đời",
-    "silverback": "Một Con Khỉ Đột",
+    "chicken": "Đồ Án Nhóm Một Người Gánh",
+    "trophy": "Buông Xuôi",
+    "silverback": "Bombardiro Crocodilo",
 }
 SEALS = {f"X{i}" for i in range(1, 7)}
 SEAL_FINISH = "Đủ 6 mảnh Phong Ấn"
@@ -133,9 +133,12 @@ def opening(game, key):
         partners = [game.code(e["id"]) for e in game.state["cues"] if e["kind"] == "summon"]
         if PENDING.intersection(partners):
             continue
-        if len(partners) < 2 or (key == "synchro" and partners[1] != "MM-03"):
+        if key != "ritual" and len(partners) < 2:
             continue
-        if game.advance(verb, host, dest) and not game.state["chain"]:
+        if key == "synchro" and partners[1] != "MM-03":
+            continue
+        if (game.advance(verb, host, dest) and not game.state["chain"]
+                and not pending_view(game, game.state)):
             return game.capture(key)
     raise ValueError(f"Could not find a legal {key} opening")
 
@@ -143,6 +146,8 @@ def opening(game, key):
 def pendulum(game):
     for seed in range(2048):
         game.start("dau-do", seed)
+        if pending_view(game, game.state):
+            continue
         if (game.advance("scale", "DD3", 0) and game.advance("scale", "DD4", 4)
                 and game.advance("pendulum", dest=1) and game.advance("pendulum", dest=3)):
             return game.capture("pendulum")
@@ -150,27 +155,24 @@ def pendulum(game):
 
 
 def chain(game):
-    for seed in range(128):
-        game.start("ai-hoi", seed, "brainrot")
-        while game.state["rev"] < 60:
-            depth = len(game.state["chain"])
-            if depth >= 3:
-                start = game.state["rev"] - depth
-                while game.state["chain"] and game.advance():
-                    pass
-                if any(e["kind"] == "cancel" for e in game.state["cues"]):
-                    return game.capture("chain", start)
-                break
-            if not game.advance():
-                break
-    raise ValueError("No three-link response window")
+    # The fourth response resolves the full stack on the same revision.
+    game.start("ai-hoi", 330, "brainrot")
+    for _ in range(22):
+        if not game.advance():
+            raise ValueError("Chain interrupted before the counter")
+    return game.capture("chain", 18)
 
 
 def pending_view(game, state):
     """Keep the curated shelf legible while original pictures are pending."""
+    for event in state["chain"] + state["cues"]:
+        ids = [event["id"]] + [p["id"] for p in event.get("paid", [])]
+        if PENDING.intersection(map(game.code, ids)):
+            return True
     for side in state["sides"]:
-        visible = [u["id"] for u in side["units"] + side["supports"] if not u["hidden"]]
-        ids = side["hand"] + visible + [side["ground"]] + side["grave"][-1:] + side["high"][-1:]
+        visible = [u["id"] for u in side["units"] + side["supports"] if not u["hidden"] or u.get("exposed")]
+        materials = [idx for u in side["units"] for idx in u["overlay"]]
+        ids = side["hand"] + visible + materials + [side["ground"]] + side["grave"] + side["out"] + side["high"]
         if PENDING.intersection(map(game.code, ids)):
             return True
     return False
@@ -215,12 +217,12 @@ def seal(game):
 # even though the archive opens directly on the advertised move.
 MOMENTS = {
     # key: (seed, revision before action, optional alternative monster and slot)
-    "giant": (0, 18, "MM-E4", 2),
-    "black": (0, 18, "MM-E5", 0),
-    "boss": (32, 21, "CE1-MM-E1", 1),
-    "duel": (1, 24, None, 0),
-    "direct": (8, 34, None, 0),
-    "final": (7, 57, None, 0),
+    "giant": (367, 2, "MM-E4", 0),
+    "black": (139, 2, "MM-E2", 0),
+    "boss": (88, 47, "CE1-MM-E1", 0),
+    "duel": (88, 21, None, 0),
+    "direct": (5351, 32, None, 0),
+    "final": (1549, 37, None, 0),
 }
 
 
@@ -235,12 +237,12 @@ def moment(game, key):
     return game.capture(key, step)
 
 
-# Additional animated portraits. Recreate the actual opening, including both costs.
+# Preserve the original replay keys across print substitutions. Verify costs below.
 PORTRAITS = {
     "smile": ("ca-khia", 3, [("summon", "CK-04", 1), ("fuse", "TL-E1", 2)]),
-    "chicken": ("ckg", 5, [("summon", "CKG2", 1), ("fuse", "CE1-CKG-E1", 2)]),
-    "trophy": ("lat-keo", 50, [("scale", "Q5", 0), ("scale", "N6", 4), ("pendulum", "N5", 2)]),
-    "silverback": ("hoi-ae", 35, [("summon", "AE-09", 1), ("cast", "AE-19", -1), ("summon", "N20", 2)]),
+    "chicken": ("sinh-vien", 84, [("summon", "SV-08", 1), ("fuse", "CE1-SV-E1", 2)]),
+    "trophy": ("dau-do", 18, [("scale", "DD9", 0), ("scale", "DD2", 4), ("pendulum", "DD23", 2)]),
+    "silverback": ("brainrot", 18, [("summon", "BR-03", 1), ("special", "BR-06", 3), ("summon", "BR-02", 2)]),
 }
 
 
@@ -261,8 +263,10 @@ def verify(game, clip):
         raise ValueError(f"Bad clip range or decks for {key}")
     if any(game.decks.get(d["id"]) != d for d in tape["decks"]):
         raise ValueError(f"Non-stock deck in {key}")
-    frames = [game.request("review", tape=tape, step=k)["state"] for k in range(step, end + 1)]
-    if any(pending_view(game, frame) for frame in frames):
+    # The rewind controls expose the entire tape, not just the advertised action.
+    all_frames = [game.request("review", tape=tape, step=k)["state"] for k in range(end + 1)]
+    frames = all_frames[step:]
+    if any(pending_view(game, frame) for frame in all_frames):
         raise ValueError(f"{key} includes a pending picture")
     last = frames[-1]
     cues = last["cues"]
@@ -279,6 +283,11 @@ def verify(game, clip):
               and any(e["kind"] == kind and e["id"] == unit["id"] for e in cues))
         if key == "xyz":
             ok = ok and len(unit["overlay"]) == 2
+        if key == "ritual":
+            ok = ok and any(e["kind"] == "spell" and game.code(e["id"]) == "PK13" for e in cues)
+            ok = ok and any(e.get("entry") == verb and
+                            [(game.code(p["id"]), p["slot"]) for p in e["paid"]] == [("PK4", 1)]
+                            for e in cues)
     elif key in PORTRAITS:
         deck, seed, actions = PORTRAITS[key]
         verb, code, dest = actions[-1]
@@ -293,19 +302,22 @@ def verify(game, clip):
                   PENDING.isdisjoint(map(game.code, frames[0]["sides"][0]["hand"])))
         else:
             strike = next(e for e in cues if e["kind"] == "attack")
-            ok = strike["side"] == 0 and "damage" in kinds
+            hero = {"duel": "MM-03", "direct": "CE1-MM-E1", "final": "LC1"}[key]
+            ok = strike["side"] == 0 and game.code(strike["id"]) == hero and "damage" in kinds
             if key == "duel":
                 ok = ok and strike["target"] >= 5 and "break" in kinds
             elif key == "direct":
                 ok = ok and strike["target"] < 0 and strike["n"] == 3050 and last["winner"] == -2
             else:
-                ok = ok and strike["target"] < 0 and "finish" in kinds and last["winner"] == 0
+                ok = ok and strike["target"] < 0 and strike["n"] == 3200 and "finish" in kinds and last["winner"] == 0
     elif key == "pendulum":
         scales = [e["n"] for f in frames for e in f["cues"] if e["kind"] == "scale"]
         ok = (scales == [1, 8] and "summon" in kinds and
               [a["verb"] for a in tape["moves"][-2:]] == ["pendulum", "pendulum"])
     elif key == "chain":
-        ok = max(len(f["chain"]) for f in frames) >= 3 and "cancel" in kinds
+        ok = ([len(f["chain"]) for f in frames] == [0, 1, 2, 3, 0] and "cancel" in kinds
+              and any(e["kind"] == "trap" and game.code(e["id"]) == "BR-17" for e in cues)
+              and [e["n"] for e in cues if e["kind"] == "damage" and e["side"] == 0] == [300, 600])
     elif key == "reflect":
         ok = (tape["moves"][-1]["verb"] == "hand" and "cancel" in kinds
               and any(e["kind"] == "trap" and game.code(e["id"]) == "LK-02" for e in cues)

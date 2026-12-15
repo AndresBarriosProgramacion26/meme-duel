@@ -19,7 +19,7 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
-            #pragma multi_compile_local _ PROFILE_ATLAS PROFILE_HOMECOMING PROFILE_CHAIR PROFILE_BIGCAT PROFILE_TRAFFIC PROFILE_REPLY PROFILE_SIGH PROFILE_SMILE PROFILE_STAMP PROFILE_CHICKEN PROFILE_TROPHY PROFILE_FLEX_CAT PROFILE_NINE_LIVES PROFILE_THUMBS_UP PROFILE_ROAST PROFILE_TEAM_HORSE PROFILE_SANDALS
+            #pragma multi_compile_local _ PROFILE_ATLAS PROFILE_HUH PROFILE_CHAIR PROFILE_BIGCAT PROFILE_TRAFFIC PROFILE_REPLY PROFILE_SIGH PROFILE_SMILE PROFILE_POLITE PROFILE_PANDA PROFILE_SWOLE PROFILE_FLEX_CAT PROFILE_NINE_LIVES PROFILE_THUMBS_UP PROFILE_BONK PROFILE_TEAM_HORSE PROFILE_CROCODILO
             #include "UnityCG.cginc"
 
             sampler2D _MainTex, _ClipMask;
@@ -113,40 +113,6 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                 return q;
             }
 
-            float2 homecoming(float2 px, float t)
-            {
-                px.y += 6.;
-                float lift = pulse(t,.013,.209,.403);
-                float land = pulse(t,.24,.459,.779);
-                float stride = pulse(t,.055,.376,.907);
-                float rise = pulse(t,.46,.722,.974);
-                float twitch = pulse(t,.428,.546,.705);
-                float tail = pulse(t,.082,.374,.692) - .68*pulse(t,.563,.769,.997);
-
-                // Raise and settle the leading foot. Keep the heel behind it planted.
-                // The lifted paw is below the other heel. Let the whole toe move as
-                // one piece there, so the raised foot keeps its rounded outline.
-                float leg = 1.-smoothstep(14.,38.,abs(px.x-(.235*px.y+187.)));
-                float front = smoothstep(375.,553.,px.y)*lerp(leg,1.,smoothstep(532.,554.,px.y));
-                float rear = oval(px,float2(355.,513.),float2(23.,64.));
-                float2 q = px + front*float2(5.6*lift-1.6*stride, 13.6*lift);
-                q = rotateAt(q,float2(322.,558.),.044*lift*front);
-                q.y += rear*5.9*rise;
-                float balance = 1.-smoothstep(302.,489.,q.y);
-                q -= balance*float2(4.9*stride-2.3*rise,5.35*land-2.15*lift-2.78*rise);
-
-                float swish = smoothstep(245.,319.,q.y)*(1.-smoothstep(173.,221.,q.x));
-                q = rotateAt(q,float2(199.,263.),-.194*swish*tail);
-                float head = (1.-smoothstep(239.,316.,q.y))*smoothstep(159.,227.,q.x);
-                q = rotateAt(q,float2(296.,246.),head*(.035*lift-.029*land));
-                q.y -= head*(1.66*land-.71*rise);
-                q = rotateAt(q,float2(357.,116.),-.127*twitch*oval(q,float2(383.,78.),float2(37.,44.)));
-                float eyes = oval(q,float2(255.,199.),float2(16.,13.))
-                           + oval(q,float2(331.,198.),float2(16.,13.));
-                q.x += eyes*(1.34*lift-.56*land);
-                return q;
-            }
-
             float2 chair(float2 px, float t)
             {
                 float breathe = pulse(t,.03,.443,.98);
@@ -154,7 +120,7 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                 float blink = pulse(t,.207,.353,.516);
                 float rouse = pulse(t,.444,.659,.946);
                 float ear = pulse(t,.503,.593,.68) - .38*pulse(t,.656,.73,.825);
-                // Sunk into the chair, with a slow nod over the crossed paws.
+                // Sitting on a blanket, with a slow nod over the crossed paws.
                 float2 q = px;
                 q.x -= .023*breathe*(px.x-299.)*pulse(px.y,176.,287.,451.);
                 q.y += 3.42*breathe*(1.-smoothstep(200.,422.,px.y));
@@ -213,21 +179,12 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                     float2 q = encorePoint(px,_Motion.x);
                 #elif defined(PROFILE_SMILE)
                     float2 q = smile(px,_Motion.x);
-                #elif defined(PROFILE_STAMP)
-                    float2 q = silverback(px,_Motion.x);
-                #elif defined(PROFILE_CHICKEN)
-                    float2 part = mealPart(px);
-                    float2 q = goldenChicken(px,part,_Motion.x);
-                #elif defined(PROFILE_TROPHY)
-                    float2 q = prizeCup(px,_Motion.x);
                 #elif defined(PROFILE_TRAFFIC) || defined(PROFILE_REPLY)
                     float2 q = px;
                 #elif defined(PROFILE_SIGH)
                     float2 q = sigh(px,_Motion.x);
                 #elif defined(PROFILE_ATLAS)
                     float2 q = bearer(px,_Motion.x);
-                #elif defined(PROFILE_HOMECOMING)
-                    float2 q = homecoming(px,_Motion.x);
                 #elif defined(PROFILE_CHAIR)
                     float2 q = chair(px,_Motion.x);
                 #elif defined(PROFILE_BIGCAT)
@@ -236,13 +193,7 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                     float2 q = royal(px,_Motion.x);
                 #endif
                 float2 uv = float2(q.x,600.-q.y)/600.;
-                #if defined(PROFILE_CHICKEN)
-                    // Derivatives across two independently moving pieces can select
-                    // a very coarse mip. A rigid rotation preserves the pixel footprint.
-                    half4 color = tex2Dgrad(_MainTex,uv,ddx(i.uv),ddy(i.uv));
-                #else
-                    half4 color = tex2D(_MainTex,uv);
-                #endif
+                half4 color = tex2D(_MainTex,uv);
                 // IMGUI composites in display space, including in Linear projects.
                 #ifndef UNITY_COLORSPACE_GAMMA
                     color.rgb = LinearToGammaSpace(color.rgb);
@@ -251,15 +202,6 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                     half coverage = encoreAlpha(px,q,uv,_Motion.x,color.rgb);
                 #elif defined(PROFILE_SMILE)
                     half coverage = smileCoverage(q,color.rgb);
-                #elif defined(PROFILE_STAMP)
-                    half coverage = stampCoverage(q,color.rgb);
-                #elif defined(PROFILE_CHICKEN)
-                    half coverage = chickenCoverage(q,part,color.rgb);
-                    color.rgb = saturate(1.-(1.-color.rgb)/max(.28,coverage));
-                #elif defined(PROFILE_TROPHY)
-                    half coverage = trophyCoverage(q,color.rgb);
-                    color.rgb = saturate(1.-(1.-color.rgb)/max(.38,coverage));
-                    color.rgb = polish(q,color.rgb,_Motion.x);
                 #elif defined(PROFILE_TRAFFIC)
                     color.rgb = traffic(px,_Motion.x,color.rgb);
                     half coverage = smoothstep(0.,24.,insetDistance(px,46.))*smoothstep(0.,66.,px.y);
@@ -269,7 +211,7 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                 #elif defined(PROFILE_SIGH)
                     half coverage = tex2Dbias(_ClipMask,float4(uv,0.,1.25)).a;
                     if (px.y > 450.) coverage = max(coverage,captionCoverage(uv,color.rgb));
-                #elif defined(PROFILE_HOMECOMING) || defined(PROFILE_CHAIR) || defined(PROFILE_BIGCAT)
+                #elif defined(PROFILE_CHAIR) || defined(PROFILE_BIGCAT)
                     // A softer alpha edge follows the focus of the photographed fur.
                     half coverage = tex2Dbias(_ClipMask,float4(uv,0.,.78)).a;
                 #else

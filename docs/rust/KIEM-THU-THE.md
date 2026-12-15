@@ -30,7 +30,7 @@ Dùng **bản gốc**, Mèo Meme gặp Ai Hỏi. `rev` là số lệnh đã xử
 | Seed hệ 16 và bên đi trước | Kết quả cần thấy |
 | --- | --- |
 | `0000000000000069` · Mèo | [Băng synchro](../../arena/data/showcase.json) gọi thường **MM-01**. Tuner cấp 2 này kéo **MM-03** cấp 4 ra thủ, không tung xúc xắc. Ghép đúng hai quái thành MM-E1 cấp 6. Kiểm `paid` có đủ hai nguyên liệu. |
-| `0000000000000104` · Mèo | Lượt 3, `rev 25` ghép **CE1-MM4** và **MM-01**. Ở `rev 26`, **AH-13** trả 600 LP chặn lần gọi và gây thêm 300 nhờ đồng đội. MM-E1 cùng hai nguyên liệu nằm trong mộ. LP Mèo và Ai Hỏi lần lượt còn 6.800 và 7.400. |
+| `0000000000000104` · Mèo | Lượt 3, `rev 25` ghép **CE1-MM4** và **MM-01**. Ở `rev 26`, **AH-13** trả 600 LP chặn lần gọi và gây thêm 300 nhờ đồng đội. MM-E1 cùng hai nguyên liệu nằm trong mộ. LP Mèo và Ai Hỏi lần lượt từ 7.300 và 8.000 xuống 7.000 và 7.400. |
 | `000000000000006b` · Ai Hỏi | Lượt 10, `rev 65` gọi MM-E1 thành công. Ở `rev 67` quái tấn công, `rev 68` **AH-11** chặn đòn rồi rút bài. MM-E1 vẫn trên sân. |
 
 Để xem tóm tắt hai ván cuối, thay `seed` trong ví dụ vòng 2, đặt `pairs` bằng 1 và bỏ `draft`. Đọc `before.examples` theo `first` bằng 0 cho Mèo hoặc 1 cho Ai Hỏi. Để kiểm cả ba tình huống, chạy [các phép thử Rust](../../studio/sim/tests/recipes.rs) từ gốc repo. Chúng so kết quả phát lại từ cả hai ghế.

@@ -6,9 +6,11 @@ Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summo
 
 ## Try it
 
-The `rust/arena` branch includes **933 playable cards**, 35 starter decks, three AI difficulties and eight story episodes. The collection has one legal replay for every card, including the 26 entries awaiting art. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
+The `rust/arena` branch includes **929 playable cards**, 35 starter decks, three AI difficulties and eight story episodes. The collection has one legal replay for every card, including entries awaiting art. The reference index keeps four retired codes alongside the active set, for a total of 933 records. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
 
 **Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
+
+Open **Doi-chieu-meme.html** next to the Windows player to compare a card with its [meme references](arena/data/meme-review.json). The page tracks the identity of the meme and the quality of the picture match separately. Open **Gom-anh.html** for numbered replacements or [a local X1 clip](docs/rust/CLIP-X1.md). Neither page submits files to a server.
 
 ## Make a proposal
 

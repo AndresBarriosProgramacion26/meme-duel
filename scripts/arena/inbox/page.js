@@ -148,7 +148,7 @@ function choices(it) {
     menu.setAttribute('aria-label', 'Chọn số cho ' + it.name);
     menu.append(new Option('Chọn số lá…', ''));
     for (const row of catalog.rows) {
-        if (it.no === row.no) continue;
+        if (it.no === row.no || row.category === 'reserved') continue;
         const status = slot(row.no) ? ' (đã có ảnh)' : '';
         menu.append(new Option(row.no + ' · ' + row.title + status, row.no));
     }
@@ -245,6 +245,7 @@ function line(row, it) {
     if (row.sample) desc.append(thumb(row.sample, 'Ảnh hiện tại · ' + row.title, row.need));
     const copy = node('div');
     copy.append(node('span', 'code', row.code));
+    if (row.category === 'reserved') copy.append(node('span', 'category', 'Giữ chỗ · Bỏ qua'));
     if (row.category === 'replacement') copy.append(node('span', 'category', 'Thay ảnh · Tùy chọn'));
     copy.append(node('h3', '', row.title), node('p', '', row.need));
     desc.append(copy);
@@ -253,6 +254,8 @@ function line(row, it) {
         li.classList.add('filled');
         if (it.warnings.length) li.classList.add('issue');
         li.append(filebox(it, false));
+    } else if (row.category === 'reserved') {
+        li.append(node('span', 'category', 'Không cần nộp'));
     } else {
         const choose = button('+ Chọn ảnh', 'Chọn ảnh số ' + row.no + ' · ' + row.title, () => {
             singleNo = row.no;
@@ -269,7 +272,10 @@ function renderList() {
     for (const row of catalog.rows) {
         const it = slot(row.no);
         if ((filter === 'warn' && !it?.warnings.length) || (filter === 'empty' && it) || (filter === 'ready' && !it)) continue;
-        if (query && !normalize([row.no, row.code, row.title].join(' ')).includes(query)) continue;
+        if (filter === 'empty' && row.category === 'reserved') continue;
+        if (/^#?\d+$/.test(query)) {
+            if (Number(query.replace('#', '')) !== Number(row.no)) continue;
+        } else if (query && !normalize([row.no, row.code, row.title].join(' ')).includes(query)) continue;
         children.push(line(row, it));
     }
     $('rows').replaceChildren(...children);
@@ -287,9 +293,12 @@ function render() {
     $('save').disabled = busy || !(ready || film) || pending.length > 0 || full > TOTAL_LIMIT;
     $('add-film').disabled = $('remove-film').disabled = busy;
     $('add-film').hidden = !!film;
-    $('remove-film').hidden = !film;
+    $('remove-film').hidden = $('show-timing').hidden = !film;
+    if (!film) timing.close();
+    $('show-timing').disabled = busy;
     $('film-label').textContent = film ? film.name + ' · ' + (film.blob.size / MIB).toFixed(1) +
-        ' MiB · Sẽ gửi nguyên tệp dưới tên X1.mp4. Kiểm tra thông tin cá nhân trước khi gửi.' : filmHelp;
+        ' MiB · Sẽ gửi nguyên tệp dưới tên X1.mp4. Kiểm tra thông tin cá nhân trước khi gửi.' +
+        (film.impactMs ? ' Cú đánh tại ' + timing.time(film.impactMs) + '.' : '') : filmHelp;
     $('total').textContent = 'Đã chọn ' + ready + ' / ' + catalog.rows.length;
     $('meter').value = ready;
     $('size').textContent = film ? (full / MIB).toFixed(1) + ' MiB · Có clip X1' : !ready ? 'Có một ảnh là gửi được.' :
@@ -300,7 +309,7 @@ function render() {
     $('clear').hidden = !items.length && !film;
     $('pending').hidden = !pending.length;
     $('pending-title').textContent = 'Cần bạn chọn lại · ' + pending.length;
-    $('suggest').hidden = !pending.some(it => it.unnamed && !duplicate(it)) || ready >= catalog.rows.length;
+    $('suggest').hidden = !pending.some(it => it.unnamed && !duplicate(it)) || !catalog.rows.some(r => r.category !== 'reserved' && !slot(r.no));
     $('queue').replaceChildren(...pending.map(problem));
     renderList();
 }
@@ -312,7 +321,8 @@ $('fix').onclick = () => go('pending-title');
 $('back').onclick = () => { $('pick').focus({preventScroll: true}); window.scrollTo(0, 0); };
 
 $('suggest').onclick = () => {
-    const open = catalog.rows.filter(r => !slot(r.no));
+    const open = catalog.rows.filter(r => r.category !== 'reserved' && !slot(r.no));
+    if (!open.length) return;
     const picked = waiting().filter(it => it.unnamed && !duplicate(it)).sort((a, b) => cmp.compare(a.name, b.name) || a.id - b.id);
     const pairs = [];
     const seen = new Set();
@@ -325,7 +335,7 @@ $('suggest').onclick = () => {
     }
     if (!pairs.length) return;
     const info = node('div');
-    info.append(node('p', '', 'Kiểm tra từng ảnh. Trang chỉ xếp theo tên từ nhỏ đến lớn vào các số còn trống. Nếu thiếu số ở giữa, quay lại và tự chọn số.'));
+    info.append(node('p', '', 'Kiểm tra từng ảnh. Trang chỉ xếp theo tên từ nhỏ đến lớn vào các số còn trống, bỏ qua số giữ chỗ. Nếu thiếu số ở giữa, quay lại và tự chọn số.'));
     if (pairs.length < picked.length) info.append(node('p', 'warning', 'Các tệp còn lại vẫn cần bạn chọn thủ công.'));
     const list = node('ul', 'proposals');
     for (const [it, row] of pairs) {
@@ -403,7 +413,10 @@ async function readImage({file, path}, target) {
         item.reason = 'Số ' + no + ' đã có ảnh. Chọn lại số này để thay ảnh hoặc chọn số khác.';
     } else if (duplicate(item)) {
         item.reason = 'Chọn lại số cho bản ảnh bạn muốn giữ.';
-    } else item.no = no;
+    } else {
+        item.no = no;
+        if (rowsByNo.get(no)?.category === 'reserved') item.warnings.push('Số giữ chỗ từ đợt trước, chỉ lưu riêng.');
+    }
     return item;
 }
 
@@ -509,6 +522,8 @@ async function add(gather, target = '') {
     }
 }
 
+const timing = filmTiming($, render);
+$('show-timing').onclick = () => film && timing.toggle(film);
 $('add-film').onclick = () => $('video').click();
 $('remove-film').onclick = () => {
     film = null;
@@ -579,6 +594,7 @@ $('save').onclick = () => {
         if (film) {
             entries.push({name: 'X1.mp4', data: film.blob, crc: film.crc});
             manifest.film = {file: 'X1.mp4', bytes: film.blob.size, crc32: film.crc.toString(16).padStart(8, '0')};
+            if (film.impactMs) manifest.film.impactMs = film.impactMs;
         }
         entries.push({name: 'manifest.json', data: JSON.stringify(manifest, null, 2) + '\n'});
         const url = URL.createObjectURL(zip(entries));

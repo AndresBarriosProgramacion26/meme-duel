@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pageUrl } from './credits.mjs'
+import { labels, reviews } from './review.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = path => readFileSync(join(root, path), 'utf8').replace(/^\uFEFF/, '')
@@ -112,7 +113,7 @@ function picture(card, flags) {
   const noted = re => matched.some(c => re.test(c.note))
   const pending = art[code]?.mode === 'pending'
   const req = requests.get(code)
-  const state = pending ? 'Chờ ảnh' : req?.category === 'replacement' ? 'Đang dùng, xin thay' : 'Đang dùng'
+  const state = card.held ? 'Tạm rút' : pending ? 'Chờ ảnh' : req?.category === 'replacement' ? 'Đang dùng, xin thay' : 'Đang dùng'
   const submitted = /người dùng gửi trong chat/i.test(cr.context)
   let origin = original && matched.length ? 'Có tệp đối chiếu' : page ? 'Có trang, thiếu tệp đối chiếu' : 'Thiếu trang ảnh'
   if (submitted) origin = 'Ảnh người dùng gửi theo ghi công'
@@ -152,8 +153,6 @@ function evidence(code) {
   if (status === 'Loại') flags.push('Kho còn dùng mã từng được đề nghị loại')
   if (/lá sáng tác/i.test(idea)) flags.push('Hồ sơ ghi lá sáng tác')
   if (/khái niệm theo tên/i.test(idea) && status === 'Chưa xác nhận') flags.push('Mới có khái niệm theo tên')
-  if (/^BR-E[1-5]$/.test(code)) flags.push('Tên sáng tác theo expansion-03, kiểm riêng biến thể')
-  if (/^X[1-6]$/.test(code)) flags.push('Giữ nguyên ảnh Phong Ấn, cần nguồn bản chế chung')
   if (/\[KĐ\]/u.test(idea) && status === 'Chưa xác nhận') flags.push('Nhãn KĐ chưa chứng minh việc dùng lại')
   const pic = picture(card, flags)
   const rename = status.match(/^Đổi tên → “(.+)”$/)?.[1]
@@ -174,8 +173,12 @@ function evidence(code) {
     if (status === 'Chưa xác nhận') flags.push('Hồ sơ chủ yếu dẫn trang, cần đúng câu chế')
   }
   const related = sameFile.get(hashes.get(code)) || []
+  const r = reviews[code]
   return {
-    'Mã': code, 'Tên hiện tại': card.name, 'Ý hoặc meme ghi trong hồ sơ': label || card.name,
+    'Mã': code, 'Tên hiện tại': card.name, 'Tình trạng meme': labels.status[r.status],
+    'Mẫu đối chiếu': r.meme, 'Khớp ảnh': labels.art[r.art], 'Nhận xét hiện tại': r.note,
+    'Tư liệu mới': r.sources.join(' | '), 'SHA-256 bản WebP': r.sha256,
+    'Ý hoặc meme ghi trong hồ sơ': label || card.name,
     'Dạng tư liệu': group, 'Điểm cần rà': flags.join(' · '),
     'Trang đối soát': cited[0], 'Trang đối soát khác': cited.slice(1).join(' | '),
     'Trang trong hồ sơ': extra.join(' | '), 'Trang ngữ cảnh riêng': pic.context,
@@ -209,7 +212,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(target, csv)
   }
   console.log(rows.length, 'mã ·', target)
-  for (const key of ['Dạng tư liệu', 'Trạng thái ảnh', 'Nguồn ảnh']) {
+  for (const key of ['Tình trạng meme', 'Khớp ảnh', 'Trạng thái ảnh', 'Nguồn ảnh']) {
     for (const [label, list] of Map.groupBy(rows, r => r[key])) console.log(label, list.length)
   }
 }

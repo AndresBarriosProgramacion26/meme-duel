@@ -72,12 +72,9 @@ const el = renderCard(card, { size: 'sm', position: 'def', atk: 2300, materials:
 
 Đo trên toàn kho 1286 lá: không lá nào tràn tên hay mất chữ. Có 25 lá tên dài 60–75 ký tự (có tên kèm nguyên câu tiếng Trung) vẫn phải ép dưới 60%; nên rút gọn những tên đó trong dữ liệu.
 
-### Ảnh lá: `design/data/card-images.ts`
+### Ảnh hiển thị trên web
 
-- **Thứ tự chọn ảnh:** `public/cards/<id>.webp` (đã gắn chính thức). Nếu chưa có thì lấy ứng viên đầu tiên có note không bắt đầu bằng `audit-reject`, trong các `public/cards/_candidates/manifest*.json` gộp theo tên file (file sau đè file trước), giống `design/images-review.ts`.
-- **Cách nạp:** các manifest nặng khoảng 2,7 MB nên không nhúng vào bundle. Lúc build chỉ lấy danh sách tên file; lúc chạy mới tải rồi rút thành bảng id → ảnh. Trang vẽ ngay bằng nền chờ (chuyển màu theo hệ, kèm tên meme), ảnh tải xong thì thay vào (`attachImages(cards, redraw)` / `loadCardImages()` + `withImage()`).
-- **Hiển thị:** ảnh dùng `object-fit: cover` căn giữa trong ô vuông. Ảnh lỗi thì tự gỡ để lộ nền chờ.
-- **Còn cải thiện được:** nếu phiên ảnh sinh thêm một file chỉ mục gọn (id → file) thì trang không phải tải cả 2,7 MB manifest.
+Kho, trang mở gói và bản chơi dùng [bộ tra theo ID](../src/cards/published-art.ts). Lá chờ ảnh giữ ô trống. Những ảnh cần che bình luận hoặc cắt viền chỉ dùng khung đã duyệt từ Windows trong `public/cards/frames`. Đối chiếu bằng `node scripts/arena/web-frames.mjs`. Thư mục `_candidates` dành cho người duyệt nguồn. [Cách cập nhật ảnh](../docs/rust/NGUON-MEME.md).
 
 Trang `design/frames.html` (**Khung lá**): mỗi loại khung một lá thật có ảnh, ở 3 cỡ, kèm lá tên dài nhất / chữ dài nhất / chưa có ảnh. Dùng để soát mỗi khi sửa khung.
 

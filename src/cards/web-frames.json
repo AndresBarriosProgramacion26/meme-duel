@@ -1,0 +1,32 @@
+{
+  "24-gio-truoc-khi-thi": {
+    "code": "SV-14",
+    "input": "4d12c45d04a90e0aa93f787388f15d181d8da53dab2c01ae98e1e9a1e39735ff",
+    "image": "e2b99bef186859898653f46857e9da4c16313ae717ed888785d94112b3afc777"
+  },
+  "ae-minh-cu-the-thoi": {
+    "code": "AE-E4",
+    "input": "75b2897e3815275a344fc1769ffaca655d409302bffad37f59fff1bea01e972f",
+    "image": "8ba9950558555f17a94f2f7ddd732aabdcb94b60c9be9dfff13fc65adfacfb1f"
+  },
+  "ban-cung-phong-cung-chin-roi": {
+    "code": "SV-07",
+    "input": "fa1b0302f1a9d0d084557cc68b06ec3609f810ea43769b95e9bab7eb841ea58c",
+    "image": "630ce5a8c1ba5283aebbb88fda3e52e21705883c4f1710cb5815d5d541f3774d"
+  },
+  "eco-round": {
+    "code": "CS12",
+    "input": "d2736c770c3dd99705f4df59033524309646e4d5a3b27c60ebb503ec07dd26c2",
+    "image": "882356692ef3d7435aa56b1dc0b5bba0576e6401c77849c247bf2a9a43337a01"
+  },
+  "phien-cho-dong": {
+    "code": "TL-10",
+    "input": "39b2779932c142e3afc6a03154352698b62a59b5dfb730b71e33755c7ae9c3b4",
+    "image": "56f7d5ce5d6cb2dc5658b8b5d3b04f6f92b39dc747ea164bd225c6e741698ca2"
+  },
+  "zhongli-quen-mang-mora": {
+    "code": "GI4",
+    "input": "ffc793f2d3fe9d542ffc9c095e3647d4fb596b69ade426d882d9614d4d96e06d",
+    "image": "d9d054060094614041f5e85cae33e9a18fb5482ac8dde403bbe14eb3e5b6c938"
+  }
+}

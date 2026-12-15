@@ -15,7 +15,15 @@ const library=fromRoot("unity/MemeDuel/Assets/StreamingAssets");
 const specs=JSON.parse(readFileSync(fromRoot("arena/data/illustrations.json"),"utf8"));
 const codes=(mode)=>Object.keys(specs).filter(k=>specs[k].mode===mode);
 const illustrations={pending:codes("pending"),expanded:[...codes("expanded"),...codes("extend")],light:Object.keys(specs).filter(k=>specs[k].matte?.[0]>127)};
-for (const c of data.cards)if(specs[c.original.code]?.mode==='pending')c.waiting=true;
+const inbox=JSON.parse(readFileSync(fromRoot('arena/data/art-inbox.json'),'utf8'));
+const order=new Map(inbox.rows.filter(r=>r.category==='missing').map(r=>[r.code,r.no]));
+for(const c of data.cards)if(specs[c.original.code]?.mode==='pending'){
+  c.waiting=true;
+  if(c.original.held)continue;
+  const no=order.get(c.original.code);
+  if(!no)throw Error('Thiếu số ảnh '+c.original.code);
+  c.artTicket=inbox.batch+' / '+no;
+}
 writeFileSync(fromRoot('unity/MemeDuel/Assets/Resources/GameArt/illustrations.json'),JSON.stringify(illustrations));
 const html=pathToFileURL(fromRoot('arena/print/sheet.html')).toString();
 const problems=[];

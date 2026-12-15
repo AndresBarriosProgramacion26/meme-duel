@@ -7,11 +7,32 @@ namespace MemeDuel
 {
     internal sealed partial class DuelClient
     {
+        void PreviousDraws()
+        {
+            void Check(Moment line,int chapter,string file,ulong prior)
+            {
+                var saved=new MatchFile{episode=chapter,practice=chapter<0?line.key:null,
+                    tape=new Tape{decks=line.tape.decks,seed=prior,version=line.tape.version,moves=Array.Empty<Move>()}};
+                Verify(CompatibleSlot(file,saved)&&!CompatibleSlot("table",saved),"retain opening "+line.key);
+                Verify(Engine.Review(saved.tape,0).state.rev==0,"review previous draw "+line.key);
+                saved.tape.seed=ulong.MaxValue;
+                Verify(!CompatibleSlot(file,saved),"reject unknown seed "+line.key);
+            }
+            for(int i=0;i<previousChapters.Length;i++)Check(tutorials.clips[i],i,"chapter",previousChapters[i]);
+            foreach(var entry in previousDrills){
+                int n=db.Preset(entry.Key);
+                Verify(practice.clips[n].key==entry.Key,"previous deck exists");
+                Check(practice.clips[n],-1,PracticeFile(n),entry.Value);
+            }
+            Debug.Log("Previous draws • "+previousChapters.Length+" chapters • "+previousDrills.Count+" drills");
+        }
+
         IEnumerator RecoveryTest()
         {
             // Only create scratch files in a brand-new profile below an explicit test run.
             Verify(isAudit&&scenario=="recovery"&&Journal.Root==Path.Combine(audit,"profile")&&
                 !Directory.Exists(Journal.Root),"recovery sandbox");
+            PreviousDraws();
             profile.home=db.Preset("meo");profile.away=db.Preset("ai-hoi");
             profile.first=0;seedForTest=981;
             Verify(SaveProfile()&&ReadProfile().custom==null&&!Journal.NeedsRecovery("player"),"empty inline deck");

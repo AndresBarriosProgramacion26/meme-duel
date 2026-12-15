@@ -1,32 +1,33 @@
 # Tám chương cùng bộ Mèo Meme
 
-Bấm **H** để xem nước gợi ý, rồi **Enter** để xác nhận. Khi bạn đi theo ván mẫu, H dẫn bạn qua cả những lúc cần đáp trả. Nếu bạn đổi bộ, đổi vị trí đặt quái hoặc chọn nước khác, H chuyển sang gợi ý theo thế trận hiện tại.
+Chương 1 có sẵn bộ **Mèo Meme**. Từ chương 2, chọn lại bộ mẫu này nếu đã đổi bộ. Bạn đi trước và chơi ở các lượt lẻ.
 
-Chương đầu dùng sẵn **Mèo Meme**. Từ chương 2, chọn lại bộ mẫu này nếu bạn đang dùng bộ khác. Lượt 1 là lượt mở màn của bạn, lượt 2 của máy, lượt 3 lại đến bạn. Muốn tự thử, hãy đọc cột mở đầu trước và chỉ xem cột cuối khi bí.
+Bấm **H** để xem nước đi và lý do, rồi **Enter** để xác nhận. Dùng cả hai phím khi có cơ hội đáp trả trong lượt máy. Nếu bạn đi khác bản mẫu, kể cả đổi ô đặt quái, H sẽ gợi ý theo thế trận.
+
+## Mở đầu và nước đáng chú ý
 
 | Chương | Mở đầu | Nước đáng chú ý |
 |---|---|---|
-| 1 · Ai mời cả Internet? | Gọi **Mèo “Hả?”** vào ô giữa. Mèo Xoay Vòng Vòng sẽ ra thủ. Đồng bộ 2 + 4 thành **Hoàng Thượng**, cũng ở ô giữa. Dùng Hộp Các-tông cấp khiên rồi kết lượt. | Lượt 3, gọi Chipi Chipi Chapa Chapa kéo PT17, rồi gọi Mèo Ngồi Lên Laptop. Ghép Chipi và PT17 thành **Hoàng Thượng** thứ hai. Cả hai cùng tăng công cho mèo laptop. |
-| 2 · Một ghế, bốn cổ đông | Gọi MM-13 rồi gọi đặc biệt **Happy Happy Happy**. Dung hợp cả hai thành Mèo Brainrot Lai. Dùng Hộp Các-tông và úp Sen Hầu Hạ. | Lượt 3, Đồng bộ CP17 cấp 3 và Mèo Brainrot Lai cấp 6 thành **Mèo Chonky Ngồi Lên Ghế Sếp**. Hội Anh Em Cột Chèo bị đổi sang thủ. Nhắm vào AE-06 đang ở thế công để gây sát thương. |
-| 3 · Đua ghế văn phòng | Gọi **Chipi Chipi Chapa Chapa** kéo CP18. Úp Mèo Nhìn Chằm Chằm, dùng Gọi Sen tìm CP17. Gọi CP17 rồi ghép với CP18 thành Mèo To Đùng. | Khi lấy CP17 trên sân làm nguyên liệu, **Mèo To Đùng** được thêm 300 công. Lượt 4, dùng bẫy chặn U23 Thường Châu. Lượt 5, nhớ chuyển Mèo To Đùng từ thủ sang công. |
-| 4 · Nhạc vào hơi sớm | Gọi Chipi Chipi Chapa Chapa kéo Mèo Ngồi Lên Laptop. Đồng bộ cả hai thành **Mèo Đen Về Nhà**. Nó gọi lại chính mèo laptop vừa xuống mộ. Gọi Sinh Viên Nuôi Mèo để Dung hợp với mèo laptop. | Lượt 3, khiên của Mèo Ổ Bánh Mì đỡ hiệu ứng phá quái từ **Coffin dance**. Lượt 5, Mèo Đen Về Nhà hạ quái và lấy lại Cơn Điên 3 Giờ Sáng. Bạn có thể dùng ngay sau pha đánh. |
-| 5 · Sinh nhật ở 144p | Gọi PT18 rồi gọi đặc biệt **Mèo Lịch Sự** ra thủ. Úp cả ba bẫy. Lượt 2, dùng Mèo Lườm khi máy gọi quái và Mèo Nhìn Chằm Chằm khi máy đánh. | Lượt 3, sau khi Dung hợp bị chặn, chỉ máy còn quái. Gọi đặc biệt **Mèo Bị Quát** để dành lần gọi thường cho Hoàng Thượng Ngủ Trưa. Lượt 6, Sen Hầu Hạ đưa Mèo Bị Quát trở lại. |
-| 6 · Đường dẫn rất uy tín | Gọi Mèo “Hả?” kéo Mèo Chuối Khóc rồi Dung hợp. Dùng Cơn Điên 3 Giờ Sáng, gọi CP18, dùng Gọi Sen và úp Mèo Lườm. | Lượt 7, bạn chỉ còn 1.850 LP. Gọi đặc biệt **Mèo Lịch Sự** lấy lại Cơn Điên 3 Giờ Sáng. Dùng phép rồi gọi Sinh Viên Nuôi Mèo. Mèo Brainrot Lai đạt 3.250 công, đủ hạ Lật Kèo Vương. |
-| 7 · Đối thủ trên bàn phím | Dùng Cơn Điên 3 Giờ Sáng rồi Gọi Sen. Gọi Mèo “Hả?” kéo Mèo Bị Quát. Hiến tế Mèo “Hả?” để gọi **Mèo Của Tổng Tài** rồi úp cả ba bẫy. | Lượt 2, Sen Hầu Hạ gọi lại Mèo “Hả?”. Lượt 3, ghép nó với Mèo Của Tổng Tài thành **Mèo To Đùng**. Gọi đặc biệt Mèo Chuối Khóc rồi ghép với Mèo Bị Quát thành Hoàng Thượng. Mèo To Đùng lên 3.350 công. |
-| 8 · Đang chờ một người | Gọi Mèo “Hả?” kéo Mèo Chuối Khóc rồi Dung hợp. Gọi đặc biệt Mèo Lịch Sự ra thủ. Dùng **Hộp Các-tông** cấp khiên cho Mèo Brainrot Lai. | Lượt 3, **Mèo Cầu Vồng Bánh Quy** vẫn còn đòn thứ hai sau khi bị chặn. Dùng đòn này phá X6 rồi ghép nó với Mèo Brainrot Lai sau pha đánh. Lượt 7, dùng Mèo To Đùng đánh X3 và Mèo Của Tổng Tài đánh X4. |
+| 1 · Ai mời cả Internet? | Gọi **Mèo “Hả?”** vào giữa để kéo Mèo Xoay Vòng Vòng. Đồng bộ cấp 2 + 4 thành Hoàng Thượng ở giữa. Dùng Hộp Các-tông cấp khiên. | Lượt 3, gọi Chipi Chipi Chapa Chapa kéo PT17 rồi gọi Mèo Ngồi Lên Laptop. Ghép Chipi và PT17 thành **Hoàng Thượng** thứ hai để mèo laptop đạt 2.200 công. |
+| 2 · Một ghế, bốn cổ đông | Gọi **Mèo Ổ Bánh Mì**, gọi đặc biệt Happy Happy Happy rồi Dung hợp thành LC1 “I Had Fun Once. It Was Awful.” Cấp khiên bằng Hộp Các-tông và úp Oh No Black Cat. | Lượt 3, ghép Mèo Cầu Vồng Bánh Quy cấp 3 với LC1 cấp 6. **Chonky Cat** ép AE-E2 sang thủ. Đánh Chill guy ở ô 1 để gây 1.400 sát thương. |
+| 3 · Đua ghế văn phòng | Gọi Chipi kéo Mèo Tom Cười Nham Hiểm. Úp Mèo Nhìn Chằm Chằm. Gọi Mèo Cầu Vồng Bánh Quy rồi ghép với mèo Tom thành **Mèo To Đùng**. | Lượt 3, sau khi Mèo “Hả?” cho bạn thấy **Toto Đập Bàn**, để Hoàng Thượng đánh trước. Bạn chỉ mất 1.150 điểm gốc (LP) và giữ được đòn 3.650 công để đánh thẳng. |
+| 4 · Nhạc vào hơi sớm | Gọi **Mèo Xoay Vòng Vòng** và Happy Happy Happy. Úp Mèo Nhìn Chằm Chằm cùng Oh No Black Cat để chặn hai đòn khác nhau. | Lượt 3, cho Mèo Ổ Bánh Mì đánh trước. Khiên cứu nó khi **Coffin dance** chặn đòn. Dùng Mèo Xoay Vòng Vòng phá quái 1.400 thủ ở ô chung trái. |
+| 5 · Sinh nhật ở 144p | Gọi “Mày Nói J Cơ??” (PT18) rồi gọi đặc biệt **Mèo Lịch Sự**. Úp Mèo Lườm ở ô 3 và Oh No Black Cat ở ô 2. | Lượt 7, **Chúng Tôi Đơn Giản Là Phân Giải 144p** có 0 công và đang ở thế công. Dùng LC1 gây 2.700 sát thương rồi cho Mèo Ổ Bánh Mì đánh thẳng nốt 950 LP. |
+| 6 · Đường dẫn rất uy tín | Gọi Mèo “Hả?” kéo Mèo Chuối Khóc. Dung hợp hai Tuner thành **LC1**. Úp Mèo Nhìn Chằm Chằm và Oh No Black Cat. | Lượt 5, gọi đặc biệt Mèo Lịch Sự để lấy lại **Oh No Black Cat** từng bị vô hiệu. Sau khi Rickroll chặn LC1, sang Chính 2 úp lại bẫy để cứu Mèo Ngồi Lên Laptop ở lượt 6. |
+| 7 · Đối thủ trên bàn phím | Gọi Chipi kéo Mèo Bị Quát rồi gọi **Mèo VN**. Ghép hai mèo đầu thành Hoàng Thượng. Dùng Hộp Các-tông cấp khiên cho Mèo VN rồi úp Oh No Black Cat. | Lượt 7, sau khi LC1 bị chặn, cho hai **Hoàng Thượng** cùng 2.600 công đánh hòa. Cả hai bị phá. Mèo Xoay Vòng Vòng mất 600 công nhưng vẫn còn 1.800, đủ đánh nốt 600 LP. |
+| 8 · Đang chờ một người | Gọi Mèo “Hả?” kéo Mèo Tom Cười Nham Hiểm. Dung hợp thành **LC1** rồi úp Mèo Nhìn Chằm Chằm. | Lượt 3, Mèo Cầu Vồng Bánh Quy bị chặn đòn đầu. Đòn thứ hai giảm 600 công, chỉ còn 400. Dùng LC1 hạ **X4** có 500 công. Sang Chính 2, ghép cả hai mèo thành Chonky Cat. |
 
-## Cách kết thúc chương 8
+## Hai đòn kết thúc chương 8
 
-Ở lượt 9, đối thủ còn **3.150 LP**. Cả X2 và X5 đều ở thế tấn công và chỉ có 500 công. Hãy giữ hai mèo mạnh nhất để đánh vào hai mảnh đó.
+Lượt 7, đối thủ còn **2.800 LP**. Phong Ấn cần sáu mã khác nhau, tính cả bài trên tay và quái ngửa trên sân. Bạn chỉ thấy ba mảnh ngửa. Hãy nhắm vào hai mảnh ở thế công.
 
-1. Dùng **Mèo Chonky** có 2.650 công đánh X1 có 2.550 thủ. Trong ván mẫu, máy dùng Đùa Tí, Làm Gì Căng đưa X1 về tay. Mèo Chonky mất đòn đánh. X1 vẫn được tính khi đối thủ kiểm đủ sáu mảnh.
-2. **Mèo Của Tổng Tài** có 2.800 công. Đánh X2 để gây 2.300 sát thương, đưa đối thủ xuống 850 LP.
-3. Dùng **Mèo To Đùng** có 3.050 công đánh X5. Chênh lệch 2.550 công đủ để kết thúc trước khi máy kịp gom mảnh.
+1. Cho **Chonky Cat** ở ô chung trái đánh X5 ở ô 2. Với 3.050 công gặp 500 công, bạn gây 2.550 sát thương. Đối thủ còn **250 LP**.
+2. Cho **Mèo To Đùng** ở giữa đánh Vũ Công Người Brazil (X1) ở ô 4. Chênh lệch giữa 2.750 và 1.600 công là 1.150, đủ đưa LP về 0.
 
-Nếu tự chơi và thấy máy đưa một mảnh về tay, hãy nhìn số lá đối phương đang giữ. Bạn biết số lượng và những lá đã lộ. Để ngắt đường thắng này, hãy tìm cách đưa mảnh ngửa xuống mộ hoặc loại khỏi ván.
+## Kiểm tra bản ghi
 
-## Đối chiếu ván mẫu
+Ngày 16/12/2026, [check-story.py](../../scripts/arena/check-story.py) đã chạy [tám bản ghi](../../arena/data/tutorials.json) theo [cấu hình từng chương](../../unity/MemeDuel/Assets/Resources/Season.json) trên thư viện Rust có SHA-256 bắt đầu bằng `900058D8`. Máy tự chọn nước ở mức 0 trong chương 1–2 và mức 1 trong chương 3–8.
 
-[Tám bản ghi](../../arena/data/tutorials.json) dùng đúng bộ bài, thứ tự đi trước và hạt giống của [từng chương](../../unity/MemeDuel/Assets/Resources/Season.json). Máy chơi mức 0 ở chương 1–2 và mức 1 ở chương 3–8. Với bộ mẫu v2.1 và luật v2, trình kiểm [check-story.py](../../scripts/arena/check-story.py) đã phát lại 467 trạng thái, gồm cả lúc bắt đầu từng ván. Người chơi làm theo 241 gợi ý, máy tự chọn 218 nước và người chơi thắng cả tám chương. Chương cuối giữ seed `543` và 58 nước đầu, kết thúc sau 67 nước. Đổi bộ, độ khó hoặc chọn nước khác sẽ dẫn tới thế trận riêng.
+Bộ Mèo Meme thắng **8/8 ván** khi làm theo 199 gợi ý, lần lượt **15, 24, 21, 32, 26, 29, 28, 24** theo thứ tự chương. Trình kiểm tra đối chiếu 385 trạng thái gồm 8 thế bài ban đầu, 199 nước của người chơi và 178 nước của máy. Không mã nào trong 116 mã chờ tranh xuất hiện ở các vị trí hiển thị trên bàn chơi.
 
 Xem thêm [luật gọi quái và đáp trả](LUAT.md).

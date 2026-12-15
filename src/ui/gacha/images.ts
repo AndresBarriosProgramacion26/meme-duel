@@ -1,7 +1,5 @@
-// Ảnh lá thật cho gacha: public/cards/_candidates/index.json (id lá → file ảnh đã chọn, do phiên card-images giữ).
-// Tải lúc chạy (≈220 KB) thay vì nhúng vào bundle. Lỗi mạng thì giữ lá không ảnh (ô ảnh tạm của khung lá).
-// Cách tra theo luật chung (scripts/images/check-lookup.mjs): theo mã lá nếu index có `code`, rồi theo id,
-// cuối cùng theo tên rút gọn, và chỉ khi tên đó không trùng lá nào khác (trùng thì để nền mặc định).
+// The authoring resolver remains available to check legacy manifests offline.
+import { publishedImage } from '../../cards/published-art';
 import { artId, waitingForArt } from '../../cards/identity';
 import type { GachaCard } from './catalog';
 
@@ -30,22 +28,13 @@ export function makeResolver(index: Record<string, Entry>): (c: { id: string; na
   };
 }
 
-/** Gắn `image` vào các lá (sửa tại chỗ). Trả số lá có ảnh. */
-export async function attachCardImages(catalog: GachaCard[], base = '/'): Promise<number> {
-  let idx: Record<string, Entry>;
-  try {
-    const r = await fetch(`${base}cards/_candidates/index.json`);
-    if (!r.ok) return 0;
-    idx = await r.json();
-  } catch {
-    return 0;
-  }
-  const resolve = makeResolver(idx);
+/** Keep every pull on the published picture, even if the authoring index changes. */
+export function attachCardImages(catalog: GachaCard[], base = '/'): number {
   let n = 0;
   for (const c of catalog) {
-    const id = resolve(c);
-    const file = id ? idx[id]?.file : null;
-    if (file) { c.image = `${base}cards/_candidates/${file}`; n++; }
+    const url = publishedImage(c.id, base);
+    if (url) { c.image = url; n++; }
+    else delete c.image;
   }
   return n;
 }

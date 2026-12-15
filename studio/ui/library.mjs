@@ -2,12 +2,13 @@ import {by,button,block,node,normalize,catalog,types,icon} from './dom.mjs';
 
 const pageSize=24;
 const visible = new Map(catalog.cards.map(c=>[c.code,normalize([
-    c.code,c.name,c.family,c.theme,c.title,c.evidence.label,c.evidence.ticket
+    c.code,c.name,c.family,c.theme,c.title,c.evidence.label,c.evidence.review.meme,c.evidence.ticket
 ].join(' '))]));
 const collator = new Intl.Collator('en',{numeric:true});
 // Start next to the beginner example and let people compare its own family first.
 const cards = [...catalog.cards].sort((a,b)=>
     Number(b.code.startsWith('MM-')) - Number(a.code.startsWith('MM-')) || collator.compare(a.code,b.code));
+const activeCount = cards.filter(c=>!c.held).length;
 let filtered=[],current,page=0,choose;
 
 export function installLibrary(select) {
@@ -37,16 +38,25 @@ function clear() {
 }
 function filter() {
     page=0;
-    const query = normalize(by('query').value.trim()).split(/\s+/);
+    const raw = by('query').value.trim();
+    const query = normalize(raw).split(/\s+/);
+    const exact = raw.toUpperCase();
+    const byCode = cards.some(c=>c.code===exact);
     const kind = by('kindFilter').value;
     const src = by('sourceFilter').value;
     filtered=cards.filter(c=>{
+        if (byCode && c.code!==exact) return false;
+        if (src==='held' ? !c.held : c.held && (src || c.code!==exact)) return false;
         if (kind && kind!==(c.extra?'extra':c.kind)) return false;
         if (!query.every(q=>visible.get(c.code).includes(q))) return false;
         const e=c.evidence;
         if (src==='locked') return c.locked;
-        if (src==='linked') return e.pages.length>0;
-        if (src==='no-link') return !e.pages.length;
+        if (src==='held') return c.held;
+        if (src==='verified') return e.review.status==='confirmed' && e.review.frame==='match';
+        if (src==='research') return e.review.status!=='confirmed';
+        if (src==='photo') return e.review.frame==='unclear';
+        if (src==='linked') return e.review.sources.length>0;
+        if (src==='no-link') return !e.review.sources.length;
         if (src==='needs') return !!e.ticket;
         if (src==='flag') return !!e.note;
         return true;
@@ -56,7 +66,8 @@ function filter() {
 function list(move=false) {
     const root=by('results');
     root.replaceChildren();
-    by('matches').textContent=filtered.length===cards.length ? cards.length+' lá' : filtered.length+' / '+cards.length;
+    const max=by('sourceFilter').value==='held'||(filtered.length&&filtered.every(c=>c.held)) ? cards.length-activeCount : activeCount;
+    by('matches').textContent=filtered.length===max ? max+' lá' : filtered.length+' / '+max;
     by('prevPage').disabled=page===0;
     by('nextPage').disabled=(page+1)*pageSize>=filtered.length;
     by('page').textContent=filtered.length ? 'Trang '+(page+1)+' / '+Math.ceil(filtered.length/pageSize) : 'Trống';
@@ -80,7 +91,7 @@ function list(move=false) {
             pic.replaceChildren(img);
         }
         const small=node('small');
-        small.append(node('em',c.code),c.extra?'Quái phụ':types[c.kind]);
+        small.append(node('em',c.code),c.held?'Tạm rút':c.extra?'Quái phụ':types[c.kind]);
         const label=node('strong',c.name);
         b.title=c.name+' · '+c.family;
         b.append(pic,block('brief',label,small));
@@ -92,7 +103,14 @@ function list(move=false) {
 export function highlight(code,reveal=false) {
     current=code;
     const index=filtered.findIndex(c=>c.code===code);
-    if (reveal && index<0) {clear();filter();return highlight(code,true);}
+    if (reveal && index<0) {
+        const chosen=cards.find(c=>c.code===code);
+        if (!chosen) return;
+        clear();
+        if (chosen.held) by('sourceFilter').value='held';
+        filter();
+        return highlight(code,true);
+    }
     if (reveal && page!==Math.floor(index/pageSize)) {
         page=Math.floor(index/pageSize);
         list();

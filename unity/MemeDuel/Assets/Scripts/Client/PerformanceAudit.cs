@@ -17,7 +17,7 @@ namespace MemeDuel
             Verify(page==Place.Home&&G.Scale>0&&overlay==Overlay.None,"first Home repaint");
             Verify(Time.captureFramerate==0&&reel.clips.Length>12,"real-time replay benchmark");
 
-            var log=new PerformanceRecorder(prints,db.cards.Length,homeMs,firstUtc);
+            var log=new PerformanceRecorder(prints,db.Playable,homeMs,firstUtc);
             try{
                 yield return TimedIdle(log,"home_warm",2);
                 yield return TimedIdle(log,"home_idle",7);
@@ -44,7 +44,7 @@ namespace MemeDuel
                         visited+=libraryRoom.PerformanceCheck(index,seen);
                         yield return TimedIdle(log,pass==0?"library_read":"library_reread",pass==0?.25:.16,index+1);
                     }
-                    Verify(visited==db.cards.Length,"rendered all card faces");
+                    Verify(visited==db.Playable,"rendered all card faces");
                     if(pass==0)log.forwardCards=visited;
                     else log.returnCards=visited;
                 }

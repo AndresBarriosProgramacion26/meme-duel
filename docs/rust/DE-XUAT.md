@@ -1,6 +1,6 @@
 # Mười lá cho một bữa tiệc quá đông
 
-**Đề xuất trên giấy. [Kho đang chơi](../../arena/data/rules.tsv) vẫn có 933 mã.** Mười lá dưới đây chưa có mã, chưa vào bộ mẫu và chưa qua thử nghiệm cân bằng.
+**Đề xuất trên giấy. [Bảng luật](../../arena/data/rules.tsv) lưu 933 mã, gồm 929 lá mở và bốn mã tạm rút.** Mười lá dưới đây chưa có mã, chưa vào bộ mẫu và chưa qua thử nghiệm cân bằng.
 
 Từ [tám tập mùa đầu](../../scripts/arena/story.mjs), chọn những trò đùa nhìn hình là hiểu. Một bánh xe thò sang ô xác minh kế bên. Bốn người ôm bốn chân ghế. Cả sàn nhảy đứng một chân đợi vòng tải xoay nốt.
 

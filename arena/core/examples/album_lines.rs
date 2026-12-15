@@ -1,8 +1,9 @@
-//! One short, reproducible seat-zero demonstration per card in the Rust album.
+//! One short, reproducible seat-zero demonstration per playable card in the Rust album.
 //! cargo run --release --locked -p meme-duel-core --example album_lines -- [--check] [--output FILE]
 //! Generate with stock decks only. --check replays the file without running a search or writing.
 //! Hidden opponent cards and the unopened extra deck never appear on the board. The featured
-//! card itself is the sole allowed exception for missing art, even in the hidden prelude.
+//! card may have pending art. For the two Toang rituals the mandatory spell may instead
+//! be pending, only if it is actually consumed by the featured summon.
 use meme_duel_core::{
     card, catalog, decide_level, Action, Game, Id, Kind, Route, Skill, Verb, View, RULESET,
 };
@@ -90,7 +91,16 @@ impl Exposure {
                 .all(|cue| visit(cue.id) && cue.paid.iter().all(|cost| visit(cost.id)))
     }
     fn allows(self, id: Id) -> bool {
-        self.0.is_none_or(|seen| seen == id)
+        self.0.is_none_or(|seen| {
+            seen == id
+                || card(seen).code == "TG-13" && matches!(card(id).code.as_str(), "TG-11" | "TG-12")
+        })
+    }
+    fn matches_action(self, id: Id, before: &View, a: Action) -> bool {
+        self.allows(id)
+            && self.0.is_none_or(|seen| {
+                seen == id || (a.verb == Verb::Ritual && before.via_id(a) == seen as i32)
+            })
     }
 }
 
@@ -101,13 +111,14 @@ fn entry(a: Action) -> bool {
     ) && !a.guard
 }
 
-// Keep the same channel eligibility as Studio/Choreography.cs. A regular summon
-// of a low-level monster, e.g. DD9 or N5, would skip its animated portrait.
+// Match Studio/Choreography.cs. The four low-level reaction prints can be
+// previewed on an ordinary entry. Prefer the Pendulum entrance for DD9 and DD23.
 fn portrait_entry(id: Id, a: Action) -> bool {
     let c = card(id);
     c.is_monster()
         && entry(a)
-        && (c.level >= 7
+        && (matches!(c.code.as_str(), "MM-01" | "MM-05" | "Q15" | "Q16")
+            || c.level >= 7
             || matches!(a.verb, Verb::Pendulum | Verb::Merge | Verb::Ritual)
             || a.verb == Verb::Fuse
                 && matches!(c.style.as_str(), "fusion" | "synchro" | "xyz" | "link"))
@@ -222,7 +233,10 @@ fn verify_line(line: &Line, id: Id, pending: &[bool]) -> Result<()> {
     }
     let before = g.view(0);
     let a = line.moves[line.step];
-    if !seen.observe(&before, pending) || !seen.allows(id) || !illustrates(&before, a, id) {
+    if !seen.observe(&before, pending)
+        || !illustrates(&before, a, id)
+        || !seen.matches_action(id, &before, a)
+    {
         return Err("wrong actor, source, entry or illustration".into());
     }
     let after = scene(&mut g, a, id, seen, pending)?
@@ -234,7 +248,13 @@ fn verify_line(line: &Line, id: Id, pending: &[bool]) -> Result<()> {
 }
 
 fn verify(album: &Album, pending: &[bool]) -> Result<()> {
-    if album.version != RULESET || album.lines.len() != catalog().cards.len() {
+    let playable = catalog()
+        .cards
+        .iter()
+        .enumerate()
+        .filter_map(|(i, c)| (!c.held).then_some(i))
+        .collect::<Vec<_>>();
+    if album.version != RULESET || album.lines.len() != playable.len() {
         return Err("expected one example per card in current ruleset order".into());
     }
     let portraits = art_flags("portraits.json", false)?;
@@ -243,7 +263,7 @@ fn verify(album: &Album, pending: &[bool]) -> Result<()> {
     let mut lengths = vec![];
     let mut counts = [0; 3];
     let mut spans = [0; MAX_SCENE];
-    for (id, l) in album.lines.iter().enumerate() {
+    for (id, l) in playable.into_iter().zip(&album.lines) {
         verify_line(l, id, pending).map_err(|e| format!("#{} {}: {e}", id + 1, card(id).code))?;
         if portraits[id] && !portrait_entry(id, l.moves[l.step]) {
             return Err(format!("{}: entry misses its animated portrait", l.code));
@@ -266,7 +286,7 @@ fn verify(album: &Album, pending: &[bool]) -> Result<()> {
         .cards
         .iter()
         .zip(pending)
-        .filter(|(_, p)| **p)
+        .filter(|(c, p)| !c.held && **p)
         .map(|(c, _)| c.code.as_str())
         .collect();
     println!("Rules v{RULESET}: {n} resolved demonstrations, {} monsters, {} spells, {} traps, {} home decks",
@@ -281,7 +301,7 @@ fn verify(album: &Album, pending: &[bool]) -> Result<()> {
         portraits.iter().filter(|v| **v).count()
     );
     println!(
-        "Pending art: no incidental cards. Only {} featured exceptions: {}",
+        "Pending art: {} playable prints. Only the featured print or its required Toang spell may be pending: {}",
         codes.len(),
         codes.join(" ")
     );
@@ -378,7 +398,7 @@ fn quality(before: &View, a: Action, end: &View, id: Id) -> i32 {
     let signature = match c.code.as_str() {
         "MM-01" => has_code("MM-03"),
         "MM-E1" => paid("MM-01") && paid("MM-03"),
-        "N5" | "DD9" => a.verb == Verb::Pendulum,
+        "DD23" | "DD9" => a.verb == Verb::Pendulum,
         "TG-13" => has_code("TG-11"),
         "BR-15" => has_code("BR-E4"),
         "PK13" => has_code("PK5"),
@@ -559,7 +579,7 @@ impl Shelf {
                     continue;
                 }
                 let id = index as Id;
-                if self.portraits[id] && !portrait_entry(id, a) {
+                if !seen.matches_action(id, v, a) || self.portraits[id] && !portrait_entry(id, a) {
                     continue;
                 }
                 let pref = |b: Action| {
@@ -701,9 +721,9 @@ impl Shelf {
             0,
             &[
                 (End, ""),
-                (Summon, "BR-12"),
+                (Summon, "BR-06"),
                 (Battle, ""),
-                (Attack, "BR-12"),
+                (Attack, "BR-06"),
             ],
             "LK-02",
         )?;
@@ -711,14 +731,9 @@ impl Shelf {
         // Give Copy a stronger target, and Clap some lost LP to recover.
         self.exchange(
             "lat-keo",
-            "toang",
+            "pokemon",
             1,
-            &[
-                (Ritual, "TG-11"),
-                (End, ""),
-                (Special, "LK-09"),
-                (Summon, ""),
-            ],
+            &[(Ritual, "PK5"), (End, ""), (Special, "LK-09"), (Summon, "")],
             "LK-E3",
         )?;
         self.exchange(
@@ -735,7 +750,9 @@ impl Shelf {
             ],
             "PT31",
         )?;
-        // The seal finish also used by the curated replay shelf.
+        // The two Cats and the seal finish also used by the replay shelf. The
+        // Pair opening is beyond the general search budget for this set of prints.
+        self.walk(Game::preset("meo", "ai-hoi", 1488, 0)?, Path::Build, 4)?;
         self.walk(Game::preset("phong-an", "meo", 2266, 0)?, Path::Build, 4)?;
         let decks = &catalog().decks;
         for (i, home) in decks.iter().enumerate() {
@@ -778,7 +795,7 @@ impl Shelf {
             .best
             .iter()
             .enumerate()
-            .filter(|(_, x)| x.is_none())
+            .filter(|(i, x)| x.is_none() && !card(*i).held)
             .map(|(i, _)| card(i).code.as_str())
             .collect::<Vec<_>>();
         if !missing.is_empty() {
@@ -848,7 +865,8 @@ mod tests {
         let json = fs::read(data_file("album-lines.json")).unwrap();
         let mut album: Album = serde_json::from_slice(&json).unwrap();
         let id = catalog().code(code).unwrap();
-        let line = album.lines.swap_remove(id);
+        let index = album.lines.iter().position(|l| l.code == code).unwrap();
+        let line = album.lines.swap_remove(index);
         assert_eq!(line.code, code);
         (id, line)
     }
@@ -890,7 +908,7 @@ mod tests {
 
     #[test]
     fn pendulum_cut_ins_require_the_right_entry() {
-        for code in ["DD9", "N5"] {
+        for code in ["DD9", "DD23"] {
             let (id, line) = recorded(code);
             let mut a = line.moves[line.step];
             assert_eq!(a.verb, Verb::Pendulum);
@@ -901,7 +919,31 @@ mod tests {
     }
 
     #[test]
-    fn pending_art_exception_is_only_for_the_featured_card() {
+    fn toang_exception_requires_the_exact_spell_and_a_ritual() {
+        let spell = catalog().code("TG-13").unwrap();
+        let seen = Exposure(Some(spell));
+        let mut flags = vec![false; catalog().cards.len()];
+        flags[spell] = true;
+        for code in ["TG-11", "TG-12"] {
+            let (id, line) = recorded(code);
+            verify_line(&line, id, &flags).unwrap();
+            let mut g =
+                Game::preset(&line.home, &line.away, u64::from(line.seed), line.first).unwrap();
+            for &a in &line.moves[..line.step] {
+                g.play(a).unwrap();
+            }
+            let v = g.view(0);
+            let mut a = line.moves[line.step];
+            assert!(seen.matches_action(id, &v, a));
+            a.via = -1;
+            assert!(!seen.matches_action(id, &v, a));
+            assert!(!Exposure(catalog().code("PK13")).allows(id));
+        }
+        assert!(!seen.allows(catalog().code("PK5").unwrap()));
+    }
+
+    #[test]
+    fn pending_art_exception_is_only_for_the_featured_card_in_an_ordinary_pair() {
         let (id, line) = recorded("MM-01");
         let mut flags = vec![false; catalog().cards.len()];
         flags[id] = true;

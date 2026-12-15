@@ -13,5 +13,5 @@ const files = [
   ...Object.keys(exp).sort().map((p) => ({ set: p.replace(/.*expansion-(.+)\.md$/, 'exp-$1'), md: exp[p]! })),
 ];
 const catalog = buildCatalog(files, [s1, s2]);
-const app = mountGachaApp(document.getElementById('app')!, catalog, systemNames(files.map((f) => f.md)));
-void attachCardImages(catalog, import.meta.env.BASE_URL).then((n) => n && app.refresh());
+attachCardImages(catalog, import.meta.env.BASE_URL);
+mountGachaApp(document.getElementById('app')!, catalog, systemNames(files.map((f) => f.md)));

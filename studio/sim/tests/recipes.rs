@@ -46,13 +46,13 @@ fn check_replay(g: &Game, tape: &Replay) {
 fn published_chain_end_to_end() {
     let Sample { step, tape, .. } = sample("chain");
     let mut g = Game::start(tape.decks.clone(), tape.seed, tape.first).unwrap();
-    assert_eq!((step, tape.seed), (16, 0));
+    assert_eq!((step, tape.seed), (18, 330));
     for &a in &tape.moves[..step] {
         apply(&mut g, a);
     }
-    assert_eq!(g.view(0).sides[0].lp, 4850);
+    assert_eq!(g.view(0).sides[0].lp, 5100);
     let expected = [
-        ("AH-03", 0, Verb::Special, 1),
+        ("AH-05", 0, Verb::Special, 1),
         ("BR-19", 1, Verb::Trigger, 2),
         ("AH-02", 0, Verb::Trigger, 3),
         ("BR-17", 1, Verb::Trigger, 3),
@@ -82,7 +82,7 @@ fn published_chain_end_to_end() {
                 .unwrap();
             apply(&mut decline, pass);
             let branch = decline.view(1);
-            assert_eq!(branch.sides[0].lp, 4850);
+            assert_eq!(branch.sides[0].lp, 5100);
             assert!(branch.sides[1].grave.contains(&id("BR-19")));
             assert_eq!(branch.sides[1].supports[2].id, id("BR-17"));
         }
@@ -90,8 +90,8 @@ fn published_chain_end_to_end() {
     }
     let end = g.view(1);
     assert!(end.chain.is_empty());
-    assert_eq!((end.sides[0].lp, end.sides[1].lp), (3950, 8000));
-    assert_eq!(end.sides[0].units[2].id, id("AH-03"));
+    assert_eq!((end.sides[0].lp, end.sides[1].lp), (4200, 7700));
+    assert_eq!(end.sides[0].units[2].id, id("AH-05"));
     assert!(end.sides[0].grave.contains(&id("AH-02")));
     assert!(end.sides[1].grave.contains(&id("BR-17")));
     assert_eq!(end.sides[1].supports[1].id, id("BR-19"));
@@ -109,11 +109,11 @@ fn published_chain_end_to_end() {
             ("cancel", id("AH-02"), 0),
             ("damage", HIDDEN, 600),
             ("draw", HIDDEN, 0),
-            ("summon", id("AH-03"), 0),
+            ("summon", id("AH-05"), 0),
             ("draw", HIDDEN, 0),
         ]
     );
-    println!("LP 4850 -> {}, {:?} ", end.sides[0].lp, events);
+    println!("LP 5100 -> {}, {:?} ", end.sides[0].lp, events);
     check_replay(&g, &tape);
 }
 
@@ -121,7 +121,7 @@ fn published_chain_end_to_end() {
 fn published_cat_opener_pays_for_exactly_one_synchro() {
     let Sample { step, tape, .. } = sample("synchro");
     let mut g = Game::start(tape.decks.clone(), tape.seed, tape.first).unwrap();
-    assert_eq!((step, tape.seed, tape.moves.len()), (0, 105, 2));
+    assert_eq!((step, tape.seed, tape.moves.len()), (0, 1488, 2));
     let first = tape.moves[0];
     let second = tape.moves[1];
     assert_eq!(g.view(0).source(first), id("MM-01"));
@@ -182,7 +182,11 @@ fn the_same_monster_can_lose_its_summon_or_just_its_attack() {
         assert!(event("trap", trap) && event("cancel", "MM-E1"));
         let cats = &after.sides[0];
         if verb == Verb::Fuse {
-            assert_eq!((cats.lp, after.sides[1].lp), (6800, 7400));
+            let prior = &before.sides;
+            assert_eq!((prior[0].lp, prior[1].lp), (7300, 8000));
+            assert_eq!((cats.lp, after.sides[1].lp), (7000, 7400));
+            assert_eq!(prior[0].lp - cats.lp, 300);
+            assert_eq!(prior[1].lp - after.sides[1].lp, 600);
             assert!(before.sides[0]
                 .grave
                 .ends_with(&[id("MM-01"), id("CE1-MM4")]));

@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 const path=x=>fileURLToPath(new URL('../../'+x,import.meta.url));
 const episodes=[
   {
-    title:'Ai mời cả Internet?',away:'ai-hoi',card:'AH-02',seed:981,
+    title:'Ai mời cả Internet?',away:'ai-hoi',card:'AH-02',seed:1105460390,
     scene:'Phòng khách', prize:'Vé vòng trong', motif:'MM-10',
     pitch:'Hôm nay Bit tròn một tuổi. Nó đang bị chặn ngoài tiệc sinh nhật của chính mình.',
     intro:[
@@ -22,7 +22,7 @@ const episodes=[
     lose:'Mướp|Tớ nhắn “cho đấu lại” rồi. Họ đang soạn tin. Từ hôm qua.'
   },
   {
-    title:'Một ghế, bốn cổ đông',away:'hoi-ae',card:'Q18',seed:424,
+    title:'Một ghế, bốn cổ đông',away:'hoi-ae',card:'Q18',seed:35648806,
     scene:'Chợ vé',prize:'Bản đồ đường đua',motif:'Q16',
     pitch:'Bốn người cùng cầm vé ghế của Bit. Trên ghế còn có người thứ năm.',
     intro:['Quạc|Người ta bán ghế của Bit. Mỗi vé mua được một phần tư cái ghế.','Yuzu|Tức là mỗi người một chân?','Mướp|Cheems vừa bán thêm chân thứ năm.','Bit|Biểu đồ đi lên rồi. Làm ơn giữ lại cho tớ phần có tựa.'],
@@ -31,7 +31,7 @@ const episodes=[
     lose:'Yuzu|Giá ghế lại tăng. Tin tốt là ta còn nguyên cả bốn chân.'
   },
   {
-    title:'Đua ghế văn phòng',away:'f1',card:'F1-2',seed:742,
+    title:'Đua ghế văn phòng',away:'f1',card:'F1-2',seed:32743121,
     scene:'Đường vành đai',prize:'Hộp bánh',motif:'F1-7',
     pitch:'Bánh xe ghế vừa chạm đường đua. Quạc có bốn lốp nhỏ xíu và chẳng biết phanh ở đâu.',
     intro:['Quạc|Họ bảo “Box, box!”. Tớ vào thay lốp hả?','Bit|Tớ phóng to ảnh cho rồi. Họ chỉ vào cái hộp.','Yuzu|Hộp gì mà có bốn cái bánh xe?','Mướp|Bánh sinh nhật! Tớ chọn giao hỏa tốc.'],
@@ -40,7 +40,7 @@ const episodes=[
     lose:'Quạc|Tớ về nhất. Ngược chiều.'
   },
   {
-    title:'Nhạc vào hơi sớm',away:'toang',card:'Q12',seed:959,
+    title:'Nhạc vào hơi sớm',away:'toang',card:'Q12',seed:155602,
     scene:'Sảnh giao hàng',prize:'Nến số 1',motif:'Q11',
     pitch:'Đội giao bánh thuê nhầm ban nhạc. Càng đến gần cửa, hộp bánh càng nảy cao.',
     intro:['Yuzu|Cho hỏi sao mọi người đeo kính đen khi giao bánh trong nhà thế ạ?','Quạc|Tớ lỡ ghi chú “bánh này mà đổ thì coi như xong”.','Mướp|Đếm ngược bắt đầu rồi. Bit, cậu tắt nhạc được không?','Bit|Có. Họ chuyển sang ngân bằng miệng rồi.'],
@@ -49,7 +49,7 @@ const episodes=[
     lose:'Yuzu|Tầng hai đã nhập vào tầng một. Bánh vẫn đủ cân.'
   },
   {
-    title:'Sinh nhật ở 144p',away:'reels',card:'RL28',seed:1302,
+    title:'Sinh nhật ở 144p',away:'reels',card:'RL28',seed:14113629,
     scene:'Phòng chiếu dọc',prize:'Một đường truyền riêng',motif:'RL23',
     pitch:'Bit chỉ nhìn thấy tiệc qua màn hình chờ. Cả thế giới đang xem cùng một luồng video.',
     intro:['Bit|Cảm ơn các cậu đã mua cho tớ cái bánh hình vuông.','Mướp|Bánh tròn mà.','Bit|Ừm. Cho tớ hỏi cái ô màu vàng bên trái còn đó không?','Quạc|Ô nào?','Bit|Nó nói chuyện được.'],
@@ -58,7 +58,7 @@ const episodes=[
     lose:'Mướp|Mạng yếu quá. Tớ đã đứng yên cho nó đỡ phải tải.'
   },
   {
-    title:'Đường dẫn rất uy tín',away:'lat-keo',card:'Q6',seed:422,
+    title:'Đường dẫn rất uy tín',away:'lat-keo',card:'Q6',seed:2174742,
     scene:'Phòng chờ VIP',prize:'Chìa khóa phòng thật',motif:'LK-03',
     pitch:'Nút vào phòng mở ra một sân khấu. Người gửi cam đoan đây là lần cuối.',
     intro:['Quạc|Tớ thề là kiểm tra đường dẫn kỹ rồi.','Bit|Kiểm tra bằng cách nào?','Quạc|Tớ bấm thử.','Yuzu|Rồi?','Quạc|Hay mà. Tớ nghe hết bài.'],
@@ -67,7 +67,7 @@ const episodes=[
     lose:'Quạc|Nút “Thử lại” này chắc chắn là thật. Chắc chắn. Chắc…'
   },
   {
-    title:'Đối thủ trên bàn phím',away:'meo',card:'MM-E1',seed:484,
+    title:'Đối thủ trên bàn phím',away:'meo',card:'MM-E1',seed:1830177,
     scene:'Phòng chủ giải',prize:'Quyền vào chung kết',motif:'MM-10',
     pitch:'Hệ thống lưu lại khoảnh khắc Mướp ngồi nhầm phím. Bản sao của cậu ấy chưa từng đứng dậy.',
     intro:['Mướp|Tớ để con trỏ ở nút “Riêng tư”. Tại sao lại thành công khai?','Bit|Tớ tua lại nhé. Cậu ngồi xuống. Bàn phím gõ một chuỗi dài.','Yuzu|Mật khẩu à?','Bit|Không. Tên tớ. Cậu gõ tên tớ 86 lần trong ô mời bạn.','Mướp|Tại… tớ bấm mời mà cậu mãi không vào.'],
@@ -76,7 +76,7 @@ const episodes=[
     lose:'Mướp|Hóa ra tớ đánh hay đến thế nếu được ngủ đủ.'
   },
   {
-    title:'Đang chờ một người',away:'phong-an',card:'X1',seed:543,
+    title:'Đang chờ một người',away:'phong-an',card:'X1',seed:2575338,
     scene:'Chung kết thế giới',prize:'Một khách đi cùng',motif:'X6',
     pitch:'Sáu mảnh ghép đang trở về tay nhà vô địch. Nếu điệu nhảy hoàn tất trước, chiếc vé sẽ thuộc về họ.',
     intro:['Cổng|Chung kết. Phần thưởng duy nhất là một khách đi cùng.','Quạc|Ghế sẵn sàng.','Yuzu|Bánh sẵn sàng.','Mướp|Bit?','Bit|Tớ vẫn nghe đây.','Bit|À mà, Mướp này. Bỏ miếng bánh xuống. Tớ nghe tiếng cậu nhai.'],

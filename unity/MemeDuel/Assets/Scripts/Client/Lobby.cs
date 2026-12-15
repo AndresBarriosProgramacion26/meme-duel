@@ -48,7 +48,7 @@ namespace MemeDuel
                 if(Button(R(x,818,176,41),"Chọn trận mới",null,true,15))GoSetup();
             }else{
                 Racing(x+2,845,12,Sun);
-                Text(R(x+42,830,275,41),"933 LÁ    /    35 BỘ MẪU",14,Pale,Face.Bold);
+                Text(R(x+42,830,275,41),db.Playable+" LÁ    /    "+db.decks.Length+" BỘ MẪU",14,Pale,Face.Bold);
             }
             if(Button(R(x+293,817,167,43),"Cách chơi",null,true,16))Pop(Overlay.Help);
         }
@@ -177,13 +177,13 @@ namespace MemeDuel
         int runAt=-1;
         static readonly string[] clipTitles={
             "Dung hợp","Đồng bộ","Xyz","Nghi lễ","Link","Con lắc","Bốn mắt xích","Phản đòn từ tay","Phá Phong Ấn",
-            "Cú đáp hạng nặng","Gọi thêm đồng đội","Đổi ca trực","Đối đầu","Đánh trực tiếp","Đòn quyết định",
-            "Một nụ cười","Bữa khuya","Nâng cúp","Hiến tế"
+            "Cú đáp hạng nặng","Treo mình trên mép","Mèo gật gù","Đối đầu","Đánh trực tiếp","Đòn quyết định",
+            "Một nụ cười","Đồ án nhóm","Buông tay","Hiến tế"
         };
         static readonly string[] clipCovers={
-            "BR-E4","MM-E1","AE-E1","TG-11","AH-E2","DD3","BR-17","LK-02","X1",
-            "MM-E4","MM-E5","CE1-MM-E1","CE1-MM4","MM-E4","MM-03",
-            "TL-E1","CE1-CKG-E1","N5","N20"
+            "BR-E4","MM-E1","AE-E1","PK5","AH-E2","DD3","BR-17","LK-02","X1",
+            "MM-E4","MM-E2","CE1-MM-E1","MM-03","CE1-MM-E1","LC1",
+            "TL-E1","CE1-SV-E1","DD23","BR-02"
         };
         void Archive()
         {
@@ -220,7 +220,7 @@ namespace MemeDuel
             int left=start+28;
             if(clipPage!=0){
                 Picture(R(left,559,74,119),prints.Get(db.Id(combat?"LK-02":"MM-E1")),null,6);
-                Picture(R(left+85,559,74,119),prints.Get(db.Id(combat?"BR-17":"TG-11")),null,6);
+                Picture(R(left+85,559,74,119),prints.Get(db.Id(combat?"BR-17":"MM-E2")),null,6);
                 left+=194;
             }
             Text(R(left,562,clipPage==0?883:761,48),combat?"Ai đáp trả sau sẽ xử lý trước":clipPage==1?"Tìm thêm tranh động trong mục Triệu hồi":"Đặt lá bài xuống sân",25,Mint,Face.Smash);
@@ -230,7 +230,7 @@ namespace MemeDuel
                 if(Button(R(1287,590,234,58),"Đấu tự do")){GoSetup();return;}
             }else if(clipPage==1){
                 if(Button(R(1072,590,202,58),"Hoàng Thượng")){PlayClip(1);return;}
-                if(Button(R(1287,590,234,58),"Cột sống của team")){PlayClip(3);return;}
+                if(Button(R(1287,590,234,58),"The Cat King")){PlayClip(10);return;}
             }
             Text(R(57,740,713,39),clipPage==0?"7 cách triệu hồi":clipPage==1?AnimatedTotal+" lá có tranh chuyển động riêng":"Phát lại từ nước đi thật trong ván đấu",22,Mint,Face.Smash);
             Text(R(57,789,839,45),"Dùng phím mũi tên để xem từng nước. Phím cách để tạm dừng, Esc để bỏ qua.",17,Pale);

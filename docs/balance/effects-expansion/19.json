@@ -371,7 +371,7 @@
   },
   {
     "id": "nhiem-vu-hang-ngay",
-    "name": "Nhiệm Vụ Hằng Ngày",
+    "name": "Phần Thưởng Đăng Nhập Của Tôi!",
     "kind": "spell",
     "subtype": "continuous",
     "text": "Ở End Phase của bạn: nếu lượt này bạn đã bỏ từ 2 Sức Bền trở lên, bốc 1 lá (\"điểm danh xong\"). Nếu chưa bỏ: bạn mất 500 LP (\"quên làm daily\").",

@@ -4,6 +4,12 @@
 
 Studio là một ứng dụng soạn thẻ độc lập, chạy trên máy trong trình duyệt. Mở **Meme-Duel-Studio.html** sau khi giải nén. Dùng Chromium, Firefox hoặc trình duyệt hỗ trợ WebAssembly và Web Worker. Không cần cài game hoặc chạy máy chủ. Mã Rust, bộ mẫu, phông chữ, công thức và khung in đều đi kèm. Chỉ các liên kết tư liệu do bạn chọn mở mới cần Internet.
 
+## Tìm đúng meme
+
+Mặc định kho mở 929 lá đang chơi. Chọn **Tạm rút** hoặc nhập đúng mã BR-12, BR-13, N4, N22 để xem bốn bản lưu riêng. Bốn mã này không có trong bộ mẫu và không mở nút đấu thử. Ghi chú, tên, mã và đề xuất cũ vẫn tra cứu được.
+
+Tìm theo tên gốc, chẳng hạn **Ricardo Milos**. Trong mục **Đề xuất**, thẻ nguồn ghi riêng tình trạng câu đùa và độ khớp hình. Bấm vào hai mốc **Arisu** và **Flex Air** để đối chiếu. X1 đến X6 thuộc bộ Phong Ấn. US18 cùng meme là phép trang bị riêng. Bộ lọc **Khớp cả hai** yêu cầu có nguồn nhận diện lẫn hình khớp. Xem [quy ước nguồn](../docs/rust/NGUON-MEME.md) khi góp ảnh.
+
 ## Thử sửa một lá
 
 1. Gõ `MM-01` hoặc `meo ha` ở **Kho bài**. Ghi lại công gốc rồi đổi sang 800. Bấm **Gốc** và **Bản thử** để đối chiếu.

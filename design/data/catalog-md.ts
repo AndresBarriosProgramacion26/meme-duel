@@ -4,7 +4,7 @@
 // Bộ đọc cố chịu được các kiểu đó; dòng nào không đọc được thì ghi vào `problems` để báo, không bỏ im lặng.
 import type { CardView, LinkArrow } from '../../src/ui/card';
 import { splitEffect } from './card-text';
-import { catalogIdentity } from '../../src/cards/identity';
+import { catalogIdentity, printedTitle } from '../../src/cards/identity';
 import { isHidden } from '../../src/cards/hidden';
 
 export interface CatSystem {
@@ -192,12 +192,13 @@ export function parseCatalog(files: { file: string; md: string }[]): Catalog {
       }
       const system = systemFromText(get('Hệ') || get('Nối')) ?? section ?? neutral(file);
       const s = systems.get(system);
+      const id = cardId(name, clean(cells[0]!));
       const card: CatCard = {
-        id: cardId(name, clean(cells[0]!)),
+        id,
         code: clean(cells[0]!),
         file,
         system,
-        name,
+        name: printedTitle(id, name),
         tags: system === 'trung-lap' ? [] : [system],
         ...t,
         ...(t.kind === 'monster' ? { attribute: s?.attribute ?? 'wind', race: s?.race ?? 'Cư Dân Mạng' } : {}),

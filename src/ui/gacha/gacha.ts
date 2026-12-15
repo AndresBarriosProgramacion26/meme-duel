@@ -1,6 +1,6 @@
 // Logic gacha thuần (không DOM): pack, tỉ lệ, bảo hiểm, finish, ví, bộ sưu tập, chế tạo.
 // Số liệu và lý do: docs/gacha/DESIGN.md. Không có thanh toán tiền thật: mọi tiền tệ chỉ nhận qua chơi.
-import { RENAMED_IDS, PENDING_ART } from '../../cards/identity';
+import { RENAMED_IDS, PENDING_ART, HELD } from '../../cards/identity';
 import { HIDDEN_SYSTEMS } from '../../cards/hidden';
 import type { GachaCard, Rarity } from './catalog';
 
@@ -120,7 +120,7 @@ const isExtra = (c: GachaCard) => ['fusion', 'synchro', 'xyz', 'link'].includes(
 
 /** Bộ 40 lá Main + Extra không UR của 1 hệ: N ×3, R ×2, SR ×1, lấy bậc thấp trước tới khi đủ 40. Không có UR để gacha vẫn còn ý nghĩa. */
 export function starterDeck(catalog: GachaCard[], tag: string): Map<string, number> {
-  const pool = catalog.filter((c) => !PENDING_ART.has(c.code) && c.tags.includes(tag) && c.rarity !== 'UR');
+  const pool = catalog.filter((c) => !PENDING_ART.has(c.code) && !HELD.has(c.id) && c.tags.includes(tag) && c.rarity !== 'UR');
   const order: Rarity[] = ['N', 'R', 'SR'];
   const deck = new Map<string, number>();
   let main = 0;
@@ -158,7 +158,7 @@ export const copies = (s: SaveData, id: string) => Object.values(s.cards[id] ?? 
 /** Mở 1 pack: trừ Like, cập nhật pity và bộ sưu tập. Trả null nếu không đủ Like. */
 export function openPack(s: SaveData, pack: PackDef, catalog: GachaCard[], rng: Rng = Math.random): Pull[] | null {
   if (s.likes < PACK_PRICE) return null;
-  const pool = catalog.filter(c => !PENDING_ART.has(c.code) && pack.filter(c));
+  const pool = catalog.filter(c => !PENDING_ART.has(c.code) && !HELD.has(c.id) && pack.filter(c));
   if (!pool.length) return null;
   s.likes -= PACK_PRICE;
   s.opened++;

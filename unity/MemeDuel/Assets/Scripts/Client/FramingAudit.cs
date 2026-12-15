@@ -167,8 +167,8 @@ namespace MemeDuel
             }finally{File.Move(moved,blob);}
             OpenFraming(missing);
             Verify(framer.SourceReady&&framer.crop.source==stable&&!framer.Dirty,"reopen after source moved");
-            framer.Import(prints.BuiltIn(db.Id("SV-12"),true));
-            Verify(framer.HasAlpha&&framer.crop.light,"private dark label uses a light matte");
+            framer.Import(prints.BuiltIn(db.Id("MM-02"),true));
+            Verify(framer.HasAlpha&&framer.crop.light,"dark subject on transparent input uses a light matte");
             framer.Revert();Verify(!framer.Dirty&&framer.crop.source==stable,"revert after selecting another source");
             framer.BuiltIn(false);
             Verify(framer.IsWaiting&&framer.Dirty,"pending reset preview");
@@ -177,9 +177,9 @@ namespace MemeDuel
             OpenFraming(id);framer.BuiltIn(false);SaveFraming();
             Verify(!prints.Customized(id)&&!new Prints(db).Customized(id),"reset existing");
             CheckLegacyFrame(id);
-            int alpha=db.Id("SV-12");
+            int alpha=db.Id("MM-02");
             OpenFraming(alpha);framer.BuiltIn(true);
-            Verify(framer.HasAlpha&&framer.crop.light,"preselected light matte for transparent clock");
+            Verify(framer.HasAlpha&&framer.crop.light,"preselected light matte for transparent cat");
             var light=ImageFile.Hash(framer.Capture());
             yield return Drawn;yield return Drawn;Snap("light");
             framer.Backdrop();var dark=ImageFile.Hash(framer.Capture());

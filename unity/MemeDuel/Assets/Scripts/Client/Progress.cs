@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MemeDuel
@@ -31,6 +32,17 @@ namespace MemeDuel
         bool profileDirty;
         string saveIssue;
 
+        // Draws used by the first two desktop builds. Preserve an unfinished
+        // hand exactly as dealt. Lesson() only uses coaching text if the deck,
+        // seed and entire prefix still match the current recording.
+        static readonly ulong[] previousChapters={981,424,742,959,1302,422,484,543};
+        static readonly Dictionary<string,ulong> previousDrills=new Dictionary<string,ulong>{
+            {"ca-khia",3},{"toang",135},{"meo",105},{"sinh-vien",11},{"trieu-dinh",64},
+            {"mixi",54},{"ckg",5},{"ngot",41},{"f1",4},{"chiikawa",20},{"sekai",147},
+            {"500bro",0},{"one-piece",9},{"vtuber",23},{"bong-da",23},{"cs",6},
+            {"khoi",58},{"murica",20},{"lol",45}
+        };
+
         // Validate the slot as well as the moves. A copied or stale practice file
         // must never cause the next autosave to use a different game mode.
         bool CompatibleSlot(string file,MatchFile m)
@@ -42,13 +54,15 @@ namespace MemeDuel
             if(m.episode>=0){
                 var ep=season.episodes[m.episode];
                 return file=="chapter"&&string.IsNullOrEmpty(m.practice)&&t.first==0&&ep.away==t.decks[1].id&&
-                    (ulong)ep.seed==t.seed&&(m.episode!=0||t.decks[0].id=="meo");
+                    ((ulong)ep.seed==t.seed||(m.episode<previousChapters.Length&&previousChapters[m.episode]==t.seed))&&
+                    (m.episode!=0||t.decks[0].id=="meo");
             }
             if(string.IsNullOrEmpty(m.practice))return file=="table";
             int index=db.Preset(m.practice);
             var line=practice.clips[index];
             return line.key==m.practice&&file==PracticeFile(index)&&t.first==0&&t.decks[0].id==m.practice&&
-                t.decks[1].id==line.tape.decks[1].id&&t.seed==line.tape.seed;
+                t.decks[1].id==line.tape.decks[1].id&&
+                (t.seed==line.tape.seed||(previousDrills.TryGetValue(line.key,out var earlier)&&t.seed==earlier));
         }
 
         MatchFile ReadMatch(string file,out Board final)

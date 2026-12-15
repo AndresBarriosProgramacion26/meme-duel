@@ -152,7 +152,7 @@ namespace MemeDuel
             yield return ShowControl("Tạm dừng");
             yield return Frames(8);
             yield return ShowControl("LƯU VÀ VỀ SẢNH");
-            Mark("Kho 933 lá và công cụ căn ảnh");
+            Mark("Kho "+db.Playable+" lá và công cụ căn ảnh");
             yield return ShowControl("Kho bài");
             yield return Frames(32);
             yield return ShowControl("Căn ảnh");

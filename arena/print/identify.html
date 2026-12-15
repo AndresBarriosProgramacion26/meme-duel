@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; font-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Đối chiếu meme · Meme Duel</title>
+<link rel="icon" href="cards/mark.png">
+<style>
+/*__GUIDE__*/
+/*__STYLE__*/
+</style></head>
+<body><main>
+<header>
+<a href="Bo-bai.html"><img class="logo" src="cards/meme-duel.svg" alt="Meme Duel"></a>
+<h1>Đối chiếu meme</h1>
+<nav aria-label="Xem thêm"><a href="Bo-bai.html">Kho bài</a><a href="Gom-anh.html">Gom ảnh</a><button id="notes" type="button">Góp ý đã ghi <span id="n">0</span></button></nav>
+</header>
+<div class="tools">
+<label class="search"><span class="only">Tìm tên meme, mã lá hoặc số ảnh</span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="find" type="search" autocomplete="off" placeholder="Tên meme, mã lá, số ảnh…"></label>
+<div id="filters" role="group" aria-label="Lọc hồ sơ"></div>
+</div>
+<div class="layout">
+<div class="library">
+<div class="caption"><span id="total" role="status"></span><button id="reset" type="button">Đặt lại</button></div>
+<div id="result" role="group" aria-label="Danh sách lá bài"></div>
+<div id="paging"><button id="back" aria-label="Trang trước">‹</button><span id="page"></span><button id="next" aria-label="Trang sau">›</button></div>
+</div>
+<div id="open"><button id="reopen">Mở danh sách</button></div>
+<article aria-labelledby="title" id="detail" tabindex="-1">
+<div id="stage">
+<div id="real"><img id="print" alt=""><div id="retired" hidden><strong></strong><p>Tạm rút khỏi bộ chơi</p></div></div>
+<div class="jump"><button type="button" id="prev" aria-label="Lá trước">←</button><span id="pos"></span><button type="button" id="forward" aria-label="Lá sau">→</button></div>
+</div>
+<div class="info">
+<div id="code"></div><h2 id="title"></h2>
+<div id="tags"></div>
+<div id="family" hidden><h3>Sáu mảnh cùng một vũ công</h3><nav id="seals" aria-label="Sáu mảnh Phong Ấn"></nav></div>
+<h3 id="label"></h3><p id="note"></p>
+<div id="request" hidden><b id="ticket"></b><p id="need"></p></div>
+<div id="refs"></div><a id="origin" target="_blank" rel="noopener noreferrer"></a>
+<div id="shortcuts"><button id="comment" class="accent">Góp ý cho lá này</button><a id="see">Xem luật</a></div>
+</div>
+</article>
+<div id="empty" hidden><h2>Chưa có kết quả</h2><p>Thử một mã như X1, một từ trong tên hoặc số ảnh như 042.</p><button id="clear">Xem toàn bộ</button></div>
+</div>
+<footer><p>Tên meme và ảnh được kiểm riêng. Các trang tham khảo có thể dẫn tới bản chế, tin về sự kiện hoặc tư liệu của ảnh đã gỡ. Quyền dùng ảnh cần kiểm riêng.</p><p>Dữ liệu ở trên máy. Chỉ khi bạn mở một nguồn, trình duyệt mới truy cập trang đó.</p></footer>
+</main>
+<dialog id="write" aria-labelledby="dialogTitle">
+<div class="caption"><h2 id="dialogTitle">Góp ý</h2><button class="x" aria-label="Đóng">×</button></div>
+<form id="input">
+<label>Điều bạn muốn ghi lại<select id="kind"><option value="photo">Ảnh sai hoặc cần thay</option><option value="title">Sai tên hoặc sai meme</option><option value="source">Bổ sung nguồn</option><option value="keep">Đúng mẫu, giữ nguyên</option><option value="hold">Đề nghị tạm rút</option></select></label>
+<label>Ghi chú<textarea id="body" maxlength="1200" rows="4" placeholder="Mốc trong video, tên gốc, chi tiết nhận ra nhân vật…"></textarea></label>
+<label>Nguồn tham khảo nếu có<input type="url" id="url" placeholder="https://" maxlength="1300"></label>
+<div class="row"><button class="accent" type="submit">Ghi vào danh sách</button><button type="button" id="remove">Bỏ góp ý</button></div>
+</form></dialog>
+<dialog id="ledger" aria-labelledby="ledgerTitle">
+<div class="caption"><h2 id="ledgerTitle">Góp ý của bạn</h2><button class="x" aria-label="Đóng">×</button></div>
+<p>Xuất một tệp để gửi cả đợt. Có thể mở lại tệp để ghi tiếp. Góp ý chỉ lưu trong thẻ trình duyệt này cho đến khi bạn xuất.</p>
+<div class="row"><button class="accent" id="save">Xuất tệp góp ý</button><button id="read">Mở tệp</button><input hidden id="file" type="file" accept=".json,application/json"></div>
+<p id="report" role="status"></p><div id="list"></div>
+</dialog>
+<div id="message" role="status"></div>
+<script>const library=/*__DATA__*/null;
+/*__SCRIPT__*/
+</script>
+</body></html>

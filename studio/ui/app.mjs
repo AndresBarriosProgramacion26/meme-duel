@@ -205,6 +205,7 @@ function warnings() {
     }
     if (oversize) el.append(block('error','Chữ tràn khung. Hãy rút gọn tên hoặc đổi tổ hợp hiệu ứng.'));
     by('note').replaceChildren();
+    if (record.held) by('note').append(block('warning',node('b','Tạm rút khỏi bộ chơi'),para('Studio giữ mã cũ để tra cứu. Hãy gửi bản chế có sẵn và nguồn để nhóm duyệt.')));
     if (view.locked) by('note').append(block('notice',node('b','Chỉ nhận ghi chú'),para(view.locked)));
     if (view.warnings.length) by('note').append(block('warning',issueList(view.warnings)));
 }

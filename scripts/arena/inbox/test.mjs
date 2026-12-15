@@ -19,6 +19,11 @@ assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
 assert.equal(position('MD-01/1/01_a.JPG', available).no, '01');
 assert.equal(position('03/abc.PNG', available).no, '03');
 assert(position('04/02.png', available).reason);
+const end = catalog.rows.at(-1).no;
+assert(Number(end) >= 100);
+assert.equal(position(end + '/00' + end + '-large.webp', available).no, end);
+assert.equal(position('MD-01/0100/100.png', available).no, '100');
+assert(position(end + '/02.jpg', available).reason);
 assert(position('999.png', available).reason);
 assert(position('mèo2.png', available).unnamed);
 assert.throws(() => zip([{name: '../bad', data: ''}]));
@@ -249,6 +254,18 @@ try {
     assert.deepEqual(await filled(), []);
     assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
 
+    // Old manually numbered files remain readable, but automatic placement must skip 03.
+    await pick([file('a.png'), file('b.png',award(6)), file('c.webp',webp)]);
+    await click('#suggest');
+    await click('#confirm');
+    assert.deepEqual(await filled(), ['01','02','04']);
+    await clear();
+    for (const num of ['1','01','100',end]) {
+        await loc('#search').fill(num);
+        assert.equal(await loc('#rows li').count(), 1);
+        assert.equal(await loc('#rows li').first().getAttribute('id'),'row-'+num.padStart(2,'0'));
+    }
+    await loc('#search').fill('');
     // MP4 is preserved as separate, never numbered, never autoplayed media.
     // Only the envelope is tested here. check-film.ps1 exercises real frames.
     const film = Buffer.from('000000106674797069736f6d30303030000000096d6f6f767a000000096d6461746b', 'hex');
@@ -283,6 +300,58 @@ try {
     await click('#remove-film');
     assert(await loc('#save').isDisabled());
 
+    if (process.argv.includes('--timing')) {
+        const clock = join(lab,'clock.mp4');
+        run('ffmpeg',['-hide_banner','-nostdin','-loglevel','error','-f','lavfi','-i',
+          'testsrc=size=320x180:rate=30:duration=10','-an','-pix_fmt','yuv420p','-vcodec','libx264','-threads','2',clock]);
+        const calibration=readFileSync(clock);
+        await loc('#video').setInputFiles(clock);
+        await idle();
+        assert.equal(await loc('video').count(),0);
+        await click('#show-timing');
+        await loc('#adjust').waitFor();
+        assert.equal(await loc('video').evaluate(v=>v.paused&&v.muted),true);
+        const seek=async v=>loc('#time-film').evaluate((el,n)=>{
+            el.value=String(n);el.dispatchEvent(new Event('input'));
+        },v);
+        await seek(200);
+        assert(await loc('#mark-film').isDisabled());
+        await seek(1200);
+        await click('#mark-film');
+        assert.match(await loc('#clock-note').innerText(),/6,800/);
+        await click('#test-film');
+        await page.waitForFunction(()=>document.querySelector('video').currentTime>=.25);
+        await page.waitForFunction(()=>document.querySelector('video').paused);
+        assert(Math.abs(await loc('video').evaluate(v=>v.currentTime)-1.34)<.02);
+        await click('#reset-film');
+        assert(await loc('#reset-film').isDisabled());
+        await seek(8200);
+        await click('#back-film');
+        assert.equal(await loc('#time-film').inputValue(),'8167');
+        await click('#next-film');
+        await click('#mark-film');
+        assert.match(await loc('#clock-note').innerText(),/8,200.*3,000.*8,340/);
+        await measure(320,740,'clock');
+        await page.evaluate(axeSource);
+        await checkA11y('timing');
+        await measure(1440,900,'clock');
+        await click('#show-timing');
+        assert.equal(await loc('video').count(),0);
+        await click('#show-timing');
+        await loc('#adjust').waitFor();
+        assert.equal(await loc('#time-film').inputValue(),'8200');
+        const out = page.waitForEvent('download');
+        await click('#save');
+        const packet=join(lab,'clock.zip');
+        await (await out).saveAs(packet);
+        const report=JSON.parse(py('scripts/arena/ingest.py',packet,'--json'));
+        assert(report.ok&&report.film.impactMs===8200&&report.film.sha256===sha(calibration));
+        await click('#remove-film');
+        assert.equal(await loc('video').count(),0);
+        assert(await loc('#timing').isHidden());
+        console.log('OK · hai mốc 1.200 và 8.200 ms · MP4 giữ nguyên SHA-256');
+    }
+
     // A full batch should also survive reversed input order. Read only
     // public fixtures, never user-supplied, pending or unapproved pictures.
     const source = JSON.parse(fixture('arena/data/source.json')).cards;
@@ -310,6 +379,9 @@ try {
     const complete = JSON.parse(py('scripts/arena/ingest.py', all, '--json'));
     assert(complete.ok && complete.manifest);
     assert.deepEqual(complete.rows.map(r => r.sha256), [...hashes]);
+    assert.ok(complete.rows.find(r=>r.no==='03').warnings.some(x=>x.includes('giữ chỗ')));
+    assert.equal(complete.rows.at(-1).no, end);
+    assert.equal(complete.rows[99].file,'100.webp');
     assert.deepEqual(complete.rows.map(r => r.code), catalog.rows.map(r => r.code));
     await clear();
     assert(await loc('#save').isDisabled());

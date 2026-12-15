@@ -2,7 +2,7 @@
 
 Studio so sánh **một mã mẫu trước và sau khi sửa**. Chọn bộ có sẵn rồi thay từng bản của mã đó theo tỉ lệ 1:1 trong bản sao bộ thử. Ví dụ, MM-01 thay hai lá trong Mèo Meme hoặc một lá trong Triều Đình. Đối thủ vẫn dùng bài gốc kể cả khi hai bên chọn cùng bộ.
 
-Trong [lõi Rust](../../arena/core/src/studio.rs), tính năng `studio` chỉ hoạt động khi được chọn lúc biên dịch. Bản in thử tồn tại trong một phiên riêng, mang mã và ID của lá mẫu, được gán cho các quân của bộ thử trước khi xào. Kho chính luôn có 933 mã. Không ghi băng đấu thử, sửa bộ người chơi, lưu lá mới vào game hay chạy mã do người dùng nhập. Ý tưởng vượt ngoài hiệu ứng sẵn có chỉ nên lưu dưới dạng đề xuất.
+Trong [lõi Rust](../../arena/core/src/studio.rs), tính năng `studio` chỉ hoạt động khi được chọn lúc biên dịch. Bản in thử tồn tại trong một phiên riêng, mang mã và ID của lá mẫu, được gán cho các quân của bộ thử trước khi xào. Lõi đọc 933 mã. Bốn mã lưu trữ vẫn xem được trong Studio và đã rút khỏi các bộ thử. Không ghi băng đấu thử, sửa bộ người chơi, lưu lá mới vào game hay chạy mã do người dùng nhập. Ý tưởng vượt ngoài hiệu ứng sẵn có chỉ nên lưu dưới dạng đề xuất.
 
 ## Dựng và kiểm tra
 

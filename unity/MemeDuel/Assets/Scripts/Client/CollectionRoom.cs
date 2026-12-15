@@ -363,7 +363,7 @@ namespace MemeDuel
         bool Matches(int id, string[] tokens)
         {
             Entry c = db.cards[id];
-            if (pinsOnly && !pins.Contains(id)) return false;
+            if (c.original.held || pinsOnly && !pins.Contains(id)) return false;
             if (affinity >= 0 && (id == affinity || c.Connection(db.cards[affinity]) == null)) return false;
             if (artFilter == ArtFilter.Pending && !prints.Pending(id) ||
                 artFilter == ArtFilter.Expanded && !prints.Expanded(id) ||
@@ -537,7 +537,7 @@ namespace MemeDuel
 
         bool CanAdd(int id, bool exchange)
         {
-            if (id < 0 || counts[id] >= db.cards[id].original.limit) return false;
+            if (id < 0 || db.cards[id].original.held || counts[id] >= db.cards[id].original.limit) return false;
             return exchange || (db.cards[id].extra ? draft.extra.Length < 15 : draft.main.Length < 40);
         }
 
@@ -780,7 +780,7 @@ namespace MemeDuel
             Text(R(164, 7, 302, 69), isEditor ? "SỬA BỘ BÀI" : "KHO BÀI", 37, Ivory, Face.Smash);
             if (!isEditor)
             {
-                if (affinity < 0) Mid(R(360, 22, 102, 43), db.cards.Length + " LÁ", 18, Mint);
+                if (affinity < 0) Mid(R(360, 22, 102, 43), db.Playable + " LÁ", 18, Mint);
                 float left = affinity < 0 ? 470 : 566;
                 ArtFilters(R(left, 19, 967 - left, 48));
                 Right(R(974, 13, 142, 24), "BỘ ĐANG XEM", 13, Sky);
@@ -979,6 +979,7 @@ namespace MemeDuel
             pendingCount = expandedCount = animatedCount = 0;
             for (int i = 0; i < db.cards.Length; i++)
             {
+                if (db.cards[i].original.held) continue;
                 if (prints.Pending(i)) pendingCount++;
                 if (prints.Expanded(i)) expandedCount++;
                 if (SpotlightArt.Supports(db.cards[i].original.code)) animatedCount++;
@@ -987,6 +988,7 @@ namespace MemeDuel
 
         string ArtLabel(int id)
         {
+            if (db.cards[id].original.held) return "Chờ duyệt";
             if (prints.NeedsRepair(id)) return "Cần lưu lại";
             if (prints.Customized(id)) return "Đã căn";
             if (prints.Pending(id)) return "Chờ ảnh";

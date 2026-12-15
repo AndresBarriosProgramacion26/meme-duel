@@ -13,15 +13,17 @@ const browser=await chromium.launch({executablePath,headless:true});
 const errors=[];
 const config=name=>JSON.parse(readFileSync(join(root,'arena','data',name+'.json'),'utf8'));
 const spec=config('illustrations'),motion=config('portraits'),requests=config('art-inbox').rows;
-const active=config('source').cards.filter(c=>spec[c.code]?.mode!=='pending');
+const available=config('source').cards.filter(c=>!c.held);
+const active=available.filter(c=>spec[c.code]?.mode!=='pending');
 const pending=requests.filter(r=>r.category==='missing');
-assert.equal(active.length+pending.length,933);
+assert.equal(available.length,929);
+assert.equal(active.length+pending.length,available.length);
 for(const c of pending)assert.equal(spec[c.code]?.mode,'pending',c.code);
 const queryCounts={
-    'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
+    'BR-12':0,'BR-13':0,'N4':0,'N22':0,'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
     'Link 3':10,'Xyz 4':15,'Thang 4':5,'Thang':46,'Bộ phụ':96,'Quái Nghi lễ':4,'Nghi lễ':6,'Bẫy phản công':41,
     'Công 2.300':9,'ATK 2,300':9,'Thắng':6,
-    'Tốc độ 2':162,'Đồng đội':128,'MM-01':1,'mm01':1,'Mèo “Hả?”':1,'chuỗi không tồn tại 99999':0,
+    'Tốc độ 2':162,'Đồng đội':127,'MM-01':1,'mm01':1,'Mèo “Hả?”':1,'chuỗi không tồn tại 99999':0,
 };
 try{
     const ctx=await browser.newContext({viewport:{width:1512,height:936},reducedMotion:'reduce',offline:true});
@@ -45,10 +47,10 @@ try{
         if(measures[1]>measures[0]+1||measures[3]>measures[2]+1)errors.push([label,measures]);
     }
     await visit('Bo-bai.html');
-    assert.equal(await count(),933);
+    assert.equal(await count(),available.length);
     await check('album',true);
     const exported=await page.evaluate(()=>library.cards.map(c=>[c.original.code,image(c),c.kind,c.extra]));
-    assert.equal(new Set(exported.map(c=>c[0])).size,933);
+    assert.equal(new Set(exported.map(c=>c[0])).size,available.length);
     for(const [code,file] of exported)assert.ok(existsSync(join(dir,file)),code);
     const faults=await page.evaluate(async rows=>{
         const bad=[];
@@ -79,7 +81,7 @@ try{
     await clicked('#group');assert.equal(await count(),98);
     assert.ok(!await page.locator('[aria-label^="MM-01 "]').count());
     await clicked('#drop');
-    assert.equal(await count(),933);
+    assert.equal(await count(),available.length);
     await clicked('#forward');
     assert.match(await page.locator('#position').textContent(),/^2 /);
     await clicked('#back');
@@ -102,7 +104,7 @@ try{
     for(const w of [320,390,740,820,1024,1280,1600]){
         await page.setViewportSize({width:w,height:w<550?846:900});
         const screen=w===390||w===1280;
-        for(const file of ['Choi-ngay','Nguon-anh','Can-bo-sung-anh','Bo-bai']){
+        for(const file of ['Choi-ngay','Nguon-anh','Can-bo-sung-anh','Bo-bai','Doi-chieu-meme']){
             await visit(file+'.html');
             await check(file+'-'+w,screen);
             assert.deepEqual(await page.evaluate(()=>Array.from(document.links).filter(a=>!a.href.startsWith('file:')&&!/^https?:/.test(a.href)).map(a=>a.href)),[]);
@@ -117,6 +119,35 @@ try{
                 assert.equal(await page.locator('tbody tr:visible').count(),1);
             }
         }
+        assert.equal(await count(),available.length+4);
+        const refs=await page.locator('#refs a').evaluateAll(items=>items.map(a=>a.href));
+        assert.ok(refs.some(l=>l.endsWith('zIGbnt-3HIg&t=22s')));
+        assert.ok(refs.some(l=>l.endsWith('pyo1KyCpa0Y&t=301s')));
+        const face=await page.locator('#print').boundingBox();
+        assert.ok(face && face.y<630 && (w<1020 || face.x>230),'Chi tiết lọt xuống dưới danh sách');
+        await page.fill('#find','Ricardo Milos');
+        // US18 uses the same meme. Only the six printed X codes complete the seal.
+        assert.deepEqual(await page.locator('#result button').evaluateAll(els=>els.map(e=>e.dataset.code)),
+          ['X1','X2','X3','X4','X5','X6','US18']);
+        await clicked('#result [data-code=X6]');
+        assert.match(await page.locator('#title').textContent(),/Phần Giữa/);
+        await clicked('#seals button');
+        await page.fill('#find','001');
+        assert.equal(await count(),1);
+        await clicked('#result button');
+        assert.match(await page.locator('#ticket').textContent(),/MD-01 \/ 01/);
+        await page.fill('#find','BR-13');
+        await clicked('#result button');
+        assert.ok(await page.locator('#retired').isVisible());
+        assert.ok(await page.locator('#print').isHidden());
+        await check('held-'+w);
+        await page.fill('#find','mã không có trong kho');
+        assert.equal(await count(),0);
+        await clicked('#clear');
+        await clicked('#result [data-code=X1]');
+        await clicked('#comment');
+        await check('comment-'+w);
+        await page.keyboard.press('Escape');
         // Deep links must also work when this guide is opened from a different page.
         await visit('Bo-bai.html#CE1-MM-E1');
         await page.locator('#dialog').waitFor({state:'visible'});
@@ -125,5 +156,5 @@ try{
     }
     assert.ok(readFileSync(join(dir,'Can-bo-sung-anh.csv'),'utf8').startsWith('\ufeff'));
     assert.deepEqual(errors,[]);
-    console.log('PASS • 933 JPEG • 35 bộ • '+Object.keys(queryCounts).length+' truy vấn • 4 trang × 7 cỡ màn hình • không gọi mạng');
+    console.log('PASS • '+available.length+' JPEG • 35 bộ • '+Object.keys(queryCounts).length+' truy vấn • 5 trang × 7 cỡ màn hình • không gọi mạng');
 } finally {await browser.close();}

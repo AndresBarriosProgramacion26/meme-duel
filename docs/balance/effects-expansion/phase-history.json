@@ -507,7 +507,7 @@
   },
   {
     "id": "di-lam-thi-co-ban-tan-lam-thi-khong-co-ban",
-    "name": "Đi Làm Thì Cơ Bản, Tan Làm Thì Không Cơ Bản",
+    "name": "Ngoại Hình Bình Thường, Phối Đồ Không Tầm Thường 长相基础，穿搭就不基础",
     "tags": [
       "dau-do"
     ],
@@ -734,7 +734,7 @@
   },
   {
     "id": "pha-phong-roi",
-    "name": "Phá Phòng Rồi 破防了",
+    "name": "Vỡ Òa Rồi 破防了",
     "tags": [],
     "kind": "trap",
     "subtype": "normal",

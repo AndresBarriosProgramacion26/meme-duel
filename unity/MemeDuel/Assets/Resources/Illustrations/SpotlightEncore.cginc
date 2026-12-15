@@ -135,42 +135,6 @@ half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
 }
 #endif
 
-#if defined(PROFILE_ROAST)
-#define SPOTLIGHT_ENCORE 1
-// CKG-E5. A roast drops into place. The breast settles first, then the tips
-// of the drumsticks catch up. A warm reflection travels over the existing glaze.
-float2 encorePoint(float2 p, float t)
-{
-    float lift = pulse(t,.02,.201,.369);
-    float down = pulse(t,.286,.389,.533);
-    float bounce = pulse(t,.397,.542,.724);
-    float settle = pulse(t,.549,.7,.912);
-    float drop = 31.*lift-5.6*down+5.7*bounce-1.8*settle;
-    float2 q = p+float2(3.2*lift,drop);
-    q = rotateAt(q,float2(271.,337.),.042*lift-.024*down+.012*bounce);
-    float squash = pulse(t,.329,.401,.507)-.39*pulse(t,.444,.531,.652);
-    q.y += (q.y-501.)*.027*squash;
-    q.x -= (q.x-307.)*.016*squash;
-    float lag = pulse(t,.16,.328,.414)-pulse(t,.367,.453,.565)
-              + .38*pulse(t,.501,.604,.751);
-    float nearTip = oval(q,float2(548.,193.),float2(94.,103.));
-    float farTip = oval(q,float2(458.,116.),float2(104.,46.));
-    q = rotateAt(q,float2(484.,268.),.074*lag*nearTip);
-    q = rotateAt(q,float2(356.,121.),.05*lag*farTip);
-    return q;
-}
-
-half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
-{
-    float ridge = q.x+.19*q.y+.00073*(q.y-272.)*(q.y-272.);
-    float x = ridge-lerp(28.,714.,smoothstep(.31,.891,t));
-    float light = .45*exp2(-.00039*x*x)+.21*exp2(-.0039*x*x);
-    float glaze = smoothstep(.13,.691,print.g)*pulse(t,.35,.591,.865);
-    print += (1.-print)*half3(1.,.84,.58)*light*glaze;
-    return tex2Dbias(_ClipMask,float4(uv,0.,.756)).a;
-}
-#endif
-
 #if defined(PROFILE_TEAM_HORSE)
 #define SPOTLIGHT_ENCORE 1
 // CE1-SV-E1. A single step reaches the unfinished drawing late.
@@ -229,29 +193,251 @@ half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
 }
 #endif
 
-#if defined(PROFILE_SANDALS)
+#if defined(PROFILE_HUH)
 #define SPOTLIGHT_ENCORE 1
-// PN13. Six toe taps chase each other across the row. The pair of clogs
-// answers with a second beat. Keep each buckle rigid across its own strap.
-float2 encorePoint(float2 p,float t)
+// MM-01. Catch the sound with one ear, snap up, then shape the short vowel.
+// Reframe the small cat on the left of the photograph without stretching it.
+float2 encorePoint(float2 px, float t)
 {
-    float2 q = p+float2(-24.,44.);
-    float x = q.x-.24*(q.y-342.)*smoothstep(349.,423.,q.x);
-    float n = smoothstep(85.,138.,x)+smoothstep(170.,225.,x)
-            + smoothstep(257.,320.,x)+smoothstep(338.,397.,x)+smoothstep(418.,477.,x);
-    float s = t-.081*n;
-    float up = pulse(s,.012,.186,.35);
-    float hit = pulse(s,.287,.379,.49);
-    float middle = smoothstep(179.,229.,x)*(1.-smoothstep(338.,399.,x));
-    float again = middle*pulse(t,.593,.747,.923);
-    float toes = smoothstep(250.,419.,q.y);
-    q.y += (17.6*up-4.5*hit+14.5*again)*(.65+.35*toes);
-    q.x -= (up+.84*again)*(1.+3.2*toes)*cos(3.14159265*n);
+    float2 p = float2(151.,251.)+(px-300.)*.845;
+    float hear = pulse(t,.008,.114,.244);
+    float start = pulse(t,.102,.292,.572);
+    float listen = smoothstep(.199,.378,t)*(1.-smoothstep(.69,.966,t));
+    float answer = pulse(t,.222,.365,.579);
+    float second = pulse(t,.502,.656,.898);
+    float2 q = p;
+    float neck = 1.-smoothstep(188.,355.,p.y);
+    q.y += neck*(11.8*start+3.3*listen-3.1*hear-2.9*second);
+    q = rotateAt(q,float2(162.,217.),neck*(.03*hear-.095*listen+.048*second));
+    q.x -= .029*(q.x-156.)*start*pulse(q.y,188.,278.,384.);
+
+    float twitch = pulse(t,.061,.163,.293)-.37*pulse(t,.272,.354,.47);
+    q = rotateAt(q,float2(96.,119.),-.147*hear*oval(q,float2(71.,67.),float2(56.,62.)));
+    q = rotateAt(q,float2(197.,96.),.137*twitch*oval(q,float2(223.,46.),float2(48.,63.)));
+    float2 eye = q.x < 166. ? float2(134.,158.) : float2(198.,147.);
+    float gaze = oval(q,eye,float2(28.,28.));
+    q -= gaze*((q-eye)*(.121*start+.036*listen)+float2(1.4*listen-1.9*second,-.8*start));
+    float jaw = oval(q,float2(179.,225.),float2(42.,31.));
+    q.y -= jaw*(q.y-215.)*(.326*answer-.149*hear-.143*second);
     return q;
 }
-
 half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
 {
-    return tex2Dbias(_ClipMask,float4(uv,0.,.43)).a;
+    // The off-frame flank fades out before UV clamping can leave a stripe.
+    float dy = max(abs(q.y-305.)-12.,0.);
+    float edge = q.x-.00195*dy*dy*(1.-smoothstep(0.,44.,q.x));
+    return tex2Dbias(_ClipMask,float4(uv,0.,.91)).a*smoothstep(0.,12.,edge);
+}
+#endif
+
+#if defined(PROFILE_POLITE)
+#define SPOTLIGHT_ENCORE 1
+// MM-05. Lift the tips of the real smile, squint, then make a small courteous bow.
+float2 encorePoint(float2 p, float t)
+{
+    float smile = smoothstep(.042,.283,t)*(1.-smoothstep(.653,.947,t));
+    float bow = pulse(t,.223,.432,.705);
+    float up = pulse(t,.04,.196,.374)+.73*pulse(t,.58,.754,.967);
+    float squint = pulse(t,.248,.441,.631);
+    float twitch = pulse(t,.604,.713,.845)-.43*pulse(t,.796,.866,.968);
+    float head = (1.-smoothstep(349.,554.,p.y))*(1.-smoothstep(457.,559.,p.x));
+    float2 q = p-head*float2(3.1*bow-1.9*up,15.4*bow-4.1*up);
+    q = rotateAt(q,float2(301.,353.),head*(.041*up-.027*bow));
+    q = rotateAt(q,float2(454.,179.),.114*twitch*oval(q,float2(492.,78.),float2(77.,103.)));
+
+    float2 eye = q.x < 308. ? float2(230.,224.) : float2(387.,237.);
+    float2 d = q-eye;
+    float dy = d.y-.081*d.x;
+    float lid = (1.-smoothstep(26.,60.,abs(d.x)))*exp2(-.00107*dy*dy);
+    q.y += dy*lid*(.58*squint+.114*smile);
+    float left = oval(q,float2(211.,329.),float2(72.,45.));
+    float right = oval(q,float2(375.,350.),float2(70.,44.));
+    q.y += (6.9*left+8.1*right)*smile;
+    q.x += (left-right)*4.4*smile;
+    return q;
+}
+half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
+{
+    float edge = 276.-length(float2(q.x-299.,.958*max(q.y-293.,0.)));
+    return tex2Dbias(_ClipMask,float4(uv,0.,1.04)).a*smoothstep(0.,68.,edge);
+}
+#endif
+
+#if defined(PROFILE_PANDA)
+#define SPOTLIGHT_ENCORE 1
+// DD23. One last effort, then the three hanging silhouettes go limp in sequence.
+// The rail never bends. Leave space around the white lettering below the paws.
+float2 encorePoint(float2 p, float t)
+{
+    float rise = pulse(t,.016,.181,.361);
+    float sag = pulse(t,.194,.408,.728)+.42*pulse(t,.647,.796,.992);
+    float left = pulse(t,.133,.337,.561)-.64*pulse(t,.517,.717,.943);
+    float mid = pulse(t,.218,.414,.638)-.58*pulse(t,.585,.784,.984);
+    float kick = pulse(t,.047,.247,.476)-.18*pulse(t,.406,.57,.727)+.33*pulse(t,.666,.813,.987);
+    float back = 1.-smoothstep(137.,249.,p.y);
+    float2 q = p;
+    q.y += back*(7.2*rise-10.8*sag);
+    q.x += back*(p.x-297.)*(.027*rise-.048*sag);
+
+    float loose = smoothstep(348.,479.,p.y);
+    float a = 1.-smoothstep(207.,267.,p.x);
+    float c = smoothstep(307.,379.,p.x);
+    float b = 1.-a-c;
+    q.x += loose*(10.8*left*a-8.8*mid*b-16.*kick*c);
+    q.y += loose*((5.6*rise-1.6*sag)*a+(6.2*mid+2.8*sag)*b+(12.9*kick-4.8*sag)*c);
+    return q;
+}
+half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
+{
+    half animal = tex2Dbias(_ClipMask,float4(uv,0.,1.68)).a*smoothstep(0.,32.,min(q.x,600.-q.x));
+    float2 inkUV = float2(p.x,600.-p.y)/600.;
+    half3 ink = tex2D(_MainTex,inkUV).rgb;
+    if (p.x>194. && p.x<355. && p.y>511. && p.y<591.)
+    {
+        half3 edge = tex2Dlod(_MainTex,float4(inkUV,0.,2.59)).rgb;
+        #ifndef UNITY_COLORSPACE_GAMMA
+            ink = LinearToGammaSpace(ink);
+            edge = LinearToGammaSpace(edge);
+        #endif
+        half letter = smoothstep(.515,.935,min(ink.r,min(ink.g,ink.b)));
+        half border = smoothstep(.485,.658,min(edge.r,min(edge.g,edge.b)));
+        half alpha = max(letter,.986*border);
+        if (alpha>animal) print = ink;
+        animal = max(animal,alpha);
+    }
+    return animal;
+}
+#endif
+
+#if defined(PROFILE_SWOLE)
+#define SPOTLIGHT_ENCORE 1
+// Q15. Lead with alternating shoulders. Ease the chest out over the planted feet.
+float2 encorePoint(float2 p, float t)
+{
+    float sink = pulse(t,.016,.136,.285);
+    float show = smoothstep(.14,.451,t)*(1.-smoothstep(.694,.973,t));
+    float a = pulse(t,.093,.255,.493)+.55*show;
+    float b = pulse(t,.239,.405,.624)+.55*show;
+    float chin = pulse(t,.405,.594,.907);
+    float shoulders = 1.-smoothstep(278.,456.,p.y);
+    float2 q = p;
+    q.y += shoulders*(9.3*show-6.2*sink);
+    q.x -= (q.x-308.)*pulse(q.y,125.,238.,397.)*(.043*show-.021*sink);
+    float lower = smoothstep(369.,466.,q.y);
+    float left = 1.-smoothstep(181.+14.*lower,255.-14.*lower,q.x);
+    float right = smoothstep(371.+16.*lower,439.-15.*lower,q.x);
+    float pump = left*a+right*b;
+    q.y += 8.2*pump*pulse(q.y,110.,215.,364.);
+    q.x += (left*a-right*b)*pulse(q.y,173.,275.,421.)*6.7;
+    float forearm = smoothstep(295.,423.,q.y);
+    q.x -= forearm*(left*a-right*b)*5.1;
+    q.y += forearm*9.2*pump;
+    float head = 1.-smoothstep(119.,191.,q.y);
+    q = rotateAt(q,float2(331.,138.),head*(.064*chin-.023*sink));
+    q.y += head*(4.7*chin-1.7*sink);
+    q = rotateAt(q,float2(322.,72.),-.16*chin*oval(q,float2(311.,51.),float2(25.,24.)));
+    return q;
+}
+half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
+{
+    half mask = tex2Dbias(_ClipMask,float4(uv,0.,.32)).a;
+    // Drop the dark blue fringe of the original matte without keying the eyes.
+    half body = tex2Dbias(_ClipMask,float4(uv,0.,1.76)).a;
+    return mask*max(smoothstep(.49,.94,body),smoothstep(.132,.566,print.r));
+}
+#endif
+
+#if defined(PROFILE_BONK)
+#define SPOTLIGHT_ENCORE 1
+// Q16. The grip is the pivot. The ears dip on contact and rebound a beat later.
+float2 encorePoint(float2 p, float t)
+{
+    float prep = pulse(t,.043,.279,.403);
+    float tap = pulse(t,.282,.421,.561);
+    float recoil = pulse(t,.441,.609,.891);
+    float duck = pulse(t,.319,.463,.699)-.228*pulse(t,.605,.744,.961);
+    float2 pivot = float2(280.,455.);
+    float along = dot(p-pivot,float2(.679,-.734));
+    float side = dot(p-pivot,float2(.734,.679));
+    float shaft = smoothstep(-74.,-10.,side)*(1.-smoothstep(19.,91.,side))*smoothstep(0.,67.,along);
+    float2 q = rotateAt(p,pivot,shaft*(.019*prep-.047*tap+.012*recoil));
+
+    float sitter = 1.-smoothstep(259.,323.,p.x);
+    float look = sitter*(1.-smoothstep(264.,369.,p.y));
+    q = rotateAt(q,float2(162.,290.),look*(.043*prep-.049*tap+.014*recoil));
+    float paw = oval(q,float2(270.,447.),float2(84.,64.));
+    q.y += paw*(3.5*prep-2.2*tap+1.2*recoil);
+    float bow = smoothstep(306.,369.,p.x)*(1.-smoothstep(371.,490.,p.y))*(1.-shaft);
+    q.y -= 12.6*duck*bow;
+    q.x -= 4.8*duck*bow;
+    return q;
+}
+half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
+{
+    half mask = tex2Dbias(_ClipMask,float4(uv,0.,.76)).a;
+    // Remove the soft white fringe only at the cut edge, sparing pale fur.
+    half body = tex2Dbias(_ClipMask,float4(uv,0.,1.94)).a;
+    half edge = 1.-smoothstep(.32,.89,body);
+    half veil = min(print.r,min(print.g,print.b));
+    mask *= 1.-edge*smoothstep(.37,.874,veil);
+    print = saturate((print-.49*edge*veil)/(1.-.49*edge*veil));
+    // Read BONK at its fixed position. Keep a rim of the original white paper,
+    // so the black lettering remains legible on a dark or moving background.
+    float2 delta = p-float2(280.,455.);
+    float along = dot(delta,float2(.679,-.734));
+    float side = dot(delta,float2(.734,.679));
+    float2 inkUV = float2(p.x,600.-p.y)/600.;
+    half3 ink = tex2D(_MainTex,inkUV).rgb;
+    half nearby = tex2Dlod(_MainTex,float4(inkUV,0.,2.66)).r;
+    #ifndef UNITY_COLORSPACE_GAMMA
+        ink = LinearToGammaSpace(ink);
+        nearby = LinearToGammaSpace(nearby.xxx).r;
+    #endif
+    if (along>119. && along<291. && side > -72. && side < -22.)
+    {
+        print = ink;
+        mask = 1.-min(smoothstep(.53,.74,ink.r),smoothstep(.815,.948,nearby));
+    }
+    // Both dogs end at the edge of their own original cutouts.
+    float hem = p.x < 342. ? 505. : 495.;
+    return mask*smoothstep(0.,17.,hem-q.y);
+}
+#endif
+
+#if defined(PROFILE_CROCODILO)
+#define SPOTLIGHT_ENCORE 1
+// BR-02. Preserve the panoramic strip, including the cropped blades and sky.
+// Open the existing gap between the teeth. The hinge stays near the cheek.
+float2 encorePoint(float2 p, float t)
+{
+    float wide = pulse(t,.019,.229,.402)+.64*pulse(t,.407,.584,.738);
+    float snap = pulse(t,.277,.409,.543)+.67*pulse(t,.633,.746,.933);
+    float narrow = pulse(t,.262,.374,.491)+.63*pulse(t,.633,.724,.842);
+    float travel = wide-.4*snap;
+    float2 q = p;
+    // Stretch mostly sky. The large upper tooth at x=158 sits on the hinge.
+    float mouth = (1.-smoothstep(35.,167.,p.x))*smoothstep(147.,204.,p.y)
+                  *(1.-smoothstep(326.,393.,p.y));
+    float motion = mouth*travel;
+    float jaw = smoothstep(266.-4.2*motion,293.+11.6*motion,p.y);
+    q.y += motion*lerp(4.2,-11.6,jaw);
+    float2 eye = q-float2(266.,184.);
+    q.y += narrow*.58*(eye.y-.056*eye.x)*exp2(-.0053*eye.y*eye.y)
+           *(1.-smoothstep(19.,38.,abs(eye.x)));
+
+    float turn = smoothstep(.01,.418,t)*(1.-smoothstep(.531,.992,t));
+    float2 hub = p.x>300. ? float2(522.,217.) : float2(47.,405.);
+    float rotor = 1.-smoothstep(65.,139.,length(p-hub));
+    float spin = rotor*(.119*turn+.041*wide-.032*snap);
+    // Let each blade keep moving parallel to the cropped edge of the photo.
+    q.x += (hub.y-p.y)*spin*smoothstep(0.,31.,min(p.x-7.,599.-p.x));
+    q.y += (p.x-hub.x)*spin*smoothstep(0.,43.,min(p.y-140.,460.-p.y));
+    return q;
+}
+half encoreAlpha(float2 p,float2 q,float2 uv,float t,inout half3 print)
+{
+    float2 d = abs(p-float2(303.,300.))-float2(271.,135.);
+    float edge = 25.-length(max(d,0.));
+    return smoothstep(0.,4.,edge);
 }
 #endif

@@ -30,6 +30,7 @@ namespace MemeDuel
         public float Elapsed {get;private set;}
         public float Duration {get;private set;}
         public bool Busy => Duration>0 && Elapsed<Duration;
+        public bool QuickPortrait=>Busy && !dramatic && active!=null && !FullOverlay && !contact;
         public bool Spotlight => Busy && dramatic && !contact && !FullOverlay;
         public int Channel {get;private set;}
         public Cue Shot {get;private set;}
@@ -185,6 +186,15 @@ namespace MemeDuel
                     place.face.enabled=place.shadow.enabled=false;
                 }
                 if(full) Duration=.81f+.073f*secondary.Count;
+                // Ordinary summons keep the table in view. Reserve a short reaction
+                // only for the first public arrival, never an incidental partner.
+                if(full&&Channel<0&&c.entry!=null){
+                    string code=SummonedCode;
+                    if(code=="MM-01"||code=="MM-05"||code=="Q15"||code=="Q16"){
+                        ReadyPortrait();
+                        if(active!=null)Duration+=.32f;
+                    }
+                }
             }
             if(dramatic){
                 Duration=Charge+Reveal;

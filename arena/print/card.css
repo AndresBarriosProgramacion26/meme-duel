@@ -38,7 +38,6 @@ body{margin:0;font:500 16px Be,system-ui;color:var(--cream);background:#080d26}
 .card .stat{font:900 italic 29px Score;display:flex;align-items:center;gap:5px;letter-spacing:.4px}
 .card .stat svg{width:21px;height:21px;color:var(--accent)}
 .card .foot hr{flex:1;border:0;height:1px;background:#ffffff3d;margin:1px 9px 0}.card .foot small{font:800 12px Be;color:var(--accent);align-self:center;letter-spacing:.6px}
-.card .foot .byline{text-align:left;font:800 12.5px/1.3 Be;color:#fff4d6}
 .card .foot .brand{font:900 italic 18px Score;color:var(--accent)}
 .card .foot .speed{font:800 13px Be;letter-spacing:.15px}
 .header .logo{width:374px;max-height:81px;object-fit:contain}
@@ -52,4 +51,7 @@ body{margin:0;font:500 16px Be,system-ui;color:var(--cream);background:#080d26}
 .sleeve .wordmark{position:absolute;bottom:38px;width:256px;height:auto}
 .sleeve .wordmark:first-child{bottom:auto;top:38px;transform:rotate(180deg)}
 
-.pending{display:grid;justify-items:center;gap:11px;color:#e9eefb;font:500 19px Be}.pending strong{color:var(--accent);font:900 italic 49px Score}
+.card .pending{display:grid;position:absolute;inset:0;align-content:center;justify-items:center;gap:14px;color:#d3dff5;font:500 19px Be;text-align:center;background:radial-gradient(ellipse at 50% 41%,#26335895,#0b102d22 80%),radial-gradient(#637fd340 1.2px,transparent 1.5px) center / 10px 10px}
+.card .pending::before{content:"";position:absolute;inset:24px;opacity:.55;background:linear-gradient(currentColor,currentColor) 0 0/24px 2px,linear-gradient(currentColor,currentColor) 0 0/2px 24px,linear-gradient(currentColor,currentColor) 100% 0/24px 2px,linear-gradient(currentColor,currentColor) 100% 0/2px 24px,linear-gradient(currentColor,currentColor) 0 100%/24px 2px,linear-gradient(currentColor,currentColor) 0 100%/2px 24px,linear-gradient(currentColor,currentColor) 100% 100%/24px 2px,linear-gradient(currentColor,currentColor) 100% 100%/2px 24px;background-repeat:no-repeat}
+.card .pending b{font:800 15px/1.3 Be;letter-spacing:1.5px;padding:5px 12px;color:var(--ink);background:var(--accent);border-radius:4px}
+.card .pending strong{color:var(--cream);font:900 italic 67px/1 Score;text-shadow:0 4px #0008}

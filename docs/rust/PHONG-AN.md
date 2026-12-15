@@ -2,6 +2,8 @@
 
 **Bộ mẫu v2.1 · Luật v2 · Đo ngày 15/12/2026.** Gặp đủ 34 đối thủ ở mức Chiến thuật, Phong Ấn thắng nhờ gom đủ sáu mảnh trong **48,49%** tổng số ván, tăng từ **42,93%**. Tỉ lệ thắng bằng mọi cách tăng từ **48,12% lên 51,03%**. Mỗi phương án được kiểm trên cùng 34.816 ván.
 
+Lần đo này diễn ra trước khi tạm rút bốn mã. Phong Ấn giữ nguyên danh sách sau lần đó. Năm bộ đối thủ có thay đổi được đo riêng trong [kiểm tra sau tạm rút](CAN-BANG-TAM-RUT.md).
+
 ## Cách giữ mảnh
 
 - **Tay bài.** [Lõi Rust](../../arena/core/src/resolve.rs) cộng các mã X1 đến X6 khác nhau trên tay và các quái Phong Ấn ngửa trên sân của cùng một người. Bạn có thể giữ cả sáu trên tay, hoặc giữ một mảnh trên tay và năm mảnh ngửa trên sân. Quái úp, lá dưới quái Xyz, trong mộ hoặc đã bị loại đều không tính.

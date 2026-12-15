@@ -305,7 +305,7 @@
     },
     {
       "id": "ae-minh-cu-the-thoi",
-      "name": "Ae mình cứ thế thôi",
+      "name": "Anh Em Mình Cứ Thế Thôi, Hẹ Hẹ Hẹ Hẹ",
       "code": "AE-E4",
       "family": "hoi-ae",
       "art": "ae-minh-cu-the-thoi",
@@ -425,7 +425,7 @@
     },
     {
       "id": "ai-hoi-bo-truong",
-      "name": "Ai Hỏi – Bộ Trưởng",
+      "name": "Colonel Toad",
       "code": "AH-E3",
       "family": "ai-hoi",
       "art": "ai-hoi-bo-truong",
@@ -452,7 +452,7 @@
     },
     {
       "id": "ai-muon",
-      "name": "Ai mượn?",
+      "name": "Y U NO",
       "code": "AH-13",
       "family": "ai-hoi",
       "art": "ai-muon",
@@ -500,7 +500,7 @@
     },
     {
       "id": "airi-khong-bo-cuoc",
-      "name": "Airi Không Bỏ Cuộc",
+      "name": "Cả Đời Tôi Chỉ Dính Nhờ Băng Keo Da Báo",
       "code": "PJ4",
       "family": "sekai",
       "art": "airi-khong-bo-cuoc",
@@ -648,7 +648,7 @@
     },
     {
       "id": "an-thit-duong-tang-truong-sinh-bat-lao",
-      "name": "Ăn Thịt Đường Tăng Trường Sinh Bất Lão",
+      "name": "Ngộ Không Lui Ra, Một Mình Vi Sư Là Đủ!",
       "code": "CN4",
       "family": "trung-lap",
       "art": "an-thit-duong-tang",
@@ -721,7 +721,7 @@
     },
     {
       "id": "anh-em-bon-be",
-      "name": "Anh em bốn bể",
+      "name": "Avengers – Portals",
       "code": "AE-20",
       "family": "hoi-ae",
       "art": "anh-em-bon-be",
@@ -745,7 +745,7 @@
     },
     {
       "id": "anh-em-chi-cot",
-      "name": "Anh em chí cốt",
+      "name": "Tụi Mình Vừa Thành Bạn Thân À?",
       "code": "AE-14",
       "family": "hoi-ae",
       "art": "anh-em-chi-cot",
@@ -1205,7 +1205,7 @@
     },
     {
       "id": "ban-cung-phong-cung-chin-roi",
-      "name": "Bạn Cùng Phòng Cũng Chín Rồi",
+      "name": "Hai Đứa Toang Rồi, Ít Ra Còn Có Nhau",
       "code": "SV-07",
       "family": "sinh-vien",
       "art": "ban-cung-phong-cung-chin-roi",
@@ -1304,6 +1304,7 @@
       "id": "ban-nhau-thieu-mot-nguoi",
       "name": "Bàn Nhậu Thiếu Một Người",
       "code": "N22",
+      "held": true,
       "family": "hoi-ae",
       "art": "ban-nhau-thieu-mot-nguoi",
       "kind": "monster",
@@ -1375,7 +1376,7 @@
     },
     {
       "id": "banh-mi-kep-pho-mai-le-hoi-vip",
-      "name": "Bánh Mì Kẹp Phô Mai Lễ Hội VIP",
+      "name": "Bánh Mì Phô Mai Ở Fyre Festival",
       "code": "RP2",
       "family": "toang",
       "art": "banh-mi-kep-pho-mai-le-hoi-vip",
@@ -1401,6 +1402,7 @@
       "id": "banh-mi-ten-lua",
       "name": "Bánh Mì Tên Lửa",
       "code": "BR-12",
+      "held": true,
       "family": "brainrot",
       "art": "banh-mi-ten-lua",
       "kind": "monster",
@@ -1519,7 +1521,7 @@
     },
     {
       "id": "bao-thu-vo-doi",
-      "name": "Báo thủ vô đối",
+      "name": "Joker Đốt Tiền",
       "code": "CK-E3",
       "family": "ca-khia",
       "art": "bao-thu-vo-doi",
@@ -1808,7 +1810,7 @@
     },
     {
       "id": "binh-luan-cuoi-dau-ruot",
-      "name": "Bình Luận Cười Đau Ruột",
+      "name": "Pha Phối Hợp Xứng Đáng Đưa Vào Sách Giáo Khoa",
       "code": "BD14",
       "family": "bong-da",
       "art": "binh-luan-cuoi-dau-ruot",
@@ -1883,7 +1885,7 @@
     },
     {
       "id": "block",
-      "name": "Block",
+      "name": "Moe Tống Barney Ra Khỏi Quán",
       "code": "AH-15",
       "family": "ai-hoi",
       "art": "block",
@@ -2373,7 +2375,7 @@
     },
     {
       "id": "brainrot-hop-the",
-      "name": "Brainrot Hợp Thể",
+      "name": "Italian Brainrot (Bốn Ô)",
       "code": "BR-E3",
       "family": "brainrot",
       "art": "brainrot-hop-the",
@@ -2738,7 +2740,7 @@
     },
     {
       "id": "ca-map-sau-bom-giay",
-      "name": "Cá Mập Sấu Bom Giày",
+      "name": "Tralalero Tralala vs Bombardiro Crocodilo",
       "code": "BR-E1",
       "family": "brainrot",
       "art": "ca-map-sau-bom-giay",
@@ -2764,6 +2766,7 @@
       "id": "ca-ro-cam-dep-lao",
       "name": "Cá Rô Cầm Dép Lào",
       "code": "BR-13",
+      "held": true,
       "family": "brainrot",
       "art": "ca-ro-cam-dep-lao",
       "kind": "monster",
@@ -3101,7 +3104,7 @@
     },
     {
       "id": "cau-thu-ghi-ban-an-mung-kieu-ronaldo-nhung-truot-chan",
-      "name": "Cầu Thủ Ghi Bàn Ăn Mừng Kiểu Ronaldo… Nhưng Trượt Chân",
+      "name": "Ronaldo Ngã Ngửa Khi Ăn Mừng Siuuu",
       "code": "BD20",
       "family": "bong-da",
       "art": "cau-thu-ghi-ban-an-mung-kieu-ronaldo-nhung-truot-chan",
@@ -3415,7 +3418,7 @@
     },
     {
       "id": "che-do-khong-lam-phien",
-      "name": "Chế độ không làm phiền",
+      "name": "The Silent Protector",
       "code": "AH-17",
       "family": "ai-hoi",
       "art": "che-do-khong-lam-phien",
@@ -3512,7 +3515,7 @@
     },
     {
       "id": "chet-xa-hoi",
-      "name": "Chết Xã Hội 社死",
+      "name": "Quê Muốn Độn Thổ 大型社死现场",
       "code": "DD28",
       "family": "trung-lap",
       "art": "chet-xa-hoi",
@@ -3850,7 +3853,7 @@
     },
     {
       "id": "chon-sai-nen-van-minh",
-      "name": "Chọn sai nền văn minh",
+      "name": "He Chose… Poorly",
       "code": "LK-08",
       "family": "lat-keo",
       "art": "chon-sai-nen-van-minh",
@@ -4401,7 +4404,7 @@
     },
     {
       "id": "con-lang-nghe-toi-lam-gi",
-      "name": "Còn Lặng Nghe Tôi Làm Gì",
+      "name": "Còn Lắng Nghe Tôi Làm Gì?",
       "code": "NG7",
       "family": "ngot",
       "art": "con-lang-nghe-toi-lam-gi",
@@ -4425,7 +4428,7 @@
     },
     {
       "id": "con-rua-lap-trinh",
-      "name": "Vedal the Tutel",
+      "name": "Vedal trong VRChat",
       "code": "VT20",
       "family": "vtuber",
       "art": "con-rua-lap-trinh",
@@ -4867,7 +4870,7 @@
     },
     {
       "id": "dai-ca-khu-pho",
-      "name": "Đại ca khu phố",
+      "name": "The Godfather",
       "code": "AE-E3",
       "family": "hoi-ae",
       "art": "dai-ca-khu-pho",
@@ -4891,7 +4894,7 @@
     },
     {
       "id": "dai-dai-di",
-      "name": "Đại đại đi",
+      "name": "Just Do It!",
       "code": "AE-04",
       "family": "hoi-ae",
       "art": "dai-dai-di",
@@ -4966,7 +4969,7 @@
     },
     {
       "id": "dam-lam-dau-con-ha-cho-chua-luon",
-      "name": "Đấm Làm Đau Con Hả? Cho Chừa Luôn",
+      "name": "Dám Làm Đau Con Tao Hả? Cho Chừa Luôn",
       "code": "PT16",
       "family": "toang",
       "art": "dam-lam-dau-con-ha-cho-chua-luon",
@@ -5039,7 +5042,7 @@
     },
     {
       "id": "dang-soan-tin",
-      "name": "Đang soạn tin…",
+      "name": "Chờ Tin Nhắn Đến Hóa Xương",
       "code": "AH-07",
       "family": "ai-hoi",
       "art": "dang-soan-tin",
@@ -5063,7 +5066,7 @@
     },
     {
       "id": "danh-hoi-dong",
-      "name": "Đánh hội đồng",
+      "name": "Angry Mob Simpsons",
       "code": "AE-15",
       "family": "hoi-ae",
       "art": "danh-hoi-dong",
@@ -5496,7 +5499,7 @@
     },
     {
       "id": "di-danh-bac-thoi",
-      "name": "Đi Đánh Bạc Thôi",
+      "name": "Keep Gambling",
       "code": "HY9",
       "family": "hoyo",
       "art": "di-danh-bac-thoi",
@@ -5520,7 +5523,7 @@
     },
     {
       "id": "di-dau-cung-co-nhau",
-      "name": "Đi đâu cũng có nhau",
+      "name": "Hakuna Matata",
       "code": "AE-18",
       "family": "hoi-ae",
       "art": "di-dau-cung-co-nhau",
@@ -5544,7 +5547,7 @@
     },
     {
       "id": "di-hoc-ho",
-      "name": "Đi Học Hộ",
+      "name": "80 Chữ Ký, 35 Sinh Viên",
       "code": "SV-04",
       "family": "sinh-vien",
       "art": "di-hoc-ho",
@@ -5568,7 +5571,7 @@
     },
     {
       "id": "di-hoc-muon-bi-ghi-ten",
-      "name": "Đi Học Muộn Bị Ghi Tên",
+      "name": "Đi Học Muộn Một Phút",
       "code": "CE1-SV3",
       "family": "sinh-vien",
       "art": "di-hoc-muon-bi-ghi-ten",
@@ -5616,7 +5619,7 @@
     },
     {
       "id": "di-lam-thi-co-ban-tan-lam-thi-khong-co-ban",
-      "name": "Đi Làm Thì Cơ Bản, Tan Làm Thì Không Cơ Bản",
+      "name": "Ngoại Hình Bình Thường, Phối Đồ Không Tầm Thường 长相基础，穿搭就不基础",
       "code": "DD18",
       "family": "dau-do",
       "art": "di-lam-co-ban-tan-lam-khong-co-ban",
@@ -5905,7 +5908,7 @@
     },
     {
       "id": "dong-nhu-kien",
-      "name": "Đông như kiến",
+      "name": "Đi Bão AFF Cup 2018",
       "code": "AE-E1",
       "family": "hoi-ae",
       "art": "dong-nhu-kien",
@@ -6897,7 +6900,7 @@
     },
     {
       "id": "firefly-sam",
-      "name": "Firefly, SAM",
+      "name": "What If I Hugged Firefly?",
       "code": "HY-E3",
       "family": "hoyo",
       "art": "firefly-sam",
@@ -7287,7 +7290,7 @@
     },
     {
       "id": "gay-ong-dap-lung-ong",
-      "name": "Gậy ông đập lưng ông",
+      "name": "Baton Roue",
       "code": "LK-07",
       "family": "lat-keo",
       "art": "gay-ong-dap-lung-ong",
@@ -7311,7 +7314,7 @@
     },
     {
       "id": "gay-som",
-      "name": "Gáy sớm",
+      "name": "Putting on Clown Makeup",
       "code": "LK-12",
       "family": "lat-keo",
       "art": "gay-som",
@@ -7826,7 +7829,7 @@
     },
     {
       "id": "goi-dong-bon",
-      "name": "Gọi đồng bọn",
+      "name": "News Team, Assemble!",
       "code": "TL-03",
       "family": "trung-lap",
       "art": "goi-dong-bon",
@@ -7850,7 +7853,7 @@
     },
     {
       "id": "goi-hoi",
-      "name": "Gọi hội",
+      "name": "Apes Together Strong",
       "code": "AE-02",
       "family": "hoi-ae",
       "art": "goi-hoi",
@@ -8073,7 +8076,7 @@
     },
     {
       "id": "group-anti-fan",
-      "name": "Group anti-fan",
+      "name": "Angry Mob",
       "code": "CK-17",
       "family": "ca-khia",
       "art": "group-anti-fan",
@@ -8097,7 +8100,7 @@
     },
     {
       "id": "group-zalo-100-nguoi",
-      "name": "Group Zalo 100 người",
+      "name": "Hóng Chuyện Trong Nhóm Chat",
       "code": "AE-17",
       "family": "hoi-ae",
       "art": "group-zalo-100-nguoi",
@@ -8170,7 +8173,7 @@
     },
     {
       "id": "gyarados-noi-gian",
-      "name": "Gyarados Nổi Giận",
+      "name": "Magikarp Hóa Gyarados",
       "code": "PK5",
       "family": "pokemon",
       "art": "gyarados-noi-gian",
@@ -8711,7 +8714,7 @@
     },
     {
       "id": "hoc-lech-tu",
-      "name": "Học Lệch Tủ",
+      "name": "Quiz Kid – Chuyền Giấy",
       "code": "SV-06",
       "family": "sinh-vien",
       "art": "hoc-lech-tu",
@@ -8760,7 +8763,7 @@
     },
     {
       "id": "hoi-anh-em-cot-cheo",
-      "name": "Hội Anh Em Cột Chèo",
+      "name": "Không Gì Mạnh Hơn Gia Đình",
       "code": "AE-E2",
       "family": "hoi-ae",
       "art": "hoi-anh-em-cot-cheo",
@@ -8786,6 +8789,7 @@
       "id": "hoi-cau-nao-kho-cau-do",
       "name": "Hỏi Câu Nào Khó Câu Đó",
       "code": "N4",
+      "held": true,
       "family": "ai-hoi",
       "art": "hoi-cau-nao-kho-cau-do",
       "kind": "monster",
@@ -8856,7 +8860,7 @@
     },
     {
       "id": "hoi-dong-brainrot",
-      "name": "Hội Đồng Brainrot",
+      "name": "Italian Brainrot",
       "code": "BR-E4",
       "family": "brainrot",
       "art": "hoi-dong-brainrot",
@@ -8909,7 +8913,7 @@
     },
     {
       "id": "hoi-gi-noi-nay",
-      "name": "Hỏi gì nói nấy",
+      "name": "Ai Hỏi Mà Mày Trả Lời?",
       "code": "AH-10",
       "family": "ai-hoi",
       "art": "hoi-gi-noi-nay",
@@ -9440,7 +9444,7 @@
     },
     {
       "id": "im-lang-khong-phai-toi-hien-ma-la-ban-chua-du-tu-cach-de-lam-phien-den-toi",
-      "name": "Im Lặng Không Phải Tôi Hiền Mà Là Bạn Chưa Đủ Tư Cách Để Làm Phiền Đến Tôi",
+      "name": "Tôi Nhịn Không Phải Tôi Hiền",
       "code": "PT24",
       "family": "ai-hoi",
       "art": "im-lang-khong-phai-toi-hien-ma-la-ban-chua-du-tu-cach-de-lam",
@@ -9464,7 +9468,7 @@
     },
     {
       "id": "im-lang-la-vang",
-      "name": "Im lặng là vàng",
+      "name": "Silence Crab",
       "code": "AH-20",
       "family": "ai-hoi",
       "art": "im-lang-la-vang",
@@ -9488,7 +9492,7 @@
     },
     {
       "id": "iq-cang-cuc",
-      "name": "IQ Căng Cực",
+      "name": "Big Brain Wojak",
       "code": "PN30",
       "family": "sinh-vien",
       "art": "iq-cang-cuc",
@@ -9896,7 +9900,7 @@
     },
     {
       "id": "katarina-mains",
-      "name": "Katarina Mains",
+      "name": "Kiss Cam – My Sister",
       "code": "LL21",
       "family": "lol",
       "art": "katarina-mains",
@@ -10113,7 +10117,7 @@
     },
     {
       "id": "kha-khen-ong-troi",
-      "name": "Kha Khen Ông Trời",
+      "name": "Khá Khen Ông Trời",
       "code": "NG4",
       "family": "ngot",
       "art": "kha-khen-ong-troi",
@@ -10185,7 +10189,7 @@
     },
     {
       "id": "khi-chuoi-sieu-cap",
-      "name": "Khỉ Chuối Siêu Cấp",
+      "name": "Chimpanzini Bananini (Dung Hợp)",
       "code": "BR-E5",
       "family": "brainrot",
       "art": "khi-chuoi-sieu-cap",
@@ -10209,7 +10213,7 @@
     },
     {
       "id": "khoanh-khac-chua-he",
-      "name": "Khoảnh Khắc Chúa Hề",
+      "name": "Ngày Mai Lại Được Xem Tuyển Đá",
       "code": "BD13",
       "family": "bong-da",
       "art": "khoanh-khac-chua-he",
@@ -10285,7 +10289,7 @@
     },
     {
       "id": "khuc-go-mua-ba-le",
-      "name": "Khúc Gỗ Múa Ba Lê",
+      "name": "Ballerina Cappuccina và Tung Tung Tung Sahur",
       "code": "BR-E2",
       "family": "brainrot",
       "art": "khuc-go-mua-ba-le",
@@ -10333,7 +10337,7 @@
     },
     {
       "id": "khum-quan-tam",
-      "name": "Khum quan tâm",
+      "name": "Thấy Chưa, Chẳng Ai Quan Tâm",
       "code": "AH-06",
       "family": "ai-hoi",
       "art": "khum-quan-tam",
@@ -10626,7 +10630,7 @@
     },
     {
       "id": "kizaru-oi-dang-so-qua",
-      "name": "Kizaru \"Ôi, Đáng Sợ Quá~\"",
+      "name": "Kizaru Bắn Chìa Khóa",
       "code": "OP27",
       "family": "one-piece",
       "art": "kizaru-oi-dang-so-qua",
@@ -10845,7 +10849,7 @@
     },
     {
       "id": "lam-gi-kho-coi-vay-troi",
-      "name": "Làm gì khó coi vậy trời",
+      "name": "Side Eyeing Chloe",
       "code": "CK-16",
       "family": "ca-khia",
       "art": "lam-gi-kho-coi-vay-troi",
@@ -10941,7 +10945,7 @@
     },
     {
       "id": "leave-me-alone-i-know-what-i-m-doing",
-      "name": "Leave Me Alone, I Know What I'm Doing",
+      "name": "Just Leave Me Alone, I Know What to Do",
       "code": "F1-10",
       "family": "f1",
       "art": "leave-me-alone-i-know-what-i-m-doing",
@@ -11116,7 +11120,7 @@
     },
     {
       "id": "livestream-flex",
-      "name": "Livestream flex",
+      "name": "You Get a Car!",
       "code": "CK-14",
       "family": "ca-khia",
       "art": "livestream-flex",
@@ -11140,7 +11144,7 @@
     },
     {
       "id": "lo-duc-brainrot-ai",
-      "name": "Lò Đúc Brainrot AI",
+      "name": "Frigo Camelo (Phép Sân)",
       "code": "BR-14",
       "family": "brainrot",
       "art": "lo-duc-brainrot-ai",
@@ -11379,7 +11383,7 @@
     },
     {
       "id": "luon-leo",
-      "name": "Lươn lẹo",
+      "name": "Anthony Adams Rubbing Hands Together",
       "code": "LK-13",
       "family": "lat-keo",
       "art": "luon-leo",
@@ -11524,11 +11528,11 @@
       "arrows": [],
       "materials": 0,
       "ritual": "",
-      "reference": "Lá này không thể tấn công. Không có gì xảy ra (\"But nothing happened!\"). Khi làm vật tế cho \"Gyarados Nổi Giận\": tính đủ sao."
+      "reference": "Lá này không thể tấn công. Không có gì xảy ra (\"But nothing happened!\"). Khi làm vật tế cho \"Magikarp Hóa Gyarados\": tính đủ sao."
     },
     {
       "id": "mai-dinh",
-      "name": "Mãi đỉnh",
+      "name": "Đỉnh Kout!!!",
       "code": "CK-18",
       "family": "ca-khia",
       "art": "mai-dinh",
@@ -11601,7 +11605,7 @@
     },
     {
       "id": "mat-ngu",
-      "name": "Mất ngủ",
+      "name": "Brain Before Sleep",
       "code": "TG-19",
       "family": "toang",
       "art": "mat-ngu",
@@ -11860,7 +11864,7 @@
     },
     {
       "id": "meme-ma-se-khien-ban-tro-thanh-boi-pho",
-      "name": "Meme Mà Sẽ Khiến Bạn Trở Thành Boi Phố",
+      "name": "GigaChad (Reels)",
       "code": "RL24",
       "family": "reels",
       "art": "meme-ma-se-khien-ban-tro-thanh",
@@ -11981,7 +11985,7 @@
     },
     {
       "id": "meme-tiktok-ma-ban-se-thay-o-lan-dau-thai-thu-911",
-      "name": "Meme Tiktok Mà Bạn Sẽ Thấy Ở Lần Đầu Thai Thứ 911",
+      "name": "9 + 10 = 21",
       "code": "RL-E2",
       "family": "reels",
       "art": "meme-tiktok-ma-ban-se-thay-o",
@@ -12030,7 +12034,7 @@
     },
     {
       "id": "meo-brainrot-lai",
-      "name": "Mèo Brainrot Lai",
+      "name": "I Had Fun Once. It Was Awful.",
       "code": "LC1",
       "family": "meo",
       "art": "meo-brainrot-lai",
@@ -12127,7 +12131,7 @@
     },
     {
       "id": "meo-chin-mang",
-      "name": "Mèo Chín Mạng",
+      "name": "The Cat King",
       "code": "MM-E2",
       "family": "meo",
       "art": "meo-chin-mang",
@@ -12151,7 +12155,7 @@
     },
     {
       "id": "meo-chonky-ngoi-len-ghe-sep",
-      "name": "Mèo Chonky Ngồi Lên Ghế Sếp",
+      "name": "Chonky Cat",
       "code": "CE1-MM-E1",
       "family": "meo",
       "art": "meo-chonky-ngoi-len-ghe-sep",
@@ -12247,7 +12251,7 @@
     },
     {
       "id": "meo-den-di-ngang-duong",
-      "name": "Mèo Đen Đi Ngang Đường",
+      "name": "Oh No Black Cat",
       "code": "CE1-MM5",
       "family": "meo",
       "art": "meo-den-di-ngang-duong",
@@ -14015,7 +14019,7 @@
     },
     {
       "id": "nhiem-vu-hang-ngay",
-      "name": "Nhiệm Vụ Hằng Ngày",
+      "name": "Phần Thưởng Đăng Nhập Của Tôi!",
       "code": "HY13",
       "family": "hoyo",
       "art": "nhiem-vu-hang-ngay",
@@ -14087,7 +14091,7 @@
     },
     {
       "id": "nhom-chat-dau-do",
-      "name": "Nhóm Chat Đấu Đồ 斗图群",
+      "name": "Nào, Cùng Làm Tổn Thương Nhau! 来啊！互相伤害",
       "code": "DD11",
       "family": "dau-do",
       "art": "nhom-chat-dau-do",
@@ -14135,7 +14139,7 @@
     },
     {
       "id": "nhung-khoanh-khac-cu-nhung-kim-cuong",
-      "name": "Những Khoảnh Khắc Cũ Nhưng Kim Cương",
+      "name": "A Diamond in a Banana!",
       "code": "RL27",
       "family": "reels",
       "art": "nhung-khoanh-khac-cu-nhung-kim-cuong",
@@ -14159,7 +14163,7 @@
     },
     {
       "id": "nhung-meme-den-tu-nam-2030",
-      "name": "Những Meme Đến Từ Năm 2030",
+      "name": "The Future Is Now, Old Man",
       "code": "RL-E1",
       "family": "reels",
       "art": "nhung-meme-den-tu-nam-2030",
@@ -14207,7 +14211,7 @@
     },
     {
       "id": "nhung-thu-hai-toi-muc-khien-ban-khong-biet-phai-dat-tieu-de-cho-video-la-gi",
-      "name": "Những Thứ Hài Tới Mức Khiến Bạn Không Biết Phải Đặt Tiêu Đề Cho Video Là Gì",
+      "name": "Speechless",
       "code": "RL19",
       "family": "reels",
       "art": "nhung-thu-hai-toi-muc-khien-ban",
@@ -14231,7 +14235,7 @@
     },
     {
       "id": "nhung-thu-ma-den-ai-cung-khong-the-tao",
-      "name": "Những Thứ Mà Đến AI Cũng Không Thể Tạo",
+      "name": "Cursed Cat",
       "code": "RL-E4",
       "family": "reels",
       "art": "nhung-thu-ma-den-ai-cung-khong",
@@ -15153,7 +15157,7 @@
     },
     {
       "id": "pekodam",
-      "name": "Pekodam",
+      "name": "Pekora – Pardun?",
       "code": "CE1-VT1",
       "family": "vtuber",
       "art": "pekodam",
@@ -15225,7 +15229,7 @@
     },
     {
       "id": "pha-phong-roi",
-      "name": "Phá Phòng Rồi 破防了",
+      "name": "Vỡ Òa Rồi 破防了",
       "code": "DD26",
       "family": "trung-lap",
       "art": "pha-phong-roi",
@@ -15413,7 +15417,7 @@
     },
     {
       "id": "phong-chat-bi-khoa",
-      "name": "Phòng chat bị khoá",
+      "name": "Dr. Evil – Zip It!",
       "code": "AH-18",
       "family": "ai-hoi",
       "art": "phong-chat-bi-khoa",
@@ -15581,7 +15585,7 @@
     },
     {
       "id": "plot-armor",
-      "name": "Plot armor",
+      "name": "Neo Stopping Bullets",
       "code": "LK-15",
       "family": "lat-keo",
       "art": "plot-armor",
@@ -15796,7 +15800,7 @@
     },
     {
       "id": "qua-la-met-moi",
-      "name": "Quá là mệt mỏi",
+      "name": "I’m Tired, Boss",
       "code": "TG-15",
       "family": "toang",
       "art": "qua-la-met-moi",
@@ -16398,7 +16402,7 @@
     },
     {
       "id": "rep-tin-nhan",
-      "name": "Rep tin nhắn",
+      "name": "Boy and Girl Texting",
       "code": "AH-E2",
       "family": "ai-hoi",
       "art": "rep-tin-nhan",
@@ -16985,7 +16989,7 @@
     },
     {
       "id": "seen-9-gio-truoc",
-      "name": "Seen 9 giờ trước",
+      "name": "Left on Read",
       "code": "AH-E1",
       "family": "ai-hoi",
       "art": "seen-9-gio-truoc",
@@ -17356,7 +17360,7 @@
     },
     {
       "id": "sieu-pham-giua-troi-tuyet-trang-thuong-chau",
-      "name": "Siêu Phẩm Giữa Trời Tuyết Trắng Thường Châu",
+      "name": "Cầu Vồng Trong Tuyết",
       "code": "BD3",
       "family": "bong-da",
       "art": "sieu-pham-giua-troi-tuyet-trang-thuong-chau",
@@ -18066,7 +18070,7 @@
     },
     {
       "id": "ta-da-toi",
-      "name": "Ta Đã Tới",
+      "name": "Like a Boss",
       "code": "PN18",
       "family": "trung-lap",
       "art": "ta-da-toi",
@@ -18332,7 +18336,7 @@
     },
     {
       "id": "tap-hop-anh-em",
-      "name": "Tập hợp anh em",
+      "name": "Avengers… Assemble!",
       "code": "AE-11",
       "family": "hoi-ae",
       "art": "tap-hop-anh-em",
@@ -18822,7 +18826,7 @@
     },
     {
       "id": "thang-ban-than",
-      "name": "Thằng bạn thân",
+      "name": "Có Gì Hài Hơn 24? 25!",
       "code": "AE-10",
       "family": "hoi-ae",
       "art": "thang-ban-than",
@@ -19600,7 +19604,7 @@
     },
     {
       "id": "thue-bao-quy-khach",
-      "name": "Thuê bao quý khách…",
+      "name": "Sad Pablo Escobar",
       "code": "AH-09",
       "family": "ai-hoi",
       "art": "thue-bao-quy-khach",
@@ -19670,7 +19674,7 @@
     },
     {
       "id": "tiec-tat-nien",
-      "name": "Tiệc tất niên",
+      "name": "Gatsby Nâng Ly",
       "code": "AE-E5",
       "family": "hoi-ae",
       "art": "tiec-tat-nien",
@@ -20127,7 +20131,7 @@
     },
     {
       "id": "toc-truong-tu-ti-voi-hinh-anh",
-      "name": "Tộc Trưởng Tự Ti Với Hình Ảnh",
+      "name": "Độ Mixi Mặc Vest",
       "code": "CE1-MX5",
       "family": "mixi",
       "art": "toc-truong-tu-ti-voi-hinh-anh",
@@ -20199,7 +20203,7 @@
     },
     {
       "id": "toi-chi-ra-ngoai-mua-xi-dau",
-      "name": "Tôi Chỉ Ra Ngoài Mua Xì Dầu 打酱油",
+      "name": "Đi Ngang Bán Xì Dầu 路过卖酱油",
       "code": "DD4",
       "family": "dau-do",
       "art": "toi-chi-ra-ngoai-mua-xi-dau",
@@ -20223,7 +20227,7 @@
     },
     {
       "id": "toi-chim-toi-chim",
-      "name": "Tỏi Chim, Tỏi Chim 蒜鸟蒜鸟",
+      "name": "Thôi Bỏ Đi, Ai Cũng Vất Vả 蒜鸟～都不涌溢",
       "code": "DD15",
       "family": "dau-do",
       "art": "toi-chim-toi-chim",
@@ -20442,7 +20446,7 @@
     },
     {
       "id": "toi-khong-the-tin-vao-video-tren-reels-duoc-nua",
-      "name": "Tôi Không Thể Tin Vào Video Trên Reels Được Nữa",
+      "name": "I Don’t Believe My Eyes",
       "code": "RL8",
       "family": "reels",
       "art": "toi-khong-the-tin-vao-video-tren",
@@ -20466,7 +20470,7 @@
     },
     {
       "id": "toi-la-ai-toi-dang-o-dau-toi-dang-lam-gi",
-      "name": "Tôi Là Ai? Tôi Đang Ở Đâu? Tôi Đang Làm Gì? 我是谁我在哪我要干什么",
+      "name": "Tôi Là Ai? Tôi Đang Ở Đâu? 我是谁我在哪",
       "code": "DD3",
       "family": "dau-do",
       "art": "toi-la-ai-toi-dang-o-dau",
@@ -20664,7 +20668,7 @@
     },
     {
       "id": "toi-thua-50-50-cho-diluc-ke-thu-truyen-kiep",
-      "name": "Tôi Thua 50/50 Cho Diluc, Kẻ Thù Truyền Kiếp",
+      "name": "Tôi Thua 50/50 Cho Diluc",
       "code": "GI19",
       "family": "genshin",
       "art": "toi-thua-50-50-cho-diluc-ke-thu-truyen-kiep",
@@ -21151,7 +21155,7 @@
     },
     {
       "id": "tuoi-tre-vo-tu-nam-ay-gio-vo-dung",
-      "name": "Tuổi Trẻ Vô Tư Năm Ấy… Giờ Vô Dụng",
+      "name": "Đứa Trẻ Vô Tư Năm Ấy… Giờ Vô Dụng",
       "code": "PT22",
       "family": "toang",
       "art": "tuoi-tre-vo-tu-nam-ay-gio-vo-dung",
@@ -21293,7 +21297,7 @@
     },
     {
       "id": "u23-thuong-chau",
-      "name": "U23 Thường Châu",
+      "name": "Tôi Đang Rất Là Nhạy Cảm Đấy Nhé, Hế!",
       "code": "BD-E1",
       "family": "bong-da",
       "art": "u23-thuong-chau",
@@ -21317,7 +21321,7 @@
     },
     {
       "id": "ua-alo",
-      "name": "Ủa alo?",
+      "name": "Unsettled Tom",
       "code": "AH-05",
       "family": "ai-hoi",
       "art": "ua-alo",
@@ -21511,7 +21515,7 @@
     },
     {
       "id": "ura-yaha",
-      "name": "Ura! Yaha!",
+      "name": "Usagi – Fūn? (フゥーン？)",
       "code": "CW4",
       "family": "chiikawa",
       "art": "ura-yaha",
@@ -21817,7 +21821,7 @@
     },
     {
       "id": "vo-tri",
-      "name": "Vô tri",
+      "name": "Where Banana",
       "code": "TG-09",
       "family": "toang",
       "art": "vo-tri",
@@ -21913,7 +21917,7 @@
     },
     {
       "id": "wah",
-      "name": "WAH!",
+      "name": "Ninomae Ina’nis Drake Meme",
       "code": "CE1-VT4",
       "family": "vtuber",
       "art": "wah",
@@ -22079,7 +22083,7 @@
     },
     {
       "id": "what-was-that",
-      "name": "What Was That?!",
+      "name": "What We See / What Faker Sees",
       "code": "LL4",
       "family": "lol",
       "art": "what-was-that",
@@ -23014,7 +23018,7 @@
         "chimpanzini-bananini",
         "lirili-larila",
         "trippi-troppi",
-        "banh-mi-ten-lua",
+        "chimpanzini-bananini",
         "lo-duc-brainrot-ai",
         "doc-ten-ba-lan",
         "tay-chum-kieu-y",
@@ -23035,7 +23039,7 @@
         "trulimero-trulicina",
         "burbaloni-luliloli",
         "brr-brr-patapim",
-        "ca-ro-cam-dep-lao",
+        "dung-chuoi-de-so-sanh",
         "brainrot-lay-lan",
         "brainrot-ban-phim",
         "buggy-song-sot-truoc-ba-do-doc",
