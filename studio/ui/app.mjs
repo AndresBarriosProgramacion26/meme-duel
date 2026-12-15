@@ -307,7 +307,11 @@ by('frame').onclick=()=>{
         update();
     },credited);
 };
-installTrial(()=>packet,()=>{status();review();});
+installTrial(()=>packet,()=>{
+    status();
+    updateTrial(view,view.ok && !loading);
+    review();
+});
 installSource((key,value)=>{
     packet.source[key]=value;
     status();

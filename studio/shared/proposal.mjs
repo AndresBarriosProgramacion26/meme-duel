@@ -144,6 +144,11 @@ export function reviewIssues(packet, view) {
     const fresh = packet.intent === 'new';
     if (fresh && (view?.locked || !packet.draft || titleKey(packet.draft.name)===titleKey(view?.base?.name)))
         errors.push('Cần tên meme khác tên mẫu cho lá mới.');
+    if (packet.trial && view?.ok && !view.locked) {
+        const home=view.decks.find(d=>d.id===packet.trial.home);
+        if (!home) errors.push('Bộ thử không chứa mã mẫu. Chọn lại bộ ở Đấu thử.');
+        else if (home.blocked) errors.push(home.blocked+' Hãy đổi bộ ở Đấu thử.');
+    }
     if (!s.reason.trim()) errors.push('Mô tả lý do và tình huống bạn muốn thay đổi.');
     if (fresh || packet.art || (packet.draft && packet.draft.name !== view?.base?.name)) {
         if (!s.meme.trim() || !s.context.trim()) errors.push('Ghi tên gốc và cách cộng đồng dùng meme.');

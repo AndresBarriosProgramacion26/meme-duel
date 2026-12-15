@@ -28,11 +28,19 @@ function total() {
 }
 export function updateTrial(view,ready) {
     const allowed=!view.locked && !!view.decks.length;
+    // Keep the author's choice until they explicitly switch decks. Changing
+    // a skill must not silently change the experiment or a saved draft.
+    const home=by('home'), reasons=new Map(view.decks.map(d=>[d.id,d.blocked]));
+    const blocked=reasons.get(home.value);
+    for (const option of home.options) option.disabled=!!reasons.get(option.value);
+    home.setAttribute('aria-invalid',String(!!blocked));
+    home.setAttribute('aria-describedby','trialHint');
     for (const key of controls) by(key).disabled=!allowed;
-    by('run').disabled=!allowed || !ready;
+    by('run').disabled=!allowed || !ready || !!blocked;
     by('total').hidden=!allowed;
     by('trialHint').textContent=view.locked ? 'Điều kiện gắn với mã riêng. Hãy ghi tình huống ở Đề xuất để đội phát triển kiểm tra trong game.'
         : !allowed ? 'Chưa có bộ mẫu chứa mã này. Hãy nêu tình huống ở Đề xuất.'
+        : blocked ? blocked+' Hãy chọn '+view.decks.filter(d=>!d.blocked).map(d=>decks.get(d.id)).join(' hoặc ')+'.'
         : 'Thay từng bản '+view.code+' trong bộ thử. Đối thủ dùng nguyên bộ gốc. Lời đề xuất chưa viết thành luật sẽ không chạy.';
 }
 function reset() {

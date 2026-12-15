@@ -150,6 +150,32 @@ try {
     assert.equal(notes.file.trial,null);
     assert.equal(notes.file.draft,null);
     assert.equal((await review(notes.path)).code,'X1');
+    // A valid effect can be unusable in just one preset. Preserve that
+    // choice in drafts, but never export a trial the reviewer must reject.
+    await pick('MN15');
+    await click('#tEffects');
+    await q('#skill').selectOption('Merge');
+    await wait();
+    await click('#tTrial');
+    assert.equal(await q('#home').inputValue(),'f1');
+    assert(await q('#run').isDisabled());
+    assert.match(await q('#trialHint').textContent(),/Dung hợp.*Minecraft/);
+    await click('#tProposal');
+    await field('src-reason','Kiểm tra phép Dung hợp với từng bộ phụ.');
+    assert.match(await q('#approval').textContent(),/Dung hợp.*Đấu thử/);
+    assert(await q('#download').isDisabled());
+    const blocked=await save('#save');
+    assert.equal(blocked.file.trial.home,'f1');
+    await click('#tTrial');
+    await q('#home').selectOption('khoi');
+    assert(await q('#run').isEnabled());
+    assert(await q('#home option[value=f1]').isDisabled());
+    await click('#run');
+    await q('#report table').waitFor();
+    await click('#tProposal');
+    const fusion=await save('#download');
+    assert.equal(fusion.file.trial.home,'khoi');
+    assert.equal((await review(fusion.path)).report.after.games,8);
     await pick('MM-01');
     await field('atk','801.5');
     await click('#tTrial');

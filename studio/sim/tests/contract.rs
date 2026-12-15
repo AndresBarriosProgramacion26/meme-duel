@@ -72,6 +72,7 @@ fn all_933_official_prints_match_the_live_catalog_and_round_trip() {
                 .filter(|key| **key == c.id)
                 .count();
             assert_eq!(use_in["copies"], copies);
+            assert!(use_in.get("blocked").is_none(), "{}", c.code);
             assert!(copies > 0);
         }
         let options = &obj["options"];
@@ -134,6 +135,25 @@ fn all_933_official_prints_match_the_live_catalog_and_round_trip() {
         "933 round trips, {} read-only prints, max {max_size} bytes",
         locks.len()
     );
+}
+
+#[test]
+fn fusion_spell_reports_the_blocked_preset_before_simulation() {
+    let view = run(json!({"op":"preview","code":"MN15","draft":{"skill":"Merge"}}));
+    assert_eq!(view["ok"], true);
+    let decks = view["decks"].as_array().unwrap();
+    let f1 = decks.iter().find(|d| d["id"] == "f1").unwrap();
+    let khoi = decks.iter().find(|d| d["id"] == "khoi").unwrap();
+    assert!(f1["blocked"].as_str().unwrap().contains("Dung hợp"));
+    assert!(khoi.get("blocked").is_none());
+    let rejected = run(json!({
+        "op":"simulate","code":"MN15","draft":{"skill":"Merge"},
+        "home":"f1","away":"ai-hoi","seed":"0123456789abcdef"
+    }));
+    assert_eq!(rejected["ok"], false);
+    assert_eq!(rejected["issues"][0]["field"], "home");
+    assert_eq!(rejected["issues"][0]["message"], f1["blocked"]);
+    assert!(rejected.get("before").is_none());
 }
 
 #[test]

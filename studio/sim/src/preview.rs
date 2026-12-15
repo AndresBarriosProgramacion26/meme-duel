@@ -1,5 +1,5 @@
 use crate::model::{Draft, Fields, Issue, Options, Preview, Print, Usage};
-use crate::options::{copies, lock, options};
+use crate::options::{copies, fusion_target, lock, options};
 use meme_duel_core::{card, catalog, studio, Card, Deck, Id, Route, Skill};
 
 fn clean_name(name: &str) -> bool {
@@ -219,6 +219,10 @@ pub fn preview(id: Id, draft: Draft, simulate: bool) -> Result<Preview, Issue> {
             .map(|d| Usage {
                 id: d.id.clone(),
                 copies: copies(d, base),
+                // Keep all affected presets visible, even when the selected
+                // effect can only be tested in a subset of them.
+                blocked: (candidate.skill == Skill::Merge && !fusion_target(d))
+                    .then_some("Bộ thử không có quái Dung hợp cho phép này."),
             })
             .collect(),
         issues,

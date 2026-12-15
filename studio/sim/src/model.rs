@@ -169,6 +169,8 @@ pub struct Options {
 pub struct Usage {
     pub id: String,
     pub copies: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked: Option<&'static str>,
 }
 
 #[derive(Serialize)]

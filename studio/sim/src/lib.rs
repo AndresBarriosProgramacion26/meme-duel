@@ -7,7 +7,7 @@ mod preview;
 mod wasm;
 
 use matchup::{Config, Report, MAX_PAIRS};
-use meme_duel_core::{catalog, Skill, RULESET};
+use meme_duel_core::{catalog, RULESET};
 use model::{Draft, Issue, Preview};
 use serde::{Deserialize, Serialize};
 
@@ -69,15 +69,14 @@ impl Session {
         let home = catalog().preset(&self.home);
         let away = catalog().preset(&self.away);
         if let Some(deck) = home {
-            if !p.decks.iter().any(|used| used.id == deck.id) {
+            if let Some(used) = p.decks.iter().find(|used| used.id == deck.id) {
+                if let Some(reason) = used.blocked {
+                    p.issues.push(Issue::new("home", reason));
+                }
+            } else {
                 p.issues.push(Issue::new(
                     "home",
                     "Bộ thử không chứa mã mẫu. Chọn một bộ trong danh sách.",
-                ));
-            } else if p.candidate.skill == Skill::Merge && !options::fusion_target(deck) {
-                p.issues.push(Issue::new(
-                    "home",
-                    "Bộ thử không có quái Dung hợp cho phép này.",
                 ));
             }
         } else {
