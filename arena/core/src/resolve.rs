@@ -1,5 +1,32 @@
 use super::*;
 
+/// Count printed pieces once, even across zones and while their skills are
+/// muted. The catalog has exactly six Seal IDs. Use the same fixed-size
+/// storage for adjudication and for a bot's limited view of its own cards.
+pub(super) fn seal_count(
+    hand: impl Iterator<Item = Id>,
+    visible: impl Iterator<Item = Id>,
+) -> (usize, usize) {
+    let mut seen = [0; 6];
+    let mut count = 0;
+    let mut held = 0;
+    for (id, in_hand) in hand
+        .map(|id| (id, true))
+        .chain(visible.map(|id| (id, false)))
+    {
+        if card(id).skill != Skill::Archive || seen[..count].contains(&id) {
+            continue;
+        }
+        seen[count] = id;
+        count += 1;
+        held += usize::from(in_hand);
+        if count == seen.len() {
+            break;
+        }
+    }
+    (held, count)
+}
+
 // Hand slots start after the seven field slots. Removing a spell or Ritual
 // host must not shift bits that refer to the field or earlier hand cards.
 fn without_hand_slot(mask: u64, index: usize) -> u64 {
@@ -751,18 +778,13 @@ impl Game {
         }
         for s in [self.active, 1 - self.active] {
             let p = &self.p[s];
-            let mut seals = Vec::new();
-            for pc in p
-                .hand
-                .iter()
-                .copied()
-                .chain(p.units().filter(|(_, u)| !u.hidden).map(|(_, u)| u.piece))
-            {
-                if pc.skill() == Skill::Archive && !seals.contains(&pc.id) {
-                    seals.push(pc.id)
-                }
-            }
-            if seals.len() == 6 {
+            let (_, found) = seal_count(
+                p.hand.iter().map(|pc| pc.id),
+                p.units()
+                    .filter(|(_, u)| !u.hidden)
+                    .map(|(_, u)| u.piece.id),
+            );
+            if found == 6 {
                 self.finish(s as i32, "Đủ 6 mảnh Phong Ấn");
                 return;
             }

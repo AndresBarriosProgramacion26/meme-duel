@@ -98,6 +98,7 @@ pub fn decide_level(v: &View, difficulty: u8) -> Option<usize> {
             .map(|u| u.atk)
             .sum::<i32>()
             >= q.lp;
+    let seal_race = difficulty == 3 && q.units.iter().any(|u| !u.hidden && seal_piece(u.id));
     let mut top = i32::MIN;
     let mut chosen = 0;
     for (idx, &a) in v.actions.iter().enumerate() {
@@ -520,7 +521,7 @@ pub fn decide_level(v: &View, difficulty: u8) -> Option<usize> {
             score = plan.rate(a, score);
         }
         if difficulty == 3 {
-            score = novice(v, a, score);
+            score = novice(v, a, score, seal_race);
         }
         if difficulty == 0 && score > 40 {
             let x = (idx as u64)
@@ -1738,9 +1739,64 @@ impl Tactics<'_> {
     }
 }
 
+// A muted Seal is still a piece of the win condition. Inspect its printed
+// identity, not its currently active skill, and only in the player's View.
+fn seal_piece(id: i32) -> bool {
+    id >= 0 && card(id as usize).skill == Skill::Archive
+}
+
+fn novice_seals(p: &SideView) -> (usize, usize) {
+    resolve::seal_count(
+        p.hand.iter().filter_map(|&id| Id::try_from(id).ok()),
+        p.units
+            .iter()
+            .filter(|u| !u.hidden)
+            .filter_map(|u| Id::try_from(u.id).ok()),
+    )
+}
+
+// A beginner protects the last small piece in hand behind another unit or a
+// set trap. At four pieces, allow the search plus a possible extra summon.
+fn novice_reserve(v: &View, reload: bool) -> bool {
+    let p = &v.sides[v.actor];
+    let (held, total) = novice_seals(p);
+    if held == 0 || total >= 4 || p.hand.len() > 6 {
+        return false;
+    }
+    if reload {
+        return p.normal == 0 && p.occupied() > 0;
+    }
+    held == 1
+        && (p.occupied() > 0
+            || p.supports
+                .iter()
+                .any(|t| t.hidden && t.id >= 0 && card(t.id as usize).kind == Kind::Trap)
+            || v.actions.iter().any(|&a| {
+                a.verb == Verb::Summon && a.material == 0 && !a.guard && !seal_piece(v.source(a))
+            }))
+}
+
+// A public Seal warrants another free attacker. If an existing unit could
+// finish, preserve Battle even against DEF. Temporary piercing is not in View.
+fn novice_pressure(v: &View, c: &Card) -> bool {
+    let p = &v.sides[v.actor];
+    let q = &v.sides[1 - v.actor];
+    let mut force = p.units.iter().filter(|u| ready(u));
+    let Some(top) = force.clone().map(|u| u.atk).max() else {
+        return false;
+    };
+    // If all targets defend, an entry effect can still finish.
+    let burn = c.skill == Skill::Burn && q.lp <= 500
+        || c.skill == Skill::Pop && q.lp <= 300 && q.supports.iter().all(|t| t.id == EMPTY);
+    (top > 0 && top < q.lp)
+        || burn
+            && q.units.iter().all(|u| u.empty() || u.guard)
+            && !force.any(|u| ability(u) == Skill::Pierce)
+}
+
 // Novice commits to the first useful fight after establishing a board. It recognises
 // visible power, basic protection and direct wins without planning a sequence.
-fn novice(v: &View, a: Action, base: i32) -> i32 {
+fn novice(v: &View, a: Action, base: i32, seal_race: bool) -> i32 {
     let p = &v.sides[v.actor];
     let q = &v.sides[1 - v.actor];
     let id = v.source(a);
@@ -1769,12 +1825,25 @@ fn novice(v: &View, a: Action, base: i32) -> i32 {
             if c.skill == Skill::Boast && p.lp <= 400 && (!a.guard || a.verb != Verb::Summon) {
                 return -5;
             }
+            if slots(a.material).any(|i| {
+                seal_piece(if i < SLOTS {
+                    p.units[i].id
+                } else {
+                    p.hand[i - SLOTS]
+                })
+            }) || a.verb == Verb::Special && a.a >= 0 && seal_piece(p.grave[a.a as usize])
+            {
+                return -5;
+            }
+            if c.skill == Skill::Archive
+                && a.verb == Verb::Summon
+                && (a.guard || c.level == 1 && q.lp > c.atk && novice_reserve(v, false))
+            {
+                return -5;
+            }
             // Seals win by being face up or in hand, independent of their printed power.
             if c.skill == Skill::Archive && !a.guard {
-                return 455;
-            }
-            if slots(a.material).any(|i| i < SLOTS && ability(&p.units[i]) == Skill::Archive) {
-                return -5;
+                return if novice_seals(p).1 == 5 { 610 } else { 455 };
             }
             let strongest = slots(a.material)
                 .filter(|&m| m < SLOTS)
@@ -1783,6 +1852,20 @@ fn novice(v: &View, a: Action, base: i32) -> i32 {
                 .unwrap_or(0);
             if a.material != 0 && c.atk <= strongest {
                 return -6;
+            }
+            if seal_race
+                && q.deck > 1
+                && p.deck > 0
+                && v.turn > 1
+                && v.phase == Phase::Main
+                && !a.guard
+                && c.atk > 0
+                && a.material == 0
+                && (a.verb == Verb::Summon || a.verb == Verb::Special && a.a < 0)
+                && novice_pressure(v, c)
+            {
+                // Above Battle at 600, below the search for a sixth piece at 610.
+                return 601 + (c.atk / 500).min(8);
             }
             let stance = c.def > c.atk && (v.turn == 1 || q.max_power() > c.atk);
             162 + c.atk / 15
@@ -1802,8 +1885,23 @@ fn novice(v: &View, a: Action, base: i32) -> i32 {
             }
             let victim = &q.units[j];
             let gap = actor.atk - victim.strength();
-            if gap >= q.lp && !victim.guard {
+            if gap >= q.lp
+                && (!victim.guard || seal_race && !victim.hidden && ability(actor) == Skill::Pierce)
+            {
                 1500
+            } else if seal_race
+                && q.deck > 1
+                && seal_piece(victim.id)
+                && gap > 0
+                && (q.occupied() == 1 || victim.guard && p.attacking() >= q.occupied())
+            {
+                // Save the hardest hit for the last target or a direct attack.
+                // Do not supersede a possible temporary piercing finish.
+                if gap >= q.lp {
+                    1350
+                } else {
+                    800 - actor.atk / 35
+                }
             } else if gap > 0 {
                 165 + gap / 35
             } else if gap == 0 && !victim.guard && actor.atk > 0 {
@@ -1834,10 +1932,13 @@ fn novice(v: &View, a: Action, base: i32) -> i32 {
         }
         Verb::Cast | Verb::Open => {
             let sk = card(id as usize).skill;
+            if sk == Skill::Reload && novice_reserve(v, true) {
+                return -5;
+            }
             if matches!(sk, Skill::Recover | Skill::Raise)
                 && card(p.grave[j] as usize).skill == Skill::Archive
             {
-                return 449;
+                return if novice_seals(p).1 == 5 { 620 } else { 449 };
             }
             let damage = match sk {
                 Skill::Ping => 700,
@@ -2008,6 +2109,204 @@ mod levels {
         assert_eq!(selected(&g, 2).from, 1);
         g.bot(2).unwrap();
         assert_eq!(g.phase(), Phase::Encore);
+    }
+
+    #[test]
+    fn novice_protects_the_last_small_piece_without_skipping_a_clear_play() {
+        let mut g = duel();
+        g.p[0].hand = vec![piece("X2", 2)];
+        let open = selected(&g, 3);
+        assert_eq!(open.verb, Verb::Summon);
+        assert!(!open.guard);
+        g.p[0].hand.push(piece("PT22", 22));
+        let shield = selected(&g, 3);
+        assert_eq!((shield.verb, shield.from), (Verb::Summon, 1));
+        g.p[0].hand.truncate(1);
+        unit(&mut g, 0, 0, "X1", 1300);
+        unit(&mut g, 0, 1, "X3", 200);
+        unit(&mut g, 0, 2, "X4", 200);
+        assert!(!novice_reserve(&g.view(0), false));
+        g.p[0].field[3] = Some(Unit::new(piece("X5", 5), false));
+        g.p[0].deck = vec![piece("X6", 6)];
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_recovers_the_sixth_piece_before_starting_a_fight() {
+        let mut g = duel();
+        for i in 0..4 {
+            unit(&mut g, 0, i, &format!("X{}", i + 1), 200);
+        }
+        g.p[0].hand = vec![piece("X5", 5), piece("Q13", 7)];
+        g.p[0].grave = vec![piece("X6", 6)];
+        let move_now = selected(&g, 3);
+        assert_eq!(move_now.verb, Verb::Cast);
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_does_not_spend_a_muted_piece() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "X1", 1300);
+        unit(&mut g, 0, 1, "N15", 1000);
+        g.p[0].field[0].as_mut().unwrap().muted = true;
+        g.p[0].extra = vec![piece("TL-E4", 22)];
+        let v = g.view(0);
+        assert!(v
+            .actions
+            .iter()
+            .any(|a| a.verb == Verb::Fuse && a.material == 3));
+        assert_ne!(selected(&g, 3).verb, Verb::Fuse);
+    }
+
+    #[test]
+    fn novice_pressure_uses_visible_pieces_and_keeps_a_finishing_attack() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "MM-E2", 2800);
+        unit(&mut g, 1, 0, "X2", 200);
+        g.p[0].hand.push(piece("AH-05", 4));
+        g.p[1].field[0].as_mut().unwrap().hidden = true;
+        assert_eq!(selected(&g, 3).verb, Verb::Battle);
+        g.p[1].field[0].as_mut().unwrap().hidden = false;
+        assert_eq!(selected(&g, 3).verb, Verb::Summon);
+        g.p[1].lp = 2600;
+        assert_eq!(selected(&g, 3).verb, Verb::Battle);
+    }
+
+    #[test]
+    fn novice_counts_printed_seal_ids_across_zones() {
+        let mut g = duel();
+        g.p[0].hand = vec![piece("X1", 1), piece("X2", 2), piece("X2", 3)];
+        unit(&mut g, 0, 0, "X3", 200);
+        unit(&mut g, 0, 1, "X4", 200);
+        unit(&mut g, 0, 2, "X1", 1300);
+        unit(&mut g, 0, 3, "X5", 200);
+        g.p[0].field[3].as_mut().unwrap().hidden = true;
+        g.p[0].field[1].as_mut().unwrap().muted = true;
+        g.check();
+        assert_eq!(novice_seals(&g.view(0).sides[0]), (2, 4));
+        assert!(!g.over());
+    }
+
+    #[test]
+    fn novice_finishes_through_defense_before_risking_a_summon() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "BR-05", 1700);
+        unit(&mut g, 1, 0, "X2", 200);
+        g.p[1].field[0].as_mut().unwrap().guard = true;
+        trap(&mut g, 0, "AH-19", false);
+        g.p[0].hand.push(piece("AH-05", 4));
+        g.p[0].lp = 500;
+        g.p[1].lp = 900;
+        assert_eq!(selected(&g, 3).verb, Verb::Battle);
+        g.bot(3).unwrap();
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_keeps_possible_temporary_piercing_and_wins() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "MM-03", 1500);
+        unit(&mut g, 1, 0, "X2", 200);
+        g.p[1].field[0].as_mut().unwrap().guard = true;
+        g.p[0].hand = vec![piece("AH-05", 5), piece("Q10", 7)];
+        g.p[1].lp = 1900;
+        let push = g
+            .actions()
+            .into_iter()
+            .find(|a| a.verb == Verb::Cast && a.to == 0)
+            .unwrap();
+        g.play(push).unwrap();
+        assert!(g.p[0].field[0].unwrap().pierce);
+        assert_eq!(selected(&g, 3).verb, Verb::Battle);
+        g.bot(3).unwrap();
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_uses_small_attack_first_but_preserves_an_exposed_finish() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "AH-05", 1500);
+        unit(&mut g, 0, 1, "MM-E2", 2800);
+        unit(&mut g, 1, 0, "X2", 200);
+        g.p[1].field[0].as_mut().unwrap().guard = true;
+        g.bot(3).unwrap();
+        let first = selected(&g, 3);
+        assert_eq!((first.verb, first.from, first.to), (Verb::Attack, 0, 0));
+        unit(&mut g, 1, 1, "AH-05", 1500);
+        g.p[1].lp = 1300;
+        assert_eq!(g.view(0).sides[1].units[1].strength(), 1500);
+        let lethal = selected(&g, 3);
+        assert_eq!((lethal.verb, lethal.from, lethal.to), (Verb::Attack, 1, 1));
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_can_finish_by_effect_against_defense() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "MM-E2", 2800);
+        unit(&mut g, 1, 0, "X4", 200);
+        g.p[1].field[0].as_mut().unwrap().guard = true;
+        g.p[0].hand = vec![piece("Q2", 5)];
+        g.p[1].lp = 200;
+        assert_eq!(selected(&g, 3).verb, Verb::Summon);
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_pressure_never_overrides_the_last_piece() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "X1", 1300);
+        unit(&mut g, 1, 0, "X2", 200);
+        g.p[0].hand = (2..=5).map(|i| piece(&format!("X{i}"), i)).collect();
+        g.p[0].hand.push(piece("AH-05", 20));
+        g.p[0].deck = vec![piece("X6", 6)];
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+    }
+
+    #[test]
+    fn novice_leaves_an_immediate_deck_out_alone() {
+        let mut g = duel();
+        unit(&mut g, 0, 0, "AH-05", 1500);
+        unit(&mut g, 1, 0, "X2", 200);
+        g.p[1].field[0].as_mut().unwrap().guard = true;
+        unit(&mut g, 1, 1, "N15", 100);
+        g.p[1].deck.clear();
+        g.p[0].hand.push(piece("MM-03", 4));
+        assert_eq!(selected(&g, 3).verb, Verb::Battle);
+        g.bot(3).unwrap();
+        assert_eq!(selected(&g, 3).to, 1);
+        g.bot(3).unwrap();
+        assert_eq!(g.winner(), 0);
+        assert_eq!(g.view(0).reason, "Cạn bộ khi rút bài");
+    }
+
+    #[test]
+    fn novice_piercer_keeps_visible_finish_over_an_unknown_defender() {
+        for guard in [false, true] {
+            let mut g = duel();
+            unit(&mut g, 0, 0, "LL20", 2400);
+            unit(&mut g, 1, 0, "X1", 1300);
+            unit(&mut g, 1, 1, "X2", 200);
+            let face_down = g.p[1].field[0].as_mut().unwrap();
+            face_down.guard = true;
+            face_down.hidden = true;
+            g.p[1].field[1].as_mut().unwrap().guard = guard;
+            g.p[1].lp = 1150;
+            g.bot(3).unwrap();
+            let v = g.view(0);
+            assert_eq!(v.sides[1].units[0].id, HIDDEN);
+            assert_eq!(selected(&g, 3).to, 1);
+            g.bot(3).unwrap();
+            assert_eq!(g.winner(), 0);
+        }
     }
 
     #[test]
