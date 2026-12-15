@@ -14,6 +14,8 @@ namespace MemeDuel
         public SealSource Selection{get;set;}
         public bool PrintsOnly{get;set;}
         SealVideo footage;
+        internal AudioSource ClipOutput=>footage?.Output;
+        public void MixClip(float gain)=>footage?.SetGain(OutroTime,gain);
         bool clinched;
         public bool SealHasFilm=>footage!=null&&footage.Ready;
         long previousFrame;

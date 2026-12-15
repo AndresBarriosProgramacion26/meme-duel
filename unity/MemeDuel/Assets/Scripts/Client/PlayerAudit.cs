@@ -80,6 +80,7 @@ namespace MemeDuel
             for(int i=0;i<14;i++)yield return Drawn;
             if(scenario=="lan"){yield return NetworkTest();yield break;}
             if(scenario=="clip"){yield return ClipTest();yield break;}
+            if(scenario=="clipaudio"){yield return ClipAudioTest();yield break;}
             if(scenario=="curated"){yield return CuratedTest();yield break;}
             if(scenario=="recovery"){yield return RecoveryTest();yield break;}
             if(scenario=="framing"){yield return FramingTest();yield break;}

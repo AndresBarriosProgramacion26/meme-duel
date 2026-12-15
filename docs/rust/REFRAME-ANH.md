@@ -51,7 +51,7 @@ N19 ở dòng **108**, nên ảnh PNG là `108.png`. Dòng **100** là lá mèo 
 
 Mốc trong game không tự chuyển sang ZIP. Để gửi cả mốc, dùng **Đính kèm clip → Căn nhịp ra đòn → Đánh dấu cú đánh** ngay trên trang. Chọn **Tải tệp ZIP**, tự gửi `Meme-Duel-MD-01.zip` và ghi nguồn, điều kiện sử dụng trong tin nhắn. Nếu tự nén, đặt `X1.mp4` ở ngoài các thư mục đánh số.
 
-**Xem lại toàn bộ tệp trước khi gửi** vì ảnh trong ZIP có thể còn dữ liệu vị trí chụp. Game phát clip tắt tiếng nhưng người nhận vẫn có toàn bộ MP4, kể cả âm thanh và cảnh ngoài đoạn đã chọn. Chỉ gửi những tệp bạn được phép chia sẻ.
+**Xem lại toàn bộ tệp trước khi gửi** vì ảnh trong ZIP có thể còn dữ liệu vị trí chụp. Game tắt tiếng clip theo mặc định. Người nhận ZIP vẫn có toàn bộ MP4, kể cả âm thanh và cảnh ngoài đoạn đã chọn. Chỉ gửi những tệp bạn được phép chia sẻ.
 
 ### Nếu bạn chỉ muốn góp nguồn
 

@@ -157,7 +157,16 @@ namespace MemeDuel
                 }else Back();
                 return;
             }
-            Para(R(1074,762,440,70),profile.reduced?"Giảm chuyển động đang bật. Hãy tắt trong Tùy chọn nếu bạn muốn xem cảnh thắng.":"Clip phát tắt tiếng, giữ nhạc game. Lựa chọn chỉ có hiệu lực đến khi thoát và ở lại máy này.",16,Mute,Face.Plain,14);
+            if(loaded&&v.HasSound){
+                if(Button(R(1074,751,211,50),v.Listen?"Tắt tiếng clip":"Bật tiếng clip",v.Listen?Mint:(Color?)null,!busy,17))v.ToggleSound();
+                string info=audioBus.ClipGain<=0?"Hiệu ứng âm thanh đang tắt.":v.Listen?"Theo âm lượng hiệu ứng.":"Chỉ nghe âm của game.";
+                Para(R(1302,749,216,56),info,16,Pale,Face.Plain,14);
+                Text(R(1074,807,443,31),profile.reduced?"Đang giảm chuyển động.":"Chỉ áp dụng trên máy này đến khi thoát.",15,Mute);
+            }else{
+                string hint=profile.reduced?"Giảm chuyển động đang bật. Hãy tắt trong Tùy chọn nếu bạn muốn xem cảnh thắng.":
+                    loaded?"Không có tiếng clip khả dụng. Game vẫn phát nhạc và hiệu ứng.":"Mặc định tắt tiếng clip. Lựa chọn chỉ có hiệu lực trên máy này đến khi thoát.";
+                Para(R(1074,762,440,70),hint,16,Mute,Face.Plain,14);
+            }
         }
 
         void ClipRuler(ClipPreview v,bool busy)

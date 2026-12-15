@@ -74,6 +74,7 @@ namespace MemeDuel
             return s;
         }
 
+        public float ClipGain=>capture==null?fxGain:0;
         public void SetVolume(float music, float effects)
         {
             musicGain = Mathf.Clamp01(music);

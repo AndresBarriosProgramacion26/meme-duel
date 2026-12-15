@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival','curated','clip')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
@@ -58,7 +58,7 @@ if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 
     $probes=Join-Path $root 'arena\out\guide\cases.json'
     $flags+=@('-duelProbes',('"{0}"' -f $probes))
 }
-if ($Scenario -eq 'clip') {
+if ($Scenario -in 'clip','clipaudio') {
     # Synthetic color clock only. Never pass a player's own file to a capture test.
     $preview=Join-Path $folder 'Clip đồng hồ.mp4'
     # Burn a 12-bit frame number into the middle of the image. Tests compare
@@ -78,6 +78,11 @@ if ($Scenario -eq 'clip') {
     }
     & ffmpeg -hide_banner -nostdin -n -loglevel error -f lavfi -i "testsrc=size=640x360:rate=$($ClipRate):duration=10" -an -vf ($filters -join ',') -fps_mode vfr -vcodec libx264 -profile:v $encoded -colorspace bt709 -color_trc bt709 -color_primaries bt709 -pix_fmt yuv420p -threads 3 -movflags faststart $preview
     if ($LASTEXITCODE -ne 0) {throw 'Could not create a test clock for the X1 preview.'}
+    if ($Scenario -eq 'clipaudio') {
+        $voiced=Join-Path $folder 'Đồng hồ âm.mp4'
+        & ffmpeg -hide_banner -nostdin -n -loglevel error -i $preview -f lavfi -i 'aevalsrc=0.35*sin(2*PI*if(lt(t\,5)\,440\,880)*t):s=48000:d=10' -map 0:v -map 1:a -c:v copy -c:a aac -ac 2 -b:a 192k -movflags faststart $voiced
+        if ($LASTEXITCODE -ne 0) {throw 'Could not add calibration audio.'}
+    }
 }
 if ($Scenario -eq 'tactics') {
     $cases=Join-Path $PSScriptRoot 'fixtures'

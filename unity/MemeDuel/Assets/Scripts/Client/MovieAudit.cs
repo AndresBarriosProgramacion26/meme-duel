@@ -242,6 +242,7 @@ namespace MemeDuel
             profile.first=0;profile.home=db.Preset("meo");profile.away=db.Preset("ai-hoi");
             profile.difficulty=1;profile.familiar=0;profile.skin=0;Apply();
             audioBus.BeginCapture(movieRate);
+            stage.PrintsOnly=true; // Never include private local files in a demo export.
             recording=true;
             if(take=="impact"||take=="festival")yield return ImpactMovie(take=="festival");
             else if(take=="effects"){

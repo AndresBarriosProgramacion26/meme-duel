@@ -6,8 +6,9 @@
 
 1. Mở **Xem triệu hồi → Clip X1 của bạn**. Bấm **Chọn MP4** hoặc **Dán đường dẫn**. Chỉ dùng tệp có sẵn trên máy, tối đa 64 MiB. Kiểm tra đúng người, đúng phiên bản và quyền dùng trước khi thử.
 2. Bấm **Phát**. Khi thấy cú đánh, bấm **Tạm dừng**. Kéo vạch vàng, dùng **Lùi 1 khung** và **Tới 1 khung** để so hai phía của điểm chạm. Dải xanh cho biết phần phim được dùng. Chọn một mốc từ 0,30 giây trở đi.
-3. Bấm **Áp dụng và xem**. Game phát lại đúng ván đủ sáu mảnh. Sau khi trở lại, **Căn lại clip X1** mở đúng mốc đã chọn. Thoát khi chưa áp dụng sẽ giữ lựa chọn trước. **Chỉ dùng sáu lá** bỏ clip trong phiên hiện tại.
-4. Khi chơi ván thường, chọn **Tùy chọn → Triệu hồi 2D → Đầy đủ**. **Nhanh** bỏ cảnh dài trong ván. **Giảm chuyển động** bỏ cảnh cả trong phần xem lại.
+3. Nếu MP4 có đường tiếng đọc được, thử **Bật tiếng clip** rồi **Phát** để nghe. Bấm **Tắt tiếng clip** nếu chỉ cần hình. Dừng ở khung muốn giữ.
+4. Bấm **Áp dụng và xem**. Game phát lại đúng ván đủ sáu mảnh. Sau khi trở lại, **Căn lại clip X1** mở đúng mốc đã chọn. Thoát khi chưa áp dụng sẽ giữ lựa chọn trước. **Chỉ dùng sáu lá** bỏ clip trong phiên hiện tại.
+5. Khi chơi ván thường, chọn **Tùy chọn → Triệu hồi 2D → Đầy đủ**. **Nhanh** bỏ cảnh dài trong ván. **Giảm chuyển động** bỏ cảnh cả trong phần xem lại.
 
 Lựa chọn này có hiệu lực đến khi thoát game. Không cần sửa thư mục cài đặt. Đường dẫn, mốc và video không được ghi vào bộ bài, hồ sơ người chơi, bản ghi ván hay dữ liệu LAN. Trình phát Windows có thể ghi đường dẫn vào nhật ký cục bộ khi cảnh báo về định dạng. Hãy xem qua nhật ký trước khi gửi báo lỗi.
 
@@ -23,7 +24,13 @@ Máy chủ Rust xử lý [điều kiện thắng](PHONG-AN.md). Unity chỉ di�
 | 2,80–8,14 | Nếu có MP4 cục bộ, phát đoạn đã đánh dấu hoặc tối đa 5,34 giây đầu. Khung dọc và ngang giữ đủ nội dung. Nếu thiếu tệp, mặt X1 vẫn ở giữa năm mảnh kia. |
 | 8,00–9,65 | Đòn kết thúc ở nhịp 8,00 rồi hiện bên thắng. Khi chưa đánh dấu, giây 5,20 của một clip đủ dài khớp với cú đánh. |
 
-Nhạc và tiếng động trong game có thanh chỉnh riêng. MP4 chỉ cung cấp hình. Không lấy âm thanh, clip hoặc tài nguyên từ trò chơi tham khảo.
+### Âm thanh trên máy bạn
+
+Mỗi tệp mở mới bắt đầu ở chế độ tắt tiếng. Khi bạn bật và áp dụng, game nhớ lựa chọn cùng mốc đã duyệt trong phiên này. Mở lại bằng **Căn lại clip X1** sẽ giữ lựa chọn đó. Nạp một MP4 khác, hủy bản nháp hoặc đổi về sáu lá đều không làm thay đổi tệp gốc. Tệp đặt sẵn và `X1.json` không tự bật tiếng.
+
+**Tùy chọn → Hiệu ứng âm thanh** điều chỉnh cả tiếng clip. Ở mức tối đa, hệ số âm lượng của đường tiếng đầu tiên là 0,55 để còn nghe rõ tiếng va chạm. Nhạc nền có thanh riêng. Khi dò khung hình, tạm dừng, mở menu hay mất tiêu điểm, đường tiếng clip sẽ im. Cảnh kết thúc chỉ mở âm khi có hình đang chạy đúng nhịp. Máy thiếu hỗ trợ âm hoặc tốc độ đang chọn vẫn có thể xem hình nếu video giải mã được.
+
+Đường tiếng đi qua [AudioSource của Unity](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Video.VideoPlayer.SetTargetAudioSource.html). Máy bên kia nhận diễn biến ván đấu và dùng lựa chọn của riêng họ. Bản ghi trình diễn tự động dùng sáu lá và nhạc game. ZIP do người chơi tự đính kèm trong công cụ gom ảnh **chứa cả tệp MP4 gốc với tất cả âm thanh**, kể cả đoạn ngoài khung đã chọn.
 
 ## Căn trước khi gửi ZIP
 
@@ -57,9 +64,13 @@ Cách này chưa bao gồm video phân mảnh, nhiều luồng hình, danh sách
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate 30
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate variable
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate variable-b
+.\scripts\arena\check-player.ps1 -Scenario clipaudio
+.\scripts\arena\check-player.ps1 -Scenario clipaudio -ClipRate variable-b
 .\scripts\arena\check-player.ps1 -Scenario impact
 ```
 
 Bài thử đầu sao chép bản chơi sang `arena/out/qa`. FFmpeg cung cấp hai mẫu dọc và ngang dài sáu giây cùng một thước thời gian dài mười giây ở 30 hình/giây. Kiểm cả tệp thiếu, tệp hỏng, mốc sớm, mốc muộn, thay nhầm MP4, mốc ngoài thời lượng và JSON hỏng. Đo số bước hình riêng, khung đầu và khung gần tiếng va chạm nhất. Mẫu đủ dài cần ít nhất 145 bước hình, mẫu có mốc 1,20 cần ít nhất 30 bước. Các lượt kiểm màn căn clip đọc số in trên ảnh, so hình được chọn với hình xuất hiện trên màn chơi tại nhịp đánh. Hai mẫu đổi tốc độ dùng 30, 12, 60 hình/giây. Mẫu `variable-b` còn lưu khung hình khác thứ tự trình chiếu. Mốc 8,216667 giây phải hiện số 493 và cho lùi về 492 rồi tới lại đúng 493. Bài thử cuối kiểm cả hai ghế, thắng từ tay mở đầu, nhặt lại mảnh, phản ứng, bỏ qua và kết thúc do LP.
+
+Bài `clipaudio` tạo hai tệp đồng hồ, một tệp câm và một tệp có âm thử AAC 48 kHz ở 440 Hz rồi 880 Hz. Trình kiểm đo tín hiệu tại kênh phát của bộ giải mã trước khi loại bỏ mẫu âm bằng [OnAudioFilterRead](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MonoBehaviour.OnAudioFilterRead.html). Kiểm mức 100%, 50%, 0%, tạm dừng, tua, áp dụng, hủy và phiên phát lại. Bài thử còn đóng bốn bộ giải mã và chờ tiến trình thoát. Với MP4 có tốc độ thay đổi, khi chọn khung tĩnh, game đọc đúng mẫu qua Media Foundation và chỉ tua bộ phát khi bấm **Phát**. Đoạn kiểm không thu micro hoặc âm thanh của hệ thống.
 
 Đã thử với clip chuẩn ngang và dọc. Đoạn meme thật cần duyệt sau khi có bản gốc. Khi ghi tại tốc độ cố định, dùng [đồng hồ Game Time của Unity](https://docs.unity.com/en-us/engine/6000.0/manual/video/player/clock) để khung video đi cùng bước thời gian của bản ghi.

@@ -149,7 +149,7 @@ namespace MemeDuel
         void Home(){StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
         bool arenaNotice;
         void Tell(string msg,float life=3.6f){arenaNotice=false;toast=msg;toastEnd=Time.unscaledTime+life;}
-        void Fatal(Exception e){fatal=e.Message;Debug.LogException(e);if(isAudit)FailAudit(e.Message);}
+        void Fatal(Exception e){clipDraft?.Pause();stage?.MixClip(0);fatal=e.Message;Debug.LogException(e);if(isAudit)FailAudit(e.Message);}
         void Update()
         {
             if(fatal!=null||!hasLoaded)return;
@@ -162,7 +162,7 @@ namespace MemeDuel
                 if(lan!=null||frames.Count!=0)PollRoom();
                 CheckKeys();
                 if(page==Place.ClipRoom){
-                    clipDraft?.Tick();
+                    clipDraft?.Tick(LocalClipVolume);
                     if(overlay!=Overlay.None){clipDraft?.Pause();dragCue=false;}
                 }
                 if(overlay==Overlay.None){
@@ -184,9 +184,11 @@ namespace MemeDuel
                 }
                 audioBus.SetPlayback(page==Place.Arena&&(overlay!=Overlay.None||isReview&&replayFrozen),
                     page==Place.Arena&&isReview?rate:1,stage.OutroTime);
+                stage.MixClip(page==Place.Arena&&!(isReview&&replayFrozen)?LocalClipVolume:0);
                 if(isAudit)AuditUpdate(dt);
             }catch(Exception e){Fatal(e);}
         }
+        float LocalClipVolume=>overlay==Overlay.None&&!recording&&(isAudit?scenario=="clipaudio":Application.isFocused)?audioBus.ClipGain:0;
         void LateUpdate()
         {
             prints?.Trim();

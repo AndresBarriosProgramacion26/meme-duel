@@ -260,7 +260,7 @@ namespace MemeDuel
         }
         void OnApplicationFocus(bool focused)
         {
-            if(!focused){FinishDrag();clipDraft?.Pause();}
+            if(!focused){FinishDrag();clipDraft?.Pause();stage?.MixClip(0);}
         }
         void LeaveFraming()
         {

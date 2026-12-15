@@ -13,6 +13,22 @@ namespace MemeDuel
         readonly Transform owner;
         GameObject host;
         VideoPlayer video;
+        ClipSound track;
+        bool requested,starting;
+        public bool HasSound=>Ready&&track?.Available==true;
+        public bool Listen{get;private set;}
+        internal AudioSource Output=>track?.Output;
+        public void ToggleSound()
+        {
+            if(Probing||!HasSound)return;
+            Listen=!Listen;
+            if(!Listen)track.Mix(0);
+        }
+        void Hush()
+        {
+            requested=starting=false;
+            track?.Mix(0);
+        }
         bool disposed,prepared,scrubbing,waiting;
         double deadline,destination,asked,retry;
         int serial;
@@ -23,7 +39,7 @@ namespace MemeDuel
         public bool Variable=>Times!=null;
         public bool Probing{get;private set;}
         public bool Ready=>!disposed&&prepared&&video&&video.isPrepared;
-        public bool Playing=>Ready&&video.isPlaying&&!scrubbing;
+        public bool Playing=>Ready&&(starting||video.isPlaying)&&!scrubbing;
         public bool Stable=>Ready&&!waiting&&!scrubbing&&(landed&&exact||video.frame>=0&&video.texture);
         public long Frame=>!Ready?-1:Times!=null?Times.Closest(Position):video.frame;
         public double Rate=>Ready?video.frameRate:0;
@@ -61,7 +77,8 @@ namespace MemeDuel
                 host=new GameObject("X1 Preview");
                 host.SetActive(false);
                 host.transform.SetParent(owner,false);
-                video=source.Configure(host);
+                track=new ClipSound();
+                video=source.Configure(host,track);
                 video.prepareCompleted+=OnPrepared;
                 video.errorReceived+=OnError;
                 video.seekCompleted+=OnSeek;
@@ -81,6 +98,8 @@ namespace MemeDuel
                 }
                 Format=p.width+" × "+p.height+"   /   "+(Times!=null?"Tốc độ thay đổi":p.frameRate.ToString("0.##")+" hình/giây");
                 if(p.canSetSkipOnDrop)p.skipOnDrop=false;
+                track.Prepared(p);
+                Listen=track.Available&&Source.WithSound;
                 prepared=true;
                 double point=Source.Cue()/1000.0;
                 if(point<=0||point>=Length)point=Math.Min(SealSource.MaxLead,Math.Max(.3,Length-.18));
@@ -109,7 +128,7 @@ namespace MemeDuel
             landed=Times!=null;
             scrubbing=waiting=Probing=false;
         }
-        public void Tick()
+        public void Tick(float gain)
         {
             if(disposed||!video)return;
             double now=Time.realtimeSinceStartupAsDouble;
@@ -118,7 +137,18 @@ namespace MemeDuel
                 return;
             }
             if(!scrubbing){
+                if(starting){
+                    // Retain the exact paused sample until the live decoder
+                    // actually catches up. A stale texture must not open audio.
+                    if(!video.isPlaying||video.frame<0||!video.texture||
+                        video.time<asked-.14||video.time>asked+.6){
+                        if(now>deadline)Fail("Không phát được từ khung đã chọn. Hãy mở lại clip.");
+                        return;
+                    }
+                    starting=landed=false;
+                }
                 if(video.isPlaying&&video.length-video.time<=1.5/video.frameRate)Pause();
+                track?.Mix(requested&&Listen&&!Probing&&Playing&&Stable?gain:0);
                 return;
             }
             if(Times==null&&NearTarget()&&destination==asked){FinishSeek();return;}
@@ -128,7 +158,9 @@ namespace MemeDuel
         public void Seek(double seconds)
         {
             if(!Ready||double.IsNaN(seconds))return;
-            if(Playing)video.Pause();
+            bool pausing=Playing;
+            Hush();
+            if(pausing)video.Pause();
             // Quantize buttons and the time ruler to actual frames. While the
             // decoder is catching up we keep only the last requested point.
             double rate=video.frameRate;
@@ -171,7 +203,9 @@ namespace MemeDuel
                     }
                     still=picture;
                     exact=picture.Upload(exact);
-                    video.time=Times.Inside(point,video.length);
+                    // A VFR still already contains the requested sample. Setting
+                    // video.time as well would start another asynchronous seek
+                    // even when the very next action is closing the decoder.
                     FinishSeek();
                     return;
                 }
@@ -191,9 +225,12 @@ namespace MemeDuel
         }
         public void Pause()
         {
-            if(!Ready||!video.isPlaying||scrubbing)return;
+            bool playing=Playing;
+            bool waitingForStart=starting;
+            Hush();
+            if(!playing)return;
             video.Pause();
-            if(Times!=null)Seek(video.time);
+            if(Times!=null&&!waitingForStart)Seek(video.time);
         }
         public void Step(int frames)
         {
@@ -213,15 +250,20 @@ namespace MemeDuel
         {
             if(!Stable)return;
             if(Playing){Pause();return;}
-            if(AtEnd)video.time=0;
-            landed=false;
+            if(landed){
+                asked=AtEnd?0:Times.Inside(destination,video.length);
+                deadline=Time.realtimeSinceStartupAsDouble+6;
+                starting=true;
+                video.time=asked;
+            }else if(AtEnd)video.time=0;
+            requested=true;
             video.Play();
         }
 
         public async Task<SealSource> Confirm()
         {
             if(Probing||!Usable)return null;
-            var selected=Source.WithImpact(Mark,still);
+            var selected=Source.WithImpact(Mark,still,Listen&&HasSound);
             int request=serial;
             Probing=true;
             bool good=await Task.Run(()=>selected.Unchanged());
@@ -247,6 +289,8 @@ namespace MemeDuel
         }
         void CloseVideo()
         {
+            Hush();
+            Listen=false;track=null;
             prepared=scrubbing=waiting=landed=false;
             if(video){
                 video.prepareCompleted-=OnPrepared;

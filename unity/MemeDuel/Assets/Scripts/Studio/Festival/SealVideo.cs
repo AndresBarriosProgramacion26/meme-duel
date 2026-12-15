@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace MemeDuel
 {
-    // Optional, silent, local footage. The normal six cards are always available
+    // Optional local footage, silent unless the player specifically opts in. The normal six cards are always available
     // while the OS decoder starts, seeks or fails. This object owns no card art.
     internal sealed class SealVideo : IDisposable
     {
@@ -15,6 +15,18 @@ namespace MemeDuel
         readonly Transform owner;
         GameObject host;
         VideoPlayer player;
+        ClipSound track;
+        float gain;
+        internal AudioSource Output=>track?.Output;
+        // SealReveal can fade out or be skipped without requesting another
+        // texture. Always close the audio gate independently in Update.
+        public void SetGain(float time,float value)
+        {
+            if(track==null)return;
+            double local=time-SceneStart;
+            gain=Ready&&local>=0&&local<end?value:0;
+            if(!(gain>0)||tick<Time.frameCount-1||seeking)track.Mix(0);
+        }
         bool started,disposed,primed,seeking;
         int tick=-1;
         float previous=-1;
@@ -53,7 +65,8 @@ namespace MemeDuel
                 host=new GameObject("X1");
                 host.SetActive(false);
                 host.transform.SetParent(owner,false);
-                player=file.Configure(host);
+                if(file.WithSound)track=new ClipSound();
+                player=file.Configure(host,track);
                 player.prepareCompleted+=Prepared;
                 player.errorReceived+=Failed;
                 player.seekCompleted+=Sought;
@@ -73,6 +86,7 @@ namespace MemeDuel
                 // For short lead-ins, hold the real X1 print until the video
                 // starts. For long lead-ins, decode from a later source frame.
                 // Both reach the marked instant at the same 8 s score beat.
+                track?.Prepared(p);
                 double duration=frames?.Duration??p.length;
                 double impact=cue/1000.0;
                 if(impact<=0||impact>=duration||(impact>MaxLead&&!p.canSetTime))impact=MaxLead;
@@ -118,6 +132,7 @@ namespace MemeDuel
         }
         void Seek(VideoPlayer p,double target)
         {
+            track?.Mix(0);
             seeking=true;
             seekDeadline=Time.realtimeSinceStartupAsDouble+.65;
             p.time=target;
@@ -156,13 +171,14 @@ namespace MemeDuel
             showContact=false;
             try{
                 if(sampling&&!disposed&&player&&Time.realtimeSinceStartupAsDouble>=seekDeadline)Prime(player);
-                if(!Ready)return null;
+                if(!Ready){track?.Mix(0);return null;}
                 // Fixed 30 Hz accumulation can land a few microseconds short
                 // of the score beat. Starting next update loses a whole frame.
                 float t=elapsedSinceClipStart;
                 if(t<0&&t>-.00005f)t=0;
                 if(!(t>=0&&t<end)){
                     if(player.isPlaying)player.Pause();
+                    track?.Mix(0);
                     previous=-1;
                     return null;
                 }
@@ -182,6 +198,14 @@ namespace MemeDuel
                     if(seeking&&now>=seekDeadline)seeking=false;
                     if(!seeking&&player.canSetTime&&Math.Abs(player.time-target)>tolerance)Seek(player,target);
                 }
+                // Play only a live, synchronized stream. The held contact frame
+                // by itself must never open the audio gate.
+                bool live=!seeking&&player.frame>=0&&Math.Abs(player.time-target)<=tolerance&&player.texture;
+                if(track!=null){
+                    bool running=live&&player.isPlaying&&Mathf.Abs(player.playbackSpeed-speed)<.001f;
+                    float envelope=Mathf.Clamp01(Mathf.Min((t-.06f)/.12f,((float)end-t)/.14f));
+                    track.Mix(running?gain*envelope:0);
+                }
                 // Keep the chosen sample at the hit. Resume the stream only
                 // when it has advanced past this frame, never rewind a punch.
                 double delta=offset+t-impactAt;
@@ -189,8 +213,7 @@ namespace MemeDuel
                     showContact=true;
                     return exact?(Texture)exact:contact;
                 }
-                if(seeking||player.frame<0||!(Math.Abs(player.time-target)<=tolerance))return null;
-                return player.texture;
+                return live?player.texture:null;
             }catch(Exception){Dispose();return null;}
         }
 
@@ -198,6 +221,7 @@ namespace MemeDuel
         {
             if(disposed)return;
             disposed=true;
+            track?.Mix(0);track=null;
             if(player){
                 player.prepareCompleted-=Prepared;
                 player.errorReceived-=Failed;

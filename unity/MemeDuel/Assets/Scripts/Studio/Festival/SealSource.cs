@@ -22,18 +22,20 @@ namespace MemeDuel
         public readonly string FileName,UriText,Hash;
         public readonly ClipTimes Times;
         public readonly ClipStill Sample;
+        // Session only. An installed file or cue sheet can never enable sound.
+        public readonly bool WithSound;
         readonly string marker;
         readonly int selectedMs;
 
-        SealSource(string file,string uri,string hash,string json,ClipTimes times,int impactMs=0,ClipStill sample=null)
+        SealSource(string file,string uri,string hash,string json,ClipTimes times,int impactMs=0,ClipStill sample=null,bool withSound=false)
         {
-            FileName=file;UriText=uri;Hash=hash;marker=json;Times=times;selectedMs=impactMs;Sample=sample;
+            FileName=file;UriText=uri;Hash=hash;marker=json;Times=times;selectedMs=impactMs;Sample=sample;WithSound=withSound;
         }
 
-        public SealSource WithImpact(int ms,ClipStill sample=null)
+        public SealSource WithImpact(int ms,ClipStill sample=null,bool withSound=false)
         {
             if(ms<MinMs||ms>MaxMs||Hash==null)throw new ArgumentOutOfRangeException(nameof(ms));
-            return new SealSource(FileName,UriText,Hash,null,Times,ms,sample);
+            return new SealSource(FileName,UriText,Hash,null,Times,ms,sample,withSound);
         }
 
         public int Cue()
@@ -112,7 +114,7 @@ namespace MemeDuel
                 &&p.length>0&&!double.IsInfinity(p.length)&&p.frameRate>0&&p.frameRate<=120.0005;
         }
 
-        public VideoPlayer Configure(GameObject host)
+        public VideoPlayer Configure(GameObject host,ClipSound track=null)
         {
             var p=host.AddComponent<VideoPlayer>();
             p.playOnAwake=false;
@@ -124,6 +126,7 @@ namespace MemeDuel
             p.isLooping=false;
             p.sendFrameReadyEvents=true;
             p.url=UriText;
+            track?.Connect(p);
             return p;
         }
     }
