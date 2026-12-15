@@ -8,7 +8,11 @@ Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summo
 
 The `rust/arena` branch includes **933 playable cards**, 35 starter decks, three AI difficulties and eight story episodes. The collection has one legal replay for every card, including the 26 entries awaiting art. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
 
-**Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Local AI play is the primary Windows mode. Two-seat networking currently has a [loopback test harness](arena/room/README.md). Two-machine play is in development. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
+**Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
+
+## Make a proposal
+
+[Meme Duel Studio](studio/README.en.md) is a standalone offline editor. Compare a draft with its original, play paired bot trials in Rust and export a proposal for developer review. The public build leaves the art slot open for local files. Include evidence of the real meme and its reuse.
 
 ## Work on the rules
 

@@ -12,12 +12,14 @@ export function crc32(bytes) {
     return (n ^ 0xffffffff) >>> 0;
 }
 
-export function zip(entries) {
+export function zip(entries, {subfolders = false} = {}) {
     const local = [], central = [], names = new Set();
     let offset = 0, indexSize = 0;
     for (const item of entries) {
         const {name} = item;
-        if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\/?$/.test(name) || names.has(name.toLowerCase()))
+        const parts = name.replace(/\/$/, '').split('/');
+        if ((!subfolders && parts.length !== 1) || names.has(name.toLowerCase()) ||
+            !parts.every(s => /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(s) && !s.endsWith('.')))
             throw Error('Tên trùng hoặc không hợp lệ trong tệp ZIP.');
         names.add(name.toLowerCase());
         const filename = textEncoder.encode(name);

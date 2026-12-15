@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-{{HASH}}' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' file: blob: data:; font-src data:; form-action 'none'; base-uri 'none'; object-src 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Meme Duel Studio • Xưởng thẻ bài</title>
+<link rel="icon" href="data:,">
+<style>{{CSS}}</style>
+</head>
+<body data-pane="board">
+<a id="skip" href="#editTabs">Đến phần soạn thẻ</a>
+<header id="top">
+    <h1><img src="{{LOGO}}" alt="Meme Duel"><span>Studio</span></h1>
+    <div id="mode"><i></i><span id="status">Đang mở bộ luật…</span></div>
+    <div class="tools">
+        <button id="about" aria-label="Hướng dẫn và ghi công" title="Hướng dẫn và ghi công" data-icon="help"></button>
+        <input hidden type="file" id="upload" accept=".json,application/json">
+        <button id="open" data-icon="folder">Mở tệp</button>
+        <button id="save" data-icon="save">Lưu nháp</button>
+        <button id="send" class="action" data-icon="export">Xuất đề xuất</button>
+    </div>
+</header>
+<nav id="panes" aria-label="Khu vực làm việc">
+    <button data-pane="library" data-icon="stack">Kho bài</button>
+    <button data-pane="board" data-icon="card" aria-pressed="true"><span class="narrow">Xem lá</span><span class="wide">Xưởng thẻ</span></button>
+    <button data-pane="editor" data-icon="tune">Soạn lá</button>
+</nav>
+<main>
+    <aside id="library" aria-labelledby="libTitle">
+        <div class="lib-head">
+            <div class="between">
+                <h2 id="libTitle">Kho bài</h2>
+                <span id="matches" role="status"></span>
+            </div>
+            <div class="finder"><label for="query" class="only">Tìm tên, mã hoặc hệ</label>
+                <span data-icon="search"></span><input type="search" id="query" placeholder="Tìm tên, mã, hệ…" autocomplete="off">
+            </div>
+            <div class="slot2">
+                <label for="kindFilter" class="only">Lọc loại</label>
+                <select id="kindFilter"><option value="">Mọi loại</option><option value="monster">Quái chính</option><option value="spell">Phép</option><option value="trap">Bẫy</option><option value="extra">Quái phụ</option></select>
+                <label for="sourceFilter" class="only">Lọc nguồn và ảnh</label>
+                <select id="sourceFilter"><option value="">Mọi nguồn</option><option value="needs">Cần ảnh</option><option value="linked">Có tài liệu</option><option value="no-link">Thiếu nguồn</option><option value="flag">Cần rà</option><option value="locked">Luật riêng</option></select>
+            </div>
+        </div>
+        <div id="results" aria-label="Danh sách lá" role="group"></div>
+        <div id="libFoot">
+            <div class="between pager">
+                <button id="prevPage" data-icon="left" aria-label="Trang trước"></button>
+                <span id="page"></span>
+                <button id="nextPage" data-icon="right" aria-label="Trang sau"></button>
+            </div>
+            <button id="new" class="stroke" data-icon="add">Đề xuất lá mới</button>
+        </div>
+    </aside>
+    <section id="board" aria-labelledby="previewTitle">
+        <h2 class="only" id="previewTitle">Mặt thẻ</h2>
+        <div class="glow" aria-hidden="true"><div class="orbit"><i></i><b></b></div></div>
+        <div class="switch-row">
+            <div id="code"></div>
+            <div class="switch" role="group" aria-label="Đối chiếu bản in">
+                <button id="base" aria-pressed="false">Gốc</button>
+                <button id="draft" aria-pressed="true">Bản thử</button>
+            </div>
+            <button id="big" data-icon="zoom" aria-label="Phóng to lá bài" title="Phóng to lá bài"></button>
+        </div>
+        <div id="canvas">
+            <div id="print" class="mount"></div>
+        </div>
+        <div class="board-foot">
+            <div id="readout" role="status"></div>
+            <div class="duo">
+                <button id="frame" data-icon="crop">Căn ảnh</button>
+                <button id="revert" data-icon="undo">Đặt lại</button>
+            </div>
+        </div>
+    </section>
+    <section id="editor" aria-label="Chỉnh sửa bản thử">
+        <div id="editTabs" tabindex="-1" role="tablist" aria-label="Bước soạn lá">
+            <button role="tab" aria-controls="specs" id="tSpecs" aria-selected="true">Lá bài</button>
+            <button role="tab" aria-controls="effects" id="tEffects">Hiệu ứng</button>
+            <button role="tab" aria-controls="trial" id="tTrial">Đấu thử</button>
+            <button role="tab" aria-controls="proposal" id="tProposal">Đề xuất</button>
+        </div>
+        <div id="scroll" role="region" aria-label="Trình soạn thẻ" tabindex="0">
+            <div id="newInfo" hidden></div>
+            <div id="problems" role="alert"></div>
+            <div id="note"></div>
+            <section id="specs" role="tabpanel" aria-labelledby="tSpecs">
+                <div class="between"><h2>Thông số</h2><span id="family"></span></div>
+                <div class="flow">
+                    <label>Tên lá<input id="name" maxlength="160" autocomplete="off"></label>
+                    <div class="slot2">
+                        <label>Loại<select id="kind"></select></label>
+                        <label>Phân loại<select id="style"></select></label>
+                    </div>
+                    <label>Chủ đề<select id="theme"></select></label>
+                    <div id="stats" class="flow">
+                        <div class="slot2">
+                            <label class="attack"><span data-icon="power">Công · ATK</span><input type="number" id="atk" step="1" inputmode="numeric"></label>
+                            <label class="defense"><span data-icon="shield">Thủ · DEF</span><input type="number" id="def" step="1" inputmode="numeric"></label>
+                            <label><span id="rank">Cấp</span><input type="number" id="level" step="1" inputmode="numeric"></label>
+                            <label title="0 khi không có thang">Thang<input type="number" id="scale" step="1" inputmode="numeric"></label>
+                        </div>
+                        <label class="check"><input id="tuner" type="checkbox"><span>Quái điều hưởng <b>· Tuner</b></span></label>
+                    </div>
+                    <div id="summary"></div>
+                    <button class="next" data-tab="effects">Chỉnh hiệu ứng<span data-icon="right"></span></button>
+                </div>
+            </section>
+            <section id="effects" role="tabpanel" aria-labelledby="tEffects" hidden>
+                <h2>Hiệu ứng</h2>
+                <div class="flow">
+                    <label>Tìm theo tên hoặc cách dùng<input type="search" id="findSkill" placeholder="Rút bài, hồi LP, chặn…" autocomplete="off"></label>
+                    <label><span id="skillCount">Hiệu ứng chính</span><select id="skill"></select></label>
+                    <div class="rule" id="skillText"></div>
+                    <label>Nhánh phối hợp<select id="route"></select></label>
+                    <div class="rule" id="routeText"></div>
+                    <div id="finalText"></div>
+                    <button class="next" data-tab="trial">Đấu thử với máy<span data-icon="right"></span></button>
+                    <button class="plain" data-tab="proposal">Mô tả cơ chế chưa có</button>
+                </div>
+            </section>
+            <section id="trial" role="tabpanel" aria-labelledby="tTrial" hidden>
+                <h2>Đấu thử</h2>
+                <div class="flow">
+                    <p id="trialHint"></p>
+                    <label>Bộ thử<select id="home"></select></label>
+                    <label>Đối thủ<select id="away"></select></label>
+                    <div class="slot2">
+                        <label>Máy hai bên<select id="bot"><option value="3">Tập sự</option><option value="0">Cốt truyện</option><option value="1">Mặc định</option><option value="2">Chuyên gia</option></select></label>
+                        <label>Số cặp<input id="pairs" type="number" min="1" max="16" step="1" inputmode="numeric"></label>
+                    </div>
+                    <label>Mã xáo bài · 16 ký tự 0–9 hoặc a–f<input id="seed" autocomplete="off" spellcheck="false" maxlength="16"></label>
+                    <p id="total"></p>
+                    <button id="run" class="next" data-icon="bolt">So sánh hai bản</button>
+                    <div id="simStatus" role="status"></div>
+                    <div id="report"></div>
+                    <button class="plain" data-tab="proposal">Ghi lý do đề xuất</button>
+                </div>
+            </section>
+            <section id="proposal" role="tabpanel" aria-labelledby="tProposal" hidden>
+                <h2>Đề xuất</h2>
+                <p class="intro">Gửi một meme có thật. Đội phát triển sẽ xem nguồn, cân bằng và duyệt từng thay đổi.</p>
+                <div class="flow">
+                    <div id="delta"></div>
+                    <div class="evidence" id="record"></div>
+                    <div id="contributor"></div>
+                    <div id="approval"></div>
+                    <button id="download" class="next" data-icon="export">Xuất đề xuất</button>
+                    <p>Lưu JSON về máy. Ảnh, đường dẫn máy và kết quả tự khai đều ở ngoài tệp. Hãy kiểm tra ghi chú trước khi chia sẻ.</p>
+                </div>
+            </section>
+        </div>
+    </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+    <div class="between dialog-head"><h2 id="dialogTitle"></h2><button data-icon="close" id="close" aria-label="Đóng"></button></div>
+    <div id="content"></div>
+</dialog>
+<div id="live" role="status" aria-atomic="true"></div>
+<template id="guide">
+    <div class="guide">
+        <h3>Bắt đầu với một meme có thật</h3>
+        <ol>
+            <li>Tìm theo tên, hệ hoặc mã. Chọn <b>Đề xuất lá mới</b> để thử cơ chế của mẫu đang xem với một meme khác. Bạn cần dẫn chứng cộng đồng sử dụng meme ấy.</li>
+            <li>Đổi từng chỉ số hoặc hiệu ứng. Xem <b>Gốc</b> để so sánh. Cơ chế mô tả trong phần ghi chú chưa chạy trong trận.</li>
+            <li><b>Đấu thử</b> cho máy đánh hai lượt đi trước và đi sau. Kết quả ít ván dùng để tìm tình huống cần xem lại.</li>
+            <li><b>Lưu nháp</b> cả khi còn lỗi. Khi đủ nguồn và lý do, <b>Xuất đề xuất</b> để người phụ trách chạy lại bằng Rust. Bạn tự chọn nơi chia sẻ tệp.</li>
+        </ol>
+        <p>Studio chạy ngoại tuyến. Tải tệp nháp trước khi đóng. Ảnh được căn trên máy. Muốn mở lại bản căn, chọn đúng tệp gốc.</p>
+        <p>Phím tắt gồm Ctrl + S để lưu, Ctrl + O để mở và Esc để đóng hộp thoại. Phím mũi tên chuyển thẻ khi chọn một mục trên thanh soạn.</p>
+        <details><summary>Nguồn và giấy phép</summary>
+            <p>Mã nguồn AGPL-3.0-only · <a href="https://github.com/JameSteven404/meme-duel" rel="noopener noreferrer" target="_blank">Kho dự án ↗</a>. Mở trang ngoài cần Internet. Ảnh có hồ sơ riêng tại mục Đề xuất. Hãy xác minh quyền sử dụng trước khi phát hành.</p>
+            <p>Các ảnh ghi CC BY-SA và bản chỉnh từ chúng dùng cùng phiên bản CC BY-SA đã ghi. LK-12 · Muhammad Mahdi Karim · GNU FDL 1.2. CE1-F1-1 · Contains public sector information licensed under the Open Government Licence v3.0.</p>
+            <pre>{{LICENSES}}</pre>
+        </details>
+    </div>
+</template>
+<script type="application/json" id="catalog">{{CATALOG}}</script>
+<script type="application/json" id="worker">{{WORKER}}</script>
+<script type="application/octet-stream" id="bytes">{{ENGINE}}</script>
+<script>{{JS}}</script>
+</body>
+</html>

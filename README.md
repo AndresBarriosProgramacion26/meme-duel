@@ -12,10 +12,12 @@ Tiếng Việt · [English](README.en.md) · [Cách đóng góp](CONTRIBUTING.md
 | Đọc hiệu ứng | **Kho bài → Phóng to → Xem trên sân** phát một ví dụ hợp lệ của từng lá. **Lá phối hợp** tìm các lá có liên hệ. |
 | Tập một bộ | **Đấu tự do → Học cách đánh**. Mỗi bộ có bài tập mở màn và bản lưu riêng. Bạn có thể đánh tiếp với máy. |
 | Xem chuyển động | **Xem triệu hồi** có 19 đoạn từ ván thật. Màn triệu hồi dùng chính mặt bài hoặc tranh 2D. Bàn và [bốn linh thú](docs/rust/LINH-THU.md) là 3D. |
+| Đấu với bạn | [Tạo phòng hoặc vào phòng qua mạng riêng](docs/rust/LAN.md). Mỗi người chọn một bộ, một linh thú và nửa sân của mình. |
+| Soạn lá độc lập | [Meme Duel Studio](studio/README.md) chạy ngoại tuyến. Chọn một mẫu, thử hiệu ứng, so hai bản bằng máy rồi xuất đề xuất chờ duyệt. |
 | Góp lá, đổi hiệu ứng, cân bằng | Đọc [quy trình đề xuất](CONTRIBUTING.md) và [kết quả 35 bộ](docs/rust/CAN-BANG.md). Ý tưởng cộng đồng được thử riêng trước khi nhà phát triển chốt thông số. |
 | Làm giao diện web | Xem [bản thử TypeScript](design/) hoặc chạy `npx vite design` sau `npm ci`. Bản web và bản Windows có luật, dữ liệu lưu và tình trạng mạng riêng. |
 
-**Nhánh `rust/arena`** có 933 mã lá đang chơi, gồm 515 quái, 276 phép và 142 bẫy. Có 35 bộ mẫu, 8 tập truyện và 3 độ khó. Chế độ chính hiện là đấu máy. [Lõi phòng hai người](arena/room/README.md) có bộ kiểm tra vòng lặp cục bộ. Phần chơi qua hai máy đang phát triển. Một số lá chờ đúng ảnh, vẫn xem được luật và sử dụng được trong trận.
+**Nhánh `rust/arena`** có 933 mã lá đang chơi, gồm 515 quái, 276 phép và 142 bẫy. Có 35 bộ mẫu, 8 tập truyện và 3 độ khó. Có thể đấu với máy hoặc thử LAN. Đã thử hai tiến trình Windows và ghép máy chủ Linux trong WSL với bản chơi Windows trên cùng máy. Chưa xác nhận trên hai máy vật lý. Một số lá chờ đúng ảnh, vẫn xem được luật và sử dụng được trong trận.
 
 ## Chạy thử phần luật
 

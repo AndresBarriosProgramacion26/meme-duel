@@ -19,8 +19,8 @@ function renderCard(c){
  const icon=metric?'<span class="rating"><small>'+metric+'</small>'+c.level+'</span>':unit?star+c.level:c.kind==='spell'?spell:trap;
  const type=types[c.kind]+' '+subtypes[c.style]+(c.tuner?' • Tuner':'')+(c.scale?' • Thang '+c.scale:'');
 
- const url='../../unity/MemeDuel/Assets/StreamingAssets/'+ 'Art/'+encodeURIComponent(o.art||o.id)+'.jpg';
- const face=c.waiting?'<div class="pending"><strong>'+E(o.code)+'</strong><span>Chờ ảnh từ bạn</span></div>':'<img class="image" alt="" src="'+url+'">';
+ const url=c.previewArt||'../../unity/MemeDuel/Assets/StreamingAssets/'+ 'Art/'+encodeURIComponent(o.art||o.id)+'.jpg';
+ const face=c.waiting?'<div class="pending"><strong>'+E(o.code)+'</strong><span>Chờ ảnh từ bạn</span></div>':'<img class="image" alt="" src="'+E(url)+'">';
  const arrows=c.style==='link'?'<div class="link-arrows">'+pos.map((a,i)=>'<b class="'+(o.arrows.includes(a)?'on':'')+'">'+labels[i]+'</b>').join('')+'</div>':'';
  const credit=o.code==='LK-12'?'<div class="byline">Ảnh gốc · Muhammad Mahdi Karim<br>GNU FDL 1.2</div>':'<div class="brand">MEME DUEL</div>';
  const foot=unit?'<div class="stat">'+power+'<small>ATK</small>'+c.atk+'</div><hr/><div class="stat">'+(arrows||guard+'<small>DEF</small>'+c.def)+'</div>':
@@ -31,23 +31,42 @@ function renderCard(c){
  '<div class="type row"><h3>'+E(c.title)+'</h3><span>'+E(type)+'</span></div>'+
  '<div class="body"><div class="desc">'+E(c.text)+'</div>'+(c.recipe?'<div class="req">'+E(c.recipe)+'</div>':'')+'</div><div class="foot">'+foot+'</div></div></article>';
 }
+function fitCard(c){
+ const name=c.querySelector('.name'),d=c.querySelector('.desc'),box=c.querySelector('.body');
+ let sz=29;
+ while ((name.offsetHeight>57||name.scrollWidth>309)&&sz>10){
+   name.style.fontSize=(--sz)+'px';
+   name.style.letterSpacing=(sz>22?'-.75px':'-.25px');
+ }
+ const factor=c.getBoundingClientRect().width/440;
+ const limit=box.getBoundingClientRect().bottom-6*factor,tail=box.lastElementChild;
+ let p=16.5;
+ while (tail.getBoundingClientRect().bottom>limit && p>11){
+   p-=.25;
+   d.style.fontSize=p+'px';
+   if(p<=13){box.style.gap='3px';d.style.lineHeight=1.2}
+ }
+ if(c.querySelector(".foot").getBoundingClientRect().bottom>c.querySelector(".shell").getBoundingClientRect().bottom ||
+    c.querySelector(".type").scrollWidth>401 || c.querySelector(".icon").scrollWidth>71 ||
+    c.querySelector(".icon").scrollHeight>55 || name.offsetHeight>58 || tail.getBoundingClientRect().bottom>limit+factor ||
+    name.scrollWidth>310)return [name.textContent,sz,p];
+ return null;
+}
 async function fit(){
  await Promise.all([...document.images].map(img=>img.decode()));
  await document.fonts.ready;
  const faults=[];
  for(const c of document.querySelectorAll('.card')){
    const picture=c.querySelector(".image"), art=c.querySelector(".art").getBoundingClientRect();
-   if((picture&&(picture.naturalWidth!==600||picture.naturalHeight!==600))||art.width!==400||art.height!==400)faults.push(["art",picture?.src,art.width,art.height]);
-   const name=c.querySelector('.name'),d=c.querySelector('.desc'),box=c.querySelector('.body');
-   let sz=29;
-   while ((name.offsetHeight>57||name.scrollWidth>309)&&sz>10){name.style.fontSize=(--sz)+'px';name.style.letterSpacing=(sz>22?'-.75px':'-.25px')}
-   const limit=box.getBoundingClientRect().bottom-6,tail=box.lastElementChild;
-   let p=16.5;
-   while (tail.getBoundingClientRect().bottom>limit && p>11){p-=.25;d.style.fontSize=p+'px'; if(p<=13){box.style.gap='3px';d.style.lineHeight=1.2}}
-   if(c.querySelector(".foot").getBoundingClientRect().bottom>c.querySelector(".shell").getBoundingClientRect().bottom||c.querySelector(".type").scrollWidth>401||c.querySelector(".icon").scrollWidth>71||c.querySelector(".icon").scrollHeight>55||name.offsetHeight>58||tail.getBoundingClientRect().bottom>limit+1||name.scrollWidth>310)faults.push([name.textContent,sz,p]);
+   if((picture&&(picture.naturalWidth!==600||picture.naturalHeight!==600))||art.width!==400||art.height!==400)
+     faults.push(["art",picture?.src,art.width,art.height]);
+   const fault=fitCard(c);
+   if(fault)faults.push(fault);
  }
  return faults;
 }
+// The standalone Studio uses the same frame, type choices and fitting limits.
+window.MemePrint=Object.freeze({renderCard,fitCard,types,subtypes});
 window.printCards=async function(cards,show){
  const rack=document.querySelector('#rack');
  rack.innerHTML=show?'<div id="show"><header class="row header"><img class="logo" alt="Meme Duel" src="../brand/meme-duel.svg"><div class="dash"></div><div style="text-align:right"><small>GLOBAL FEED &nbsp; / &nbsp; 01</small><h2>Bộ khung thẻ bài</h2></div></header>'+

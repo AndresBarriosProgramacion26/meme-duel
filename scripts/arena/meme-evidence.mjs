@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pageUrl } from './credits.mjs'
 
@@ -192,20 +192,24 @@ function evidence(code) {
 // Keep the existing inbox order at the top. Quote every cell, including
 // captions that a spreadsheet might otherwise interpret as formulas.
 const rows = unique([...requests.keys(), ...byCode.keys()]).map(evidence)
-const cell = value => {
-  const text = String(value ?? '').replace(/\s+/gu, ' ').trim()
-  return '"' + (/^[=+\-@]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"'
-}
-const csv = '\uFEFF' + [Object.keys(rows[0]), ...rows.map(Object.values)]
-  .map(cols => cols.map(cell).join(',')).join('\r\n') + '\r\n'
-const out = join(root, 'arena/out/guide')
-const target = join(out, 'Doi-chieu-meme.csv')
-if (process.argv.includes('--check')) assert.equal(readFileSync(target, 'utf8') === csv, true, 'Cần tạo lại CSV')
-else {
-  mkdirSync(out, { recursive: true })
-  writeFileSync(target, csv)
-}
-console.log(rows.length, 'mã ·', target)
-for (const key of ['Dạng tư liệu', 'Trạng thái ảnh', 'Nguồn ảnh']) {
-  for (const [label, list] of Map.groupBy(rows, r => r[key])) console.log(label, list.length)
+export const evidenceRecords = new Map(rows.map(r => [r['Mã'], r]))
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const cell = value => {
+    const text = String(value ?? '').replace(/\s+/gu, ' ').trim()
+    return '"' + (/^[=+\-@]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"'
+  }
+  const csv = '\uFEFF' + [Object.keys(rows[0]), ...rows.map(Object.values)]
+    .map(cols => cols.map(cell).join(',')).join('\r\n') + '\r\n'
+  const out = join(root, 'arena/out/guide')
+  const target = join(out, 'Doi-chieu-meme.csv')
+  if (process.argv.includes('--check')) assert.equal(readFileSync(target, 'utf8') === csv, true, 'Cần tạo lại CSV')
+  else {
+    mkdirSync(out, { recursive: true })
+    writeFileSync(target, csv)
+  }
+  console.log(rows.length, 'mã ·', target)
+  for (const key of ['Dạng tư liệu', 'Trạng thái ảnh', 'Nguồn ảnh']) {
+    for (const [label, list] of Map.groupBy(rows, r => r[key])) console.log(label, list.length)
+  }
 }

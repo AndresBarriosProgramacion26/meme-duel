@@ -49,3 +49,28 @@ jobs:
       - run: node --test scripts/images/*.test.mjs
       - run: npm run typecheck
       - run: npm test
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - name: Check the isolated editor and Rust worker
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path studio/sim/Cargo.toml -- --check
+          cargo clippy --locked --manifest-path studio/sim/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path studio/sim/Cargo.toml --release
+          npm run studio -- --zip
+          node studio/sim/tests/wasm.mjs --all
+          node studio/test/packet.mjs
+      - name: Open the offline application and replay an export
+        run: |
+          npx playwright install chromium-headless-shell
+          node studio/test/browser.mjs
