@@ -14,6 +14,7 @@ namespace MemeDuel
         int trainingPick;
         bool resumeTraining;
         int[] practiceMatches;
+        int trainingArt;
         int nextMatchedPractice;
         string trainingReview;
         string trainingNotice;
@@ -42,11 +43,12 @@ namespace MemeDuel
         // draws and brief cues. Load the reference index only on the first visit.
         void PickTraining(int index)
         {
-            if(practiceMatches==null){
+            if(practiceMatches==null||trainingArt!=prints.ArtRevision){
+                trainingArt=prints.ArtRevision;
                 practiceMatches=new int[practice.clips.Length];
                 for(int i=0;i<practice.clips.Length;i++)
                     foreach(string code in practice.clips[i].shown)
-                        if(db.Evidence(db.Id(code)).Verified)practiceMatches[i]++;
+                        if(prints.Matched(db.Id(code)))practiceMatches[i]++;
             }
             trainingPick=index;
             resumeTraining=Ongoing(PracticeFile(index));
@@ -81,8 +83,8 @@ namespace MemeDuel
                 var face=R(x-.5f*width,576-height,width,height);
                 if(Hot(face))Border(R(face.x-4,face.y-4,width+8,height+8),Panel,Mint,11,3);
                 Picture(face,prints.Get(id),null,7);
-                bool verified=db.Evidence(id).Verified;
-                Mid(R(x-spacing*.5f,585,spacing,34),line.codes[i]+(verified?"":"  ·  Chưa rõ"),16,verified?Mint:Sun,Face.Bold);
+                bool verified=prints.Matched(id);
+                Mid(R(x-spacing*.5f,585,spacing,34),line.codes[i]+(verified?"":prints.PrivateArt(id)?"  ·  Ảnh riêng":"  ·  Chưa rõ"),16,verified?Mint:Sun,Face.Bold);
                 if(Hit(face,"Đọc "+line.codes[i])){Inspect(id);return;}
             }
             Box(R(220,626,1160,2),Thin);

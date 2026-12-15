@@ -67,8 +67,7 @@ namespace MemeDuel
         }
         int affinity = -1;
         ArtFilter artFilter;
-        int pendingCount, expandedCount, animatedCount, verifiedCount, framed = -1;
-        bool wasPending, wasExpanded, wasCustomized;
+        int pendingCount, expandedCount, animatedCount, verifiedCount, countedRevision;
         Deck draft, saved;
         GUIStyle searchStyle;
         public bool HasDraft => isEditor && dirty;
@@ -193,7 +192,6 @@ namespace MemeDuel
             blur = true;
             notice = null;
             order = 0;
-            framed = -1;
             CountArt();
             ResetFilters();
             LoadAlbum();
@@ -374,7 +372,7 @@ namespace MemeDuel
             Entry c = db.cards[id];
             if (c.original.held || pinsOnly && !pins.Contains(id)) return false;
             if (affinity >= 0 && (id == affinity || c.Connection(db.cards[affinity]) == null)) return false;
-            if (artFilter == ArtFilter.Verified && !db.Evidence(id).Verified ||
+            if (artFilter == ArtFilter.Verified && !prints.Matched(id) ||
                 artFilter == ArtFilter.Pending && !prints.Pending(id) ||
                 artFilter == ArtFilter.Expanded && !prints.Expanded(id) ||
                 artFilter == ArtFilter.Animated && !SpotlightArt.Supports(db.cards[id].original.code)) return false;
@@ -417,7 +415,7 @@ namespace MemeDuel
             {
                 // Keep in-deck results first and avoid a screen of empty slots on
                 // first open. Exact searches and the editable recipe keep their order.
-                return (counts[id] == 0 ? 2 : 0) + (db.Evidence(id).Verified ? 0 : 1);
+                return (counts[id] == 0 ? 2 : 0) + (prints.Matched(id) ? 0 : 1);
             }
             int Compare(int a, int b)
             {
@@ -987,11 +985,12 @@ namespace MemeDuel
 
         void CountArt()
         {
+            countedRevision = prints.ArtRevision;
             pendingCount = expandedCount = animatedCount = verifiedCount = 0;
             for (int i = 0; i < db.cards.Length; i++)
             {
                 if (db.cards[i].original.held) continue;
-                if (db.Evidence(i).Verified) verifiedCount++;
+                if (prints.Matched(i)) verifiedCount++;
                 if (prints.Pending(i)) pendingCount++;
                 if (prints.Expanded(i)) expandedCount++;
                 if (SpotlightArt.Supports(db.cards[i].original.code)) animatedCount++;
@@ -1002,7 +1001,7 @@ namespace MemeDuel
         {
             if (db.cards[id].original.held) return "Chờ duyệt";
             if (prints.NeedsRepair(id)) return "Cần lưu lại";
-            if (prints.Customized(id)) return "Đã căn";
+            if (prints.Customized(id)) return prints.IsPrivate(id) ? "Ảnh riêng" : "Đã căn";
             if (prints.Pending(id)) return "Chờ ảnh";
             return prints.Expanded(id) ? "Mở rộng" : null;
         }
@@ -1033,26 +1032,15 @@ namespace MemeDuel
         void FrameButton(Rect r, Action<int> openFraming)
         {
             if (!Button(r, "Căn ảnh", null, openFraming != null, 16)) return;
-            framed = selected;
-            wasPending = prints.Pending(framed);
-            wasExpanded = prints.Expanded(framed);
-            wasCustomized = prints.Customized(framed);
-            openFraming(framed);
+            openFraming(selected);
         }
 
         // The framing dialog may finish after this Draw call. Keep counts and active filters current.
         void RefreshFraming()
         {
-            if (framed < 0) return;
-            bool pending = prints.Pending(framed);
-            bool expanded = prints.Expanded(framed);
-            bool custom = prints.Customized(framed);
-            if (pending == wasPending && expanded == wasExpanded && custom == wasCustomized) return;
-            wasPending = pending;
-            wasExpanded = expanded;
-            wasCustomized = custom;
+            if (countedRevision == prints.ArtRevision) return;
             CountArt();
-            if (artFilter != ArtFilter.All) Filter(true);
+            Filter(true);
         }
 
         void Preview(Action<int> openFraming)
@@ -1241,7 +1229,7 @@ namespace MemeDuel
             if (status != null)
             {
                 Right(R(edge - 51, r.y + 161, 51, 20), status, 11,
-                    prints.Customized(id) ? Mint : prints.Pending(id) ? Sun : Sky, Face.Bold, 10);
+                    prints.PrivateArt(id) ? Sun : prints.Customized(id) ? Mint : prints.Pending(id) ? Sun : Sky, Face.Bold, 10);
                 edge -= 54;
             }
             Text(R(r.x + 10, r.y + 161, edge - r.x - 10, 20), c.original.code, 12, Tone(c),
@@ -1359,7 +1347,7 @@ namespace MemeDuel
             if (Hit(face, "Lật lá")) flipped = !flipped;
             bool customized = prints.Customized(displayed);
             bool pending = prints.Pending(displayed);
-            string state = prints.NeedsRepair(displayed) ? "Cần lưu lại" : customized ? "Đã căn" : pending ? "Chờ ảnh từ bạn" :
+            string state = prints.NeedsRepair(displayed) ? "Cần lưu lại" : customized ? (prints.IsPrivate(displayed) ? "Ảnh riêng" : "Đã căn") : pending ? "Chờ ảnh từ bạn" :
                 prints.Expanded(displayed) ? "Ảnh đã mở rộng" : "Ảnh gốc";
             Text(R(205, 772, 177, 26), state + "  ·  " + c.original.code, 16,
                 customized ? Mint : pending ? Sun : Sky, Face.Bold, TextAnchor.MiddleLeft, false, 12);

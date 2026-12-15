@@ -46,9 +46,10 @@ namespace MemeDuel
         // strip and cannot reveal whether an opponent owns a piece.
         public int Draw(float x,float y,float w,float h,Library db,Prints prints,int id)
         {
-            var tint=Verified?Mint:Sun;
+            bool personal=prints.PrivateArt(id);
+            var tint=Verified&&!personal?Mint:Sun;
             var state=string.IsNullOrEmpty(ticket)?Label:Label+"    ·    "+ticket;
-            Text(R(x,y,w,38),state,17,tint,Face.Bold,TextAnchor.MiddleLeft,false,13);
+            Text(R(x,y,w,38),personal?"Ảnh riêng  /  Chưa đối chiếu":state,17,tint,Face.Bold,TextAnchor.MiddleLeft,false,13);
             Text(R(x,y+42,w,79),string.IsNullOrWhiteSpace(meme)?code:meme,29,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
             bool task=!string.IsNullOrEmpty(need);
             float edge=y+h-98;
@@ -75,7 +76,7 @@ namespace MemeDuel
                     if(!chosen&&Hit(box,"Mảnh "+key))return db.Id(key);
                 }
             }
-            Text(R(x,edge+7,w,32),prints.Customized(id)?"Hồ sơ mô tả bản in chung. Bạn đang dùng ảnh riêng.":
+            Text(R(x,edge+7,w,32),personal?"Nguồn dưới đây chỉ áp dụng cho bản in đi kèm.":
                 refs+" nguồn    /    "+(string.IsNullOrEmpty(domains)?code:domains),15,Pale,Face.Bold,TextAnchor.MiddleLeft,false,13);
             if(!hasGuide.HasValue)hasGuide=File.Exists(LocalGuide);
             if(Button(R(x,edge+47,w,45),"Mở sổ đối chiếu trong trình duyệt",null,hasGuide.Value,16,true))

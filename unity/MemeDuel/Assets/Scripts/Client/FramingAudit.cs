@@ -122,7 +122,7 @@ namespace MemeDuel
             yield return Drawn;yield return Drawn;Snap("framed");
             LeaveFraming();yield return Drawn;Verify(overlay==Overlay.LeaveFraming,"prevent accidental exit");ClosePopup();
             SaveFraming();yield return Drawn;
-            Verify(prints.Customized(id)&&page==Place.Library,"save editor");
+            Verify(prints.Customized(id)&&prints.Matched(id)&&page==Place.Library,"same source retains review");
             var other=new Prints(db);
             var reload=other.Frame(id);
             Verify(other.Customized(id)&&reload.IsSaved&&reload.source=="full"&&reload.cover
@@ -189,6 +189,29 @@ namespace MemeDuel
             SaveFraming();OpenFraming(alpha);
             Verify(framer.HasAlpha&&framer.crop.light&&!framer.Dirty&&framer.crop.output==light,"matte persists");
             framer.BuiltIn(false);SaveFraming();
+            // Imported files have no inherited verification, even if the
+            // player selected the same bytes as a shipped photo.
+            int local=db.Id("MM-01");
+            int lesson=Array.FindIndex(practice.clips,p=>Array.IndexOf(p.shown,"MM-01")>=0);
+            PickTraining(lesson);
+            int beforeCopy=practiceMatches[lesson];
+            Verify(prints.Matched(local)&&beforeCopy>0,"source matches before import");
+            yield return Drawn;
+            yield return Press("Đã khớp  ",-1,true);
+            libraryRoom.CheckVerified();
+            OpenFraming(local);framer.Import(prints.BuiltIn(local,true));SaveFraming();
+            yield return Drawn;yield return Drawn;
+            libraryRoom.CheckVerified();
+            PickTraining(lesson);
+            Verify(prints.PrivateArt(local)&&!prints.Matched(local)&&practiceMatches[lesson]==beforeCopy-1&&
+                db.Evidence(local).Verified,"private copy excluded, original evidence retained");
+            yield return Press("Đã khớp  ",-1,true);
+            libraryRoom.InspectExample(local);yield return Drawn;
+            yield return Press("Gốc meme");Snap("private-source");
+            yield return Press("Về chi tiết lá");Back();yield return Drawn;
+            OpenFraming(local);framer.BuiltIn(false);SaveFraming();yield return Drawn;
+            PickTraining(lesson);
+            Verify(prints.Matched(local)&&practiceMatches[lesson]==beforeCopy,"reset restores source match");
             Home();yield return Drawn;yield return Drawn;
             Debug.Log("Framing PASS • drag, zoom anchor, undo, reload, reset, private WebP, invalid image, pending, preservation, flat tones, edge lock, missing source, v2");
         }

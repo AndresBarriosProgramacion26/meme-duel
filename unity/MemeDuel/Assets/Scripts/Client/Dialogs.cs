@@ -243,7 +243,7 @@ namespace MemeDuel
             // entire original list on demand. Never filter a playable choice.
             int unverified=0;
             if(isReview&&archivePick>=0&&archivePick<reel.clips.Length&&side==0&&z==Zone.Extra){
-                foreach(var item in visible)if(!db.Evidence(item.Item3).Verified)unverified++;
+                foreach(var item in visible)if(!prints.Matched(item.Item3))unverified++;
                 if(unverified>0){
                     if(Button(R(980,78,219,45),"Đã khớp  ·  "+(visible.Count-unverified),!showAllPrints?(Color?)Mint:null,true,17)){
                         showAllPrints=false;pilePage=0;
@@ -251,7 +251,7 @@ namespace MemeDuel
                     if(Button(R(1210,78,219,45),"Đủ bộ  ·  "+visible.Count,showAllPrints?(Color?)Mint:null,true,17)){
                         showAllPrints=true;pilePage=0;
                     }
-                    if(!showAllPrints)visible.RemoveAll(item=>!db.Evidence(item.Item3).Verified);
+                    if(!showAllPrints)visible.RemoveAll(item=>!prints.Matched(item.Item3));
                 }
             }
             visible.Sort((a,b)=>a.Item4==b.Item4?a.Item2.CompareTo(b.Item2):b.Item4.CompareTo(a.Item4));
@@ -266,8 +266,8 @@ namespace MemeDuel
                 if(valid||Hot(r))Box(Inset(r,-5),valid?Mint:Sun,10);
                 Picture(r,prints.Get(id),null,7);
                 string status=valid?(zone==Zone.Grave?"Chọn đích":"Chọn gọi"):zone==Zone.High?"Thang ngửa":"Xem lá";
-                bool pending=unverified>0&&!db.Evidence(id).Verified;
-                if(pending)status=prints.Pending(id)?"Chờ ảnh":"Cần đối chiếu";
+                bool pending=unverified>0&&!prints.Matched(id);
+                if(pending)status=prints.PrivateArt(id)?"Ảnh riêng":prints.Pending(id)?"Chờ ảnh":"Cần đối chiếu";
                 Mid(R(r.x-6,r.yMax+7,r.width+12,27),status,14,pending?Sun:valid?Mint:Pale);
                 if(Hit(r,db.Name(id))){
                     if(valid){

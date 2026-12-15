@@ -32,19 +32,26 @@ namespace MemeDuel
         }
         // Show counts for copies, just as the adjacent main and extra totals do.
         Deck countedDeck;
+        int countedArt;
         string countedLabel;
         bool countedComplete;
         void ReviewCount(Deck deck,Rect rect,bool alignRight)
         {
-            if(countedDeck!=deck){
+            if(countedDeck!=deck||countedArt!=prints.ArtRevision){
+                countedArt=prints.ArtRevision;
+                int personal=0;
                 int Count(string[] zone){
                     int result=0;
-                    foreach(string key in zone)if(db.Evidence(db.Id(key)).Verified)result++;
+                    foreach(string key in zone){
+                        int id=db.Id(key);
+                        if(prints.Matched(id))result++;
+                        if(prints.PrivateArt(id))personal++;
+                    }
                     return result;
                 }
                 countedDeck=deck;
                 int matched=Count(deck.main)+Count(deck.extra),all=deck.main.Length+deck.extra.Length;
-                countedLabel="Đã khớp "+matched+" / "+all+" lá";
+                countedLabel="Đã khớp "+matched+" / "+all+(personal>0?"  ·  "+personal+" ảnh riêng":" lá");
                 countedComplete=matched==all;
             }
             var tint=countedComplete?Mint:Sun;
@@ -59,7 +66,7 @@ namespace MemeDuel
                 foreach(string key in keys){
                     int id=db.Id(key);
                     if(id<0||prints.Pending(id))continue;
-                    if(db.Evidence(id).Verified)return id;
+                    if(prints.Matched(id))return id;
                     if(fallback<0)fallback=id;
                 }
                 return -1;
@@ -94,7 +101,7 @@ namespace MemeDuel
             }
             Box(R(49,737,644,99),C(0x101f40),11);
             Racing(71,765,13,Mint);
-            Text(R(115,743,551,39),"Mỗi lá đều có ảnh và nguồn đối chiếu.",17,Ivory,Face.Bold);
+            Text(R(115,743,551,39),"Mỗi bản in gốc đều có ảnh và nguồn đối chiếu.",17,Ivory,Face.Bold);
             Text(R(71,785,608,35),"Mở “"+StockLabel+"” để tập chơi hoặc dùng bộ đã tự chỉnh.",16,Pale,Face.Plain,TextAnchor.MiddleLeft,false,14);
         }
 
@@ -156,7 +163,7 @@ namespace MemeDuel
             int pages=Math.Max(1,(members.Count+CardsPerSheet-1)/CardsPerSheet);
             rosterPage=Scroll(R(72,122,1456,662),rosterPage,pages);
             if(members.Count==0)Mid(R(132,300,1336,112),"Bộ này không dùng lá phụ.",25,Pale);
-            bool flagged=false;
+            bool flagged=false,personal=false;
             for(int n=0;n<CardsPerSheet;n++){
                 int index=rosterPage*CardsPerSheet+n;
                 if(index>=members.Count)break;
@@ -170,13 +177,15 @@ namespace MemeDuel
                 Box(R(slot.x+9,slot.y+143,28,20),tone,4);
                 Mid(R(slot.x+9,slot.y+143,28,20),"×"+count,13,Ink);
                 Text(R(slot.x+42,slot.y+141,38,24),entry.Kind,12,tone,Face.Bold);
-                bool ok=db.Evidence(id).Verified;
+                bool ok=prints.Matched(id);
                 flagged|=!ok;
-                Right(R(slot.x+78,slot.y+141,63,24),ok?entry.original.code:"? "+entry.original.code,12,ok?Pale:Sun,Face.Bold,10);
+                bool local=prints.PrivateArt(id);
+                personal|=local;
+                Right(R(slot.x+78,slot.y+141,63,24),ok?entry.original.code:(local?"* ":"? ")+entry.original.code,12,ok?Pale:Sun,Face.Bold,10);
                 Text(R(slot.x+8,slot.y+165,134,38),RosterCaption(id),14,Ivory,Face.Bold,TextAnchor.MiddleLeft,true,12);
                 if(Hit(slot,"Đọc "+entry.original.code)){Inspect(id);return;}
             }
-            string help=flagged?"?  Cần xem lại nguồn hoặc ảnh. Bấm vào lá để đọc Gốc meme.":"Bấm vào ảnh để xem toàn bộ lá.";
+            string help=personal?"*  Ảnh riêng     /     ?  Chờ đối chiếu     /     Bấm vào lá để xem nguồn.":flagged?"?  Cần xem lại nguồn hoặc ảnh. Bấm vào lá để đọc Gốc meme.":"Bấm vào ảnh để xem toàn bộ lá.";
             Text(R(80,789,842,55),members.Count+" mã khác nhau    /    "+help,17,flagged?Sun:Pale,Face.Bold);
             if(pages>1)rosterPage=G.Page(R(948,791,225,50),rosterPage,pages);
             if(Button(R(1220,791,292,50),"Quay lại",Mint,true,18))ClosePopup();

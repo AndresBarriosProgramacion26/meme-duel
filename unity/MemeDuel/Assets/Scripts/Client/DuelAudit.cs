@@ -331,7 +331,7 @@ namespace MemeDuel
             if (results.Count!=db.Playable||isEditor)throw new Exception("Default shelf hides cards");
             for(int n=0;n<18;n++){
                 int id=results[n];
-                if (counts[id]==0||!db.Evidence(id).Verified||prints.Pending(id))
+                if (counts[id]==0||!prints.Matched(id)||prints.Pending(id))
                     throw new Exception("Unexpected cat shelf entry "+n+": "+db.Name(id));
             }
         }
@@ -366,7 +366,7 @@ namespace MemeDuel
         internal void CheckVerified()
         {
             if(results.Count!=verifiedCount||verifiedCount<500||!results.Contains(db.Id("X1"))||
-                results.Contains(db.Id("VT9"))||results.Exists(id=>!db.Evidence(id).Verified||prints.Pending(id)))
+                results.Contains(db.Id("VT9"))||results.Exists(id=>!prints.Matched(id)||prints.Pending(id)))
                 throw new Exception("Identity filter mismatch");
         }
 

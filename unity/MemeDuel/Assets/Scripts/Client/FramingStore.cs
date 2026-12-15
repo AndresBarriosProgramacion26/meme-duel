@@ -249,6 +249,11 @@ namespace MemeDuel
         public bool NeedsRepair(int id)=>unavailableCrops.Contains(id);
         public bool Customized(int id)=>id>=0&&frames.ContainsKey(id)&&!NeedsRepair(id);
         public bool IsPrivate(int id)=>frames.TryGetValue(id,out var item)&&item.IsPrivate;
+        // Source review belongs to the shipped picture. Framing the same
+        // picture is fine, importing a private file cannot inherit approval.
+        public bool PrivateArt(int id)=>IsPrivate(id)&&!NeedsRepair(id);
+        public bool Matched(int id)=>id>=0&&library.Evidence(id).Verified&&!PrivateArt(id);
+        public int ArtRevision{get;private set;}
         public bool Unavailable(int id)=>pending.Contains(id);
         public Crop Frame(int id)=>frames.TryGetValue(id,out var item)?item.Copy():new Crop{id=library.cards[id].original.id,source="print",fill=Crop.Auto};
         public string BuiltIn(int id,bool full)
@@ -292,6 +297,7 @@ namespace MemeDuel
             Journal.Store("framing",new CropIndex{frames=values});
             if(user==null)frames.Remove(id);else frames[id]=next[id];
             unavailableCrops.Remove(id);
+            ArtRevision++;
             if(cache.TryGetValue(id,out var current)){cache.Remove(id);Object.Destroy(current);}
             touched.Remove(id);
         }
@@ -305,7 +311,7 @@ namespace MemeDuel
                 return saved;
             }catch(Exception e) when(e is IOException||e is InvalidDataException||e is UnauthorizedAccessException){
                 if(saved)Object.Destroy(saved);
-                unavailableCrops.Add(id);
+                if(unavailableCrops.Add(id))ArtRevision++;
                 return null;
             }
         }
@@ -323,7 +329,7 @@ namespace MemeDuel
                 reprint.SetPixels32(dest);reprint.Apply(true,true);
                 Object.Destroy(face);return reprint;
             }catch(Exception){
-                unavailableCrops.Add(id);
+                if(unavailableCrops.Add(id))ArtRevision++;
                 if(reprint!=null)Object.Destroy(reprint);
                 Debug.LogWarning("Ảnh đã lưu không hợp lệ, dùng lại bản đi kèm cho "+face.name);
                 face.Apply(true,true);

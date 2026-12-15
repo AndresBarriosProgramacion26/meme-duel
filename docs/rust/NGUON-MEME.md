@@ -1,6 +1,8 @@
 # Tìm đúng meme cho một lá
 
-Trong game mở **Kho bài**, gõ tên gốc, tên trên lá hoặc mã. **Đã khớp** chỉ lọc những lá có cả meme xác nhận và ảnh đúng bản đã duyệt. Chọn **Gốc meme** để xem dấu hiệu nhận diện và kiểm tra từng mảnh X1–X6. [Bốn bộ đủ ảnh](BON-BO.md) chỉ dùng những lá thuộc nhóm này.
+Trong game mở **Kho bài**, gõ tên gốc, tên trên lá hoặc mã. **Đã khớp** chỉ lọc những lá có cả meme xác nhận và ảnh đúng bản đã duyệt. Chọn **Gốc meme** để xem dấu hiệu nhận diện và kiểm tra từng mảnh X1–X6. [Bốn bộ đủ ảnh](BON-BO.md) chỉ dùng những lá thuộc nhóm này khi dùng bản in đi kèm.
+
+Nếu bạn nhập tệp từ máy, **Ảnh riêng** thay nhãn xác minh. Kho bài, danh sách bộ, bài học và bộ phụ trong phần xem mẫu đều loại ảnh riêng khỏi số ảnh khớp. **Gốc meme** vẫn hiện hồ sơ của bản in đi kèm. Căn lại chính ảnh đi kèm giữ kết quả đối chiếu. Trả lá về bản in gốc để dùng lại kết quả cũ.
 
 Mở **Doi-chieu-meme.html** cạnh bản chơi. Gõ mã lá, tên thường gọi hoặc số ảnh. Trang đặt bản in bên cạnh ghi chú và tư liệu đã dùng để nhận diện. Có thể dùng trang này khi không có mạng. Khi bấm vào một nguồn, trình duyệt sẽ mở trang bên ngoài.
 
