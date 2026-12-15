@@ -150,3 +150,48 @@ fn published_cat_opener_pays_for_exactly_one_synchro() {
     }
     check_replay(&g, &tape);
 }
+
+#[test]
+fn the_same_monster_can_lose_its_summon_or_just_its_attack() {
+    // Counterexamples in KIEM-THU-THE.md. No hidden setup or manual deck edits.
+    for (seed, first, rev, verb, trap) in [
+        (260, 0, 26, Verb::Fuse, "AH-13"),
+        (107, 1, 68, Verb::Attack, "AH-11"),
+    ] {
+        let mut g = Game::preset("meo", "ai-hoi", seed, first).unwrap();
+        for _ in 0..rev {
+            g.bot(1).unwrap();
+        }
+        let before = g.view(1);
+        assert_eq!(before.actor, 1);
+        assert_eq!(before.chain.len(), 1);
+        let pending = &before.chain[0];
+        assert_eq!(
+            (pending.side, pending.id, pending.verb),
+            (0, id("MM-E1"), verb)
+        );
+        g.bot(1).unwrap();
+        let after = g.view(0);
+        assert!(after.chain.is_empty());
+        let event = |kind, code| {
+            after
+                .cues
+                .iter()
+                .any(|e| e.kind == kind && e.id == id(code))
+        };
+        assert!(event("trap", trap) && event("cancel", "MM-E1"));
+        let cats = &after.sides[0];
+        if verb == Verb::Fuse {
+            assert_eq!((cats.lp, after.sides[1].lp), (6800, 7400));
+            assert!(before.sides[0]
+                .grave
+                .ends_with(&[id("MM-01"), id("CE1-MM4")]));
+            assert_eq!(cats.grave.last(), Some(&id("MM-E1")));
+            assert!(cats.units.iter().all(|u| u.id != id("MM-E1")));
+        } else {
+            assert_eq!(cats.units[pending.from as usize].id, id("MM-E1"));
+            assert!(after.cues.iter().any(|e| e.kind == "draw" && e.side == 1));
+        }
+        check_replay(&g, g.tape());
+    }
+}

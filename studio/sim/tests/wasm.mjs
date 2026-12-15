@@ -72,6 +72,22 @@ if (!isMainThread) {
   const quiet = await run({ ...match, seed: "0000000000000000", code: "MM-E5", pairs: 1 });
   assert.equal(quiet.after.playedGames, 0);
   assert.ok(quiet.warnings.some(text => text.includes("chưa trực tiếp dùng")));
+  // Same public "cancel" cue, two different windows. In the second game
+  // MM-E1 was already on the board when AH-11 answered its attack.
+  for (const [seed, first, turn, lead] of [
+    ["0000000000000104", 0, 3, "Lần gọi"],
+    ["000000000000006b", 1, 10, "Đòn đánh của"],
+  ]) {
+    const name = "Trưởng hội ngủ nướng";
+    const r = await run({ ...match, code: "MM-E1", seed, pairs: 1, draft: { name } });
+    checkStats(r, 1);
+    assert.equal(r.changed, 0);
+    for (const [sample, label] of [[r.before, "Hoàng Thượng"], [r.after, name]]) {
+      const ex = sample.examples[first];
+      assert.equal(ex.plays, 1);
+      assert.equal(ex.log[1], `Lượt ${turn} • ${lead} ${label} bị chặn.`);
+    }
+  }
   const missingFields = await run({ ...probe, draft: { kind: "spell", style: "normal", skill: "Ping" } });
   assert.equal(missingFields.ok, false);
   assert.ok(missingFields.issues.some(item => item.field === "level"));

@@ -1,7 +1,7 @@
 //! Paired, reproducible trials. Both pilots use the engine's own decision
 //! function and receive only the view for the player currently acting.
 use crate::model::Issue;
-use meme_duel_core::{card, decide_level, studio, Card, Deck, Game, Id, Replay, Verb, View};
+use meme_duel_core::{card, decide_level, studio, Card, Cue, Deck, Game, Id, Replay, Verb, View};
 use serde::Serialize;
 
 pub const MAX_PAIRS: u8 = 16;
@@ -129,6 +129,27 @@ impl Tally {
     }
 }
 
+// The public cue carries a name but not the action that was stopped. The same
+// monster may already have arrived and be attacking. Read the pending link
+// before resolution, matching the seat too in case of a mirror match.
+fn cancelled_action(view: &View, cue: &Cue) -> String {
+    let Some(name) = cue.text.strip_prefix("Bị chặn • ") else {
+        return cue.text.clone(); // Preserve a lost target or any other reason.
+    };
+    let link = view
+        .chain
+        .iter()
+        .find(|link| link.side == cue.side && link.id == cue.id);
+    let action = match link.map(|link| link.verb) {
+        Some(Verb::Attack) => "Đòn đánh của",
+        Some(Verb::Summon | Verb::Fuse | Verb::Special | Verb::Pendulum) => "Lần gọi",
+        Some(Verb::Cast | Verb::Open | Verb::Merge | Verb::Ritual) => "Phép",
+        Some(Verb::Trigger | Verb::Hand) => "Đáp trả bằng",
+        _ => return cue.text.clone(),
+    };
+    format!("{action} {name} bị chặn.")
+}
+
 fn game(
     config: &Config,
     home: &Deck,
@@ -161,7 +182,9 @@ fn game(
                 .iter()
                 .find(|e| e.side == 0 && e.id == watch as i32 && e.kind == "cancel")
             {
-                stats.log.push(format!("Lượt {} • {}", v.turn, e.text));
+                stats
+                    .log
+                    .push(format!("Lượt {} • {}", v.turn, cancelled_action(&v, e)));
             }
         }
     }
