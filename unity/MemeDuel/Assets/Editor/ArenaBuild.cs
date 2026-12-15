@@ -41,12 +41,19 @@ namespace MemeDuel
         [MenuItem("Meme Duel/Build loopback tests")]
         public static void BuildRoomLab() => Build(true);
 
-        static void Build(bool lab)
+        public static void BuildTimings()
+        {
+            bool previous=PlayerSettings.enableFrameTimingStats;
+            try { PlayerSettings.enableFrameTimingStats=true;Build(false,true); }
+            finally { PlayerSettings.enableFrameTimingStats=previous;AssetDatabase.SaveAssets(); }
+        }
+
+        static void Build(bool lab,bool timings=false)
         {
             Configure();
             if (!File.Exists("Assets/Plugins/x86_64/meme_duel_core.dll"))
                 throw new FileNotFoundException("Build the Rust core with scripts/arena/build.ps1 first.");
-            var folder = Path.GetFullPath("../../arena/out/"+(lab?"RoomLab":"Windows"));
+            var folder = Path.GetFullPath("../../arena/out/"+(lab?"RoomLab":timings?"Timings":"Windows"));
             Directory.CreateDirectory(folder);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = new [] { Startup },

@@ -1,0 +1,37 @@
+[
+  {
+    "command": "cargo-deny",
+    "tag": "0.22.3",
+    "url": "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-pc-windows-msvc.tar.gz",
+    "sha256": "244ce1116e926a0c16dec32fffcaac92f6580c14768c8609c3be6861291d724c",
+    "size": 4887964
+  },
+  {
+    "command": "PresentMon",
+    "tag": "v2.6.1",
+    "url": "https://github.com/GameTechDev/PresentMon/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe",
+    "sha256": "809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a",
+    "size": 980320
+  },
+  {
+    "command": "cargo-nextest",
+    "tag": "cargo-nextest-0.9.154",
+    "url": "https://github.com/nextest-rs/nextest/releases/download/cargo-nextest-0.9.154/cargo-nextest-0.9.154-x86_64-pc-windows-msvc.zip",
+    "sha256": "5e12f72b603894c6e0a2b2b8c4421e1a3009633ff6ef49be8c85be61f43a9e83",
+    "size": 7946543
+  },
+  {
+    "command": "cargo-audit",
+    "tag": "cargo-audit/v0.23.0",
+    "url": "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.23.0/cargo-audit-x86_64-pc-windows-msvc-v0.23.0.zip",
+    "sha256": "aafeb61206730029601a72e669a12231f8674427e6248d02f6cb382cb36d56b4",
+    "size": 6158091
+  },
+  {
+    "command": "hyperfine",
+    "tag": "v2.0.0",
+    "url": "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v2.0.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "3dec51acee1060908e67948838d6bc0a7aacde0774acebfa4afb220dcf0bc078",
+    "size": 632670
+  }
+]

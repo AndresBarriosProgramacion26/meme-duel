@@ -7,9 +7,11 @@ param(
     [switch] $SkipPrint,
     [switch] $ReleaseZip,
     [switch] $RoomLab,
+    [switch] $Timings,
     [string] $LogName = 'unity-build'
 )
 $ErrorActionPreference='Stop'
+if ($Timings -and ($RoomLab -or $ReleaseZip)) { throw 'Use -Timings for a separate profiling player only.' }
 if ($RoomLab -and $ReleaseZip) {throw 'The loopback test player cannot be released.'}
 if ($LogName -notmatch '^[A-Za-z0-9_-]{1,60}$') {throw 'Invalid log name'}
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -81,7 +83,7 @@ try {
     if (!$env:ProgramW6432) {$env:ProgramW6432=$env:ProgramFiles}
     if (!$env:PUBLIC) {$env:PUBLIC=Join-Path $env:SystemDrive 'Users\Public'}
     $log=Join-Path $out "$LogName.log"
-    $method=if ($RoomLab) {'MemeDuel.ArenaBuild.BuildRoomLab'} else {'MemeDuel.ArenaBuild.BuildWindows'}
+    $method=if ($RoomLab) {'MemeDuel.ArenaBuild.BuildRoomLab'} elseif ($Timings) {'MemeDuel.ArenaBuild.BuildTimings'} else {'MemeDuel.ArenaBuild.BuildWindows'}
     $flags=@('-batchmode','-quit','-nographics','-projectPath',('"{0}"' -f $project),'-logFile',('"{0}"' -f $log),'-executeMethod',$method)
     $proc=Start-Process -FilePath $Unity -ArgumentList $flags -PassThru -WindowStyle Hidden
     $proc.WaitForExit()
@@ -89,9 +91,9 @@ try {
         Select-String -LiteralPath $log -Pattern 'error CS|error [A-Z]|BuildFailed|compilation errors|Shader error|Exception:|No valid Unity|Build completed|failed building' | Select-Object -Last 20
         throw "Unity exited with $($proc.ExitCode). See $log"
     }
-    $win=if ($RoomLab) {Join-Path $out 'RoomLab'} else {Join-Path $out 'Windows'}
+    $win=if ($RoomLab) {Join-Path $out 'RoomLab'} elseif ($Timings) {Join-Path $out 'Timings'} else {Join-Path $out 'Windows'}
     if (!(Test-Path -LiteralPath (Join-Path $win 'MemeDuel.exe'))) {throw 'No Windows player.'}
-    if ($RoomLab) {Write-Output (Join-Path $win 'MemeDuel.exe');return}
+    if ($Timings -or $RoomLab) {Write-Output (Join-Path $win 'MemeDuel.exe');return}
     $legal=Join-Path $win 'Licenses'
     [void][IO.Directory]::CreateDirectory($legal)
     foreach ($ofl in Get-ChildItem -File 'arena\assets\fonts\*OFL.txt'){

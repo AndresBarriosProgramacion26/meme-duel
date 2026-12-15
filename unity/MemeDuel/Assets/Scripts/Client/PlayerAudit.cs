@@ -76,6 +76,7 @@ namespace MemeDuel
         static readonly WaitForEndOfFrame Drawn=new WaitForEndOfFrame();
         IEnumerator AuditSequence()
         {
+            if(scenario=="performance"){yield return PerformanceTest();yield break;}
             for(int i=0;i<14;i++)yield return Drawn;
             if(scenario=="recovery"){yield return RecoveryTest();yield break;}
             if(scenario=="framing"){yield return FramingTest();yield break;}
