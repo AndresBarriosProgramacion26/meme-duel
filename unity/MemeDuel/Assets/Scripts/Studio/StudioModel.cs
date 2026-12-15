@@ -74,7 +74,7 @@ namespace MemeDuel
             if(shader=="Atmosphere")m.renderQueue=mode==1?2990:mode==3?3010:3000;
             return paints[tag]=m;
         }
-        static Renderer Bind(GameObject obj,Mesh mesh,Material material)
+        internal static Renderer Bind(GameObject obj,Mesh mesh,Material material)
         {
             obj.AddComponent<MeshFilter>().sharedMesh=mesh;
             var r=obj.AddComponent<MeshRenderer>();

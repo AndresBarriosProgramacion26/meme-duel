@@ -23,7 +23,9 @@ namespace MemeDuel
         public void DisposeView()
         {
             if(printSignal)Object.Destroy(printSignal);
+            if(hitInk)Object.Destroy(hitInk);
             if(paper){paper.Release();Object.Destroy(paper);}
+            DisposeSurface();
             ClearPortrait();
         }
         static Vector2 Rot2(float angle)=>new Vector2(Cos(angle),Sin(angle));
@@ -39,6 +41,21 @@ namespace MemeDuel
                     return;
                 }
                 printSignal=new Material(shader);
+            }
+            int route=Mathf.Clamp(Channel,0,6);
+            printSignal.SetFloat("_Clock",t);
+            printSignal.SetFloat("_Mode",route);
+            var plate=pulse?Bounds(destination):default;
+            printSignal.SetVector("_Center",new Vector4(center.x/1600,1-center.y/900,plate.width/900,plate.height/900));
+            printSignal.SetVector("_Ink",pulse?hue:summonColors[route]);
+            printSignal.SetVector("_Accent",signalColors[route]);
+            printSignal.SetFloat("_Pulse",pulse?1:0);
+            printSignal.SetFloat("_Weight",force);
+            Composite(printSignal,amount);
+        }
+        void Composite(Material material,float amount)
+        {
+            if(!paper){
                 int h=SystemInfo.graphicsMemorySize>0&&SystemInfo.graphicsMemorySize<1536?540:900;
                 paper=new RenderTexture(h*16/9,h,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB)
                     {name="Meme Duel • 2D",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
@@ -46,17 +63,8 @@ namespace MemeDuel
             var target=RenderTexture.active;
             var srgb=GL.sRGBWrite;
             try{
-                int route=Mathf.Clamp(Channel,0,6);
-                printSignal.SetFloat("_Clock",t);
-                printSignal.SetFloat("_Mode",route);
-                var plate=pulse?Bounds(destination):default;
-                printSignal.SetVector("_Center",new Vector4(center.x/1600,1-center.y/900,plate.width/900,plate.height/900));
-                printSignal.SetVector("_Ink",pulse?hue:summonColors[route]);
-                printSignal.SetVector("_Accent",signalColors[route]);
-                printSignal.SetFloat("_Pulse",pulse?1:0);
-                printSignal.SetFloat("_Weight",force);
                 GL.sRGBWrite=QualitySettings.activeColorSpace==ColorSpace.Linear;
-                Graphics.Blit(Texture2D.whiteTexture,paper,printSignal);
+                Graphics.Blit(Texture2D.whiteTexture,paper,material);
             }finally{RenderTexture.active=target;GL.sRGBWrite=srgb;}
             Picture(R(0,0,1600,900),paper,Alpha(Color.white,amount));
         }
@@ -244,6 +252,12 @@ namespace MemeDuel
             var target=place.center;
             float finalH=zone.guard?place.width:place.height,finalW=zone.guard?place.height:place.width;
             float f=Ease(0,big?.97f:.86f,p);
+            if(big&&force>=.46f){
+                // Wind up in the last portrait, accelerate through contact. Never
+                // ease to a stop above the slot. The stage absorbs the momentum.
+                float dive=Mathf.InverseLerp(.52f,1,p);
+                f=.25f*Ease(0,.72f,p)+.75f*dive*dive*dive;
+            }
             float tail=1-f;
             bool entering=Shot.kind=="summon"||Shot.kind=="extra";
             bool turn=Shot.kind=="turncard",flip=Shot.kind=="flip";
@@ -275,6 +289,20 @@ namespace MemeDuel
             if(big)rotation+=((zone.side==0?-1:1)*10*Sin(Mathf.PI*f)-tail);
             pos.y-=heavy*57*Ease(.14f,.82f,p)*(1-Mathf.Pow(Mathf.InverseLerp(.75f,1,p),2));
             float alpha=big||turn||flip?1:Ease(0,.16f,p);
+            if(big&&force>=.46f){
+                float dive=Ease(.61f,.88f,p)*(1-Ease(.93f,1,p));
+                var direction=target-pos;
+                if(direction.sqrMagnitude<225)direction=Vector2.up;
+                direction.Normalize();
+                var flank=new Vector2(-direction.y,direction.x);
+                for(int i=0;i<14&&dive>0;i++){
+                    float k=(i-6.5f)/6.5f;
+                    var at=pos+flank*(k*width*.61f)-direction*(i%4*22);
+                    var end=at-direction*(dive*(180+(i*139%250)));
+                    Stroke(at,end,Alpha(hue,dive*.35f),8+i%4);
+                    Stroke(at,Vector2.Lerp(at,end,.8f),Alpha(Ivory,dive*.81f),i%3+1);
+                }
+            }
             var card=Central(pos,width*scale,squeeze*scale);
             int face=zone.concealed||flip&&f<.5f?-1:zone.id;
             if(order==0)ShownId=face;
@@ -285,7 +313,7 @@ namespace MemeDuel
             if(!Busy||Event.current.type!=EventType.Repaint)return;
             PortraitOnScreen=false;
             if(FullOverlay){DrawBeat();return;}
-            if(!reduced&&!dramatic){DrawBeat();Fragments();}
+            if(!reduced&&!dramatic){DrawBeat();Fragments();DrawLifeFeedback();}
             if(contact){
                 if(destination==null)return;
                 var point=Bounds(destination).center;

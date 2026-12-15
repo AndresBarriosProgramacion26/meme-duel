@@ -102,6 +102,7 @@ namespace MemeDuel
         void StrikeMotion(float p)
         {
             if(attacker==null)return;
+            if(Direct){DirectMotion(p);return;}
             float bend=Throb(p,0,.26f,.47f);
             float jab=Throb(p,.28f,.50f,.89f);
             float tip=Throb(p,.42f,.52f,.77f);

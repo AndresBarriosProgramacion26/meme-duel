@@ -74,6 +74,7 @@ namespace MemeDuel
         }
         public void CancelScene()
         {
+            if(Busy)sound?.DropAction();
             if(Spotlight)sound?.Cue("skip");
             if(destination!=null)destination.face.enabled=destination.shadow.enabled=destination.occupied;
             foreach(var slot in secondary)slot.face.enabled=slot.shadow.enabled=slot.occupied;
@@ -206,7 +207,7 @@ namespace MemeDuel
                     case "trap":case "cancel": ScheduleSound("trap");break;
                     case "summon":case "extra": ScheduleSound("summon");break;
                     case "turn":ScheduleSound("turn");break;
-                    case "attack":ScheduleSound("attack");break;
+                    case "attack":ScheduleSound(Direct&&!reduced?"coil":"attack");break;
                     case "spell":case "offer":ScheduleSound("chain");break;
                     case "set":case "flip":case "turncard":ScheduleSound("flip");break;
                     case "draw":ScheduleSound("draw");break;
@@ -237,17 +238,15 @@ namespace MemeDuel
             Elapsed+=dt;
             if(Elapsed>=Duration){ Duration=0;CancelScene();return; }
             if(endingLength>0&&Elapsed>=bodyLength){EnterEnding();return;}
+            Counters();
             if(force>0 && Elapsed>=touchAt){Landing(Elapsed-touchAt);return;}
             if(dramatic){
+                if(!swung&&force>=.46f&&Elapsed>=touchAt-.224f){swung=true;sound?.Cue("drop");}
                 if(!hit&&Elapsed>=Charge){sound?.Cue("impact",Channel);hit=true;}
             }else Normal(Mathf.Clamp01(Elapsed/touchAt));
         }
         void Normal(float p)
         {
-            if(!hit && p>=.50f){
-                hit=true;
-                if(Damage!=0)sound?.Cue(Damage<0?"damage":"heal");
-            }
             MoveFighters(p);
         }
         void Spark(Vector3 focus,float p,Color tint,int count)

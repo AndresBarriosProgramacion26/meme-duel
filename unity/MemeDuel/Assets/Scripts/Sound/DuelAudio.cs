@@ -20,7 +20,7 @@ namespace MemeDuel
         readonly ConcurrentQueue<(string kind, int variant, float[] pcm)> prepared =
             new ConcurrentQueue<(string, int, float[])>();
         GameObject bus;
-        AudioSource lobby, duel, charge, impact, accent;
+        AudioSource lobby, duel, charge, impact, accent, body, meter;
         CancellationTokenSource lifetime;
         Task<float[][]> music;
         int next;
@@ -37,6 +37,8 @@ namespace MemeDuel
             charge = Source();
             impact = Source();
             accent = Source();
+            body = Source();
+            meter = Source();
             for (int i = 0; i < effects.Length; ++i) effects[i] = Source();
 
             // DSP calculations run off the main thread. Unity objects are touched only on the main thread.
@@ -46,9 +48,9 @@ namespace MemeDuel
             music = Task.Run(() =>
             {
                 // Prepare the longest effects before they are needed in an animation frame.
-                foreach (var kind in new[] { "impact", "charge", "win", "lose" })
+                foreach (var kind in new[] { "impact", "charge", "win", "lose", "quake", "directHit", "finishHit", "coil", "rush", "tick", "stop", "empty", "drop" })
                 {
-                    int variants = kind == "impact" || kind == "charge" ? 6 : 1;
+                    int variants = Variants(kind);
                     for (int v = 0; v < variants; ++v)
                     {
                         token.ThrowIfCancellationRequested();
@@ -86,8 +88,7 @@ namespace MemeDuel
             if (!started) mix = battle ? 1f : 0f;
             if (!battle && bus != null)
             {
-                StopVoice(charge);
-                StopVoice(impact);
+                DropAction();
             }
         }
 
@@ -97,7 +98,7 @@ namespace MemeDuel
             lobby.volume = gain * (1f - mix);
             duel.volume = gain * mix;
             foreach (var s in effects) s.volume = fxGain;
-            accent.volume = charge.volume = impact.volume = fxGain;
+            body.volume = meter.volume = accent.volume = charge.volume = impact.volume = fxGain;
         }
 
         static AudioClip Clip(string name, float[] pcm)
@@ -146,7 +147,16 @@ namespace MemeDuel
             duck = Mathf.MoveTowards(duck, damp, dt * (duck > damp ? 12f : 2.4f));
         }
 
-        /// <summary>Summon variants in order: fusion, synchro, Xyz, ritual, link, pendulum.</summary>
+        static int Variants(string name)
+        {
+            switch(name){
+                case "charge":case "impact":case "summon":return 7;
+                case "tick":case "chain":return 6;
+                case "rush":return 2;
+                default:return 1;
+            }
+        }
+        /// <summary>Summon variants run from Fusion through high-level summons.</summary>
         public void Cue(string kind, int variant = 0)
         {
             if (!isActiveAndEnabled || fxGain <= 0f || bus == null || string.IsNullOrEmpty(kind)) return;
@@ -161,8 +171,7 @@ namespace MemeDuel
                 if (now < nextTap) return;
                 nextTap = now + .035f;
             }
-            bool colour = kind == "summon" || kind == "charge" || kind == "impact" || kind == "chain";
-            int v = colour ? Mathf.Clamp(variant, 0, 5) : 0;
+            int v = Mathf.Clamp(variant, 0, Variants(kind)-1);
             AudioClip clip = null;
             float[] pcm = null;
             if (capture != null)
@@ -189,6 +198,14 @@ namespace MemeDuel
                 case "impact":
                     s = impact;
                     duckUntil = now + 1.25f;
+                    break;
+                case "quake": case "directHit": case "finishHit": case "drop":
+                case "coil": case "rush":
+                    s = body;
+                    duckUntil = Mathf.Max(duckUntil, now + (kind == "finishHit" ? .95f : .52f));
+                    break;
+                case "tick": case "stop": case "empty":
+                    s = meter;
                     break;
                 case "start": case "win": case "lose":
                     StopVoice(charge);
@@ -229,6 +246,8 @@ namespace MemeDuel
             StopVoice(charge);
             StopVoice(impact);
             StopVoice(accent);
+            StopVoice(body);
+            StopVoice(meter);
             duckUntil = 0f;
         }
 
@@ -257,7 +276,7 @@ namespace MemeDuel
 
         // The score and the effects share a small, deterministic stereo synthesizer.
         // Times are in seconds. Pitches are MIDI note numbers unless explicitly in Hz.
-        internal sealed class Score
+        internal sealed partial class Score
         {
             const double Beat = .60; // 100 BPM, four beats per bar
             const int Bars = 24;
@@ -524,7 +543,7 @@ namespace MemeDuel
             // A shared tonal signature follows each summon from the first ring into the reveal.
             static readonly int[,] Colour = {
                 { 52, 59, 64, 67 }, { 55, 62, 69, 71 }, { 47, 54, 59, 62 },
-                { 45, 52, 60, 64 }, { 50, 57, 64, 66 }, { 48, 55, 59, 64 }
+                { 45, 52, 60, 64 }, { 50, 57, 64, 66 }, { 48, 55, 59, 64 }, { 40, 52, 59, 64 }
             };
 
             void Charge(int v)
@@ -559,6 +578,14 @@ namespace MemeDuel
                             Glide(i * .215, .18, 390, 690 + 72 * i, .138f, pan, true);
                             Brush(.16 + i * .215, .07, .17f, .89f, -pan);
                         }
+                        break;
+                    case 6:
+                        // Slow, wide brass-like lift for the highest arrivals.
+                        Note(Voice.Lead, .03, 40, 1.08, .147f, -.32f);
+                        Note(Voice.Lead, .14, 47, 1.03, .125f, .32f);
+                        Glide(.22, .87, 31, 128, .226f, 0, true);
+                        Plate(.38, 212, .116f, -.37f);
+                        Plate(.77, 313, .119f, .41f);
                         break;
                     default: // Pendulum: two tones swing in contrary motion.
                         for (int i = 0; i < 4; ++i)
@@ -614,10 +641,17 @@ namespace MemeDuel
 
             internal static float[] Sound(string kind, int variant)
             {
-                int v = Math.Min(5, Math.Max(0, variant));
+                int v = Math.Min(Variants(kind)-1, Math.Max(0, variant));
                 double duration;
                 switch (kind)
                 {
+                    case "tick": duration = .034; break;
+                    case "stop": duration = .19; break;
+                    case "empty": duration = .49; break;
+                    case "drop": case "rush": duration = .27; break;
+                    case "coil": duration = .53; break;
+                    case "quake": case "directHit": duration = .84; break;
+                    case "finishHit": duration = 1.17; break;
                     case "hover": duration = .074; break;
                     case "tap": case "skip": duration = .13; break;
                     case "draw": case "move": case "flip": duration = .26; break;
@@ -634,6 +668,34 @@ namespace MemeDuel
                 var s = new Score(duration);
                 switch (kind)
                 {
+                    case "quake": case "directHit": case "finishHit":
+                        s.GroundHit(kind=="finishHit",kind!="quake");
+                        break;
+                    case "coil":
+                        s.Brush(.015,.472,.46f,.54f,.11f,true);
+                        s.Glide(0,.45,89,299,.136f,0,true);
+                        s.Plate(.013,462,.097f,-.18f);
+                        break;
+                    case "drop":
+                        s.Glide(.0,.19,113,486,.214f,0,true);
+                        s.Brush(.0,.218,.58f,.64f,-.44f,true);
+                        s.Brush(.0,.232,.58f,.52f,.51f,true);
+                        break;
+                    case "rush":
+                        s.Sweep(v);
+                        break;
+                    case "tick":
+                        s.Detent(v);
+                        break;
+                    case "stop":
+                        s.Glide(.0,.072,660,375,.19f);
+                        s.Plate(.003,175,.135f,.15f);
+                        break;
+                    case "empty":
+                        s.Glide(.0,.252,554,184,.205f);
+                        s.Glide(.135,.342,196,46,.233f);
+                        s.Note(Voice.Lead,.02,47,.39,.115f);
+                        break;
                     case "hover":
                         s.Note(Voice.Keys, 0, 76, .07, .082f);
                         break;

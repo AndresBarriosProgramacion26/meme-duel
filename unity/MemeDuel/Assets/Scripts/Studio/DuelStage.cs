@@ -109,6 +109,7 @@ namespace MemeDuel
             }
             Slot(Zone.Unit,0,5,-1.61f,0);
             Slot(Zone.Unit,0,6,1.61f,0);
+            CutSurface();
             BuildRig();
             BuildStudio();
             SetMode(false,false);
@@ -262,6 +263,7 @@ namespace MemeDuel
         public float spin;
         public void State(Board prompt)
         {
+            ShowWear(prompt);
             foreach(var s in slots){
                 if(s.zone==Zone.Unit&&s.index>=5)
                     s.side=prompt.sides[1].units[s.index].id!=-2?1:0;
@@ -335,6 +337,7 @@ namespace MemeDuel
             }
             if(!reduced)for(int i=0;i<2;i++)podiums[i].Find("Meter").Rotate(0,(1-2*i)*dt*19,0);
             Motion(dt);
+            RollWear();
         }
     }
     internal static class CameraSettings

@@ -42,16 +42,6 @@ namespace MemeDuel
         }
         public bool FullOverlay=>Responding||Finale;
         public int LifeChange(int side)=>!Busy||Responding?0:lifeTo[side]-lifeFrom[side];
-        public int Points(int side,int final)
-        {
-            if(!Busy||reduced)return final;
-            if(Responding)return lifeFrom[side];
-            if(Finale)return final;
-            float k=dramatic?Ease(touchAt-.06f,touchAt+.44f,Elapsed):Ease(.49f,.92f,ActionTime);
-            return Mathf.RoundToInt(Mathf.Lerp(lifeFrom[side],lifeTo[side],k));
-        }
-        public float PointFeedback=>!Busy||Responding||Finale?0:dramatic?
-            Mathf.InverseLerp(touchAt-.06f,touchAt+.57f,Elapsed):Mathf.InverseLerp(.46f,1,ActionTime);
         public bool HideDraw(int side,int index)
         {
             if(!Busy||reduced||Finale||gaining[side]<=0)return false;
@@ -63,6 +53,7 @@ namespace MemeDuel
         }
         void ClearBeats()
         {
+            ShowWear(goalView);
             if(goalView!=null&&(attacker!=null||exits.Count!=0))State(goalView);
             previousView=goalView=null;
             attacker=defender=null;
@@ -78,12 +69,14 @@ namespace MemeDuel
         // Include that public card. Never infer an unpublished response from an AI move.
         void PrepareBeats(Board before,Board next,bool full)
         {
+            PrepareCounters();
             previousView=before;goalView=next;
             for(int side=0;side<2;side++){
                 lifeTo[side]=next.sides[side].lp;
                 lifeFrom[side]=before==null?lifeTo[side]:before.sides[side].lp;
             }
             if(reduced||before==null)return;
+            ShowWear(before);
             drawPhase=false;
             foreach(var e in next.cues){
                 if(e.kind=="draw"){gaining[e.side]++;drawPhase=true;}
@@ -148,7 +141,7 @@ namespace MemeDuel
         void TimeBeats(bool full)
         {
             if(!reduced){
-                if(Shot.kind=="attack")Duration=full?(deadly?1.53f:1.12f):.63f;
+                if(Shot.kind=="attack")Duration=Direct?(full?(deadly?1.91f:1.54f):.79f):full?(deadly?1.53f:1.12f):.63f;
                 else if(turnBanner)Duration=full?1.24f:.49f;
                 else if(phaseBanner&&!dramatic)Duration=Mathf.Max(Duration,full?.78f:.28f);
                 else if(replyLength>0&&!wasReply)Duration=.10f;
@@ -222,7 +215,7 @@ namespace MemeDuel
             if(Responding){DrawResponse();return;}
             if(Finale){DrawEnding();return;}
             if(Spotlight)return;
-            if(Striking)DrawStrike();
+            if(Striking){if(Direct)DirectGuide();else DrawStrike();}
             if(drawPhase&&!dramatic)DrawNewCards();
             if(!dramatic && !Striking){
                 if(turnBanner||phaseBanner)AnnouncePhase();
