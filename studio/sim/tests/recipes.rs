@@ -1,5 +1,5 @@
 //! Executable examples referenced by docs/rust/VIET-HIEU-UNG.md.
-//! Both use ordinary replay input. No setup modifies Game internals.
+//! These use ordinary replay input. No setup modifies Game internals.
 use meme_duel_core::{card, catalog, Action, Game, Replay, Verb, HIDDEN};
 use serde::Deserialize;
 
@@ -42,22 +42,18 @@ fn check_replay(g: &Game, tape: &Replay) {
     }
 }
 
-#[test]
-fn published_chain_end_to_end() {
-    let Sample { step, tape, .. } = sample("chain");
+// Reproduce the fourth decision twice, once by passing and once with the
+// recorded counter. This also checks who can see the available actions.
+fn run_chain(sample: &Sample, lp: i32, expected: [(&str, usize, Verb, i32); 4]) -> (Game, Game) {
+    let step = sample.step;
+    let tape = &sample.tape;
     let mut g = Game::start(tape.decks.clone(), tape.seed, tape.first).unwrap();
-    assert_eq!((step, tape.seed), (18, 330));
     for &a in &tape.moves[..step] {
         apply(&mut g, a);
     }
-    assert_eq!(g.view(0).sides[0].lp, 5100);
-    let expected = [
-        ("AH-05", 0, Verb::Special, 1),
-        ("BR-19", 1, Verb::Trigger, 2),
-        ("AH-02", 0, Verb::Trigger, 3),
-        ("BR-17", 1, Verb::Trigger, 3),
-    ];
+    assert_eq!(g.view(0).sides[0].lp, lp);
     assert_eq!(tape.moves.len() - step, expected.len());
+    let mut passed = None;
     for (n, (code, seat, verb, speed)) in expected.into_iter().enumerate() {
         let v = g.view(g.actor());
         let a = tape.moves[step + n];
@@ -81,15 +77,87 @@ fn published_chain_end_to_end() {
                 .find(|a| a.verb == Verb::Pass)
                 .unwrap();
             apply(&mut decline, pass);
-            let branch = decline.view(1);
-            assert_eq!(branch.sides[0].lp, 5100);
-            assert!(branch.sides[1].grave.contains(&id("BR-19")));
-            assert_eq!(branch.sides[1].supports[2].id, id("BR-17"));
+            assert!(decline.view(1).chain.is_empty());
+            passed = Some(decline);
         }
         apply(&mut g, a);
     }
+    assert!(g.view(1).chain.is_empty());
+    check_replay(&g, tape);
+    (g, passed.unwrap())
+}
+
+#[test]
+fn published_chain_end_to_end() {
+    let clip = sample("chain");
+    assert_eq!((clip.step, clip.tape.seed), (15, 2178));
+    let (g, decline) = run_chain(
+        &clip,
+        5800,
+        [
+            ("BR-01", 0, Verb::Summon, 1),
+            ("TN15", 1, Verb::Trigger, 2),
+            ("BR-17", 0, Verb::Trigger, 3),
+            ("CP20", 1, Verb::Trigger, 3),
+        ],
+    );
+    let branch = decline.view(1);
+    assert_eq!((branch.sides[0].lp, branch.sides[1].lp), (5800, 8000));
+    assert_eq!(branch.sides[1].supports[1].id, id("CP20"));
+    assert!(branch.sides[1].supports[1].hidden);
+    assert!(branch.sides[1].grave.contains(&id("TN15")));
+    assert_eq!(branch.sides[0].units[2].id, id("BR-01"));
+    assert_eq!(
+        branch
+            .cues
+            .iter()
+            .map(|e| (e.kind, e.id))
+            .collect::<Vec<_>>(),
+        [("cancel", id("TN15")), ("summon", id("BR-01"))]
+    );
     let end = g.view(1);
-    assert!(end.chain.is_empty());
+    assert_eq!((end.sides[0].lp, end.sides[1].lp), (4900, 8000));
+    assert_eq!(end.sides[0].units[2].id, id("BR-01"));
+    assert!(end.sides[0].grave.contains(&id("BR-17")));
+    assert!(end.sides[1].grave.ends_with(&[id("CP20"), id("TN15")]));
+    assert_eq!(end.sides[1].hand.len(), branch.sides[1].hand.len() + 1);
+    assert_eq!(
+        end.cues
+            .iter()
+            .map(|e| (e.kind, e.id, e.n))
+            .collect::<Vec<_>>(),
+        [
+            ("trap", id("CP20"), 0),
+            ("damage", HIDDEN, 300),
+            ("cancel", id("BR-17"), 0),
+            ("damage", HIDDEN, 600),
+            ("draw", HIDDEN, 0),
+            ("summon", id("BR-01"), 0),
+        ]
+    );
+}
+
+// Preserve coverage of the former example: the second trap stays face-up
+// and a special summon still draws after both counters resolve.
+#[test]
+fn archived_chain_keeps_the_surviving_trap() {
+    let clip: Sample = serde_json::from_str(include_str!("fixtures/chain-330.json")).unwrap();
+    assert_eq!((clip.step, clip.tape.seed), (18, 330));
+    let (g, decline) = run_chain(
+        &clip,
+        5100,
+        [
+            ("AH-05", 0, Verb::Special, 1),
+            ("BR-19", 1, Verb::Trigger, 2),
+            ("AH-02", 0, Verb::Trigger, 3),
+            ("BR-17", 1, Verb::Trigger, 3),
+        ],
+    );
+    let branch = decline.view(1);
+    assert_eq!(branch.sides[0].lp, 5100);
+    assert!(branch.sides[1].grave.contains(&id("BR-19")));
+    assert_eq!(branch.sides[1].supports[2].id, id("BR-17"));
+    let end = g.view(1);
     assert_eq!((end.sides[0].lp, end.sides[1].lp), (4200, 7700));
     assert_eq!(end.sides[0].units[2].id, id("AH-05"));
     assert!(end.sides[0].grave.contains(&id("AH-02")));
@@ -113,8 +181,6 @@ fn published_chain_end_to_end() {
             ("draw", HIDDEN, 0),
         ]
     );
-    println!("LP 5100 -> {}, {:?} ", end.sides[0].lp, events);
-    check_replay(&g, &tape);
 }
 
 #[test]

@@ -26,16 +26,18 @@ Lấy **mã lá** làm điểm bắt đầu. Tìm `AH-02` trong [rules.tsv](../.
 
 **Gọi Đồng bộ** · [Băng synchro](../../arena/data/showcase.json) dùng Mèo Meme gặp Ai Hỏi, seed 1488. MM-01 `Reveal + Pair` cấp 2 là Tuner. Gọi thường ở ô 1, xem hàng sau và rút 1 lá. `Pair` gọi MM-03 cấp 4 vào ô 0 ở thế thủ và bỏ qua `Highroll`. Còn 33 lá trong bộ chính. Nước `Fuse` dùng mặt nạ 3, tức hai ô 0 và 1, để gọi MM-E1 cấp 6. Sự kiện `extra` ghi đúng hai nguyên liệu ở `paid`.
 
-**Đáp trả** · Băng `chain` dùng Ai Hỏi gặp Brainrot, seed 330. Ghế 0 còn 5.100 LP ở đầu bước 18.
+**Đáp trả** · Trong **Xem triệu hồi → Bốn mắt xích**, [ván mẫu `chain`](../../arena/data/showcase.json) dùng Brainrot gặp Ai Hỏi với mã xáo 2178. Ở bước 15, ghế 0 còn 5.800 LP, ghế 1 còn 8.000 LP.
 
-| rev trước lệnh | Ghế | Nước đi |
+| Bước trước lệnh | Ghế | Nước đi |
 | ---: | ---: | --- |
-| 18 | 0 | AH-05 tự gọi nhờ `Chase`. Hiệu ứng vào sân `Draw` đang chờ. |
-| 19 | 1 | BR-19 dùng `Surprise`, tốc độ 2. Bẫy này gây sát thương và rút bài, vẫn để lần gọi tiếp tục. |
-| 20 | 0 | AH-02 dùng `Counter`, tốc độ 3. Dù có nhánh `Hand`, lần này lá đã úp trên sân nên lệnh là `Trigger`. |
-| 21 | 1 | BR-17 dùng `Counter`, tốc độ 3, để chặn AH-02. |
+| 15 | 0 | Gọi thường BR-01 vào ô 2. Đối thủ có cơ hội đáp trước khi quái vào sân. |
+| 16 | 1 | Mở TN15. `Surprise` tốc độ 2 sẽ gây 600 sát thương và cho người mở rút một lá. |
+| 17 | 0 | Mở BR-17. `Counter` tốc độ 3 nhắm vào TN15. |
+| 18 | 1 | Mở CP20. `Counter` tốc độ 3 nhắm vào BR-17. |
 
-Khi xử lý ngược, `Sting` của BR-17 gây 300 sát thương vì có đồng đội phù hợp. AH-02 bị chặn. BR-19 gây thêm 600, rút 1 lá và ở lại hàng sau. AH-05 vào sân rồi rút một lá. Ghế 0 còn **4.200 LP**, ghế 1 còn **7.700 LP**. Nếu ghế 1 chọn `Pass` ở bước 21, AH-02 chặn BR-19, BR-17 vẫn úp và ghế 0 còn **5.100 LP**. [Kiểm thử hai nhánh](../../studio/sim/tests/recipes.rs) đối chiếu cả thứ tự sự kiện và kết quả phát lại.
+Xử lý từ mắt xích cuối lên. Nhờ có quái cùng chủ đề, `Sting` của CP20 gây 300 sát thương. CP20 chặn BR-17 nên TN15 vẫn gây 600 sát thương và ghế 1 rút một lá. BR-01 vào ô 2. Ghế 0 còn **4.900 LP**, ghế 1 còn **8.000 LP**. Cả ba bẫy đều vào mộ.
+
+Nếu ghế 1 chọn `Pass` ở bước 18, BR-17 chặn TN15. CP20 vẫn úp. BR-01 vào sân, cả hai bên giữ nguyên LP. [Kiểm thử](../../studio/sim/tests/recipes.rs) chạy cả hai lựa chọn và giữ thêm một ván cũ trong đó bẫy còn ngửa sau khi xử lý.
 
 ## Thử một ý tưởng
 
