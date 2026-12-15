@@ -1,0 +1,114 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [string] $Unity = $env:UNITY_EDITOR,
+    [switch] $StageOnly,
+    [switch] $SkipRust,
+    [switch] $SkipPrint,
+    [switch] $ReleaseZip,
+    [switch] $RoomLab,
+    [string] $LogName = 'unity-build'
+)
+$ErrorActionPreference='Stop'
+if ($RoomLab -and $ReleaseZip) {throw 'The loopback test player cannot be released.'}
+if ($LogName -notmatch '^[A-Za-z0-9_-]{1,60}$') {throw 'Invalid log name'}
+$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$project=Join-Path $root 'unity\MemeDuel'
+$out=Join-Path $root 'arena\out'
+$assets=Join-Path $project 'Assets'
+$plugin=Join-Path $assets 'Plugins\x86_64'
+$art=Join-Path $assets 'Resources\GameArt'
+$guide=Join-Path $out 'guide'
+$print=Join-Path $assets 'StreamingAssets\Print'
+$rawArt=Join-Path $assets 'StreamingAssets\Art'
+$target=$env:CARGO_TARGET_DIR
+if (!$target) { $target=Join-Path $root 'target' }
+function Assert-DuelSuccess([string]$Step) {
+    if ($LASTEXITCODE -ne 0) { throw "$Step ($LASTEXITCODE)" }
+}
+function Copy-DuelFile([string]$Source,[string]$Destination){
+    $old=Get-Item -LiteralPath $Destination -ErrorAction SilentlyContinue
+    $new=Get-Item -LiteralPath $Source
+    if (!$old -or $old.Length -ne $new.Length -or $old.LastWriteTimeUtc -ne $new.LastWriteTimeUtc) {
+        Copy-Item -LiteralPath $Source -Destination $Destination -Force
+    }
+}
+Push-Location $root
+try {
+    foreach($dir in @($plugin,$art,$guide,$out)){ [void][IO.Directory]::CreateDirectory($dir) }
+    if (!$SkipRust) {
+        cargo build --workspace --locked --release
+        Assert-DuelSuccess 'Rust'
+    }
+    $lab=Join-Path $target 'release\meme-lab.exe'
+    Copy-DuelFile (Join-Path $target 'release\meme_duel_core.dll') (Join-Path $plugin 'meme_duel_core.dll')
+    Copy-DuelFile (Join-Path $target 'release\meme_duel_image.dll') (Join-Path $plugin 'meme_duel_image.dll')
+    & $lab catalog $guide
+    Assert-DuelSuccess 'Catalog'
+    if (!$SkipPrint) {
+        node scripts/arena/brand.mjs
+        Assert-DuelSuccess 'Brand'
+        node scripts/arena/story.mjs
+        Assert-DuelSuccess 'Season'
+    }
+    Copy-DuelFile (Join-Path $root 'arena\data\practice.json') (Join-Path $art 'practice.json')
+    Copy-DuelFile (Join-Path $root 'arena\data\album-lines.json') (Join-Path $art 'album-lines.json')
+    Copy-DuelFile (Join-Path $root 'arena\data\search.txt') (Join-Path $art 'search.txt')
+    Copy-DuelFile (Join-Path $root 'arena\data\tutorials.json') (Join-Path $art 'tutorials.json')
+    Copy-DuelFile (Join-Path $root 'arena\data\showcase.json') (Join-Path $art 'showcase.json')
+    foreach ($item in (Get-ChildItem -File -Path 'arena\assets\*.png','arena\assets\fonts\*.ttf')) {
+        Copy-DuelFile $item.FullName (Join-Path $art $item.Name)
+    }
+    if (!$SkipPrint) {
+        & $lab art $rawArt
+        Assert-DuelSuccess 'Art'
+        node scripts/arena/sources.mjs
+        Assert-DuelSuccess 'Sources'
+        node scripts/arena/print.mjs
+        Assert-DuelSuccess 'Print'
+        node scripts/arena/album.mjs
+        Assert-DuelSuccess 'Album'
+    }
+    if ($StageOnly) {return}
+    if (!$Unity) {
+        $local=Join-Path (Split-Path -Parent $root) 'tooling\Unity-6000.3.30f1\Editor\Unity.exe'
+        $default=Join-Path $env:ProgramFiles 'Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe'
+        $Unity=@($default,$local) | Where-Object {Test-Path -LiteralPath $_}|Select-Object -First 1
+    }
+    if (!$Unity -or !(Test-Path -LiteralPath $Unity)) {throw 'Pass the path to Unity.exe with -Unity'}
+    if (!$env:ALLUSERSPROFILE) {$env:ALLUSERSPROFILE=$env:ProgramData}
+    if (!$env:HOMEPATH) {$env:HOMEPATH=$env:USERPROFILE.Substring(2)}
+    if (!$env:ProgramW6432) {$env:ProgramW6432=$env:ProgramFiles}
+    if (!$env:PUBLIC) {$env:PUBLIC=Join-Path $env:SystemDrive 'Users\Public'}
+    $log=Join-Path $out "$LogName.log"
+    $method=if ($RoomLab) {'MemeDuel.ArenaBuild.BuildRoomLab'} else {'MemeDuel.ArenaBuild.BuildWindows'}
+    $flags=@('-batchmode','-quit','-nographics','-projectPath',('"{0}"' -f $project),'-logFile',('"{0}"' -f $log),'-executeMethod',$method)
+    $proc=Start-Process -FilePath $Unity -ArgumentList $flags -PassThru -WindowStyle Hidden
+    $proc.WaitForExit()
+    if ($proc.ExitCode -ne 0 -or (Select-String -LiteralPath $log -Pattern 'Shader error in |error CS[0-9]{4}:' -Quiet)) {
+        Select-String -LiteralPath $log -Pattern 'error CS|error [A-Z]|BuildFailed|compilation errors|Shader error|Exception:|No valid Unity|Build completed|failed building' | Select-Object -Last 20
+        throw "Unity exited with $($proc.ExitCode). See $log"
+    }
+    $win=if ($RoomLab) {Join-Path $out 'RoomLab'} else {Join-Path $out 'Windows'}
+    if (!(Test-Path -LiteralPath (Join-Path $win 'MemeDuel.exe'))) {throw 'No Windows player.'}
+    if ($RoomLab) {Write-Output (Join-Path $win 'MemeDuel.exe');return}
+    $legal=Join-Path $win 'Licenses'
+    [void][IO.Directory]::CreateDirectory($legal)
+    foreach ($ofl in Get-ChildItem -File 'arena\assets\fonts\*OFL.txt'){
+        Copy-DuelFile $ofl.FullName (Join-Path $legal $ofl.Name)
+    }
+    if (Test-Path -LiteralPath 'LICENSE') {Copy-DuelFile 'LICENSE' (Join-Path $legal 'LICENSE.txt')}
+    if (Test-Path -LiteralPath 'docs\rust\LUAT.md') {Copy-DuelFile 'docs\rust\LUAT.md' (Join-Path $win 'LUAT.md')}
+    if (Test-Path -LiteralPath 'docs\rust\CHOI-NGAY.md') {Copy-DuelFile 'docs\rust\CHOI-NGAY.md' (Join-Path $win 'CHOI-NGAY.md')}
+    if (!$SkipPrint -or $ReleaseZip) {
+        node scripts/arena/album.mjs --player
+        Assert-DuelSuccess 'Windows guide'
+    }
+    if ($ReleaseZip) {
+        $zip=Join-Path $out 'Meme-Duel-Windows.zip'
+        $files=Get-ChildItem -LiteralPath $win | Where-Object {$_.Name -notlike '*DoNotShip*'}
+        Compress-Archive -LiteralPath $files.FullName -DestinationPath $zip -Force -CompressionLevel Fastest
+        Get-FileHash -LiteralPath $zip
+    }
+    Write-Output (Join-Path $win 'MemeDuel.exe')
+} finally {Pop-Location}

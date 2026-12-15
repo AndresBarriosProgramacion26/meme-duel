@@ -1,0 +1,21 @@
+[package]
+name = "meme-duel-arena"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+default-run = "meme-lab"
+
+[lib]
+name = "meme_duel_image"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "meme-lab"
+path = "src/main.rs"
+
+[dependencies]
+meme-duel-core = { path = "core" }
+serde.workspace = true
+serde_json.workspace = true
+image = { version = "0.25", default-features = false, features = ["webp", "png", "jpeg"] }

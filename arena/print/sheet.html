@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Meme Duel • Xưởng in</title>
+<link rel="stylesheet" href="./card.css">
+<style>
+#rack{display:flex;flex-wrap:wrap;background:#050818;align-content:start}
+#show{width:1980px;height:1032px;overflow:hidden;position:relative;isolation:isolate;background:radial-gradient(ellipse at 60% 120%,#15389a,transparent 67%),linear-gradient(115deg,#0c1440,#07102d 50%,#121043);padding:48px 67px}
+#show:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#526dff55 20%,transparent 22%) 0 0/10px 10px;mask-image:linear-gradient(110deg,black,transparent 27% 75%,black)}
+#show:after{content:"";position:absolute;inset:-300px 0 -500px 1420px;transform:skew(-29deg);z-index:-1;background:linear-gradient(90deg,#69ffdc13 0 8%,transparent 8% 12%,#69ffdc0b 12% 25%,transparent 25% 51%,#9579ff0c 51% 88%,transparent 88% 94%,#3d6aff1a 94%);border-left:1px solid #54ffe530}
+#show h1{margin:0;font:900 italic 96px/.98 Score;letter-spacing:-3px;color:var(--cream);text-shadow:5px 6px #f54784,9px 11px #040916;transform:rotate(-3deg) translate(0,-4px)}
+#show h1 i{color:var(--gold)}
+#show h2{margin:0;font:900 italic 44px/1.2 Be;letter-spacing:-1.7px}
+#show .row.header{margin:0 6px 46px}
+#show .row.header small{font:800 16px Be;letter-spacing:5px;color:var(--mint);text-transform:uppercase}
+#show .plate{filter:drop-shadow(6px 11px 0 #020716af)}
+#show .chip{margin:18px 0 0;display:flex;align-items:center;justify-content:center;gap:13px;font:800 17px Be;color:#a7b5d9}
+#show .chip b{font:900 italic 24px Score;letter-spacing:1px;color:#fffce8}
+#show .chip:before{content:"";width:15px;height:15px;background:var(--accent);transform:rotate(45deg);border-radius:2px}
+#show .dash{width:680px;height:16px;background:repeating-linear-gradient(-60deg,#73fff733 0 8px,transparent 8px 13px);opacity:.9}
+</style>
+</head>
+<body>
+<div id="rack"></div>
+<script src="card.js"></script>
+</body></html>

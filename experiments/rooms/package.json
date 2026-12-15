@@ -1,0 +1,22 @@
+{
+  "name": "meme-duel-friend-rooms",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Local-only two-seat proof for the Rust rules engine.",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "wasm": "cargo build --locked --release -p meme-duel-room --target wasm32-unknown-unknown && node build.mjs",
+    "test": "node --test --test-concurrency=1 *.test.mjs",
+    "sample": "node measure.mjs",
+    "compute": "node compute.mjs",
+    "dev": "node local.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261208.1",
+    "ws": "8.23.2"
+  }
+}

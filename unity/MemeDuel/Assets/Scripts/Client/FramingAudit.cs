@@ -1,0 +1,106 @@
+using System;
+using System.IO;
+using System.Collections;
+using UnityEngine;
+
+namespace MemeDuel
+{
+    internal sealed partial class DuelClient
+    {
+        static void Verify(bool works,string test)
+        {
+            if(!works)throw new InvalidOperationException("QA • "+test);
+        }
+        IEnumerator FramingTest()
+        {
+            Verify(isAudit,"private profile");
+            int id=db.Id("Q18"),missing=db.Id("BD12");
+            Verify(id>=0&&missing>=0&&prints.Pending(missing),"fixture IDs");
+            OpenLibrary(false);
+            OpenFraming(id);yield return Drawn;yield return Drawn;
+            Verify(page==Place.Framing&&framer.SourceReady&&!framer.Dirty&&framer.originalAvailable,"open editor");
+            Snap("frame");
+            // Identity should keep source colours, dimensions and orientation through a linear project.
+            var raw=ImageFile.Open(ImageFile.Read(prints.BuiltIn(id,false)),true);
+            var encoded=ImageFile.Open(framer.Capture(),true);
+            Verify(encoded.width==600&&encoded.height==600,"600 square");
+            var before=raw.GetPixels32();var after=encoded.GetPixels32();
+            int mismatch=0;
+            for(int k=0;k<before.Length;k++){
+                var a=before[k];var b=after[k];
+                if(Math.Abs(a.r-b.r)+Math.Abs(a.g-b.g)+Math.Abs(a.b-b.b)>5)mismatch++;
+            }
+            Destroy(raw);Destroy(encoded);
+            Debug.Log("Framing identity • "+mismatch+" / "+before.Length+" above 5 RGB sum");
+            Verify(mismatch<before.Length*.01f,"orientation / gamma mismatch");
+            framer.BuiltIn(true);
+            Verify(framer.crop.source=="full"&&framer.Dirty,"restore original");
+            yield return Drawn;yield return Drawn;Snap("original");
+            framer.Fit(true);
+            float old=framer.crop.scale;
+            var pivot=new Vector2(-.175f,.12f);
+            framer.Zoom(old*1.1f,pivot);framer.Mark();
+            Verify((framer.Offset+.1f*pivot).magnitude<.0001f,"anchor");
+            framer.Shift(17,-24);
+            var crop=framer.crop.Copy();
+            framer.Undo(-1);Verify(framer.CanRedo&&framer.crop.y!=crop.y,"undo");
+            framer.Undo(1);Verify(framer.crop.x==crop.x&&framer.crop.y==crop.y,"redo");
+            yield return Drawn;yield return Drawn;Snap("framed");
+            LeaveFraming();yield return Drawn;Verify(overlay==Overlay.LeaveFraming,"prevent accidental exit");ClosePopup();
+            SaveFraming();yield return Drawn;
+            Verify(prints.Customized(id)&&page==Place.Library,"save editor");
+            var other=new Prints(db);
+            var reload=other.Frame(id);
+            Verify(other.Customized(id)&&reload.IsSaved&&reload.source=="full"&&Math.Abs(reload.x-crop.x)<.0001f,"cold load");
+            var digest=reload.output;
+            OpenFraming(id);
+            framer.Zoom(16,Vector2.zero);framer.Position(new Vector2(55,-72));
+            Verify(framer.crop.x<=8&&framer.crop.y>=-8,"clamp");
+            CloseFraming();
+            Verify(new Prints(db).Frame(id).output==digest,"cancel retains saved state");
+            OpenFraming(missing);yield return Drawn;yield return Drawn;Snap("pending");
+            Verify(framer.IsWaiting,"missing blank");
+            // Use an existing shipped image only as private test data. Never change a card asset.
+            var testPath=Path.Combine(audit,"Đầu vào kiểm thử.webp");
+            File.Copy(prints.BuiltIn(id,true),testPath,true);
+            var stable=ImageFile.Hash(ImageFile.Read(testPath));
+            framer.Import(testPath);
+            Verify(framer.crop.source==stable&&framer.crop.IsPrivate&&framer.Dirty,"unicode path");
+            byte[] png=framer.Capture();
+            string bad=Path.Combine(audit,"bad.png");
+            File.WriteAllText(bad,"not an image");
+            bool refused=false;
+            try{framer.Import(bad);}catch(IOException){refused=true;}catch(InvalidDataException){refused=true;}
+            Verify(refused&&framer.crop.source==stable&&ImageFile.Hash(framer.Capture())==ImageFile.Hash(png),"failed import did not replace draft");
+            SaveFraming();
+            Verify(ImageFile.Hash(ImageFile.Read(testPath))==stable,"original preserved");
+            File.Delete(testPath);
+            var third=new Prints(db);
+            Verify(third.IsPrivate(missing)&&!third.Pending(missing)&&third.Frame(missing).output==ImageFile.Hash(png),"import reload");
+            Verify(third.Get(missing).width==660&&third.Customized(missing),"apply to face");
+            Verify(third.Frame(id).output==digest,"per card separation");
+            OpenFraming(missing);
+            Verify(framer.SourceReady&&framer.crop.source==stable&&!framer.Dirty,"reopen after source moved");
+            framer.BuiltIn(false);
+            Verify(framer.IsWaiting&&framer.Dirty,"pending reset preview");
+            SaveFraming();
+            Verify(prints.Pending(missing)&&!new Prints(db).Customized(missing),"reset import");
+            OpenFraming(id);framer.BuiltIn(false);SaveFraming();
+            Verify(!prints.Customized(id)&&!new Prints(db).Customized(id),"reset existing");
+            int alpha=db.Id("SV-12");
+            OpenFraming(alpha);framer.BuiltIn(true);
+            Verify(framer.HasAlpha&&framer.crop.light,"preselected light matte for transparent clock");
+            var light=ImageFile.Hash(framer.Capture());
+            yield return Drawn;yield return Drawn;Snap("light");
+            framer.Backdrop();var dark=ImageFile.Hash(framer.Capture());
+            Verify(!framer.crop.light&&dark!=light,"contrast changes background");
+            framer.Undo(-1);
+            Verify(framer.crop.light&&light==ImageFile.Hash(framer.Capture()),"matte undo");
+            SaveFraming();OpenFraming(alpha);
+            Verify(framer.HasAlpha&&framer.crop.light&&!framer.Dirty&&framer.crop.output==light,"matte persists");
+            framer.BuiltIn(false);SaveFraming();
+            Home();yield return Drawn;yield return Drawn;
+            Debug.Log("Framing PASS • drag, zoom anchor, undo, reload, reset, private WebP, invalid image, pending, preservation");
+        }
+    }
+}

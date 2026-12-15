@@ -1,0 +1,55 @@
+@font-face{font-family:Be;src:url('../assets/fonts/BeVietnamPro-Medium.ttf');font-weight:500}
+@font-face{font-family:Be;src:url('../assets/fonts/BeVietnamPro-ExtraBold.ttf');font-weight:800}
+@font-face{font-family:Be;src:url('../assets/fonts/BeVietnamPro-BlackItalic.ttf');font-style:italic;font-weight:900}
+@font-face{font-family:Score;src:url('../assets/fonts/BarlowCondensed-ExtraBold.ttf');font-weight:800}
+@font-face{font-family:Score;src:url('../assets/fonts/BarlowCondensed-BlackItalic.ttf');font-style:italic;font-weight:900}
+*{box-sizing:border-box}
+:root{--ink:#080d26;--cream:#fff9e9;--gold:#ffdc39;--mint:#6fffd4;--pink:#ff4f92}
+body{margin:0;font:500 16px Be,system-ui;color:var(--cream);background:#080d26}
+.card,.sleeve{isolation:isolate;position:relative;display:flex;flex-direction:column;width:440px;height:708px;border:6px solid #030613;border-radius:25px;overflow:hidden;background:var(--ink);padding:9px;color:var(--ink);text-align:left}
+.card.monster{--accent:#ffdc45;--deep:#ff932a;--soft:#fff8c0}
+.card.spell{--accent:#63f4c5;--deep:#02b8b6;--soft:#d7fff2}
+.card.trap{--accent:#ff71aa;--deep:#da3475;--soft:#ffd1d6}
+.card.extra{--accent:#bfadff;--deep:#7352f1;--soft:#e4e1ff}
+.card.link{--accent:#67caff;--deep:#257adf;--soft:#d5f7ff}
+.card.synchro{--accent:#c5f8ff;--deep:#8590fc;--soft:#fff}
+.card.xyz{--accent:#e5ec58;--deep:#9db01c;--soft:#fffdd5}
+.card.ritual{--accent:#77aaff;--deep:#5952cc;--soft:#dcbfff}
+.card::before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid var(--soft);border-radius:18px;background:repeating-linear-gradient(-49deg,#ffffff16 0 1px,transparent 1px 4px),linear-gradient(118deg,var(--deep),var(--accent) 14%,var(--soft) 31%,var(--deep) 45%,var(--accent) 55%,var(--deep) 66%,var(--soft) 90%,var(--accent))}
+.card .shell{background:var(--ink);border-radius:12px;position:relative;height:100%;padding:5px;display:flex;flex-direction:column;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between}
+.card .head{padding:0 1px 0 9px;height:58px;flex-shrink:0;color:var(--cream);background:linear-gradient(104deg,transparent 72%,#ffffff08 72% 78%,transparent 78% 81%,#ffffff12 81% 84%,transparent 84%)}
+.card .name{width:307px;font:900 italic 29px/1.11 Be,sans-serif;letter-spacing:-.9px;overflow-wrap:anywhere;text-wrap:balance}
+.card .icon{width:70px;height:54px;display:flex;align-items:center;justify-content:center;font:900 italic 40px/1 Score;color:var(--ink);clip-path:polygon(17% 0,100% 0,100% 82%,82% 100%,0 100%,0 23%);background:linear-gradient(130deg,var(--soft),var(--accent) 45%);padding-right:4px;gap:4px}
+.icon .rating{display:grid;justify-items:center;text-align:center;font:900 italic 33px/.98 Score;padding:4px 0 0 3px}
+.icon .rating small{font:800 11px/1.05 Be;letter-spacing:.1px}
+.icon svg{width:23px;height:23px}
+.icon svg.glyph{width:32px;height:32px}
+.card .art{position:relative;width:100%;aspect-ratio:1;flex:none;overflow:hidden;margin:3px 0 0;outline:1px solid var(--accent);border-radius:4px 4px 0 0;background:#090d26;display:grid;place-items:center}
+.art>.image{width:100%;height:100%;object-fit:cover;display:block}
+.card .type{height:34px;flex-shrink:0;padding:0 9px;font:800 13px/1 Be;text-transform:uppercase;letter-spacing:.35px;background:var(--accent);margin-top:2px;box-shadow:inset 0 2px #ffffff77;position:relative;z-index:2}
+.type span:last-child{font-size:12px;font-weight:800;letter-spacing:.15px}
+.card .body{height:124px;flex-shrink:0;background:linear-gradient(125deg,var(--cream) 70%,#faf6ed 70% 76%,var(--cream) 76%);margin-top:4px;padding:10px 13px 8px;display:flex;flex-direction:column;position:relative;gap:5px}
+.card .type h3{margin:0;font:900 italic 17px/1.1 Be;text-transform:none;letter-spacing:-.35px;display:flex;gap:7px;align-items:center}
+.card .type h3::before{content:"";width:15px;height:16px;clip-path:polygon(47% 0,100% 0,63% 41%,100% 41%,17% 100%,37% 56%,0 56%);background:var(--ink)}
+.card .body .desc{font:500 16.5px/1.28 Be;letter-spacing:-.16px;text-wrap:pretty;overflow-wrap:break-word}
+.card .body .req{font:800 11.5px/1.25 Be;opacity:.75}
+.card .foot{min-height:37px;flex:1;display:flex;align-items:center;color:var(--cream);justify-content:space-between;padding:0 9px;gap:5px}
+.card .stat{font:900 italic 29px Score;display:flex;align-items:center;gap:5px;letter-spacing:.4px}
+.card .stat svg{width:21px;height:21px;color:var(--accent)}
+.card .foot hr{flex:1;border:0;height:1px;background:#ffffff3d;margin:1px 9px 0}.card .foot small{font:800 12px Be;color:var(--accent);align-self:center;letter-spacing:.6px}
+.card .foot .byline{text-align:left;font:800 12.5px/1.3 Be;color:#fff4d6}
+.card .foot .brand{font:900 italic 18px Score;color:var(--accent)}
+.card .foot .speed{font:800 13px Be;letter-spacing:.15px}
+.header .logo{width:374px;max-height:81px;object-fit:contain}
+.card .link-arrows{position:relative;bottom:0;right:0;display:grid;grid-template-columns:repeat(3,12px);font:800 11px Be}
+.card .link-arrows b{height:11px;line-height:11px;text-align:center;color:#363555}
+.card .link-arrows b.on{color:var(--accent)}
+.sleeve{padding:10px;align-items:center;justify-content:center;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 15px,#599bdd21 17px 18px),linear-gradient(135deg,#101f5a,#071638 58%,#162258);box-shadow:inset 0 0 0 9px var(--mint),inset 0 0 0 14px #062346,inset 0 0 0 17px #49f9ec9e}
+.sleeve::before,.sleeve::after{content:"";position:absolute;width:289px;height:289px;transform:rotate(45deg);border:3px solid var(--mint)}
+.sleeve::after{border:14px double #77fcdd6c;width:360px;height:360px}
+.sleeve>svg{width:270px;height:270px}
+.sleeve .wordmark{position:absolute;bottom:38px;width:256px;height:auto}
+.sleeve .wordmark:first-child{bottom:auto;top:38px;transform:rotate(180deg)}
+
+.pending{display:grid;justify-items:center;gap:11px;color:#e9eefb;font:500 19px Be}.pending strong{color:var(--accent);font:900 italic 49px Score}

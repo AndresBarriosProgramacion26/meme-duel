@@ -1,0 +1,104 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param(
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room')][string] $Scenario='smoke',
+    [string] $Label,
+    [int] $Width=1600, [int] $Height=900,
+    [string] $Player,
+    [ValidateRange(1,65535)][int] $Port,
+    [ValidateSet('demo','chapter','effects','sample','lab')][string] $Take='demo',
+    [ValidateRange(1,6)][int] $Rounds = 1,
+    [int] $Timeout=420
+)
+$ErrorActionPreference='Stop'
+$root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+if ($Scenario -eq 'room' -and (!$Player -or !$Port)) {throw 'Specify the room test player and port.'}
+if (!$Player) { $Player=Join-Path $root 'arena\out\Windows\MemeDuel.exe' }
+if (!$Label) { $Label=Get-Date -Format 'yyyyMMdd-HHmmss' }
+if ($Label -notmatch '^[A-Za-z0-9_-]{1,60}$') {throw 'Invalid output folder'}
+$folder=Join-Path $root "arena\out\qa\$Label"
+if (Test-Path -LiteralPath $folder) {throw "QA folder already exists. Choose a new -Label."}
+[void][IO.Directory]::CreateDirectory($folder)
+# Unity suspends rendering in a fully hidden player. Position only the child test surface
+# off the desktop. No keyboard, mouse, focus or system audio settings are changed.
+if (-not ('MemeDuelPlayerWindow' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'PlayerWindow.cs') }
+$log=Join-Path $folder 'player.log'
+$flags=@('-force-d3d11','-screen-fullscreen','0','-screen-width',$Width,'-screen-height',$Height,'-popupwindow',
+          '-logFile',('"{0}"' -f $log),'-duelQA',('"{0}"' -f $folder),'-scenario',$Scenario,'-rounds',$Rounds)
+if ($Scenario -eq 'room') { $flags+=@('-duelPort',$Port) }
+if ($Scenario -eq 'movie') { $flags+=@('-duelTake',$Take) }
+if ($Scenario -eq 'tactics') {
+    $cases=Join-Path $PSScriptRoot 'fixtures'
+    $flags+=@('-duelCases',('"{0}"' -f $cases))
+}
+# The desktop player persists even -popupwindow coordinates in its own Unity key.
+# Serialize this short-lived test surface and restore the game's previous screen
+# values only if our exact offscreen sentinel owns both X and Y at exit.
+function Save-DuelGeometry {
+    $old=@{}
+    $prefs=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Meme Duel\Meme Duel')
+    if ($prefs) {
+        try {
+            foreach ($name in $prefs.GetValueNames()) {
+                if ($name -match '^Screenmanager (Window Position [XY]|Resolution (Window )?(Width|Height)|Resolution Use Native|Fullscreen mode)_h\d+$') {
+                    $old[$name]=$prefs.GetValue($name)
+                }
+            }
+        } finally { $prefs.Dispose() }
+    }
+    return $old
+}
+function Restore-DuelGeometry([hashtable]$Before) {
+    $current=Save-DuelGeometry
+    $x=$current.Keys | Where-Object { $_ -like 'Screenmanager Window Position X_*' } | Select-Object -First 1
+    $y=$current.Keys | Where-Object { $_ -like 'Screenmanager Window Position Y_*' } | Select-Object -First 1
+    if (!$x -or !$y -or $current[$x] -ne -23100 -or $current[$y] -ne -23100) {return}
+    $prefs=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\Meme Duel\Meme Duel',$true)
+    if (!$prefs) {return}
+    try {
+        if ($prefs.GetValue($x) -ne -23100 -or $prefs.GetValue($y) -ne -23100) {return}
+        foreach ($key in $current.Keys) {
+            if ($Before.ContainsKey($key) -and $Before[$key] -ne -23100) {
+                if ($current[$key] -ne $Before[$key]) {
+                    $prefs.SetValue($key,$Before[$key],[Microsoft.Win32.RegistryValueKind]::DWord)
+                }
+            } else {
+                # This one key was created by the test or contains its sentinel.
+                $prefs.DeleteValue($key,$false)
+            }
+        }
+    } finally { $prefs.Dispose() }
+}
+$screenLock=[Threading.Mutex]::new($false,'Local\MemeDuelPlayerTestSurface')
+$owned=$false
+try {
+    try { $owned=$screenLock.WaitOne([TimeSpan]::FromMinutes(30)) }
+    catch [Threading.AbandonedMutexException] { $owned=$true }
+    if (!$owned) { throw 'Another QA instance is using the test window.' }
+    $geometry=Save-DuelGeometry
+    try {
+        $started=[DateTime]::UtcNow
+        $job=Start-Process -FilePath $Player -WorkingDirectory (Split-Path $Player -Parent) -WindowStyle Hidden -ArgumentList $flags -PassThru
+        Write-Output "QA process $($job.Id) -> $folder"
+        while (!$job.HasExited -and (([DateTime]::UtcNow-$started).TotalSeconds -lt 35)){
+            if ([MemeDuelPlayerWindow]::Place($job.Id)) {break}
+            Start-Sleep -Milliseconds 40
+        }
+        if (!$job.WaitForExit(1000*$Timeout)){
+            if (!$job.HasExited){$job.Kill()}
+            throw "Player audit timed out. Inspect $log"
+        }
+    } finally { Restore-DuelGeometry $geometry }
+} finally {
+    if ($owned) { $screenLock.ReleaseMutex() }
+    $screenLock.Dispose()
+}
+$done=Join-Path $folder 'done.txt'
+$bad=@()
+if ((Test-Path -LiteralPath $log)){
+    $bad=@(Select-String -LiteralPath $log -Pattern 'Exception|Shader error|(^|\s)Error:|Assertion failed|Could not load|MissingMethod|Audit .*hero|Meme Duel.*Rust' -Encoding UTF8)
+    $bad | Select-Object -First 15 | ForEach-Object { Write-Output $_.Line }
+}
+if ($job.ExitCode -ne 0 -or !(Test-Path -LiteralPath $done)) {throw "QA failed ($($job.ExitCode)). Inspect $log"}
+if ($bad | Where-Object {$_.Line -match 'Exception|Shader error|Assertion failed|Could not load|MissingMethod|(^|\s)Error:'}) {throw "Check errors in $log"}
+Get-Content -LiteralPath $done

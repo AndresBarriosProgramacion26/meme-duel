@@ -1,7 +1,7 @@
 // Sinh public/cards/_candidates/index.json gọn cho UI: { "<id>": { file, meme, name, code } },
 // và review-index.json cho trang duyệt ảnh.
 // Quy tắc chọn giống design/data/card-images.ts: gộp manifest*.json theo thứ tự tên file (file sau ghi đè lá trùng id),
-// lấy ứng viên đầu tiên mà note không bắt đầu bằng "audit-reject". Lá không có ứng viên hợp lệ thì file = null.
+// bỏ qua ảnh đang chờ duyệt và "audit-reject". Lá không có ứng viên hợp lệ thì file = null.
 // Dùng: node scripts/images/build-index.mjs   (fetch.mjs tự gọi sau mỗi lần ghi manifest)
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -12,7 +12,7 @@ const DIR = resolve(import.meta.dirname, '../../public/cards/_candidates');
 const isOverride = (f) => /^manifest\./.test(f) && f !== 'manifest.json';
 
 export function pick(candidates = []) {
-  return candidates.find((c) => !(c.note ?? '').startsWith('audit-reject'))?.file ?? null;
+  return candidates.find((c) => c.status !== 'pending-review' && !(c.note ?? '').startsWith('audit-reject'))?.file ?? null;
 }
 console.assert(pick([{ file: 'a', note: 'audit-reject: sai' }, { file: 'b', note: 'ok' }]) === 'b', 'bỏ audit-reject');
 console.assert(pick([]) === null, 'rỗng');
@@ -74,7 +74,7 @@ export function buildIndex(dir = DIR) {
   return index;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const idx = buildIndex();
   const n = Object.values(idx);
   console.log(`index.json: ${n.length} lá, ${n.filter((x) => x.file).length} có ảnh`);

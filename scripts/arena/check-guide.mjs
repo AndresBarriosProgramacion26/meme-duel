@@ -1,0 +1,119 @@
+// Validate the same offline pages used in the Windows archive and the separate browser guide.
+import assert from 'node:assert/strict';
+import {chromium} from '@playwright/test';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {existsSync, mkdirSync, readFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const dir=resolve(process.argv[2]??join(root,'arena/out/guide'));
+const out=join(root,'arena/out/audit',dir.endsWith('guide')?'guide':'player-guide');
+mkdirSync(out,{recursive:true});
+const executablePath=[process.env.MEME_CHROMIUM,chromium.executablePath(),'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p));
+const browser=await chromium.launch({executablePath,headless:true});
+const errors=[];
+const queryCounts={
+    'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
+    'Link 3':10,'Xyz 4':15,'Thang 4':5,'Thang':46,'Bộ phụ':96,'Quái Nghi lễ':4,'Nghi lễ':6,'Bẫy phản công':41,
+    'Công 2.300':9,'ATK 2,300':9,'Thắng':6,
+    'Tốc độ 2':162,'Đồng đội':128,'MM-01':1,'mm01':1,'Mèo “Hả?”':1,'chuỗi không tồn tại 99999':0,
+};
+try{
+    const ctx=await browser.newContext({viewport:{width:1512,height:936},reducedMotion:'reduce',offline:true});
+    const page=await ctx.newPage();
+    page.setDefaultTimeout(6500);
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('requestfailed',r=>{
+        // Navigating immediately after a completed check can cancel a speculative favicon request.
+        const cancelled = r.failure()?.errorText === 'net::ERR_ABORTED';
+        if (cancelled && r.url().startsWith('file:') && existsSync(fileURLToPath(r.url()))) return;
+        errors.push([r.url().slice(-120),r.failure()?.errorText]);
+    });
+    page.on('request',r=>{if(!r.url().startsWith('file:'))errors.push('External request '+r.url().slice(0,55));});
+    const visit=path=>page.goto(pathToFileURL(join(dir,path.split('#')[0])).href+(path.includes('#')?'#'+path.split('#')[1]:''));
+    const clicked=async sel=>page.locator(sel).first().click();
+    const count=async()=>Number((await page.locator('#total').textContent()).split(' ')[0]);
+    async function check(label,screen=false){
+        await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(img=>img.getAttribute('src')&&img.getClientRects().length&&img.getBoundingClientRect().top<innerHeight).map(img=>img.decode()));});
+        const measures=await page.evaluate(()=>[document.documentElement.clientWidth,document.documentElement.scrollWidth,...(document.querySelector('dialog[open]')?[document.querySelector('dialog').clientWidth,document.querySelector('dialog').scrollWidth]:[])]);
+        if(screen)await page.screenshot({path:join(out,label+'.png')});
+        if(measures[1]>measures[0]+1||measures[3]>measures[2]+1)errors.push([label,measures]);
+    }
+    await visit('Bo-bai.html');
+    assert.equal(await count(),933);
+    await check('album',true);
+    const exported=await page.evaluate(()=>library.cards.map(c=>[c.original.code,image(c),c.kind,c.extra]));
+    assert.equal(new Set(exported.map(c=>c[0])).size,933);
+    for(const [code,file] of exported)assert.ok(existsSync(join(dir,file)),code);
+    const faults=await page.evaluate(async rows=>{
+        const bad=[];
+        for(let start=0;start<rows.length;start+=12){
+            await Promise.all(rows.slice(start,start+12).map(async ([code,src])=>{
+                const img=new Image();img.src=src;
+                try{await img.decode();if(img.naturalWidth!==660||img.naturalHeight!==1062)bad.push(code);}catch{bad.push(code);}
+            }));
+        }
+        return bad;
+    },exported);
+    assert.deepEqual(faults,[]);
+    for(const [term,total] of Object.entries(queryCounts)){
+        await page.fill('#search',term);
+        assert.equal(await count(),total,term);
+    }
+    await clicked('#clear');
+    await page.selectOption('#art','motion');assert.equal(await count(),12);
+    await page.selectOption('#art','wide');assert.equal(await count(),354);
+    await page.selectOption('#art','pending');assert.equal(await count(),26);
+    await clicked('#reset');
+    await clicked('#shelf button');
+    await check('card',true);
+    assert.match(await page.locator('#text').textContent(),/MM-01/);
+    await page.keyboard.press('ArrowRight');
+    assert.match(await page.locator('#text').textContent(),/Q18/);
+    await page.keyboard.press('ArrowLeft');
+    await clicked('#group');assert.equal(await count(),98);
+    assert.ok(!await page.locator('[aria-label^="MM-01 "]').count());
+    await clicked('#drop');
+    assert.equal(await count(),933);
+    await clicked('#forward');
+    assert.match(await page.locator('#position').textContent(),/^2 /);
+    await clicked('#back');
+    await page.selectOption('#preset','meo');
+    await clicked('#deck button[data-code="MM-01"]');
+    assert.ok(await page.locator('#dialog').isVisible());
+    await page.keyboard.press('Escape');
+    await clicked('#reset');
+    const decks=await page.evaluate(()=>library.decks.map(d=>[d.id,new Set([...d.main,...d.extra]).size]));
+    for (const [id,amount] of decks){
+        await page.selectOption('#preset',id);
+        assert.equal(await count(),amount,id);
+    }
+    await clicked('#reset');
+    await page.fill('#search','AE01');
+    await clicked('#shelf button');await clicked('#group');
+    await page.fill('#search','PT27');assert.equal(await count(),1);
+    await clicked('#shelf button');assert.match(await page.locator('#text').textContent(),/nhóm hội anh em/i);
+    await clicked('#close');
+    for(const w of [320,390,740,820,1024,1280,1600]){
+        await page.setViewportSize({width:w,height:w<550?846:900});
+        const screen=w===390||w===1280;
+        for(const file of ['Choi-ngay','Nguon-anh','Can-bo-sung-anh','Bo-bai']){
+            await visit(file+'.html');
+            await check(file+'-'+w,screen);
+            assert.deepEqual(await page.evaluate(()=>Array.from(document.links).filter(a=>!a.href.startsWith('file:')&&!/^https?:/.test(a.href)).map(a=>a.href)),[]);
+            if(file==='Can-bo-sung-anh'||file==='Nguon-anh'){
+                const n=file==='Nguon-anh'?907:26;
+                assert.equal(await page.locator('tbody tr').count(),n);
+                await page.fill('#q',file==='Nguon-anh'?'mm01':'mm08');
+                assert.equal(await page.locator('tbody tr:visible').count(),1);
+            }
+        }
+        // Deep links must also work when this guide is opened from a different page.
+        await visit('Bo-bai.html#CE1-MM-E1');
+        await page.locator('#dialog').waitFor({state:'visible'});
+        await check('deep-'+w,screen);
+        await page.keyboard.press('Escape');
+    }
+    assert.ok(readFileSync(join(dir,'Can-bo-sung-anh.csv'),'utf8').startsWith('\ufeff'));
+    assert.deepEqual(errors,[]);
+    console.log('PASS • 933 JPEG • 35 bộ • '+Object.keys(queryCounts).length+' truy vấn • 4 trang × 7 cỡ màn hình • không gọi mạng');
+} finally {await browser.close();}

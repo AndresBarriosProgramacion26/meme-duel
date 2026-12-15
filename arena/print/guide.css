@@ -1,0 +1,37 @@
+@font-face{font-family:Viet;src:url(cards/BeVietnamPro-Medium.ttf);font-weight:400 599;font-display:swap}
+@font-face{font-family:Viet;src:url(cards/BeVietnamPro-ExtraBold.ttf);font-weight:600 950;font-display:swap}
+@font-face{font-family:Smash;src:url(cards/BarlowCondensed-BlackItalic.ttf);font-weight:900;font-style:italic;font-display:swap}
+:root{color-scheme:dark;--ink:#070f2b;--plate:#101e42;--line:#293965;--pop:#192e58;--cream:#fff5de;--mint:#55f7cd;--sun:#ffdb41;--yellow:var(--sun);--sub:#b6c4e1;--sky:#72d6ff;--pink:#ff87b0;--ease:140ms ease}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:18px}
+body{margin:0;background:radial-gradient(ellipse 103% 285px at 46% -45px,#192e62,transparent),var(--ink);background-repeat:no-repeat;color:var(--cream);font:15px/1.55 Viet,Arial,sans-serif}
+main{width:94%;max-width:1470px;margin:auto;padding-bottom:35px}
+header,nav,section,footer,.row,.pager,.tagline{display:flex;align-items:center;gap:12px}
+header{gap:26px;border-bottom:1px solid var(--line);min-height:90px}
+header nav,nav,.row{flex-wrap:wrap}
+header nav{margin-left:auto;gap:21px}
+header nav a,footer a{font-size:14px;text-decoration:none}
+header a:first-child{display:flex}
+.logo{width:211px;height:auto;max-width:67vw}
+a{color:var(--mint);text-underline-offset:3px}
+a:hover{color:var(--sun)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.22}
+h1{font-size:25px}
+h2{font-size:clamp(24px,2.6vw,36px);overflow-wrap:anywhere}
+p{margin-bottom:12px}
+button,input,select,.action{border:1px solid var(--line);background:var(--plate);color:var(--cream);font:500 14px/1.4 Viet,Arial,sans-serif;padding:12px 14px;min-height:44px;max-width:100%;border-radius:10px;transition:background var(--ease),border-color var(--ease)}
+button,.action{font-weight:700}
+button,select,summary,.action{cursor:pointer}
+button:hover:enabled,select:hover,input:hover{background:var(--pop);border-color:var(--sky)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+input::placeholder{color:var(--sub)}
+strong,b{font-weight:800}
+.accent{background:var(--mint);color:var(--ink);border-color:var(--mint)}
+.accent:hover:enabled{background:#adffe5;border-color:var(--mint)}
+main>p,.description{color:var(--sub)}
+footer{border-top:1px solid var(--line);padding:22px 0 4px;color:var(--sub);font-size:13px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:840px){header{flex-wrap:wrap;gap:12px;padding:21px 0}header nav{width:100%;margin-left:0;gap:14px}header nav a{font-size:13px}.logo{width:176px}h1{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

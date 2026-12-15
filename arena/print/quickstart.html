@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chơi ngay · Meme Duel</title><link rel="icon" href="cards/mark.png">
+<style>
+/*__GUIDE__*/
+main{max-width:1120px}.intro{display:grid;grid-template-columns:1fr 218px;gap:26px;padding:43px 0;align-items:center}
+.intro img{width:100%;transform:rotate(-5deg);filter:drop-shadow(0 10px 10px #020b24)}
+h1{font-size:clamp(31px,4.5vw,56px);max-width:20ch;margin:0 0 18px;letter-spacing:-1px}
+h1 span{color:var(--yellow)}.intro p{color:var(--sub);max-width:64ch}
+.buttons{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}
+a.action{text-decoration:none;display:inline-flex;align-items:center}
+.buttons .accent:hover{background:var(--yellow);color:var(--ink)}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch;margin-bottom:24px}
+article{background:var(--plate);padding:25px;border:1px solid var(--line);border-radius:16px}
+article h2{font-size:20px;margin-block:8px 13px}
+article p{color:var(--sub);font-size:15px;margin:0}
+.tag{color:var(--mint);font-size:14px;font-weight:bold}
+kbd{display:inline-block;min-width:23px;text-align:center;background:#203967;border:1px solid #385997;border-bottom-width:3px;color:var(--cream);font-weight:bold;border-radius:5px;padding:2px 6px;font:700 14px Viet,Arial,sans-serif}
+dl{display:grid;grid-template-columns:180px auto;align-items:baseline;gap:14px;padding:20px 0 15px}
+dd{margin:0;color:var(--sub)}
+details{border-top:1px solid var(--line);padding:18px 0}
+summary{font-size:19px;font-weight:bold}details p{max-width:85ch;color:var(--sub);margin:12px 0 0}
+strong{color:var(--cream)}
+code{overflow-wrap:anywhere;color:var(--sky)}
+@media(max-width:815px){section{grid-template-columns:1fr}.intro{grid-template-columns:1fr 140px}.intro h1{font-size:32px}}
+@media(max-width:640px){.intro{grid-template-columns:1fr;padding:28px 0}.intro img{display:none}dl{grid-template-columns:1fr;gap:8px}dd{margin-bottom:9px}}
+</style></head><body><main>
+<header><a href="Choi-ngay.html"><img class="logo" src="cards/meme-duel.svg" alt="Meme Duel"></a><nav><a href="Bo-bai.html">Kho bài</a><a href="Can-bo-sung-anh.html">Ảnh còn thiếu</a><a href="Nguon-anh.html">Ghi nguồn</a></nav></header>
+<div class="intro"><div>
+<h1>Đấu với máy từ <span>ván đầu tiên.</span></h1>
+<p>Giải nén toàn bộ gói Windows vào một thư mục rồi mở <strong>MemeDuel.exe</strong>. Giữ các thư mục đi kèm cạnh tệp game. Bản này chơi ngoại tuyến, không cần tài khoản, Unity Editor hay Rust.</p>
+<p>Chọn <strong>Chơi cốt truyện</strong> để bắt đầu với bộ Mèo Meme. Dùng <kbd>H</kbd> đọc gợi ý rồi <kbd>Enter</kbd> xác nhận từng nước. Bạn có thể tự chọn bất kỳ nước hợp lệ nào.</p>
+<div class="buttons"><a class="action accent" href="Bo-bai.html#MM-01">Xem Mèo “Hả?” →</a><a class="action" href="Bo-bai.html">Tra 933 lá</a></div></div>
+<img src="cards/mark.png" alt=""></div>
+<section>
+<article><div class="tag">01　/　HỌC CHƠI</div><h2>Thử một bộ mới</h2><p>Vào <strong>Đấu tự do</strong>, chọn một bộ mẫu của bạn rồi bấm <strong>Học cách đánh</strong>. Làm theo gợi ý mở màn hoặc tự đổi nước. Sau bài tập, ván đấu tiếp tục với máy.</p></article>
+<article><div class="tag">02　/　TRIỆU HỒI</div><h2>Xem Hoàng Thượng</h2><p>Ở sảnh, vào <strong>Xem triệu hồi → Đồng bộ</strong>. Hai lá Mèo lên sân, hợp thành MM-E1. Có thể phát liên tục 19 cảnh hoặc chỉ xem tranh động, giao tranh và các chuỗi đáp trả.</p></article>
+<article><div class="tag">03　/　XẾP BỘ</div><h2>Tìm đồng đội</h2><p>Vào <strong>Kho bài → Phóng to → Lá phối hợp</strong>. So chủ đề, hệ, nhóm và đọc điều kiện của từng lá. Vào <strong>Sửa bộ</strong> và lưu bản sao để dùng thử đội hình riêng.</p></article>
+</section>
+<details open><summary>Chuột và bàn phím</summary><dl>
+<dt>Chuột trái</dt><dd>Chọn lá, cách dùng, nguyên liệu và ô sáng trên sân. Đổi mục tiêu bằng mũi tên nếu có nhiều lựa chọn.</dd>
+<dt>Chuột phải</dt><dd>Mở chi tiết một lá đang nhìn thấy. Trên sân, các lá úp của đối thủ vẫn được giữ kín.</dd>
+<dt><kbd>1</kbd> – <kbd>9</kbd></dt><dd>Chọn lá trên tay theo thứ tự. Với tay dài, cuộn sang nhóm tiếp theo.</dd>
+<dt><kbd>H</kbd> và <kbd>Enter</kbd></dt><dd>Đọc lý do nước gợi ý rồi xác nhận. Khi có cửa sổ đáp trả, chọn phản ứng hoặc bỏ qua để chuỗi tiếp tục.</dd>
+<dt><kbd>Space</kbd></dt><dd>Đi tiếp hội thoại, bỏ qua hiệu ứng đang chạy hoặc tạm dừng khi xem lại.</dd>
+<dt><kbd>←</kbd> và <kbd>→</kbd></dt><dd>Lùi hoặc tiến một nước khi xem bản ghi. Bấm nút tốc độ để đổi nhịp phát.</dd>
+<dt><kbd>Esc</kbd> và <kbd>F11</kbd></dt><dd>Trở lại, tạm dừng hoặc bỏ qua cảnh đang chạy. F11 chuyển chế độ toàn màn hình.</dd>
+</dl></details>
+<details><summary>Chiến thắng và lượt chơi</summary>
+<p>Mỗi bên có 8.000 LP. Đưa LP đối thủ về 0, buộc họ rút từ bộ trống hoặc gom đủ sáu mã Phong Ấn khác nhau trên tay và ngửa trên sân. Lượt đầu tiên chưa được tấn công.</p>
+<p>Trong pha Chính, gọi một quái cấp 1–4 hoặc úp bài để chuẩn bị. Cấp 5–6 thường cần một quái hiến tế, cấp 7 trở lên cần hai. Mở <strong>Bộ phụ</strong> để xem các cách triệu hồi khác. Khi có chuỗi phản ứng, mắt xích tạo sau được xử lý trước.</p>
+<p>Ở pha Giao tranh, chọn quái thế công rồi chọn mục tiêu. Nếu đối thủ trống quái, bạn có thể đánh thẳng. Cuối lượt, nếu giữ quá sáu lá, chọn lá bỏ xuống mộ. Xem luật chi tiết trong <strong>Cách chơi</strong> ở sảnh.</p></details>
+<details><summary>Ảnh, vật kỷ niệm và linh thú</summary>
+<p>Vào <strong>Kho bài → Căn ảnh</strong>. Chọn ảnh có sẵn hoặc nhập từ máy, kéo để căn, cuộn để thu phóng rồi bấm <strong>Lưu ảnh</strong>. Nút <strong>Đặt lại</strong> cho phép khôi phục bản in. Ảnh gốc của bạn giữ nguyên.</p>
+<p>Cảnh triệu hồi dùng chính lá bài vừa ra. Một số lá có tranh 2D chuyển động riêng. Khi thay ảnh, cảnh dùng toàn bộ mặt lá đã căn. Chọn <strong>Tùy chọn → Rung bàn</strong> để thay cường độ hoặc bật <strong>Giảm chuyển động</strong>.</p>
+<p>Bốn linh thú đứng ngoài sân. Chọn một bạn ở sảnh và mở kỷ vật sau khi thắng từng tập trong <strong>Danh sách tập</strong>.</p></details>
+<details><summary>Lưu ván và chuyển máy</summary>
+<p>Chọn <strong>Tạm dừng → Lưu và về sảnh</strong>. Cốt truyện và đấu tự do có bản lưu riêng. Khi game đã đóng, có thể sao lưu cả thư mục <code>%USERPROFILE%&#92;AppData&#92;LocalLow&#92;Meme Duel&#92;Meme Duel</code>. Lưu cả ảnh tùy chỉnh trong đó. Bản ghi thử nghiệm dùng bộ luật đời trước có thể không mở được trong bản này.</p>
+<p>Bản hiện tại dành cho một người đấu với máy. Phòng hai người mới được thử cục bộ. Nút phát lại ở sảnh dùng các nước đánh đã lưu trên máy này.</p></details>
+<footer><span>Meme Duel · Mùa 01</span><a href="Nguon-anh.html">Nguồn và ghi công</a></footer>
+</main></body></html>
