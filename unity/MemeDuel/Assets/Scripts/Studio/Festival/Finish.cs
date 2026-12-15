@@ -18,6 +18,9 @@ namespace MemeDuel
         public int SealFilmFrames{get;private set;}
         public int SealFilmChanges{get;private set;}
         public int VisibleSeals{get;private set;}
+        public double SealSourceHit{get;private set;}
+        public float SealFirstFilm{get;private set;}
+        public float SealClosestHit{get;private set;}
         void OpenSeal()
         {
             CloseSeal();
@@ -26,6 +29,7 @@ namespace MemeDuel
             footage=new SealVideo(root);
             footage.Prepare();
             sound?.BeginSealScore();
+            SealSourceHit=-1;SealFirstFilm=-1;SealClosestHit=-1;
             clinched=false;previousFrame=-1;SealFilmChanges=SealFilmFrames=VisibleSeals=0;
         }
         void CloseSeal()
@@ -104,12 +108,14 @@ namespace MemeDuel
             float assemble=Ease(2.413f,2.86f,t);
             float frameAlpha=(1-Ease(7.98f,8.17f,t))*fade;
             if(frameAlpha<.01f)return;
-            float clipEnd=2.8f+(footage?.Length??0);
+            float clipStart=footage?.SceneStart??SealVideo.Earliest;
+            float clipEnd=clipStart+(footage?.Length??0);
             float outAt=clipEnd>8.05f?7.99f:clipEnd-.24f;
-            float insert=Ease(2.86f,3.11f,t)*(1-Ease(outAt,clipEnd-.01f,t));
+            float incoming=Mathf.Min(.25f,Mathf.Max(.05f,(clipEnd-clipStart)*.3f));
+            float insert=Ease(clipStart+.06f,clipStart+.06f+incoming,t)*(1-Ease(outAt,clipEnd-.01f,t));
             float anticipate=Ease(6.78f,7.73f,t);
             float strike=Ease(7.834f,8.047f,t);
-            var film=footage?.Frame(t-2.8f,sound?.ReplaySpeed??1);
+            var film=footage?.Frame(t-clipStart,sound?.ReplaySpeed??1);
             if(!film||film.width<1||film.height<1)insert=0;
             float move=Ease(3.0f,3.57f,t)*(1-Ease(6.25f,7.25f,t));
             for(int i=1;i<6;i++){
@@ -132,6 +138,11 @@ namespace MemeDuel
                 Border(Inset(rect,-7),Alpha(Ink,insert),Alpha(Sun,insert),8,3);
                 Picture(rect,film,Alpha(Color.white,insert),4);
                 long current=footage.FrameIndex;
+                if(SealFirstFilm<0)SealFirstFilm=t;
+                if(Mathf.Abs(8-t)<Mathf.Abs(8-SealClosestHit)){
+                    SealClosestHit=t;
+                    SealSourceHit=footage.SourceTime;
+                }
                 if(current>previousFrame)SealFilmChanges++;
                 previousFrame=current;
                 SealFilmFrames++;
