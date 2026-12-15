@@ -101,6 +101,32 @@ namespace MemeDuel
                 Verify(libraryRoom.Showing(db.Id(key)),"return to original card");
                 Back();yield return Drawn;
             }
+            // Source filtering belongs to the public demo only. The same
+            // tape in a player recording must retain access to the full deck.
+            Home();
+            PlayClip(0);playingReplay=false;
+            var replay=match;
+            OpenPile(0,Zone.Extra);yield return Drawn;
+            string missingName=db.Name(db.Id("BR-E6"));
+            bool Listed()=>controls.Exists(control=>control.label==missingName);
+            Verify(!showAllPrints&&!Listed(),"initial extra deck sample");
+            Snap("shelf-extra");
+            yield return Press("Đủ bộ  ·",-1,true);
+            Verify(showAllPrints&&Listed(),"include cards awaiting art");
+            Snap("shelf-stock");
+            yield return Press(missingName);
+            yield return Press("Gốc meme");
+            Verify(seeSource&&inspectId==db.Id("BR-E6"),"source disclosure");
+            yield return Press("Về chi tiết lá");
+            yield return Press("Quay lại");
+            Verify(overlay==Overlay.Pile&&Listed(),"preserve source filter after inspection");
+            yield return Press("Đã khớp  ·",-1,true);
+            Verify(!Listed(),"restore filtered list");
+            yield return Press("Quay lại");
+            ExitReview();LoadReplay(replay);playingReplay=false;
+            OpenPile(0,Zone.Extra);yield return Drawn;
+            Verify(Listed()&&!controls.Exists(control=>control.label.StartsWith("Đủ bộ  ·")),"player recording unfiltered");
+            ClosePopup();ExitReview();
             Debug.Log("Curated PASS • "+seen+" prints • "+clicks+" clicks");
         }
     }

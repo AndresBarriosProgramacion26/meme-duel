@@ -189,12 +189,12 @@ namespace MemeDuel
         static readonly string[] clipTitles={
             "Dung hợp","Đồng bộ","Xyz","Nghi lễ","Link","Con lắc","Bốn mắt xích","Phản đòn từ tay","Phá Phong Ấn",
             "Cú đáp hạng nặng","Treo mình trên mép","Mèo gật gù","Đối đầu","Đánh trực tiếp","Đòn quyết định",
-            "Một nụ cười","Đồ án nhóm","Buông tay","Hiến tế"
+            "Mắt rưng rưng","Doge và Cheems","Buông tay","Hiến tế"
         };
         static readonly string[] clipCovers={
-            "BR-E4","MM-E1","AE-E1","PK5","AH-E2","DD3","BR-17","LK-02","X1",
+            "BR-E4","MM-E1","CE1-SV-E1","PK5","AH-E2","DD3","BR-17","LK-02","X1",
             "MM-E4","MM-E2","CE1-MM-E1","MM-03","CE1-MM-E1","LC1",
-            "TL-E1","CE1-SV-E1","DD23","BR-02"
+            "TG-E3","Q16","DD23","BR-02"
         };
         void Archive()
         {

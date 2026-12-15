@@ -21,7 +21,7 @@ namespace MemeDuel
         Zone selectedZone=Zone.None;
         bool hasChoice=>selectedZone!=Zone.None||picked>=0;
         int inspectId,pileSide,pilePage,logPage,helpPage;
-        bool fromPile;
+        bool fromPile,showAllPrints;
         Zone pileZone;
         string reasonHint;
         bool isHint;
@@ -315,7 +315,7 @@ namespace MemeDuel
         {
             if(zone==Zone.Deck){Tell("Bộ chính còn "+Board.sides[side].deck+" lá. Thứ tự rút được giữ kín.");return;}
             if(zone==Zone.Extra && side==1 && Board.sides[side].high.Length==0){Tell("Bộ phụ của đối thủ đang úp.");return;}
-            pilePage=0;pileZone=zone;pileSide=side;Pop(Overlay.Pile);
+            showAllPrints=false;pilePage=0;pileZone=zone;pileSide=side;Pop(Overlay.Pile);
         }
         void SelectOrUse(Zone z,int side,int index)
         {

@@ -78,7 +78,7 @@ namespace MemeDuel
                 yield return Drawn;
                 log.End("archive_open");
                 yield return TimedIdle(log,"archive_idle",1);
-                yield return TimedReplay(log,2,"summon_ae_e1","AE-E1");
+                yield return TimedReplay(log,2,"summon_ce1_sv_e1","CE1-SV-E1");
                 yield return TimedReplay(log,9,"summon_mm_e4","MM-E4");
                 yield return TimedReplay(log,12,"attack",null);
 

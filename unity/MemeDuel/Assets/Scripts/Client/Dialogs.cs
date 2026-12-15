@@ -238,10 +238,25 @@ namespace MemeDuel
             }
             if(z==Zone.Extra){Add(z,p.extra);Add(Zone.High,p.high);}
             else if(z==Zone.Grave)Add(z,p.grave);else Add(z,p.@out);
+            // The shelf starts with sourced faces. Let the viewer inspect the
+            // entire original list on demand. Never filter a playable choice.
+            int unverified=0;
+            if(isReview&&archivePick>=0&&archivePick<reel.clips.Length&&side==0&&z==Zone.Extra){
+                foreach(var item in visible)if(!db.Evidence(item.Item3).Verified)unverified++;
+                if(unverified>0){
+                    if(Button(R(980,78,219,45),"Đã khớp  ·  "+(visible.Count-unverified),!showAllPrints?(Color?)Mint:null,true,17)){
+                        showAllPrints=false;pilePage=0;
+                    }
+                    if(Button(R(1210,78,219,45),"Đủ bộ  ·  "+visible.Count,showAllPrints?(Color?)Mint:null,true,17)){
+                        showAllPrints=true;pilePage=0;
+                    }
+                    if(!showAllPrints)visible.RemoveAll(item=>!db.Evidence(item.Item3).Verified);
+                }
+            }
             visible.Sort((a,b)=>a.Item4==b.Item4?a.Item2.CompareTo(b.Item2):b.Item4.CompareTo(a.Item4));
             int pages=Math.Max(1,(visible.Count+15)/16);
             pilePage=Scroll(R(113,157,1376,566),pilePage,pages);
-            if(visible.Count==0)Mid(R(206,365,1190,84),"Chưa có lá công khai ở đây.",23,Pale);
+            if(visible.Count==0)Mid(R(206,365,1190,84),unverified>0?"Chưa có ảnh đã khớp. Bấm Đủ bộ để đọc các lá.":"Chưa có lá công khai ở đây.",23,Pale);
             for(int n=0;n<16;n++){
                 int k=16*pilePage+n;
                 if(k>=visible.Count)break;
@@ -250,7 +265,9 @@ namespace MemeDuel
                 if(valid||Hot(r))Box(Inset(r,-5),valid?Mint:Sun,10);
                 Picture(r,prints.Get(id),null,7);
                 string status=valid?(zone==Zone.Grave?"Chọn đích":"Chọn gọi"):zone==Zone.High?"Thang ngửa":"Xem lá";
-                Mid(R(r.x-6,r.yMax+7,r.width+12,27),status,14,valid?Mint:Pale);
+                bool pending=unverified>0&&!db.Evidence(id).Verified;
+                if(pending)status=prints.Pending(id)?"Chờ ảnh":"Cần đối chiếu";
+                Mid(R(r.x-6,r.yMax+7,r.width+12,27),status,14,pending?Sun:valid?Mint:Pale);
                 if(Hit(r,db.Name(id))){
                     if(valid){
                         ClosePopup();
@@ -268,7 +285,10 @@ namespace MemeDuel
                 if(Hit(r,null,true,1)){Inspect(id);return;}
             }
             pilePage=G.Page(R(116,760,256,47),pilePage,pages);
-            Text(R(411,761,712,47),"Chuột phải để đọc chi tiết. Viền bạc hà là lựa chọn hợp lệ.",16,Pale);
+            string hint=unverified>0?(showAllPrints?"Chọn một lá rồi bấm Gốc meme để xem phần còn thiếu.":
+                "Còn "+unverified+" lá chờ ảnh hoặc nguồn. Chọn Đủ bộ để xem cả danh sách."):
+                "Chuột phải để đọc chi tiết. Viền bạc hà là lựa chọn hợp lệ.";
+            Text(R(411,761,782,47),hint,16,Pale);
             if(Button(R(1248,755,227,54),"Quay lại",Mint))ClosePopup();
         }
     }

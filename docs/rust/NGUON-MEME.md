@@ -6,6 +6,12 @@ Mở **Doi-chieu-meme.html** cạnh bản chơi. Gõ mã lá, tên thường g�
 
 Ví dụ, thử tìm **Ricardo Milos**. Các nút X1–X6 cho xem từng mảnh trong cùng một bộ. Đối chiếu [tên và khăn đỏ trong Arisu ở giây 22](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s) và [đoạn chuyển từ nụ cười sang điệu nhảy trong Flex Air ở giây 301](https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s). **Vũ Công Người Brazil** là tên trên lá. Sáu ID cũ và nhân vật gốc được giữ nguyên. Cách đưa tệp gốc vào máy để phát ở cảnh thắng nằm trong [hướng dẫn X1](CLIP-X1.md).
 
+## Xem triệu hồi
+
+Trong 19 cảnh mẫu, các mặt bài xuất hiện khi phát phải có cả nguồn nhận diện và ảnh khớp. Bộ kiểm [phát lại bằng Rust](../../scripts/arena/showcase.py) duyệt từ đầu từng ván, kể cả đoạn trước điểm mở cảnh. Lần kiểm ngày 16/12/2026 có 113 mã khác nhau trong 227 trạng thái, gồm 61 trạng thái từ các điểm mở cảnh tới lúc dừng. Cảnh **Doge và Cheems** dùng hai lần gọi liên tiếp. Cảnh **Dung hợp** dùng bốn quái đã có trên sân.
+
+Khi bấm **Bộ phụ** bên mình trong cảnh mẫu, **Đã khớp** cho xem những lá đã xác nhận cả nguồn lẫn ảnh. **Đủ bộ** mở danh sách thật của bộ bài, gồm cả các lá chưa xuất hiện. Bấm vào lá có nhãn vàng rồi chọn **Gốc meme** để xem phần còn thiếu. Khi đấu hoặc mở ván cá nhân, bạn luôn xem được đủ các lá trong bộ phụ của mình. Tùy chỉnh ảnh riêng trên máy có thể thay đổi hình bạn thấy.
+
 ## Gửi nhận xét một lần cho nhiều lá
 
 1. Bấm **Góp ý cho lá này**. Chọn mục cần sửa. Ghi chi tiết nhận diện như lời thoại, tư thế, tác giả hoặc giây xuất hiện trong clip. Nên dẫn đến đúng bài đăng.

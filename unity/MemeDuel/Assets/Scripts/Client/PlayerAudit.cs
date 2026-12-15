@@ -130,7 +130,7 @@ namespace MemeDuel
                 bool gate=false,portrait=false,landed=false,handed=false,touch=false,wave=false,settling=false;
                 string code=null;float peak=0,max=0;int moved=0;
                 bool replied=false,finish=false,negated=false,attacked=false,connected=false,smashed=false,damage=false;
-                int responses=0,lastIndex=0;
+                int responses=0,lastIndex=0,duo=0;
                 var loss=new[]{0,0};
                 for(int n=0;n<1200;n++){
                     yield return Drawn;
@@ -167,6 +167,14 @@ namespace MemeDuel
                         for(int side=0;side<2;side++)loss[side]=Math.Min(loss[side],stage.LifeChange(side));
                         if(!damage&&stage.PointFeedback>.52f&&(loss[0]<0||loss[1]<0)){damage=true;Snap("damage"+i);}
                     }
+                    if(i==16&&stage.QuickPortrait&&stage.PortraitOnScreen&&stage.Elapsed>.35f){
+                        string expected=duo==0?"Q15":"Q16";
+                        if(duo<2&&stage.SummonedCode==expected){
+                            Verify(stage.Channel<0&&stage.Weight==0,"ordinary reaction "+expected);
+                            Snap("duo-"+expected);
+                            duo++;
+                        }
+                    }
                     if(stage.Spotlight){
                         if(!gate&&stage.Elapsed>.54f){gate=true;Snap("gate"+i);}
                         if(!handed&&stage.Elapsed>1.451f){
@@ -201,10 +209,15 @@ namespace MemeDuel
                     Verify(page==Place.Archive&&!isReview&&match==null,"leave finished replay "+i);
                 }
                 if(i>=12&&i<=14)Verify(attacked&&connected&&smashed&&damage,"attack visibility "+i);
-                if(i>=9&&i<=11||i>=15)Verify(landed&&portrait&&code==clipCovers[i]&&SpotlightArt.Supports(code),"2D art "+i);
+                if(i==16){
+                    Verify(duo==2&&!portrait&&!touch&&!wave&&peak==0&&max==0,"two ordinary reactions without a board kick");
+                    Verify(Board.sides[0].units[1].id==db.Id("Q15")&&Board.sides[0].units[3].id==db.Id("Q16"),
+                        "Swole Doge and Cheems together on the field");
+                }
+                if(i>=9&&i<=11||i==15||i==18)Verify(landed&&portrait&&code==clipCovers[i]&&SpotlightArt.Supports(code),"2D art "+i);
                 if(i<6 && (!portrait||!handed))throw new Exception("Missing summon in "+i);
                 if(i==5||i==17)Verify(touch&&wave&&peak==0&&max==0,"light landing only "+i);
-                if((i<5||i==15||i==16||i==18) && (!touch || peak<.04f || moved>0&&max<.002f))throw new Exception("Missing impact in "+i);
+                if((i<5||i==15||i==18) && (!touch || peak<.04f || moved>0&&max<.002f))throw new Exception("Missing impact in "+i);
                 if(!stage.AtRest)throw new Exception("Failed to settle "+i);
                 if(Board.rev!=endStep)throw new Exception("Replay interrupted");
             }
