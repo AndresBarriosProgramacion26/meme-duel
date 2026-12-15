@@ -226,10 +226,10 @@ impl Player {
     fn new(deck: &Deck, rng: &mut Rng) -> Self {
         let mut editions = 0u8..;
         let mut by_id = |s: &String| {
-            Piece::new(
-                catalog().id(s).expect("deck validated"),
-                editions.next().expect("deck size checked"),
-            )
+            let id = catalog().id(s).expect("deck validated");
+            #[cfg(feature = "studio")]
+            let id = studio::piece_id(deck, id);
+            Piece::new(id, editions.next().expect("deck size checked"))
         };
         let mut cards = deck.main.iter().map(&mut by_id).collect::<Vec<_>>();
         rng.shuffle(&mut cards);

@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
+#[cfg(feature = "studio")]
+#[path = "studio.rs"]
+pub mod studio;
+
 pub type Id = usize;
 pub type Seat = usize;
 pub const MAIN: usize = 5;
@@ -389,6 +393,10 @@ pub fn catalog() -> &'static Catalog {
     })
 }
 pub fn card(i: Id) -> &'static Card {
+    #[cfg(feature = "studio")]
+    if let Some(print) = studio::print(i) {
+        return print;
+    }
     &catalog().cards[i]
 }
 
