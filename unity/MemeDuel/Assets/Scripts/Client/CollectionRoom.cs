@@ -80,13 +80,15 @@ namespace MemeDuel
 
         readonly AlbumExamples examples;
         readonly Action<int> showExample;
+        readonly Action openSeal;
 
-        public CollectionRoom(Library db, Prints prints, AlbumExamples examples = null, Action<int> showExample = null)
+        public CollectionRoom(Library db, Prints prints, AlbumExamples examples = null, Action<int> showExample = null, Action openSeal = null)
         {
             this.db = db;
             this.prints = prints;
             this.examples = examples;
             this.showExample = showExample;
+            this.openSeal = openSeal;
             int n = db.cards.Length;
             names = new string[n];
             codes = new string[n];
@@ -1361,7 +1363,14 @@ namespace MemeDuel
             else
             {
                 Box(R(707, 85, 2, 730), Rail);
-                int piece = db.Evidence(displayed).Draw(742, 144, 619, 597, db, prints, displayed);
+                var evidence = db.Evidence(displayed);
+                if (openSeal != null && evidence.SealPiece &&
+                    Button(R(390, 778, 284, 46), "Xem sáu lá và clip X1", Sun, true, 17, true))
+                {
+                    openSeal();
+                    return;
+                }
+                int piece = evidence.Draw(742, 144, 619, 597, db, prints, displayed);
                 if (piece != displayed)
                 {
                     sourceSelection = piece;

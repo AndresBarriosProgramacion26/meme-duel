@@ -9,9 +9,11 @@ namespace MemeDuel
     internal sealed partial class DuelClient
     {
         ClipPreview clipDraft;
-        bool dragCue,fromClipRoom;
+        bool dragCue,fromClipRoom,clipFromLibrary;
         void OpenClipRoom()
         {
+            // Returning from the six-piece replay keeps the original card and any deck draft.
+            if(page==Place.Library)clipFromLibrary=true;
             Change(Place.ClipRoom);
             clipDraft=new ClipPreview(transform);
             if(!stage.PrintsOnly)clipDraft.Load(approved:stage.Selection);
@@ -150,7 +152,7 @@ namespace MemeDuel
                 if(profile.reduced){Pop(Overlay.Options);return;}
                 TrySealReplay();return;
             }
-            if(Button(R(1074,689,440,46),loaded||stage.Selection!=null?"Chỉ dùng sáu lá":"Về sân khấu",null,!busy,16)){
+            if(Button(R(1074,689,440,46),loaded||stage.Selection!=null?"Chỉ dùng sáu lá":clipFromLibrary?"Về gốc meme":"Về sân khấu",null,!busy,16)){
                 if(loaded||stage.Selection!=null){
                     stage.Selection=null;stage.PrintsOnly=true;
                     CloseClipRoom();OpenClipRoom();

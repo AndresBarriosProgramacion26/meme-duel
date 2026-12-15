@@ -138,6 +138,7 @@ namespace MemeDuel
             if(page==Place.Arena&&next!=Place.Arena&&arenaNotice)toastEnd=0;
             if(page==Place.ClipRoom&&next!=Place.ClipRoom)CloseClipRoom();
             if(next!=Place.Arena)fromClipRoom=false;
+            if(next!=Place.Arena&&next!=Place.ClipRoom)clipFromLibrary=false;
             page=next;overlay=Overlay.None;returnTo=Overlay.None;transition=0;
             if(next==Place.Home)inShelf=false;
             if(next==Place.Home||next==Place.Chapters){freePending=Ongoing("table");storyPending=Ongoing("chapter");}
@@ -240,7 +241,7 @@ namespace MemeDuel
                 else Pop(Overlay.Pause);
             }else if(page==Place.Mascots&&wardrobeFromSetup){GoSetup(curatedMatch);}
             else if(page==Place.Framing){LeaveFraming();}
-            else if(page==Place.ClipRoom)Change(Place.Archive);
+            else if(page==Place.ClipRoom)Change(clipFromLibrary?Place.Library:Place.Archive);
             else if(page==Place.Library){EscapeLibrary();}
             else if(page==Place.Lines)Change(Place.Chapters);
             else Home();

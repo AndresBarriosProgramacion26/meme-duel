@@ -173,7 +173,7 @@ namespace MemeDuel
         bool allowQuit,interruptQuit;
         Overlay beforeQuit,parentBeforeQuit;
         bool draftPhoto=>page==Place.Framing&&framer!=null&&framer.Dirty;
-        bool draftDeck=>(page==Place.Framing||page==Place.Library||FromAlbum)&&libraryRoom!=null&&libraryRoom.HasDraft;
+        bool draftDeck=>(page==Place.Framing||page==Place.Library||FromAlbum||clipFromLibrary)&&libraryRoom!=null&&libraryRoom.HasDraft;
         bool Unsaved=>needsSave||profileDirty||draftPhoto||draftDeck;
 
         bool ReadyToQuit()

@@ -4,7 +4,7 @@
 
 ## Căn trực tiếp trong bản Windows
 
-1. Mở **Xem triệu hồi → Clip X1 của bạn**. Bấm **Chọn MP4** hoặc **Dán đường dẫn**. Chỉ dùng tệp có sẵn trên máy, tối đa 64 MiB. Kiểm tra đúng người, đúng phiên bản và quyền dùng trước khi thử.
+1. Mở **Xem triệu hồi → Clip X1 của bạn**. Bạn cũng có thể vào **Kho bài**, mở **Gốc meme** của một trong sáu mảnh, rồi bấm **Xem sáu lá và clip X1**. Quay lại để tiếp tục xem đúng mảnh trước đó. Bấm **Chọn MP4** hoặc **Dán đường dẫn**. Chỉ dùng tệp có sẵn trên máy, tối đa 64 MiB. Kiểm tra đúng người, đúng phiên bản và quyền dùng trước khi thử.
 2. Bấm **Phát**. Khi thấy cú đánh, bấm **Tạm dừng**. Kéo vạch vàng, dùng **Lùi 1 khung** và **Tới 1 khung** để so hai phía của điểm chạm. Dải xanh cho biết phần phim được dùng. Chọn một mốc từ 0,30 giây trở đi.
 3. Nếu MP4 có đường tiếng đọc được, thử **Bật tiếng clip** rồi **Phát** để nghe. Bấm **Tắt tiếng clip** nếu chỉ cần hình. Dừng ở khung muốn giữ.
 4. Bấm **Áp dụng và xem**. Game phát lại đúng ván đủ sáu mảnh. Sau khi trở lại, **Căn lại clip X1** mở đúng mốc đã chọn. Thoát khi chưa áp dụng sẽ giữ lựa chọn trước. **Chỉ dùng sáu lá** bỏ clip trong phiên hiện tại.

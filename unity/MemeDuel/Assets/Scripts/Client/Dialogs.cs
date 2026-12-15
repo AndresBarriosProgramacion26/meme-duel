@@ -15,7 +15,7 @@ namespace MemeDuel
             returnPlace=page;
             if(libraryRoom==null){
                 examples=new AlbumExamples(db);
-                libraryRoom=new CollectionRoom(db,prints,examples,ShowExample);
+                libraryRoom=new CollectionRoom(db,prints,examples,ShowExample,OpenClipRoom);
             }
             libraryRoom.Open(profile.home,profile.custom,edit);
             Change(Place.Library);

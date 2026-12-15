@@ -40,6 +40,7 @@ namespace MemeDuel
         static string LocalGuide=>Path.GetFullPath(Path.Combine(Application.dataPath,"..","Doi-chieu-meme.html"));
         internal string Page=>new Uri(LocalGuide).AbsoluteUri+"#"+Uri.EscapeDataString(code);
         static readonly string[] fragments={"X1","X2","X3","X4","X5","X6"};
+        internal bool SealPiece=>Array.IndexOf(fragments,code)>=0;
         static bool? hasGuide;
 
         // Only the six printed designs are linked. This is a public reference
@@ -54,7 +55,7 @@ namespace MemeDuel
             bool task=!string.IsNullOrEmpty(need);
             float edge=y+h-98;
             float area=edge-(y+132);
-            bool combined=Array.IndexOf(fragments,code)>=0;
+            bool combined=SealPiece;
             float split=task||combined?area*.50f:area;
             Para(R(x,y+131,w,split-3),note,20,Ivory,Face.Plain,14);
             if(task){

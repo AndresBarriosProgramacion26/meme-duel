@@ -13,11 +13,20 @@ namespace MemeDuel
             modal=Window.Inspect;
         }
         internal bool Showing(int id)=>selected==id&&modal==Window.Inspect;
+        internal bool HasSource(int id)=>sourceVisible&&sourceSelection==id;
+        internal void ChangeDraftForTest()=>Edit(main[0],-1);
         internal string Draft=>string.Join("|",main)+" / "+string.Join("|",extra)+" / "+dirty;
     }
 
     internal sealed partial class DuelClient
     {
+        IEnumerator WaitForOriginalPieces()
+        {
+            for(int i=0;i<400&&clipDraft.Probing;i++)yield return Drawn;
+            yield return Drawn;
+            Verify(!clipDraft.Probing&&clipDraft.Source==null,"six prints ready in local clip editor");
+        }
+
         IEnumerator AlbumTest()
         {
             profile.home=db.Preset("meo");profile.first=0;seedForTest=981;
@@ -109,6 +118,32 @@ namespace MemeDuel
                 Verify(page==Place.Library&&libraryRoom.Showing(id)&&libraryRoom.Draft==draft,"same album state "+code);
             }
             Verify(pictures==AnimatedTotal,"animation coverage");
+            libraryRoom.ChangeDraftForTest();
+            var changed=libraryRoom.Draft;
+            Verify(libraryRoom.HasDraft&&changed!=draft,"edit before watching the six pieces");
+            libraryRoom.InspectExample(db.Id("X1"));yield return Drawn;
+            yield return Press("Gốc meme");
+            for(int i=1;i<=6;i++){
+                string code="X"+i;
+                if(i>1)yield return Press("Mảnh "+code);
+                if(i==3)Snap("source-X3");
+                yield return Press("Xem sáu lá và clip X1");
+                Verify(page==Place.ClipRoom&&clipFromLibrary&&draftDeck,"clip route "+code);
+                yield return WaitForOriginalPieces();
+                if(i==3){
+                    Snap("preview-from-X3");
+                    yield return Press("Xem Phá Phong Ấn");
+                    Verify(page==Place.Arena&&isReview&&fromClipRoom&&clipFromLibrary&&draftDeck,"preserve editor in replay");
+                    Verify(reel.clips[archivePick].key=="seal","real six-piece tape");
+                    ExitReview();yield return WaitForOriginalPieces();
+                }
+                if(i%2==0){Back();yield return Drawn;}else yield return Press("Về gốc meme");
+                Verify(page==Place.Library&&!clipFromLibrary&&libraryRoom.HasSource(db.Id(code))&&
+                       libraryRoom.Showing(db.Id("X1"))&&draftDeck&&libraryRoom.Draft==changed,"return to "+code);
+            }
+            yield return Press("Về chi tiết lá");
+            Verify(libraryRoom.Showing(db.Id("X1"))&&!libraryRoom.HasSource(db.Id("X6")),"original selection");
+            Debug.Log("Album • six fragments • editor retained");
             Verify(checkpoint==File.ReadAllText(file)&&native==Engine.Save(),"examples do not advance live game");
             Debug.Log("Album PASS • "+monsters+" summons • "+spells+" spells • "+traps+" traps • "+steps+" steps • "+pictures+" moving prints");
         }
