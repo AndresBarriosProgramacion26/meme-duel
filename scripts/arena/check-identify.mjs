@@ -56,7 +56,7 @@ try {
   await click('#notes')
   await a11y('Danh sách')
   assert.equal(await page.locator('#list button').count(),2)
-  const result=page.waitForEvent('download')
+  const result=page.waitForEvent('download',{timeout:25000})
   await click('#save')
   const saved=await result
   assert.equal(saved.suggestedFilename(),'Gop-y-meme.json')

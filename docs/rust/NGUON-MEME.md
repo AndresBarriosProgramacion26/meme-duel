@@ -1,5 +1,7 @@
 # Tìm đúng meme cho một lá
 
+Trong game mở **Kho bài**, gõ tên gốc, tên trên lá hoặc mã. **Đã khớp** chỉ lọc những lá có cả meme xác nhận và ảnh đúng bản đã duyệt. Chọn **Gốc meme** để xem dấu hiệu nhận diện và kiểm tra từng mảnh X1–X6. [Bốn bộ đủ ảnh](BON-BO.md) chỉ dùng những lá thuộc nhóm này.
+
 Mở **Doi-chieu-meme.html** cạnh bản chơi. Gõ mã lá, tên thường gọi hoặc số ảnh. Trang đặt bản in bên cạnh ghi chú và tư liệu đã dùng để nhận diện. Có thể dùng trang này khi không có mạng. Khi bấm vào một nguồn, trình duyệt sẽ mở trang bên ngoài.
 
 Ví dụ, thử tìm **Ricardo Milos**. Các nút X1–X6 cho xem từng mảnh trong cùng một bộ. Đối chiếu [tên và khăn đỏ trong Arisu ở giây 22](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s) và [đoạn chuyển từ nụ cười sang điệu nhảy trong Flex Air ở giây 301](https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s). **Vũ Công Người Brazil** là tên trên lá. Sáu ID cũ và nhân vật gốc được giữ nguyên. Cách đưa tệp gốc vào máy để phát ở cảnh thắng nằm trong [hướng dẫn X1](CLIP-X1.md).

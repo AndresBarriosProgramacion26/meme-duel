@@ -49,9 +49,9 @@ namespace MemeDuel
                 return;
             }
             bool canChange=!myReady&&RoomInput;
-            if(Arrow(R(452,515,54,53),-1,canChange))roomDeck=(roomDeck+db.decks.Length-1)%db.decks.Length;
-            if(Arrow(R(1094,515,54,53),1,canChange))roomDeck=(roomDeck+1)%db.decks.Length;
-            Mid(R(516,511,568,55),db.decks[roomDeck].name,23,Ivory,Face.Smash,15);
+            if(Arrow(R(452,515,54,53),-1,canChange))roomDeck=(roomDeck+db.PlayCount-1)%db.PlayCount;
+            if(Arrow(R(1094,515,54,53),1,canChange))roomDeck=(roomDeck+1)%db.PlayCount;
+            Mid(R(516,511,568,55),db.PlayDeck(roomDeck).name+(db.IsCurated(roomDeck)?"   /   Đủ ảnh":"   /   Bộ mẫu"),23,Ivory,Face.Smash,15);
             string label=recovering?"Đang nối lại…":theirReady?"Người kia đã sẵn sàng":
                 myReady?"Đã chọn bộ. Đợi bạn đấu…":"Tái đấu sẽ đổi người đi trước";
             Mid(R(456,566,689,40),label,16,theirReady?Mint:Pale);

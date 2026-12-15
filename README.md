@@ -18,7 +18,7 @@ Tiếng Việt · [English](README.en.md) · [Cách đóng góp](CONTRIBUTING.md
 | Góp lá, đổi hiệu ứng, cân bằng | Đọc [quy trình đề xuất](CONTRIBUTING.md) và [kết quả 35 bộ](docs/rust/CAN-BANG.md). Ý tưởng cộng đồng được thử riêng trước khi nhà phát triển chốt thông số. |
 | Làm giao diện web | Xem [bản thử TypeScript](design/) hoặc chạy `npx vite design` sau `npm ci`. Bản web và bản Windows có luật, dữ liệu lưu và tình trạng mạng riêng. |
 
-**Nhánh `rust/arena`** có **929 lá đang chơi**, gồm 511 quái, 276 phép và 142 bẫy. Bốn mã tạm rút vẫn giữ trong [kho 933 hồ sơ](arena/data/meme-review.json) để tra cứu và đọc lại ván cũ. [Ảnh hưởng của lần thay bộ](docs/rust/CAN-BANG-TAM-RUT.md) đã được đo trên 30.720 cặp ván. Có 35 bộ mẫu, 8 tập truyện và 3 độ khó. Có thể đấu với máy hoặc thử LAN. Đã thử hai tiến trình Windows và ghép máy chủ Linux trong WSL với bản chơi Windows trên cùng máy. Chưa xác nhận trên hai máy vật lý. Một số lá chờ đúng ảnh, vẫn xem được luật và sử dụng được trong trận.
+**Nhánh `rust/arena`** có **929 lá đang chơi**, gồm 511 quái, 276 phép và 142 bẫy. Bốn mã tạm rút vẫn giữ trong [kho 933 hồ sơ](arena/data/meme-review.json) để tra cứu và đọc lại ván cũ. [Ảnh hưởng của lần thay bộ](docs/rust/CAN-BANG-TAM-RUT.md) đã được đo trên 30.720 cặp ván. Có 35 bộ mẫu, [4 bộ đủ ảnh đã đối chiếu](docs/rust/BON-BO.md), 8 tập truyện và 3 độ khó. Trong **Kho bài**, gõ tên meme hoặc mã lá rồi mở **Gốc meme** để xem nguồn. Có thể đấu với máy hoặc thử LAN. Đã thử hai tiến trình Windows và ghép máy chủ Linux trong WSL với bản chơi Windows trên cùng máy. Chưa xác nhận trên hai máy vật lý. Một số lá chờ đúng ảnh, vẫn xem được luật và sử dụng được trong trận.
 
 ## Chạy thử phần luật
 

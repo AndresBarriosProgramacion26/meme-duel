@@ -150,7 +150,7 @@ try {
     assert.match(await loc('#content').innerText(), /1424 × 810/);
     await click('#close');
     assert(await loc('#save').isEnabled());
-    const pendingDownload = page.waitForEvent('download');
+    const pendingDownload = page.waitForEvent('download', {timeout:25000});
     await click('#save');
     const transfer = await pendingDownload;
     const expected = 'Meme-Duel-' + catalog.batch + '.zip';
@@ -282,7 +282,7 @@ try {
     assert(await loc('#save').isDisabled());
     await click('#queue button:not(.thumb)');
     for (const imageCount of [1, 0]) {
-        const pendingFilm = page.waitForEvent('download');
+        const pendingFilm = page.waitForEvent('download', {timeout:25000});
         await click('#save');
         const packet = join(lab, 'movie' + imageCount + '.zip');
         await (await pendingFilm).saveAs(packet);
@@ -340,7 +340,7 @@ try {
         await click('#show-timing');
         await loc('#adjust').waitFor();
         assert.equal(await loc('#time-film').inputValue(),'8200');
-        const out = page.waitForEvent('download');
+        const out = page.waitForEvent('download', {timeout:25000});
         await click('#save');
         const packet=join(lab,'clock.zip');
         await (await out).saveAs(packet);
@@ -372,7 +372,7 @@ try {
     await pick(fixtures.reverse());
     assert.equal(await loc('#queue li').count(), 0);
     assert.deepEqual(await filled(), catalog.rows.map(r => r.no));
-    const pendingAll = page.waitForEvent('download');
+    const pendingAll = page.waitForEvent('download', {timeout:25000});
     await click('#save');
     const all = join(lab, 'full.zip');
     await (await pendingAll).saveAs(all);

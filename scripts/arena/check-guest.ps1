@@ -7,6 +7,7 @@ param(
     [string] $Distro='Ubuntu',
     [string] $Deck='meo',
     [string] $Label,
+    [switch] $FullArt,
     [string] $Player,
     [int] $Width=1600,
     [int] $Height=900
@@ -37,7 +38,7 @@ try {
         if ($guest.HasExited -or [DateTime]::UtcNow -gt $limit) {throw 'Guest did not open a room. Inspect errors.txt.'}
         Start-Sleep -Milliseconds 100
     }
-    & (Join-Path $PSScriptRoot 'check-player.ps1') -Scenario lan -Label $Label -Player $Player -ExternalInviteFile $note -Width $Width -Height $Height -Timeout 225
+    & (Join-Path $PSScriptRoot 'check-player.ps1') -Scenario lan -Label $Label -Player $Player -ExternalInviteFile $note -FullArt:$FullArt -Width $Width -Height $Height -Timeout 225
     if (!$guest.WaitForExit(15000) -or $guest.ExitCode -ne 0) {throw 'Linux peer failed'}
     $records=Get-Content -LiteralPath $log -Encoding UTF8 | Where-Object { $_.StartsWith('{') } | ForEach-Object {$_|ConvertFrom-Json}
     $complete=$records | Where-Object {$_.kind -eq 'complete'} | Select-Object -Last 1

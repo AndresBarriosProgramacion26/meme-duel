@@ -22,6 +22,11 @@ const lib=JSON.parse(readFileSync(join(source,'library.json'),'utf8'));
 const catalog=lib.cards;
 lib.heldCodes=lib.cards.filter(c=>c.original.held).map(c=>c.original.code);
 lib.cards=lib.cards.filter(c=>!c.original.held);
+for(const c of lib.cards){
+  const row=reviews[c.original.code];
+  c.meme=row.meme;
+  c.matched=row.status==='confirmed'&&row.art==='match';
+}
 lib.prints=player?'MemeDuel_Data/StreamingAssets/Print/':'cards/';
 lib.aliases=read('arena/data/search.txt').trim().split(/\r?\n/).map(line=>line.split('|'));
 lib.pictures=pictures(lib.cards,assets);
@@ -61,4 +66,4 @@ detail=inject(detail,'/*__SCRIPT__*/',read('arena/print/identify.js'));
 writeFileSync(join(out,'Doi-chieu-meme.html'),detail);
 const help=inject(inject(read('arena/print/quickstart.html'),'/*__GUIDE__*/',css),'{{PLAYABLE}}',String(lib.cards.length));
 writeFileSync(join(out,'Choi-ngay.html'),help);
-console.log('Kho bài · '+lib.cards.length+' lá · '+lib.decks.length+' bộ · '+(player?'Windows':'Bản xem riêng'));
+console.log('Kho bài · '+lib.cards.length+' lá · '+lib.decks.length+' bộ mẫu và '+lib.curated.length+' bộ đủ ảnh · '+(player?'Windows':'Bản xem riêng'));

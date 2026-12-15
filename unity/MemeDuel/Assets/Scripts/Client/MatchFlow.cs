@@ -43,6 +43,11 @@ namespace MemeDuel
             if(ep==null&&isAudit&&seedForTest.HasValue)seed=seedForTest.Value;
             int first=ep!=null?0:profile.first==2?(int)(seed%2):profile.first;
             var built=profile.custom;
+            if(chapter<0&&curatedMatch){
+                home=db.decks.Length+pickHome;
+                away=db.decks.Length+pickAway;
+                built=null;
+            }
             // Chapter 1 offers a reproducible learning line with the cat deck. Other rounds honour
             // the player's current deck. This is labelled on the campaign screen.
             if(chapter==0){home=db.Preset("meo");built=null;}
@@ -51,7 +56,7 @@ namespace MemeDuel
                 match=new MatchFile {
                     episode=episode,answer=chapter<0?0:answer,first=first,mine=profile.familiar,rival=(profile.familiar+1+(chapter<0?away:chapter)%3)%4,
                     level=ep!=null&&chapter<2?0:profile.difficulty,
-                    home=built?.name??db.decks[home].name,away=db.decks[away].name
+                    home=built?.name??db.PlayDeck(home).name,away=db.PlayDeck(away).name
                 };
                 OpenMatch(started,false);
                 SaveGame();
@@ -86,7 +91,7 @@ namespace MemeDuel
                 match=saved;episode=match.episode;queuedAnswer=match.answer;
                 OpenMatch(next,false);
                 if(Training&&Lesson()!=null)Hint();
-                Tell("Đã trở lại lượt "+Board.turn+".");
+                Tell("Đã trở lại lượt "+Board.turn+".");arenaNotice=true;
             }catch(Exception e){Tell("Không mở được bản lưu. "+e.Message);}
         }
         void LoadReplay(MatchFile saved)
@@ -192,7 +197,7 @@ namespace MemeDuel
         void Advance(float dt)
         {
             if(wait>0){wait-=dt;return;}
-            if(Training&&trainingNotice!=null){Tell(trainingNotice,4.2f);toastFromPractice=true;trainingNotice=null;}
+            if(Training&&trainingNotice!=null){Tell(trainingNotice,4.2f);arenaNotice=true;trainingNotice=null;}
             if(isReview){
                 if(Board.rev>=endStep){
                     if(NextScene&&playingReplay){

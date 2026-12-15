@@ -2,7 +2,7 @@
 // This check stays offline. A URL proves neither matching pixels nor distribution rights.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -59,7 +59,43 @@ function hashWebP(card) {
 }
 const catalog = read('source').cards
 export const reviews = verify(catalog, read('meme-review'), read('illustrations'), hashWebP)
+// Unity receives no external URLs. A local, optional HTML guide owns the source
+// links. Unresolved claims stay visible as such, including on old replays.
+export function identityTable(rows = reviews, inbox = read('art-inbox')) {
+  const tickets = new Map(inbox.rows.filter(r => r.category !== 'reserved').map(r => [r.code, r]))
+  return Object.entries(rows).map(([code, r]) => {
+    const task = tickets.get(code)
+    const sites = [...new Set(r.sources.map(u => new URL(u).hostname.replace(/^(?:www|m)\./, '')))]
+    const domains = sites.slice(0, 2).map(v => v.length > 29 ? v.slice(0, 28) + '…' : v).join('   ·   ')
+    return {code, domains, status:r.status, art:r.art, meme:r.meme, note:r.note, refs:r.sources.length,
+      ticket:task ? inbox.batch + ' / ' + task.no : '', need:task?.need || ''}
+  })
+}
+
+// Keep the compact app index and the public, pinned review in agreement.
+// List membership uses the original IDs from the Rust catalogue.
+export function verifyCurated(variants, cards = catalog, rows = reviews) {
+  const ids = new Map(cards.map(c => [c.id, c.code])), seen = new Map()
+  for (const { deck } of variants) {
+    for (const id of [...deck.main, ...deck.extra]) {
+      const code = ids.get(id), row = rows[code]
+      assert.ok(row && row.status === 'confirmed' && row.art === 'match' && row.sources.length && row.sha256,
+        deck.id + ' · cần xác nhận meme và hình của ' + (code || id))
+      assert.ok(!seen.has(row.sha256) || seen.get(row.sha256) === code, 'Trùng ảnh ' + code + ' và ' + seen.get(row.sha256))
+      seen.set(row.sha256, code)
+    }
+  }
+  return seen.size
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const count = verifyCurated(read('curated'))
+  console.log('Bộ đủ ảnh · ' + count + ' mã riêng đã đối chiếu')
+  if (process.argv.includes('--unity')) {
+    const path = join(root, 'unity/MemeDuel/Assets/Resources/GameArt/memes.json')
+    const content = JSON.stringify({items:identityTable()}) + '\n'
+    if (!existsSync(path) || readFileSync(path,'utf8') !== content) writeFileSync(path, content)
+  }
   for (const key of ['status', 'art']) {
     console.log(Object.entries(labels[key]).map(([k, v]) =>
       v + ' ' + Object.values(reviews).filter(r => r[key] === k).length).join(' · '))

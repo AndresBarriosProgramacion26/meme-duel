@@ -27,7 +27,7 @@ namespace MemeDuel
             roomSeat=host?0:1;roomHost=host;
             try {
                 RoomPerspective.Configure(db.cards);
-                string deck=db.decks[roomDeck].id;
+                string deck=db.PlayDeck(roomDeck).id;
                 lan=host?LanTransport.Listen(address,port,deck,roomFirst,profile.skin,profile.familiar)
                         :LanTransport.Connect(invite,deck,profile.skin,profile.familiar);
             }
@@ -106,8 +106,8 @@ namespace MemeDuel
             if(e.first<0||e.first>1||e.round<roomRound||e.round>roomRound+1||
                (uint)e.homeSkin>1||(uint)e.awaySkin>1||(uint)e.homeFamiliar>3||(uint)e.awayFamiliar>3)
                 throw new InvalidDataException();
-            int home=db.Preset(e.home),away=db.Preset(e.away);
-            if(db.decks[home].id!=e.home||db.decks[away].id!=e.away)throw new InvalidDataException();
+            int home=db.PlayIndex(e.home),away=db.PlayIndex(e.away);
+            if(home<0||away<0)throw new InvalidDataException();
             bool mine=roomSeat==0;
             var next=RoomPerspective.ForTable(e.packet,roomSeat);
             CheckRoomFrame(e);
@@ -124,7 +124,7 @@ namespace MemeDuel
                 roomInvite=roomIP=roomCode=null;inviteField="";roomPort=0;
                 episode=-1;playingReplay=false;runAt=exampleId=-1;toastEnd=0;
                 match=new MatchFile{
-                    home=db.decks[roomDeck].name,away=db.decks[mine?away:home].name,
+                    home=db.PlayDeck(roomDeck).name,away=db.PlayDeck(mine?away:home).name,
                     mine=mine?e.homeFamiliar:e.awayFamiliar,rival=mine?e.awayFamiliar:e.homeFamiliar,
                     first=mine?e.first:1-e.first
                 };
@@ -162,7 +162,7 @@ namespace MemeDuel
         void RequestRematch()
         {
             if(!NetworkMatch||!RoomInput||!Board.Over||myReady)return;
-            MarkSent(lan.Rematch(roomRound,db.decks[roomDeck].id));
+            MarkSent(lan.Rematch(roomRound,db.PlayDeck(roomDeck).id));
         }
         void Concede()
         {

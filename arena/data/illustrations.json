@@ -481,5 +481,6 @@
   "VT18": {"mode":"extend","original":"public/cards/_candidates/neuro-sama-1.webp","wide":true,"memo":"Hiện trọn phần tóc, nơ và hai bên áo, tách nền sọc khỏi nhân vật."},
   "VT22": {"mode":"pending","memo":"Ảnh chế trò đùa Unicorn trong hội người xem VTuber. Tránh tranh biểu trưng kỳ lân."},
   "VT7": {"mode":"extend","original":"public/cards/_candidates/shuba-shuba-1.webp","wide":true,"matte":[255,255,255],"memo":"Lấy lại đỉnh mũ đỏ và bóng dưới chân vịt."},
-  "VT8": {"mode":"extend","original":"public/cards/_candidates/comet-1.webp","wide":true,"memo":"Có đủ vật cầm trên tay ở cả hai khung sáng và tối."}
+  "VT8": {"mode":"extend","original":"public/cards/_candidates/comet-1.webp","wide":true,"memo":"Có đủ vật cầm trên tay ở cả hai khung sáng và tối."},
+  "VT9": {"mode":"pending","memo":"Cần khung Shirakami Fubuki đính chính mình là cáo khi bị gọi nhầm là mèo. Giữ dấu X hoặc phụ đề “I’m a fox, not a cat”. Bức mở tay là mẫu My Little PogChamp."}
 }

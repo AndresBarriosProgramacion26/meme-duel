@@ -1,11 +1,12 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival','curated')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
     [string] $ExternalInviteFile,
+    [switch] $FullArt,
     [ValidateRange(1,65535)][int] $Port,
     [ValidateSet('demo','chapter','effects','sample','lab','impact','festival')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
@@ -27,6 +28,10 @@ if (-not ('MemeDuelPlayerWindow' -as [type])) { Add-Type -Path (Join-Path $PSScr
 $log=Join-Path $folder 'player.log'
 $flags=@('-force-d3d11','-screen-fullscreen','0','-screen-width',$Width,'-screen-height',$Height,'-popupwindow',
           '-logFile',('"{0}"' -f $log),'-duelQA',('"{0}"' -f $folder),'-scenario',$Scenario,'-rounds',$Rounds)
+if ($FullArt) {
+    if ($Scenario -ne 'lan') {throw 'Use -FullArt with the LAN scenario.'}
+    $flags+=@('-duelPicks','verified')
+}
 $duo=$Scenario -eq 'lan' -and !$ExternalInviteFile
 if ($duo) {
     $guestFolder=Join-Path $folder 'guest'

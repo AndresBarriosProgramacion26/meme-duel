@@ -14,6 +14,16 @@ namespace MemeDuel
         // the gallery is open. Private images never enter the shared pack.
         readonly CardThumbnails thumbnails=new CardThumbnails();
 
+        // Read the square illustration window from the full print for personalized,
+        // pending or high-DPI cards, matching the crop in card_thumbnails.rs.
+        internal void Artwork(Rect r,int id)
+        {
+            if(Event.current.type!=EventType.Repaint||id<0)return;
+            if(TryThumbnail(id,r.width*G.Scale,out var tile))
+                GUI.DrawTexture(r,tile,ScaleMode.StretchToFill,true);
+            else
+                GUI.DrawTextureWithTexCoords(r,Get(id),new Rect(.05f,.326f,.9f,.56f),true);
+        }
         internal bool TryThumbnail(int id,float pixels,out Texture2D tile,bool prepare=false)
         {
             tile=null;

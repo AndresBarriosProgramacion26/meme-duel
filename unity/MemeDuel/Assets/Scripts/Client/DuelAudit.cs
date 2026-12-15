@@ -340,6 +340,8 @@ namespace MemeDuel
             Find("Bộ phụ", 96); Find("tốc độ 2", 162); Find("Quái Nghi lễ", 4); Find("Nghi lễ", 6);
             Find("Bẫy phản công", 41); Find("Mèo “Hả?”", 1); Find("Đồng đội", 127); Find("N4", 0); Find("N22", 0);
             Find("Công 2.300", 9); Find("ATK 2,300", 9); Find("Thắng", 6);
+            Find("Ricardo Milos", 7);
+            Find("Confused Nick Young", 1);
             Find("MM-01", 1); Find("mm01", 1);
             if(selected!=db.Id("MM-01"))throw new Exception("Compact search mismatch");
             var two = db.cards[db.Id("PT27")];
@@ -347,6 +349,13 @@ namespace MemeDuel
             Find("BR-13", 0); Find("BR-12", 0);
             Find("", db.Playable);
             Select(db.Id("MM-01"), false);
+        }
+
+        internal void CheckVerified()
+        {
+            if(results.Count!=verifiedCount||verifiedCount<500||!results.Contains(db.Id("X1"))||
+                results.Contains(db.Id("VT9"))||results.Exists(id=>!db.Evidence(id).Verified||prints.Pending(id)))
+                throw new Exception("Identity filter mismatch");
         }
 
         internal void CheckConnections()

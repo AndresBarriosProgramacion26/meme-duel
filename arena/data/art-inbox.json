@@ -1088,6 +1088,48 @@
       "title": "Dojyaaa~n",
       "need": "Cần đúng khung có câu “Dojyaaan!” đầy đủ và dáng tay của Funny Valentine. Bản dự phòng trong kho cụt nét chữ ở mép trên.",
       "category": "replacement"
+    },
+    {
+      "no": "156",
+      "code": "VT9",
+      "title": "I'm a Fox, Not a Cat",
+      "need": "Cần khung Shirakami Fubuki đính chính mình là cáo khi bị gọi nhầm là mèo. Giữ dấu X hoặc phụ đề “I’m a fox, not a cat”. Bức mở tay là mẫu My Little PogChamp.",
+      "category": "missing"
+    },
+    {
+      "no": "157",
+      "code": "MN15",
+      "title": "Speedrun Any%",
+      "need": "Tìm bản chế Minecraft Any% có đồng hồ và kết quả chạy, ưu tiên lúc sắp phá kỷ lục. Ảnh hiện tại trùng Speedrunner (MN-E5).",
+      "category": "replacement"
+    },
+    {
+      "no": "158",
+      "code": "LK-16",
+      "title": "Quay đầu là bờ",
+      "need": "Tìm bản chế Việt có đúng câu “Quay đầu là bờ”. Giữ cả hành động quay lại lẫn phần chốt, tránh lặp hình Homer của CP44.",
+      "category": "replacement"
+    },
+    {
+      "no": "159",
+      "code": "BR-15",
+      "title": "Bảy Câu Prompt",
+      "need": "Tìm meme nói về việc dùng bảy câu lệnh để tạo ra Tung Tung Tung Sahur. Cần giữ chi tiết bảy câu lệnh, tránh dùng lại ảnh nhân vật của BR-03.",
+      "category": "replacement"
+    },
+    {
+      "no": "160",
+      "code": "VT4",
+      "title": "Doog",
+      "need": "Tìm đúng ảnh chế DOOG, ghép tên Korone với DOOM trong buổi phát. Cần dấu hiệu nhận ra trò chơi hoặc chữ DOOG đi kèm.",
+      "category": "replacement"
+    },
+    {
+      "no": "161",
+      "code": "RL25",
+      "title": "Meme Mà Sẽ Khiến Cho Kênh Bạn Bay Màu (Đúng Theo Nghĩa Đen)",
+      "need": "Cần bản chế đúng câu đùa kênh bay màu theo nghĩa đen. Giữ cả chi tiết về kênh và khoảnh khắc tan biến để phân biệt với CP8.",
+      "category": "replacement"
     }
   ]
 }

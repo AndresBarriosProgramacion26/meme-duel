@@ -309,7 +309,7 @@ namespace MemeDuel
         void Inspect(int id)
         {
             if(id<0){Tell("Lá đang úp. Nội dung chưa được công khai.");return;}
-            inspectId=id;fromPile=overlay==Overlay.Pile;Pop(Overlay.Inspect);
+            seeSource=false;inspectId=id;fromPile=overlay==Overlay.Pile;Pop(Overlay.Inspect);
         }
         void OpenPile(int side,Zone zone)
         {

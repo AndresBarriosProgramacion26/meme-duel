@@ -20,7 +20,7 @@ assert.equal(available.length,929);
 assert.equal(active.length+pending.length,available.length);
 for(const c of pending)assert.equal(spec[c.code]?.mode,'pending',c.code);
 const queryCounts={
-    'BR-12':0,'BR-13':0,'N4':0,'N22':0,'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
+    'Ricardo Milos':7,'Confused Nick Young':1,'BR-12':0,'BR-13':0,'N4':0,'N22':0,'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
     'Link 3':10,'Xyz 4':15,'Thang 4':5,'Thang':46,'Bộ phụ':96,'Quái Nghi lễ':4,'Nghi lễ':6,'Bẫy phản công':41,
     'Công 2.300':9,'ATK 2,300':9,'Thắng':6,
     'Tốc độ 2':162,'Đồng đội':127,'MM-01':1,'mm01':1,'Mèo “Hả?”':1,'chuỗi không tồn tại 99999':0,
@@ -90,11 +90,22 @@ try{
     assert.ok(await page.locator('#dialog').isVisible());
     await page.keyboard.press('Escape');
     await clicked('#reset');
-    const decks=await page.evaluate(()=>library.decks.map(d=>[d.id,new Set([...d.main,...d.extra]).size]));
+    const decks=await page.evaluate(()=>choices.map(d=>[d.id,new Set([...d.main,...d.extra]).size]));
+    assert.equal(decks.length,39);
     for (const [id,amount] of decks){
         await page.selectOption('#preset',id);
         assert.equal(await count(),amount,id);
+        if(id.startsWith('verified-')){
+            await page.selectOption('#art','matched');assert.equal(await count(),amount,id+' art');
+            await page.selectOption('#art','');
+        }
     }
+    await visit('Bo-bai.html#deck=verified-phong-an');
+    assert.equal(await page.locator('#preset').inputValue(),'verified-phong-an');
+    assert.ok(await page.locator('#shelf button[aria-label^=X1]').count());
+    await clicked('#reset');
+    await page.selectOption('#art','matched');
+    assert.equal(await count(),Object.values(config('meme-review')).filter(r=>r.status==='confirmed'&&r.art==='match').length);
     await clicked('#reset');
     await page.fill('#search','AE01');
     await clicked('#shelf button');await clicked('#group');
@@ -156,5 +167,5 @@ try{
     }
     assert.ok(readFileSync(join(dir,'Can-bo-sung-anh.csv'),'utf8').startsWith('\ufeff'));
     assert.deepEqual(errors,[]);
-    console.log('PASS • '+available.length+' JPEG • 35 bộ • '+Object.keys(queryCounts).length+' truy vấn • 5 trang × 7 cỡ màn hình • không gọi mạng');
+    console.log('PASS • '+available.length+' JPEG • 35 + 4 bộ • '+Object.keys(queryCounts).length+' truy vấn • 5 trang × 7 cỡ màn hình • không gọi mạng');
 } finally {await browser.close();}

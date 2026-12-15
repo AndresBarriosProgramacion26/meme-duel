@@ -84,6 +84,7 @@ namespace MemeDuel
                 case Overlay.Help: Help();break;
                 case Overlay.Inspect: Detail();break;
                 case Overlay.Pile: Pile();break;
+                case Overlay.Roster: Roster();break;
                 case Overlay.Materials: Payments();break;
                 case Overlay.Chain: ChainSheet();break;
                 case Overlay.Souvenirs: Souvenirs();break;
@@ -167,13 +168,25 @@ namespace MemeDuel
                 if(helpPage<lessons.Length-1)helpPage++;else{helpPage=0;ClosePopup();}
             }
         }
+        bool seeSource;
+        int detailPiece;
         void Detail()
         {
-            int id=inspectId;
+            int id=seeSource?detailPiece:inspectId;
             var card=db.cards[id];
-            Sheet(R(253,46,1094,808),"CHI TIẾT LÁ BÀI");
+            Sheet(R(253,46,1094,808),seeSource?"GỐC MEME":"CHI TIẾT LÁ BÀI");
             Picture(R(290,151,414,667),prints.Get(id),null,17);
             float x=741;
+            if(seeSource){
+                detailPiece=db.Evidence(id).Draw(x,154,538,577,db,prints,id);
+                if(Button(R(x,756,542,57),"Về chi tiết lá",Mint,true,19))seeSource=false;
+                return;
+            }
+            if(Button(R(x+253,756,289,57),"Quay lại",Mint,true,19)){ClosePopup();return;}
+            if(Button(R(x,756,241,57),"Gốc meme",null,true,18)){
+                detailPiece=id;seeSource=true;
+                return;
+            }
             Text(R(x,161,540,37),card.original.code+"    /    "+card.original.rarity+"    /    "+card.Kind.ToUpperInvariant(),17,Mint,Face.Bold);
             Text(R(x,209,542,94),card.Name,31,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
             Text(R(x,296,540,34),card.role+"    /    "+card.theme,19,Sun,Face.Bold,TextAnchor.MiddleLeft,false,14);
@@ -183,7 +196,6 @@ namespace MemeDuel
                 Text(R(x,577,531,34),"Điều kiện",16,Mint,Face.Bold);
                 Para(R(x,620,538,108),card.recipe,17,Pale,Face.Plain,12);
             }
-            if(Button(R(x,756,542,57),"Quay lại",Mint,true,19))ClosePopup();
         }
         void LogPanel()
         {

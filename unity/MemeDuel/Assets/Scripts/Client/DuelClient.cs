@@ -28,7 +28,7 @@ namespace MemeDuel
         public Tape tape;
     }
     internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, Arena }
-    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Abandon, LeaveRoom, Surrender }
+    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender }
     [DefaultExecutionOrder(-500)]
     internal sealed partial class DuelClient:MonoBehaviour
     {
@@ -106,7 +106,7 @@ namespace MemeDuel
                 hasLoaded=true;
                 if(!isAudit)Application.wantsToQuit+=ReadyToQuit;
                 Debug.Log("Meme Duel • native Rust v"+db.version+" • "+db.cards.Length+" cards • "+db.decks.Length+
-                    " decks • "+reel.clips.Length+" clips • "+season.episodes.Length+" episodes • "+Application.unityVersion);
+                    " decks • "+db.curated.Length+" curated • "+reel.clips.Length+" clips • "+season.episodes.Length+" episodes • "+Application.unityVersion);
                 BeginAudit();
             }catch(Exception e){Fatal(e);}
         }
@@ -130,7 +130,7 @@ namespace MemeDuel
         void Change(Place next)
         {
             EndDeal();
-            if(page==Place.Arena&&next!=Place.Arena&&toastFromPractice)toastEnd=0;
+            if(page==Place.Arena&&next!=Place.Arena&&arenaNotice)toastEnd=0;
             page=next;overlay=Overlay.None;returnTo=Overlay.None;transition=0;
             if(next==Place.Home)inShelf=false;
             if(next==Place.Home||next==Place.Chapters){freePending=Ongoing("table");storyPending=Ongoing("chapter");}
@@ -140,8 +140,8 @@ namespace MemeDuel
             if(next==Place.Mascots){stage.studioIndex=profile.familiar;stage.spin=0;}
         }
         void Home(){StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
-        bool toastFromPractice;
-        void Tell(string msg,float life=3.6f){toastFromPractice=false;toast=msg;toastEnd=Time.unscaledTime+life;}
+        bool arenaNotice;
+        void Tell(string msg,float life=3.6f){arenaNotice=false;toast=msg;toastEnd=Time.unscaledTime+life;}
         void Fatal(Exception e){fatal=e.Message;Debug.LogException(e);if(isAudit)FailAudit(e.Message);}
         void Update()
         {
@@ -224,7 +224,8 @@ namespace MemeDuel
                 else if(isReview)ExitReview();
                 else if(hasChoice)GUIReset();
                 else Pop(Overlay.Pause);
-            }else if(page==Place.Framing){LeaveFraming();}
+            }else if(page==Place.Mascots&&wardrobeFromSetup){GoSetup(curatedMatch);}
+            else if(page==Place.Framing){LeaveFraming();}
             else if(page==Place.Library){EscapeLibrary();}
             else if(page==Place.Lines)Change(Place.Chapters);
             else Home();
@@ -234,7 +235,7 @@ namespace MemeDuel
         {
             if(overlay==Overlay.Pile&&next==Overlay.Inspect){overlay=next;return;}
             bool fromPause=overlay==Overlay.Pause;
-            bool fromChoice=(overlay==Overlay.Materials||overlay==Overlay.Chain||overlay==Overlay.Training)&&next==Overlay.Inspect ||
+            bool fromChoice=(overlay==Overlay.Materials||overlay==Overlay.Chain||overlay==Overlay.Training||overlay==Overlay.Roster)&&next==Overlay.Inspect ||
                 overlay==Overlay.Training&&next==Overlay.ConfirmTraining;
             returnTo=fromPause||fromChoice?overlay:Overlay.None;
             overlay=next;
@@ -243,6 +244,7 @@ namespace MemeDuel
         {
             if(overlay==Overlay.ConfirmQuit&&interruptQuit){RestoreMenu();return;}
             if(overlay==Overlay.Options)SaveProfile();
+            if(overlay==Overlay.Inspect&&seeSource){seeSource=false;return;}
             if(overlay==Overlay.Inspect&&fromPile){fromPile=false;overlay=Overlay.Pile;return;}
             overlay=returnTo;returnTo=Overlay.None;
         }

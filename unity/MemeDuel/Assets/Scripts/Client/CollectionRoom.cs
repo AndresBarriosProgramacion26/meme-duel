@@ -19,7 +19,7 @@ namespace MemeDuel
         }
 
         enum Window { None, Inspect, Filter, Shelf, Confirm }
-        enum ArtFilter { All, Pending, Expanded, Animated }
+        enum ArtFilter { All, Pending, Expanded, Animated, Verified }
         const string FileKey = "collection";
         const string SearchField = "collection-search", NameField = "collection-name";
         const int DeckRows = 7, ShelfSize = 9, MaxName = 48;
@@ -57,10 +57,17 @@ namespace MemeDuel
         bool warning, readOnly, isEditor, onExtra, onShelf, fromDeck, flipped, dirty, blur;
         int page, deckPage, shelfPage, selected = -1;
         int tab, theme, role, type, order, monsters, spells, traps;
-        bool pinsOnly;
+        bool pinsOnly, sourceVisible;
+        int sourceSelection = -1;
+        void ShowSource(bool show)
+        {
+            sourceVisible = show;
+            sourceSelection = show ? selected : -1;
+            flipped = false;
+        }
         int affinity = -1;
         ArtFilter artFilter;
-        int pendingCount, expandedCount, animatedCount, framed = -1;
+        int pendingCount, expandedCount, animatedCount, verifiedCount, framed = -1;
         bool wasPending, wasExpanded, wasCustomized;
         Deck draft, saved;
         GUIStyle searchStyle;
@@ -95,7 +102,7 @@ namespace MemeDuel
                 names[i] = Fold(c.Name);
                 codes[i] = Fold(c.original.code).Replace(" ", "");
                 index[i] = names[i] + " " + codes[i] + " " + Fold(string.Join(" ",
-                    c.original.code, c.family_name, c.GroupNames, c.theme, c.role, c.title, c.text, c.recipe,
+                    c.original.code, db.Evidence(i).meme, c.family_name, c.GroupNames, c.theme, c.role, c.title, c.text, c.recipe,
                     c.Kind, c.style, TypeLabel(c), c.tuner ? "tuner" : "", c.scale > 0 ? "pendulum con lắc" : ""));
                 groups.Add(c.theme);
                 jobs.Add(c.role);
@@ -181,6 +188,7 @@ namespace MemeDuel
         public void Open(int preset, Deck custom, bool editing = false)
         {
             modal = Window.None;
+            sourceVisible = false;
             confirmed = null;
             blur = true;
             notice = null;
@@ -201,6 +209,7 @@ namespace MemeDuel
         public bool Escape()
         {
             blur = true;
+            if (modal == Window.Inspect && sourceVisible) { ShowSource(false); return true; }
             if (modal != Window.None)
             {
                 modal = modal == Window.Confirm ? underneath : Window.None;
@@ -365,7 +374,8 @@ namespace MemeDuel
             Entry c = db.cards[id];
             if (c.original.held || pinsOnly && !pins.Contains(id)) return false;
             if (affinity >= 0 && (id == affinity || c.Connection(db.cards[affinity]) == null)) return false;
-            if (artFilter == ArtFilter.Pending && !prints.Pending(id) ||
+            if (artFilter == ArtFilter.Verified && !db.Evidence(id).Verified ||
+                artFilter == ArtFilter.Pending && !prints.Pending(id) ||
                 artFilter == ArtFilter.Expanded && !prints.Expanded(id) ||
                 artFilter == ArtFilter.Animated && !SpotlightArt.Supports(db.cards[id].original.code)) return false;
             if (tab == 1 && c.kind != "monster" || tab == 2 && c.kind != "spell" ||
@@ -428,6 +438,7 @@ namespace MemeDuel
         void Select(int id, bool deck)
         {
             selected = id;
+            sourceVisible = false;
             fromDeck = deck;
             flipped = false;
             int pos = Navigation.IndexOf(id);
@@ -873,16 +884,7 @@ namespace MemeDuel
             return Sun;
         }
 
-        // Use the square illustration window from the existing 440 × 708 print.
-        // The card itself is always shown in full in the inspector.
-        void Artwork(Rect r, int id)
-        {
-            if (Event.current.type != EventType.Repaint || id < 0) return;
-            if (prints.TryThumbnail(id, r.width * G.Scale, out var tile))
-                GUI.DrawTexture(r, tile, ScaleMode.StretchToFill, true);
-            else
-                GUI.DrawTextureWithTexCoords(r, prints.Get(id), new Rect(.05f, .326f, .9f, .56f), true);
-        }
+        void Artwork(Rect r, int id) => prints.Artwork(r,id);
 
         void Print(Rect rect, int id)
         {
@@ -894,7 +896,7 @@ namespace MemeDuel
         // A translated CJK subtitle stays in one piece. In the narrow grid,
         // skip measuring the suffix when the primary label already fills it.
         // Detail, deck names and the search index keep the source string.
-        static int Subtitle(string text)
+        internal static int Subtitle(string text)
         {
             for (int i = 2; i < text.Length; i++)
                 if (text[i] >= '\u3400' && text[i] <= '\u9fff' && char.IsWhiteSpace(text[i - 1]))
@@ -904,7 +906,7 @@ namespace MemeDuel
 
         // Mono's StringInfo already protects base + accent and surrogate
         // pairs. Also keep emoji joined by ZWJ, modifiers and flag pairs whole.
-        static int[] LabelStops(string text, out int count)
+        internal static int[] LabelStops(string text, out int count)
         {
             int[] stops = StringInfo.ParseCombiningCharacters(text);
             count = 0;
@@ -976,10 +978,11 @@ namespace MemeDuel
 
         void CountArt()
         {
-            pendingCount = expandedCount = animatedCount = 0;
+            pendingCount = expandedCount = animatedCount = verifiedCount = 0;
             for (int i = 0; i < db.cards.Length; i++)
             {
                 if (db.cards[i].original.held) continue;
+                if (db.Evidence(i).Verified) verifiedCount++;
                 if (prints.Pending(i)) pendingCount++;
                 if (prints.Expanded(i)) expandedCount++;
                 if (SpotlightArt.Supports(db.cards[i].original.code)) animatedCount++;
@@ -1003,10 +1006,11 @@ namespace MemeDuel
 
         void ArtFilters(Rect row)
         {
-            float width = (row.width - 16) / 3;
+            float width = (row.width - 24) / 4;
             ArtOption(R(row.x, row.y, width, row.height), ArtFilter.Pending, "Chờ ảnh", pendingCount, Sun);
             ArtOption(R(row.x + width + 8, row.y, width, row.height), ArtFilter.Expanded, "Mở rộng", expandedCount, Sky);
             ArtOption(R(row.x + 2 * (width + 8), row.y, width, row.height), ArtFilter.Animated, "Tranh động", animatedCount, Mint);
+            ArtOption(R(row.x + 3 * (width + 8), row.y, width, row.height), ArtFilter.Verified, "Đã khớp", verifiedCount, Mint);
         }
 
         void ArtOption(Rect r, ArtFilter option, string title, int count, Color color)
@@ -1335,19 +1339,42 @@ namespace MemeDuel
             if (selected < 0) { modal = Window.None; return; }
             var panel = R(172, 38, 1256, 824);
             Border(panel, Slab, Rail, 20, 2);
-            NavigationBar(R(741, 82, 579, 43));
-            var c = db.cards[selected];
+            if (!sourceVisible) NavigationBar(R(741, 82, 579, 43));
+            else Text(R(741, 82, 579, 43), "GỐC MEME", 26, Ivory, Face.Smash);
+            // Browsing another printed fragment must not switch the actual
+            // selection or edit target outside the current filter.
+            int displayed = sourceVisible ? sourceSelection : selected;
+            var c = db.cards[displayed];
             var face = R(221, 65, 436, 436 * Ratio);
-            Print(face, flipped ? -1 : selected);
+            Print(face, flipped ? -1 : displayed);
             if (Hit(face, "Lật lá")) flipped = !flipped;
-            bool customized = prints.Customized(selected);
-            bool pending = prints.Pending(selected);
-            string state = prints.NeedsRepair(selected) ? "Cần lưu lại" : customized ? "Đã căn" : pending ? "Chờ ảnh từ bạn" :
-                prints.Expanded(selected) ? "Ảnh đã mở rộng" : "Ảnh gốc";
-            Text(R(205, 772, 286, 26), state + "  ·  " + c.original.code, 16,
+            bool customized = prints.Customized(displayed);
+            bool pending = prints.Pending(displayed);
+            string state = prints.NeedsRepair(displayed) ? "Cần lưu lại" : customized ? "Đã căn" : pending ? "Chờ ảnh từ bạn" :
+                prints.Expanded(displayed) ? "Ảnh đã mở rộng" : "Ảnh gốc";
+            Text(R(205, 772, 177, 26), state + "  ·  " + c.original.code, 16,
                 customized ? Mint : pending ? Sun : Sky, Face.Bold, TextAnchor.MiddleLeft, false, 12);
-            Text(R(205, 797, 286, 41), c.Name, 15, Ivory, Face.Bold, TextAnchor.UpperLeft, true, 10);
-            FrameButton(R(505, 778, 170, 46), openFraming);
+            Text(R(205, 797, 177, 41), Caption(c.Name, 14, 175), 14, Ivory, Face.Bold, TextAnchor.MiddleLeft);
+            if (!sourceVisible && Button(R(390, 778, 145, 46), "Gốc meme", null, true, 16))
+            {
+                ShowSource(true);
+                return;
+            }
+            if (!sourceVisible) FrameButton(R(545, 778, 130, 46), openFraming);
+            else
+            {
+                Box(R(707, 85, 2, 730), Rail);
+                int piece = db.Evidence(displayed).Draw(742, 144, 619, 597, db, prints, displayed);
+                if (piece != displayed)
+                {
+                    sourceSelection = piece;
+                    flipped = false;
+                    return;
+                }
+                if (Button(R(742, 776, 620, 46), "Về chi tiết lá", Mint, true, 17)) ShowSource(false);
+                CloseButton(panel);
+                return;
+            }
             Color accent = Tone(c);
             // Click the print to turn it over.
             Box(R(707, 85, 2, 730), Rail);
@@ -1418,8 +1445,8 @@ namespace MemeDuel
             Rect panel = R(225, 76, 1150, 748);
             Border(panel, Slab, Rail, 20, 2);
             Text(R(265, 99, 650, 52), "BỘ LỌC", 32, Ivory, Face.Smash);
-            ArtFilters(R(460, 102, 472, 44));
-            Right(R(907, 102, 380, 44), "Chọn một mục ở mỗi nhóm", 17, Pale, Face.Plain);
+            ArtFilters(R(425, 102, 575, 44));
+            Right(R(1010, 102, 270, 44), "Chọn một mục ở mỗi nhóm", 16, Pale, Face.Plain);
             float y = OptionsGrid(170, "Chủ đề", themes, ref theme, 5);
             y = OptionsGrid(y, "Vai trò trong bộ", roles, ref role, 5);
             OptionsGrid(y, "Loại lá", Types, ref type, 6);

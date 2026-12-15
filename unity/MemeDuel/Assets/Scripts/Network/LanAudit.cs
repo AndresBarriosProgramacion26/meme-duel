@@ -76,6 +76,19 @@ namespace MemeDuel
             yield return Drawn;
             yield return Press("ĐẤU VỚI BẠN");
             Verify(page==Place.Rooms,"room entry");
+            bool full=Option("-duelPicks")=="verified";
+            if(full){
+                yield return Press(FullArtLabel);
+                yield return Press("Chọn "+(host?"Phong Ấn":"Đấu Đồ"));
+                yield return Press("Xem từng lá");
+                Verify(overlay==Overlay.Roster&&roster==db.PlayDeck(roomDeck),"room roster");
+                Snap("lineup");yield return Press("Quay lại");
+                yield return Press(StockLabel);
+                Verify(roomDeck==profile.home,"stock choice survived");
+                yield return Press(FullArtLabel);
+                Verify(db.PlayDeck(roomDeck).id==(host?"verified-phong-an":"verified-dau-do"),"restored curated choice");
+            }
+            int openedWith=roomDeck;
             string sentInvite=null;
             if(host){
                 enterIP=true;manualIP="127.0.0.1";
@@ -104,6 +117,7 @@ namespace MemeDuel
                 Verify(stage.FieldSkin(1)==(host?1:0)&&companions[1]==(host?3:1),"other field");
                 Verify(match.first==(host?0:1),"initial order");
             }
+            Verify(openedWith==roomDeck,"accepted deck choice");
             Snap("dealt");
             bool drop=false,photo=false;
             float deadline=Time.realtimeSinceStartup+210;
@@ -142,7 +156,7 @@ namespace MemeDuel
                 yield return Press("TÁI ĐẤU");
                 yield return NetworkWait(()=>roomRound==2,"rematch");
                 if(dealing)EndDeal();
-                Verify(match.first==(host?1:0)&&Board.rev==0&&roomDeck==db.Preset(host?"meo":"ai-hoi")+1,"swap");
+                Verify(match.first==(host?1:0)&&Board.rev==0&&roomDeck==(openedWith+1)%db.PlayCount,"swap");
                 Verify(stage.FieldSkin(0)==profile.skin&&stage.FieldSkin(1)==(host?1:0),"retain skin");
                 Snap("again");
                 if(host){

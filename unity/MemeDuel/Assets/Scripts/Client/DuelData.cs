@@ -49,6 +49,7 @@ namespace MemeDuel
         public Deck Copy() => new Deck { id=id, name=name, main=(string[])main.Clone(), extra=(string[])extra.Clone() };
     }
     [Serializable] internal sealed class Plan { public string id, theme, plan, backup; }
+    [Serializable] internal sealed class Curated { public Deck deck; public Plan plan; public string face; }
     [Serializable] internal sealed class Library
     {
         public int version;
@@ -56,10 +57,29 @@ namespace MemeDuel
         public int Playable { get; private set; }
         public Deck[] decks;
         public Plan[] plans;
+        public Curated[] curated;
+        // Only free matches and LAN use the combined list. Story, deck editor and
+        // practice still store positions in the original ordered list.
+        public int PlayCount=>decks.Length+curated.Length;
+        public bool IsCurated(int index)=>index>=decks.Length&&index<PlayCount;
+        public Deck PlayDeck(int index)=>IsCurated(index)?curated[index-decks.Length].deck:decks[index];
+        public Plan PlayPlan(int index)=>IsCurated(index)?curated[index-decks.Length].plan:plans[index];
+        public int PlayIndex(string id)
+        {
+            for(int i=0;i<PlayCount;i++)if(PlayDeck(i).id==id)return i;
+            return -1;
+        }
         Dictionary<string,int> ids;
+        MemeSource[] evidence;
+        public MemeSource Evidence(int index)
+        {
+            if(evidence==null)evidence=MemeSource.Read(this);
+            return evidence[index];
+        }
         public void Index()
         {
             ids=new Dictionary<string,int>(StringComparer.Ordinal);
+            if(curated==null||curated.Length==0)throw new InvalidOperationException("Thiếu bộ chọn lọc. Hãy kiểm tra bản cài đặt.");
             Playable=0;
             for (int n=0;n<cards.Length;n++) {
                 if(!cards[n].original.held)Playable++;
@@ -166,7 +186,7 @@ namespace MemeDuel
         public static void Validate(Deck deck) => Send("{\"op\":\"validate\",\"deck\":"+JsonUtility.ToJson(deck)+"}");
         public static Packet Start(Library db, int home, int away, uint seed, int first, Deck custom)
         {
-            var payload="{\"op\":\"start\",\"home\":\""+db.decks[home].id+"\",\"away\":\""+db.decks[away].id+
+            var payload="{\"op\":\"start\",\"home\":\""+db.PlayDeck(home).id+"\",\"away\":\""+db.PlayDeck(away).id+
                 "\",\"seed\":"+seed+",\"first\":"+first;
             if(custom!=null)payload+=",\"custom\":"+JsonUtility.ToJson(custom);
             return Run(payload+"}");

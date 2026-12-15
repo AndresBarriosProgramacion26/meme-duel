@@ -10,7 +10,7 @@ namespace MemeDuel
     {
         List<LanAddress> addresses;
         string roomInvite,roomIP,roomCode,inviteField="",manualIP="";
-        int roomPort,roomDeck,localAddress,networkPage;
+        int roomPort,roomDeck,roomRegular,roomCurated,localAddress,networkPage;
         bool roomHost,showCode,enterIP;
         GUIStyle inviteStyle;
         string Address=>enterIP?manualIP.Trim():addresses.Count==0?"":addresses[localAddress].IP;
@@ -18,7 +18,8 @@ namespace MemeDuel
         void GoRooms()
         {
             if(RoomLocked)return;
-            roomDeck=profile.home;
+            roomDeck=roomRegular=profile.home;
+            roomCurated=db.decks.Length+pickHome;
             networkPage=roomDeck/6;
             roomFirst=2;roomHost=true;roomProblem=null;inviteField="";
             DetectNetwork();
@@ -50,29 +51,24 @@ namespace MemeDuel
                     :"Máy chủ giữ ván đấu đến khi rời phòng. Bản lưu đấu máy và cốt truyện của bạn vẫn được giữ.",
                     17,Pale,Face.Plain,TextAnchor.MiddleCenter,true,15);
             }
-            Mid(R(52,832,1494,41),"Dùng bộ mẫu để hai máy chơi cùng luật. Bạn có thể chọn bộ khác khi tái đấu.",16,Pale);
+            Mid(R(52,832,1494,41),"Mỗi người chọn bộ bài, linh thú và nửa sân riêng. Bạn có thể đổi bộ khi tái đấu.",16,Pale);
         }
 
-        int CoverCard(Deck d)
-        {
-            int id=-1;
-            foreach(var code in d.extra){id=db.Id(code);if(id>=0&&!prints.Pending(id))return id;}
-            foreach(var code in d.main){id=db.Id(code);if(id>=0&&!prints.Pending(id))return id;}
-            return id;
-        }
         void DrawRoomDeck()
         {
             bool locked=RoomLocked;
             Border(R(52,146,677,672),Panel,Thin,18);
-            var plan=db.plans[roomDeck];
-            int id=CoverCard(db.decks[roomDeck]);
+            var plan=db.PlayPlan(roomDeck);
+            var shown=db.PlayDeck(roomDeck);
+            int id=CoverCard(roomDeck,shown);
             var card=R(82,178,145,145*Prints.FaceH/(float)Prints.FaceW);
             Picture(card,prints.Get(id),null,8);
             if(!locked&&Hit(card,"Đọc lá đại diện"))Inspect(id);
             Text(R(252,175,440,39),"BỘ CỦA BẠN     /     "+plan.theme.ToUpperInvariant(),15,Mint,Face.Bold);
-            Text(R(252,215,445,57),db.decks[roomDeck].name,32,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
+            Text(R(252,215,445,57),shown.name,32,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
             Para(R(252,281,446,89),plan.plan,17,Ivory,Face.Plain,14);
-            Text(R(252,371,437,39),HeroNames[profile.familiar]+"     /     "+(profile.skin==0?"Toàn cầu":"Phố đèn lồng"),16,Pale,Face.Bold);
+            Text(R(252,362,437,36),HeroNames[profile.familiar]+"     /     "+(profile.skin==0?"Toàn cầu":"Phố đèn lồng"),16,Pale,Face.Bold);
+            if(!locked&&Button(R(508,395,190,39),"Xem từng lá",null,true,15))OpenRoster(shown);
             Box(R(84,443,614,1),Thin);
             if(locked){
                 Text(R(84,474,606,48),"LỐI CHƠI",18,Sun,Face.Smash);
@@ -80,19 +76,39 @@ namespace MemeDuel
                 Text(R(84,681,606,87),"Bộ bài và nửa sân đã được chọn. Hủy chờ để thay đổi.",18,Pale,Face.Plain,TextAnchor.MiddleLeft,true);
                 return;
             }
-            int pages=(db.decks.Length+5)/6;
-            Text(R(84,458,342,43),"CHỌN TRONG "+db.decks.Length+" BỘ MẪU",17,Pale,Face.Bold);
-            networkPage=G.Page(R(498,457,201,44),networkPage,pages);
-            networkPage=Scroll(R(75,516,629,280),networkPage,pages);
+            bool filtered=db.IsCurated(roomDeck);
+            if(Tab(R(84,456,177,47),StockLabel,!filtered)&&filtered){
+                roomDeck=roomRegular;networkPage=roomDeck/6;filtered=false;
+            }
+            if(Tab(R(270,456,195,47),FullArtLabel,filtered)&&!filtered){
+                roomDeck=roomCurated;networkPage=0;filtered=true;
+            }
+            int offset=filtered?db.decks.Length:0;
+            int count=filtered?db.curated.Length:db.decks.Length;
+            int pages=(count+5)/6;
+            if(pages>1){
+                networkPage=G.Page(R(498,457,201,44),networkPage,pages);
+                networkPage=Scroll(R(75,516,629,280),networkPage,pages);
+            }
+            if(filtered){
+                Right(R(474,456,222,47),"Meme đã đối chiếu",15,Mint);
+                Para(R(85,717,605,65),"Muốn cả bàn có đủ ảnh, hãy rủ bạn cũng chọn một trong bốn bộ này.",17,Pale);
+            }
             for(int i=0;i<6;i++){
-                int n=networkPage*6+i;
-                if(n>=db.decks.Length)break;
+                int n=offset+networkPage*6+i;
+                if(n>=offset+count)break;
                 var r=R(82+(i%2)*315,521+i/2*91,300,77);
                 bool active=roomDeck==n;
                 Border(r,active?C(0x11394c):Hot(r)?C(0x203b66):Card,active?Mint:Thin,9,active?2:1);
-                Text(R(r.x+16,r.y+8,267,32),db.decks[n].name,18,active?Mint:Ivory,Face.Bold,TextAnchor.MiddleLeft,false,13);
-                Text(R(r.x+16,r.y+40,263,26),db.plans[n].theme,14,Pale);
-                if(Hit(r,"Chọn "+db.decks[n].name))roomDeck=n;
+                var d=db.PlayDeck(n);
+                if(filtered)prints.Artwork(R(r.x+9,r.y+9,59,59),db.Id(db.curated[n-offset].face));
+                float dx=filtered?79:16;
+                Text(R(r.x+dx,r.y+8,r.width-dx-9,32),d.name,18,active?Mint:Ivory,Face.Bold,TextAnchor.MiddleLeft,false,13);
+                Text(R(r.x+dx,r.y+40,r.width-dx-9,26),db.PlayPlan(n).theme,14,Pale);
+                if(Hit(r,"Chọn "+d.name)){
+                    roomDeck=n;
+                    if(filtered)roomCurated=n;else roomRegular=n;
+                }
             }
         }
         void HostSettings()

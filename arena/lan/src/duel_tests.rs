@@ -8,8 +8,10 @@ fn each_preset_is_identical_to_the_authoritative_private_view() {
     assert_eq!(db.decks.len(), 35);
     let mut longest = 0;
     let mut chains = 0;
-    for (k, preset) in db.decks.iter().enumerate() {
-        let opponent = &db.decks[(k + 7) % db.decks.len()];
+    let presets: Vec<_> = db.playable_decks().collect();
+    assert_eq!(presets.len(), 39);
+    for (k, preset) in presets.iter().enumerate() {
+        let opponent = presets[(k + 7) % presets.len()];
         let mut table = Duel::start(
             [preset.id.clone(), opponent.id.clone()],
             (k % 2) as u8,
@@ -56,7 +58,7 @@ fn each_preset_is_identical_to_the_authoritative_private_view() {
             oracle.select(rev, index).unwrap();
         }
     }
-    println!("35 presets, longest sampled state {longest} bytes, {chains} chain decisions");
+    println!("39 presets, longest sampled state {longest} bytes, {chains} chain decisions");
 }
 
 #[test]

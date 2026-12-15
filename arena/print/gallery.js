@@ -23,7 +23,7 @@ const all=library.cards.sort((a,b)=>priority(a)-priority(b)||byName(a.original.n
 for(const c of all){
     names.add(fold(c.original.name));
     codes.set(compact(c.original.code),c);
-    c.words=fold([c.original.name,c.original.code,compact(c.original.code),c.family_name,...c.labels,c.theme,c.title,c.text,c.recipe,c.role,c.style,tag(c)].join(' '));
+    c.words=fold([c.original.name,c.meme,c.original.code,compact(c.original.code),c.family_name,...c.labels,c.theme,c.title,c.text,c.recipe,c.role,c.style,tag(c)].join(' '));
 }
 for(const field of ['theme','role']){
     const items=unique(all.map(c=>c[field]));
@@ -34,9 +34,17 @@ const types=[...Object.entries(kind),['extra','Bộ phụ'],['tuner','Tuner'],['
     ['synchro','Đồng bộ'],['xyz','Xyz'],['fusion','Dung hợp'],['quickplay','Phép nhanh'],['equip','Trang bị'],['field','Phép sân'],
     ['continuous','Liên tục'],['counter','Bẫy phản công'],['normal','Thường']];
 options('kind',types);
-$('preset').options[0].textContent=library.decks.length+' bộ mẫu';
-options('preset',[...library.decks].sort((a,b)=>byName(a.name,b.name)).map(d=>[d.id,d.name]));
-const artKinds={motion:['Tranh động',c=>!!photo(c).motion],wide:['Mở rộng',c=>['extend','expanded'].includes(photo(c).mode)],
+const curated = new Map(library.curated.map(row=>[row.deck.id,row]));
+const choices=[...curated.values()].map(row=>row.deck).concat(library.decks);
+const titleFor=d=>curated.has(d.id)?d.name+' · Đủ ảnh':d.name;
+$('preset').options[0].textContent='Tất cả '+choices.length+' bộ';
+for(const [name,group] of [['Đủ ảnh và nguồn',[...curated.values()].map(row=>row.deck)],['Bộ mẫu',[...library.decks].sort((a,b)=>byName(a.name,b.name))]]){
+    const section=document.createElement('optgroup');
+    section.label=name;
+    for(const deck of group)section.append(new Option(titleFor(deck),deck.id));
+    $('preset').append(section);
+}
+const artKinds={matched:['Đã khớp',c=>c.matched],motion:['Tranh động',c=>!!photo(c).motion],wide:['Mở rộng',c=>['extend','expanded'].includes(photo(c).mode)],
     ready:['Có ảnh',c=>photo(c).mode!=='pending'],pending:['Chờ ảnh',c=>photo(c).mode==='pending'],raw:['Còn bản gốc',c=>!!photo(c).raw]};
 options('art',Object.entries(artKinds).map(([k,[name,fn]])=>[k,name+' · '+all.filter(fn).length]));
 function fieldMatch(c,key,n=null){
@@ -104,13 +112,18 @@ function paint(){
 }
 function filter(){
     const query=matcher($('search').value),k=$('kind').value;
-    const deck=library.decks.find(d=>d.id===$('preset').value);
+    const deck=choices.find(d=>d.id===$('preset').value);
     const ids=deck?new Set([...deck.main,...deck.extra]):null;
-    const plan=deck&&library.plans.find(p=>p.id===deck.id);
+    const plan=deck&&(curated.get(deck.id)?.plan??library.plans.find(p=>p.id===deck.id));
     const lesson=deck&&library.drills?.[deck.id];
     $('deck').hidden=!deck;
-    $('deck').innerHTML=deck?`<b>${safe(deck.name)} · ${deck.main.length} lá chính + ${deck.extra.length} lá phụ</b>
+    $('deck').innerHTML=deck?`<b>${safe(titleFor(deck))} · ${deck.main.length} lá chính + ${deck.extra.length} lá phụ</b>
         <p>${safe(plan.plan)} ${safe(plan.backup)}</p>${lesson?`<small>${safe(lesson.label)} · ${safe(lesson.tip)}</small><br>${lesson.codes.map(code=>`<button data-code="${code}">${code}</button>`).join('')}`:''}`:'';
+    if(curated.has(deck?.id)){
+        const intro=document.createElement('small');
+        intro.textContent='Đã kiểm từng ảnh và nguồn meme. Chọn “4 bộ đủ ảnh” ở sảnh hoặc trong phòng LAN.';
+        $('deck').append(intro);
+    }
     $('explain').hidden=!anchor;
     if(anchor)$('explain').innerHTML=`<button id="drop">Bỏ liên kết ×</button><b>Phối hợp với ${anchor.original.code} · ${safe(anchor.original.name)}</b><br>
         Hai lá có chung chủ đề, hệ hoặc nhãn nhóm. Hệ Trung lập không tự tạo liên kết. Đọc điều kiện của từng lá trước khi ghép.`;
@@ -136,7 +149,7 @@ function view(i){
     current=(i+list.length)%list.length;
     const c=list[current],o=c.original,p=photo(c);
     $('hero').src=image(c);$('hero').alt=o.name;
-    const slot=library.decks.filter(d=>d.main.includes(o.id)||d.extra.includes(o.id));
+    const slot=choices.filter(d=>d.main.includes(o.id)||d.extra.includes(o.id));
     const connection=anchor?reason(c,anchor):'';
     const links=all.filter(b=>c!==b&&reason(c,b)).length;
     const photoText=p.mode==='pending'?`<p id="note">${safe(p.memo)}</p>`:
@@ -154,8 +167,8 @@ function view(i){
         ${p.motion?`<h3>Tranh động 2D</h3><p>${safe(p.motion)}</p>`:''}
         <button id="group" class="accent">Lá phối hợp · ${links}</button>
         <a href="Doi-chieu-meme.html#${safe(o.code)}">Xem nguồn meme</a>
-        <h3>Có trong bộ mẫu</h3>
-        ${slot.map(d=>`<button class="deckChoice" data-deck="${safe(d.id)}">${safe(d.name)} · ${[...d.main,...d.extra].filter(x=>x===o.id).length}</button>`).join('')||'<p>Dùng trong bộ tự xếp.</p>'}
+        <h3>Có trong bộ</h3>
+        ${slot.map(d=>`<button class="deckChoice" data-deck="${safe(d.id)}">${safe(titleFor(d))} · ${[...d.main,...d.extra].filter(x=>x===o.id).length}</button>`).join('')||'<p>Dùng trong bộ tự xếp.</p>'}
         <details><summary>So với bản web${changed(c)?' · Đã đổi loại':''}</summary>
         <p>${safe(tag(o))}${o.kind==='monster'?' · '+o.atk+' / '+o.def:''}</p><p>${safe(o.reference||'Không có mô tả gốc.')}</p></details>
         ${photoText}`;
@@ -204,6 +217,11 @@ window.addEventListener('keydown',e=>{
         e.preventDefault();$('search').focus();
     }
 });
-window.addEventListener('hashchange',()=>openCode(location.hash.slice(1)));
-filter();
-if(location.hash)openCode(location.hash.slice(1));
+function navigate(){
+    const key=location.hash.slice(1);
+    if(key.startsWith('deck=')&&choices.some(d=>d.id===key.slice(5))){
+        resetInputs();$('preset').value=key.slice(5);filter();
+    }else if(key)openCode(key);
+}
+window.addEventListener('hashchange',navigate);
+filter();navigate();

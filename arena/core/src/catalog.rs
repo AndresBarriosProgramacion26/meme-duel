@@ -97,7 +97,8 @@ struct Web {
     decks: Vec<Deck>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Plan {
     pub id: String,
     pub theme: String,
@@ -126,12 +127,23 @@ impl Plan {
             .collect()
     }
 }
+/// Free duels and private rooms can use these variants. The original deck
+/// order remains stable for practice slots, saves, examples and benchmarks.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Curated {
+    pub deck: Deck,
+    pub plan: Plan,
+    pub face: String,
+}
+
 #[derive(Debug, Serialize)]
 pub struct Catalog {
     pub version: u32,
     pub cards: Vec<Card>,
     pub decks: Vec<Deck>,
     pub plans: Vec<Plan>,
+    pub curated: Vec<Curated>,
     #[serde(skip)]
     aliases: BTreeMap<String, String>,
     #[serde(skip)]
@@ -308,6 +320,8 @@ impl Catalog {
             version: RULESET,
             cards,
             plans,
+            curated: serde_json::from_str(include_str!("../../data/curated.json"))
+                .map_err(|e| e.to_string())?,
             decks: web.decks,
             ids,
             codes,
@@ -318,8 +332,27 @@ impl Catalog {
                 return Err(format!("Thiếu chiến thuật {}", deck.id));
             }
         }
-        for deck in &cat.decks {
+        let mut ids = std::collections::HashSet::new();
+        for deck in cat.playable_decks() {
+            if !ids.insert(&deck.id) {
+                return Err(format!("Trùng mã bộ bài {}.", deck.id));
+            }
             cat.validate(deck)?;
+        }
+        for Curated { deck, plan, face } in &cat.curated {
+            let original = deck.id.strip_prefix("verified-");
+            if !cat
+                .decks
+                .iter()
+                .any(|d| Some(d.id.as_str()) == original && d.name == deck.name)
+                || deck.id != plan.id
+                || [&plan.theme, &plan.plan, &plan.backup]
+                    .iter()
+                    .any(|v| v.trim().is_empty())
+                || !deck.main.iter().chain(&deck.extra).any(|id| id == face)
+            {
+                return Err(format!("Sai bộ chọn lọc {}.", deck.id));
+            }
         }
         Ok(cat)
     }
@@ -350,8 +383,13 @@ impl Catalog {
     pub fn code(&self, code: &str) -> Option<Id> {
         self.codes.get(code).copied()
     }
+    pub fn playable_decks(&self) -> impl Iterator<Item = &Deck> {
+        self.decks
+            .iter()
+            .chain(self.curated.iter().map(|v| &v.deck))
+    }
     pub fn preset(&self, id: &str) -> Option<&Deck> {
-        self.decks.iter().find(|d| d.id == id)
+        self.playable_decks().find(|d| d.id == id)
     }
     pub fn validate(&self, deck: &Deck) -> Result<(), String> {
         self.validate_for(deck, false)

@@ -38,6 +38,52 @@ fn unverified_memes_remain_in_old_recordings_only() {
     }
 }
 
+#[test]
+fn curated_decks_use_confirmed_memes_and_restore_both_seats() {
+    let db = catalog();
+    let audit: serde_json::Value =
+        serde_json::from_str(include_str!("../../data/meme-review.json")).unwrap();
+    let art: serde_json::Value =
+        serde_json::from_str(include_str!("../../data/illustrations.json")).unwrap();
+    assert_eq!(db.curated.len(), 4);
+    assert!(db.preset("verified-unknown").is_none());
+    for home in &db.curated {
+        let d = &home.deck;
+        assert_eq!(db.preset(&d.id), Some(d));
+        for id in d.main.iter().chain(&d.extra) {
+            let print = card(db.id(id).unwrap());
+            assert_eq!(id, &print.id);
+            let code = print.code.as_str();
+            assert_eq!(audit[code]["status"], "confirmed", "{code}");
+            assert_eq!(audit[code]["art"], "match", "{code}");
+            assert_ne!(art[code]["mode"], "pending", "{code}");
+            assert!(!print.held);
+        }
+        for away in &db.curated {
+            for first in 0..=1 {
+                let mut g = Game::preset(&d.id, &away.deck.id, 153, first).unwrap();
+                for rev in 0..12 {
+                    if g.over() {
+                        break;
+                    }
+                    g.select(rev, 0).unwrap();
+                }
+                let tape = g.tape();
+                assert_eq!(&tape.decks[0], d);
+                assert_eq!(tape.decks[1], away.deck);
+                let resumed = Game::replay(tape).unwrap();
+                assert_eq!(resumed.tape().moves, tape.moves);
+                for seat in [0, 1] {
+                    assert_eq!(
+                        serde_json::to_value(g.view(seat)).unwrap(),
+                        serde_json::to_value(resumed.view(seat)).unwrap()
+                    );
+                }
+            }
+        }
+    }
+}
+
 fn pc(code: &str) -> Piece {
     let n = catalog()
         .code(code)
