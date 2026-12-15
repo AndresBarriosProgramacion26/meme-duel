@@ -35,7 +35,7 @@ namespace MemeDuel
                 if(storyPending)LoadGame("chapter");else BeginLines(profile.unlocked,0);
             }
             if(Button(R(x,583,223,65),freePending?"TIẾP TỤC ĐẤU TỰ DO":"ĐẤU TỰ DO",Mint,true,20,true)){
-                if(freePending)LoadGame("table");else GoSetup();
+                if(freePending)LoadGame("table");else GoSetup(OpenVerified);
             }
             if(Button(R(x+237,583,223,65),"ĐẤU VỚI BẠN",Sky,true,20,true))GoRooms();
             if(Button(R(x,666,223,53),"Kho bài",null,true,18))OpenLibrary(false);
@@ -45,9 +45,9 @@ namespace MemeDuel
             if(Button(R(1324,28,122,44),"Tùy chọn",null,true,15))Pop(Overlay.Options);
             if(Button(R(1460,28,108,44),"Thoát",null,true,15))Pop(Overlay.ConfirmQuit);
             if(freePending){
-                if(Button(R(x,818,176,41),"Chọn trận mới",null,true,15))GoSetup();
+                if(Button(R(x,818,176,41),"Chọn trận mới",null,true,15))GoSetup(OpenVerified);
             }else{
-                if(Button(R(x,817,274,43),FullArtLabel,null,true,16,true))GoSetup(true);
+                if(Button(R(x,817,274,43),OpenVerified?StockLabel:FullArtLabel,null,true,16,true))GoSetup(!OpenVerified);
             }
             if(Button(R(x+293,817,167,43),"Cách chơi",null,true,16))Pop(Overlay.Help);
         }
@@ -121,6 +121,7 @@ namespace MemeDuel
             float x=1000;
             var accent=settingsAway?Rose:Mint;
             Text(R(x,173,500,29),settingsAway?"ĐỐI THỦ":"BỘ ĐANG CHỌN",15,accent,Face.Bold);
+            ReviewCount(d,R(x+232,173,266,29),true);
             Text(R(x,205,512,61),d.name,38,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
             Text(R(x,271,320,33),d.main.Length+" lá chính    /    "+d.extra.Length+" lá phụ",18,Pale,Face.Bold);
             if(Button(R(1341,263,154,44),"Xem từng lá",null,true,16))OpenRoster(d);
@@ -142,7 +143,7 @@ namespace MemeDuel
                 if(Button(R(972,763,263,70),"Đổi hai bên"))(pickHome,pickAway)=(pickAway,pickHome);
             }else if(Button(R(972,763,263,70),profile.custom==null?"Học cách đánh":"Chọn bộ mẫu để học",null,profile.custom==null,17))
                 ShowTraining(profile.home);
-            if(Button(R(1247,763,294,70),"VÀO TRẬN",Sun,true,25,true)){SaveProfile();StartGame(-1);}
+            if(Button(R(1247,763,294,70),"VÀO TRẬN",Sun,true,25,true)){RememberDecks();StartGame(-1);}
         }
 
         void Wardrobe()
@@ -176,7 +177,7 @@ namespace MemeDuel
             Text(R(67,797,182,46),"NỬA SÂN BẠN",17,Pale,Face.Bold);
             if(Tab(R(255,793,337,49),"Toàn cầu",profile.skin==0)){profile.skin=0;Apply();SaveProfile();}
             if(Tab(R(601,793,337,49),"Phố đèn lồng",profile.skin==1)){profile.skin=1;Apply();SaveProfile();}
-            if(Button(R(1031,791,491,54),"Đấu tự do",null,true,18,true))GoSetup(wardrobeFromSetup&&curatedMatch);
+            if(Button(R(1031,791,491,54),"Đấu tự do",null,true,18,true))GoSetup(wardrobeFromSetup?curatedMatch:OpenVerified);
         }
         int animatedTotal=-1;
         int AnimatedTotal=>animatedTotal<0?(animatedTotal=Array.FindAll(db.cards,c=>SpotlightArt.Supports(c.original.code)).Length):animatedTotal;
@@ -239,7 +240,7 @@ namespace MemeDuel
             Text(R(left,615,clipPage==0?900:754,51),combat?"Tạm dừng ở từng mắt xích để xem chi phí, mục tiêu và sát thương.":clipPage==1?"Khi bạn thay ảnh, game sẽ dùng toàn bộ mặt lá đã chỉnh.":"Thử đổi mức rung bàn trong Tùy chọn. Chọn Giảm chuyển động để rút gọn màn triệu hồi.",17,Pale,Face.Bold,TextAnchor.MiddleLeft,true,14);
             if(combat){
                 if(Button(R(1072,590,202,58),"Xem luật")){Pop(Overlay.Help);return;}
-                if(Button(R(1287,590,234,58),"Đấu tự do")){GoSetup();return;}
+                if(Button(R(1287,590,234,58),"Đấu tự do")){GoSetup(OpenVerified);return;}
             }else if(clipPage==1){
                 if(Button(R(1072,590,202,58),"Hoàng Thượng")){PlayClip(1);return;}
                 if(Button(R(1287,590,234,58),"The Cat King")){PlayClip(10);return;}

@@ -10,11 +10,11 @@ namespace MemeDuel
         Profile ReadProfile()
         {
             Profile player;
-            try{player=Journal.Read<Profile>("player")??new Profile();}
+            try{player=Journal.Read<Profile>("player")??new Profile{preferVerified=true};}
             catch(Exception e){
                 Debug.LogWarning(e.Message);
                 Tell("Không đọc được tùy chọn cũ. Đang dùng mặc định.");
-                return new Profile();
+                return new Profile{preferVerified=true};
             }
             player.music=float.IsFinite(player.music)?Mathf.Clamp01(player.music):.38f;
             player.effects=float.IsFinite(player.effects)?Mathf.Clamp01(player.effects):.68f;

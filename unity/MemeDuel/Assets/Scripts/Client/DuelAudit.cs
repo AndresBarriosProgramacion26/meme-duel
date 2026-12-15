@@ -90,6 +90,8 @@ namespace MemeDuel
             Verify(profile.familiar==2,"use companion");
             yield return Press("Phố đèn lồng");
             yield return Press("Đấu tự do");
+            Verify(curatedMatch,"wardrobe keeps the new player default");
+            yield return Press(StockLabel);
             yield return Press("Bộ của máy");yield return Press("deck 0");
             yield return Press("Bộ của bạn");yield return Press("deck 6");
             yield return Press("Tập sự");yield return Press("Bạn");
@@ -324,6 +326,16 @@ namespace MemeDuel
 
     internal sealed partial class CollectionRoom
     {
+        internal void CheckFirstShelf()
+        {
+            if (results.Count!=db.Playable||isEditor)throw new Exception("Default shelf hides cards");
+            for(int n=0;n<18;n++){
+                int id=results[n];
+                if (counts[id]==0||!db.Evidence(id).Verified||prints.Pending(id))
+                    throw new Exception("Unexpected cat shelf entry "+n+": "+db.Name(id));
+            }
+        }
+
         internal void CheckQueries()
         {
             void Find(string text, int count)

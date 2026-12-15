@@ -15,6 +15,9 @@ namespace MemeDuel
         public bool reduced, shortEffects, muted, coach=true;
         public float music=.38f,effects=.68f;
         public Deck custom;
+        // An absent flag means a profile saved before the reviewed decks existed.
+        public bool preferVerified;
+        public string verifiedHome,verifiedAway;
         public string[] learned=Array.Empty<string>();
         public int completed,shake,badge,answered;
     }
@@ -80,6 +83,8 @@ namespace MemeDuel
                 }
                 db=Engine.Load();
                 profile=ReadProfile();
+                pickHome=ReviewedPick(profile.verifiedHome,0);
+                pickAway=ReviewedPick(profile.verifiedAway,1);
                 profile.home=Mathf.Clamp(profile.home,0,db.decks.Length-1);
                 profile.away=Mathf.Clamp(profile.away,0,db.decks.Length-1);
                 profile.familiar=Mathf.Clamp(profile.familiar,0,3);

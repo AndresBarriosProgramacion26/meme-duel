@@ -9,11 +9,30 @@ namespace MemeDuel
         IEnumerator CuratedTest()
         {
             Verify(db.decks.Length==35&&db.curated.Length==4&&db.PlayIndex("bad-id")==-1,"deck pools");
+            Verify(OpenVerified&&pickHome==0&&pickAway==1,"new player opens reviewed decks");
+            Verify(!JsonUtility.FromJson<Profile>("{\"home\":6,\"away\":0}").preferVerified&&
+                ReviewedPick("obsolete",1)==1&&ReviewedPick("verified-meo",1)==0,"legacy deck choice");
+            foreach(var deck in db.decks){
+                int cover=CoverCard(db.PlayIndex(deck.id),deck);
+                Verify(db.Evidence(cover).Verified&&!prints.Pending(cover),"cover "+deck.id);
+            }
+            Verify(Array.TrueForAll(season.episodes,e=>db.Evidence(db.Id(e.card)).Verified),"story covers");
+            Snap("first-home");
+            yield return Press("ĐẤU TỰ DO");
+            Verify(page==Place.Setup&&curatedMatch,"reviewed first free match");
+            Snap("first-duel");
+            Back();yield return Drawn;
+            yield return Press(StockLabel);
+            Verify(page==Place.Setup&&!curatedMatch,"stock shortcut");
+            yield return Press("Xem từng lá");
+            Snap("stock-marks");yield return Press("Quay lại");
+            Back();yield return Drawn;
             var custom=profile.custom=db.decks[profile.home].Copy();
             custom.id="player";custom.name="Bộ đã chỉnh";
             profile.reduced=true;
             profile.first=0;seedForTest=981;
-            Snap("home");
+            yield return Drawn;
+            Verify(!OpenVerified,"custom deck takes priority");Snap("home");
             yield return Press(FullArtLabel);
             Verify(page==Place.Setup&&curatedMatch,"shortcut");
             Snap("picks");
@@ -69,7 +88,10 @@ namespace MemeDuel
             EndDeal();Snap("match");Hint();Do(picked);
             Verify(match.tape.moves.Length==1,"one legal play");
             Home();yield return Drawn;
-            Verify(ReadProfile().custom?.name==custom.name&&profile.custom==custom,"preserve edited deck");
+            var restored=ReadProfile();
+            Verify(restored.custom?.name==custom.name&&profile.custom==custom,"preserve edited deck");
+            Verify(restored.preferVerified&&ReviewedPick(restored.verifiedHome,0)==3&&
+                ReviewedPick(restored.verifiedAway,1)==2,"persist selected ids");
             yield return Press("Chọn trận mới");
             yield return Press(FullArtLabel);
             yield return Press("VÀO TRẬN");
@@ -84,6 +106,7 @@ namespace MemeDuel
             Home();StartGame(1,true);
             Verify(match.tape.decks[0].id==custom.id,"campaign honors custom deck");
             Home();OpenLibrary(false);yield return Drawn;
+            libraryRoom.CheckFirstShelf();Snap("verified-shelf");
             libraryRoom.CheckQueries();
             yield return Drawn;
             yield return Press("Đã khớp  ",-1,true);

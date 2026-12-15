@@ -1,6 +1,8 @@
 # Bốn bộ đủ ảnh để thử ngay
 
-Trong bản Windows, chọn **4 bộ đủ ảnh** ở trang chủ. Bấm **Bạn** hoặc **Máy**, chọn bộ và mở danh sách nếu muốn xem số bản của từng lá. Có thể chọn lại ở phòng LAN. Bộ tự chỉnh, tiến độ tập chơi và 35 bộ mẫu vẫn được giữ riêng. Nếu cần xem một tấm lớn hơn, mở **Kho bài**, gõ tên meme hoặc mã lá và chọn **Gốc meme**.
+Mở **Đấu tự do → 4 bộ đủ ảnh**. Hồ sơ mới vào thẳng nhóm này, với Mèo Meme đấu Ai Hỏi. Bấm **Bộ của bạn** hoặc **Bộ của máy** để chọn bên, rồi bấm **Xem từng lá** để kiểm tra số bản. Tại sảnh LAN, chọn nhóm và bộ riêng cho máy mình.
+
+Bản Windows nhớ hai bộ đủ ảnh vừa chọn theo mã bộ. Hồ sơ cũ vẫn mở nhóm thường lần đầu, còn bộ đã tự chỉnh được ưu tiên khi quay lại Đấu tự do. Nút nhỏ cuối sảnh mở nhanh nhóm còn lại nếu không có ván dở. Thẻ **35 bộ mẫu** có bài tập **Học cách đánh**. Ở đây số **Đã khớp** tính cả các bản lặp trong bộ chính và phụ. Dấu **?** cạnh mã trong danh sách báo ảnh hoặc nguồn cần kiểm tra. Nếu cần xem một tấm lớn hơn, mở **Kho bài**, gõ tên meme hoặc mã lá và chọn **Gốc meme**.
 
 | Bộ | Chính + phụ | Nước chơi để thử |
 | --- | --- | --- |

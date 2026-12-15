@@ -47,6 +47,7 @@ namespace MemeDuel
                             yield return Press("Tạm dừng");
                             yield return Press("LƯU VÀ VỀ SẢNH");
                             yield return Press("Chọn trận mới");
+                            if(curatedMatch)yield return Press(StockLabel);
                             yield return Press("Học cách đánh");
                             Verify(resumeTraining,"practice save found");
                             yield return Press("Tập lại từ đầu");

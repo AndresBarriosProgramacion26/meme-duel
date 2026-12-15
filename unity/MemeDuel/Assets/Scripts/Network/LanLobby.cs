@@ -14,13 +14,16 @@ namespace MemeDuel
         bool roomHost,showCode,enterIP;
         GUIStyle inviteStyle,addressStyle;
         string Address=>enterIP?manualIP.Trim():addresses.Count==0?"":addresses[localAddress].IP;
+        bool CanHostHere=>LanAddress.Private(Address)||(isAudit&&scenario=="lan"&&Address=="127.0.0.1");
+        const string NoRoomNetwork="Chưa thấy mạng riêng. Nối Wi-Fi hoặc cắm dây mạng rồi bấm Làm mới.";
 
         void GoRooms()
         {
             if(RoomLocked)return;
-            roomDeck=roomRegular=profile.home;
+            roomRegular=profile.home;
             roomCurated=db.decks.Length+pickHome;
-            networkPage=roomDeck/6;
+            roomDeck=profile.preferVerified?roomCurated:roomRegular;
+            networkPage=db.IsCurated(roomDeck)?0:roomDeck/6;
             roomFirst=2;roomHost=true;roomProblem=null;inviteField="";
             DetectNetwork();
             Change(Place.Rooms);
@@ -37,6 +40,30 @@ namespace MemeDuel
             roomProblem=!manual&&selected.Length>0&&found<0
                 ?"Địa chỉ đã chọn không còn trong danh sách. Hãy kiểm tra mạng trước khi tạo phòng.":null;
         }
+        string LobbyMessage()
+        {
+            if(lan==null&&roomHost&&enterIP&&!CanHostHere){
+                if(addresses.Count==0&&Address.Length==0)return NoRoomNetwork;
+                return "Nhập địa chỉ IPv4 riêng của máy bạn. Chỉ cần địa chỉ, bỏ phần cổng và mã mời.";
+            }
+            return roomProblem;
+        }
+        // Reuse the adapters already shown in the lobby. Two players on the
+        // same computer can still join one another, even with a private IP.
+        bool InvitePointsHere()
+        {
+            if(string.IsNullOrEmpty(inviteField))return false;
+            int colon=inviteField.IndexOf(':');
+            if(colon<=0||inviteField.IndexOf('/')<=colon)return false;
+            int offset=0;
+            while(offset<colon&&char.IsWhiteSpace(inviteField[offset]))offset++;
+            while(colon>offset&&char.IsWhiteSpace(inviteField[colon-1]))colon--;
+            int count=colon-offset;
+            if(count==9&&string.CompareOrdinal(inviteField,offset,"127.0.0.1",0,count)==0)return true;
+            foreach(var a in addresses)
+                if(a.IP.Length==count&&string.CompareOrdinal(inviteField,offset,a.IP,0,count)==0)return true;
+            return false;
+        }
         void RoomLobby()
         {
             Header("ĐẤU VỚI BẠN");
@@ -51,8 +78,9 @@ namespace MemeDuel
                 if(Tab(R(1155,174,360,57),"Vào phòng",!roomHost)&&roomHost){roomHost=false;roomProblem=null;}
                 if(roomHost)HostSettings();else JoinSettings();
             }else WaitingRoom();
-            if(!string.IsNullOrEmpty(roomProblem)){
-                Text(R(800,703,698,88),roomProblem,17,Sun,Face.Bold,TextAnchor.MiddleCenter,true,14);
+            var message=LobbyMessage();
+            if(!string.IsNullOrEmpty(message)){
+                Text(R(800,703,698,88),message,17,Sun,Face.Bold,TextAnchor.MiddleCenter,true,14);
             }else{
                 Text(R(800,707,698,82),roomHost
                     ?"Cả hai dùng cùng bản game và cùng mạng riêng. Ván đấu bắt đầu khi người kia vào phòng."
@@ -76,6 +104,7 @@ namespace MemeDuel
             Text(R(252,215,445,57),shown.name,32,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
             Para(R(252,281,446,89),plan.plan,17,Ivory,Face.Plain,14);
             Text(R(252,362,437,36),HeroNames[profile.familiar]+"     /     "+(profile.skin==0?"Toàn cầu":"Phố đèn lồng"),16,Pale,Face.Bold);
+            ReviewCount(shown,R(252,395,248,39),false);
             if(!locked&&Button(R(508,395,190,39),"Xem từng lá",null,true,15))OpenRoster(shown);
             Box(R(84,443,614,1),Thin);
             if(locked){
@@ -124,21 +153,23 @@ namespace MemeDuel
             Text(R(797,258,466,41),"Mạng trên máy của bạn",21,Ivory,Face.Bold);
             if(Button(R(1350,259,148,41),"Làm mới",null,true,15))DetectNetwork(true);
             if(enterIP){
-                manualIP=RoomField(R(798,316,699,67),manualIP,"LocalIP","IPv4 trên mạng nội bộ",15);
+                var typed=RoomField(R(798,316,699,67),manualIP,"LocalIP","IPv4 trên mạng nội bộ",15);
+                if(typed!=manualIP){manualIP=typed;roomProblem=null;}
             }else{
                 if(Arrow(R(798,321,55,55),-1,localAddress>0))localAddress--;
                 if(Arrow(R(1443,321,55,55),1,localAddress+1<addresses.Count))localAddress++;
                 Mid(R(864,305,567,48),Address,27,Mint,Face.Bold);
                 Mid(R(864,350,567,34),addresses[localAddress].Label,16,Pale,Face.Plain,12);
             }
-            if(Button(R(797,405,226,44),enterIP?"Chọn từ danh sách":"Nhập IPv4 thủ công",null,!enterIP||addresses.Count>0,15))
-                enterIP=!enterIP;
-            Right(R(1035,408,463,38),"Chọn Wi-Fi hoặc Ethernet đang kết nối",15,Pale,Face.Plain,13);
+            if(Button(R(797,405,226,44),enterIP?"Chọn từ danh sách":"Nhập IPv4 thủ công",null,!enterIP||addresses.Count>0,15)){
+                enterIP=!enterIP;roomProblem=null;
+            }
+            Right(R(1035,408,463,38),enterIP?"Dùng địa chỉ của chính máy này":"Chọn Wi-Fi hoặc Ethernet đang kết nối",15,Pale,Face.Plain,13);
             Text(R(798,479,620,43),"Người đi trước",19,Ivory,Face.Bold);
             for(int i=0;i<3;i++){
                 if(Tab(R(798+i*236,528,228,53),i==0?"Bạn":i==1?"Người kia":"Ngẫu nhiên",roomFirst==i))roomFirst=i;
             }
-            if(Button(R(798,615,700,72),"TẠO PHÒNG LAN",Mint,LanAddress.Private(Address)||(isAudit&&scenario=="lan"&&Address=="127.0.0.1"),22,true)){
+            if(Button(R(798,615,700,72),"TẠO PHÒNG LAN",Mint,CanHostHere,22,true)){
                 GUI.FocusControl(null);OpenRoom(true,Address,null);
             }
         }
@@ -187,6 +218,8 @@ namespace MemeDuel
             if(entered!=inviteField){inviteField=entered;roomProblem=null;}
             if(Button(R(798,511,224,49),"Dán lời mời"))PasteRoomInvite();
             if(Button(R(1036,511,142,49),"Xóa",null,inviteField.Length>0)){inviteField="";roomProblem=null;GUI.FocusControl(null);}
+            if(InvitePointsHere())Mid(R(798,568,700,40),
+                "Đây là địa chỉ máy bạn. Nếu đấu trên hai máy, hãy dán lời mời từ máy kia.",16,Sun,Face.Bold,14);
             if(Button(R(798,615,700,72),"VÀO PHÒNG",Sun,inviteField.Trim().Length>0,23,true)){
                 GUI.FocusControl(null);OpenRoom(false,null,inviteField);
             }

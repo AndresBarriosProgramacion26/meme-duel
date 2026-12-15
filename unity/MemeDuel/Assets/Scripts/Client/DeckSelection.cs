@@ -8,25 +8,65 @@ namespace MemeDuel
 {
     internal sealed partial class DuelClient
     {
-        // Session choices are independent of the saved custom deck, the practice
+        // Reviewed choices are independent of the saved custom deck, the practice
         // collection and the campaign. A running match saves its exact deck IDs.
         bool curatedMatch,wardrobeFromSetup;
         int pickHome,pickAway=1;
         string StockLabel=>db.decks.Length+" bộ mẫu";
         string FullArtLabel=>db.curated.Length+" bộ đủ ảnh";
 
+        bool OpenVerified=>profile.preferVerified&&profile.custom==null;
+        int ReviewedPick(string id,int fallback)
+        {
+            int index=db.PlayIndex(id);
+            return db.IsCurated(index)?index-db.decks.Length:Math.Min(fallback,db.curated.Length-1);
+        }
+        void RememberDecks()
+        {
+            profile.preferVerified=curatedMatch;
+            if(curatedMatch){
+                profile.verifiedHome=db.curated[pickHome].deck.id;
+                profile.verifiedAway=db.curated[pickAway].deck.id;
+            }
+            SaveProfile();
+        }
+        // Show counts for copies, just as the adjacent main and extra totals do.
+        Deck countedDeck;
+        string countedLabel;
+        bool countedComplete;
+        void ReviewCount(Deck deck,Rect rect,bool alignRight)
+        {
+            if(countedDeck!=deck){
+                int Count(string[] zone){
+                    int result=0;
+                    foreach(string key in zone)if(db.Evidence(db.Id(key)).Verified)result++;
+                    return result;
+                }
+                countedDeck=deck;
+                int matched=Count(deck.main)+Count(deck.extra),all=deck.main.Length+deck.extra.Length;
+                countedLabel="Đã khớp "+matched+" / "+all+" lá";
+                countedComplete=matched==all;
+            }
+            var tint=countedComplete?Mint:Sun;
+            if(alignRight)Right(rect,countedLabel,15,tint,Face.Bold,12);
+            else Text(rect,countedLabel,15,tint,Face.Bold);
+        }
         int CoverCard(int index,Deck deck)
         {
             if(db.IsCurated(index))return db.Id(db.curated[index-db.decks.Length].face);
-            foreach(string key in deck.extra){
-                int id=db.Id(key);
-                if(id>=0&&!prints.Pending(id))return id;
+            int fallback=-1;
+            int Find(string[] keys){
+                foreach(string key in keys){
+                    int id=db.Id(key);
+                    if(id<0||prints.Pending(id))continue;
+                    if(db.Evidence(id).Verified)return id;
+                    if(fallback<0)fallback=id;
+                }
+                return -1;
             }
-            foreach(string key in deck.main){
-                int id=db.Id(key);
-                if(id>=0&&!prints.Pending(id))return id;
-            }
-            return db.Id(deck.main[0]);
+            int found=Find(deck.extra);
+            if(found<0)found=Find(deck.main);
+            return found>=0?found:fallback>=0?fallback:db.Id(deck.main[0]);
         }
 
         void FullArtPicks()
@@ -55,7 +95,7 @@ namespace MemeDuel
             Box(R(49,737,644,99),C(0x101f40),11);
             Racing(71,765,13,Mint);
             Text(R(115,743,551,39),"Mỗi lá đều có ảnh và nguồn đối chiếu.",17,Ivory,Face.Bold);
-            Text(R(71,785,608,35),"Bộ đã tự chỉnh vẫn được giữ trong thẻ “"+StockLabel+"”.",16,Pale,Face.Plain,TextAnchor.MiddleLeft,false,14);
+            Text(R(71,785,608,35),"Mở “"+StockLabel+"” để tập chơi hoặc dùng bộ đã tự chỉnh.",16,Pale,Face.Plain,TextAnchor.MiddleLeft,false,14);
         }
 
         Deck roster;
@@ -116,6 +156,7 @@ namespace MemeDuel
             int pages=Math.Max(1,(members.Count+CardsPerSheet-1)/CardsPerSheet);
             rosterPage=Scroll(R(72,122,1456,662),rosterPage,pages);
             if(members.Count==0)Mid(R(132,300,1336,112),"Bộ này không dùng lá phụ.",25,Pale);
+            bool flagged=false;
             for(int n=0;n<CardsPerSheet;n++){
                 int index=rosterPage*CardsPerSheet+n;
                 if(index>=members.Count)break;
@@ -129,11 +170,14 @@ namespace MemeDuel
                 Box(R(slot.x+9,slot.y+143,28,20),tone,4);
                 Mid(R(slot.x+9,slot.y+143,28,20),"×"+count,13,Ink);
                 Text(R(slot.x+42,slot.y+141,38,24),entry.Kind,12,tone,Face.Bold);
-                Right(R(slot.x+78,slot.y+141,63,24),entry.original.code,12,Pale,Face.Bold,10);
+                bool ok=db.Evidence(id).Verified;
+                flagged|=!ok;
+                Right(R(slot.x+78,slot.y+141,63,24),ok?entry.original.code:"? "+entry.original.code,12,ok?Pale:Sun,Face.Bold,10);
                 Text(R(slot.x+8,slot.y+165,134,38),RosterCaption(id),14,Ivory,Face.Bold,TextAnchor.MiddleLeft,true,12);
                 if(Hit(slot,"Đọc "+entry.original.code)){Inspect(id);return;}
             }
-            Text(R(80,789,773,55),members.Count+" mã khác nhau    /    Bấm vào ảnh để xem toàn bộ lá.",17,Pale,Face.Bold);
+            string help=flagged?"?  Cần xem lại nguồn hoặc ảnh. Bấm vào lá để đọc Gốc meme.":"Bấm vào ảnh để xem toàn bộ lá.";
+            Text(R(80,789,842,55),members.Count+" mã khác nhau    /    "+help,17,flagged?Sun:Pale,Face.Bold);
             if(pages>1)rosterPage=G.Page(R(948,791,225,50),rosterPage,pages);
             if(Button(R(1220,791,292,50),"Quay lại",Mint,true,18))ClosePopup();
         }

@@ -413,13 +413,22 @@ namespace MemeDuel
                 if (names[id].IndexOf(phrase, StringComparison.Ordinal) >= 0) return 3;
                 return 4;
             }
+            int Shelf(int id)
+            {
+                // Keep in-deck results first and avoid a screen of empty slots on
+                // first open. Exact searches and the editable recipe keep their order.
+                return (counts[id] == 0 ? 2 : 0) + (db.Evidence(id).Verified ? 0 : 1);
+            }
             int Compare(int a, int b)
             {
                 int rank = Rank(a).CompareTo(Rank(b));
                 if (rank != 0) return rank;
                 switch (order)
                 {
-                    case 0: rank = priority[a].CompareTo(priority[b]); break;
+                    case 0:
+                        if (!isEditor && code.Length == 0) rank = Shelf(a).CompareTo(Shelf(b));
+                        if (rank == 0) rank = priority[a].CompareTo(priority[b]);
+                        break;
                     case 2: rank = string.CompareOrdinal(codes[a], codes[b]); break;
                     case 3: rank = db.cards[b].atk.CompareTo(db.cards[a].atk); break;
                     case 4: rank = db.cards[b].level.CompareTo(db.cards[a].level); break;

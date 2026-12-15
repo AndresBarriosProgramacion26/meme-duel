@@ -8,7 +8,7 @@ Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN tr�
 
 1. Từ sảnh, vào **Linh thú**. Bấm tên **Mướp**, **Bit**, **Yuzu** hoặc **Quạc** để xem thử. Bấm **CHỌN** kèm tên linh thú, chẳng hạn **CHỌN BIT**. Khi thấy **ĐANG ĐỒNG HÀNH** là đã chọn xong.
 2. Ở dòng **NỬA SÂN BẠN**, chọn **Toàn cầu** hoặc **Phố đèn lồng**. Bấm mũi tên góc trên bên trái để về sảnh.
-3. Vào **ĐẤU VỚI BẠN**. Chọn thẻ **35 bộ mẫu** hoặc **4 bộ đủ ảnh** ở bên trái. Dùng mũi tên hoặc cuộn để đổi trang. Bấm **Xem từng lá** để kiểm tra bộ bài. Kiểm tra linh thú và nửa sân trước khi kết nối. LAN chưa dùng bộ tự sửa.
+3. Vào **ĐẤU VỚI BẠN**. Chọn thẻ **35 bộ mẫu** hoặc **4 bộ đủ ảnh** ở bên trái. Khi dùng hồ sơ mới game đề xuất nhóm đã đủ ảnh. Dùng mũi tên hoặc cuộn để đổi trang. Bấm **Xem từng lá** để kiểm tra bộ bài. Kiểm tra linh thú và nửa sân trước khi kết nối. LAN chưa dùng bộ tự sửa.
 
 ## Mời nhau vào trận
 
@@ -33,6 +33,7 @@ Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu c�
 - Nếu hiện **ĐANG NỐI LẠI**, giữ cả hai trò chơi mở và khôi phục kết nối mạng. Game tự thử nối lại trong **45 giây** kể từ khi phát hiện mất kết nối. Đồng hồ vẫn hiện khi mở menu, kể cả khi đã có kết quả. Nếu game vừa khựng vài giây, thời gian đó đã tính vào hạn. Chờ bàn hiện nước đã xác nhận rồi mới đi tiếp. Lời mời cũ không dùng để nối lại.
 - Sau khi nối lại, mở **Nhật ký**. Những nước đã nhận trong lúc menu mở vẫn xếp theo thứ tự. Game bỏ qua hoạt ảnh cũ để bạn kịp theo ván. Nếu có nước chưa chuyển tới máy, một dòng **LAN** ghi số nước thiếu. Hai bên tiếp tục từ bàn mới nhất của chủ phòng.
 - Muốn nhường ván mà vẫn ở trong phòng, bấm **Phòng LAN → Xin thua ván này → Xin thua**. Bấm **Quay lại** nếu đổi ý trước khi xác nhận. Nếu đối thủ vừa đi, hãy trở lại bàn xem nước mới rồi quyết định. Nếu ván đã kết thúc, bấm **Xem kết quả**.
+- Nếu mất kết nối ngay lúc bấm chọn nước, hãy đợi phòng nối lại. Khi thấy **Nước vừa rồi chưa được ghi nhận**, bạn chọn lại nước muốn đi. Nếu thấy **Bàn đã đổi**, mở **Nhật ký** để xem nước đã tới chủ phòng. Game không tự gửi lại nước cũ. Khi tái đấu, nếu chưa nhận phiếu, game nhắc bấm **TÁI ĐẤU** lần nữa.
 - Khi chủ phòng thấy **Đang gửi kết quả**, hãy giữ phòng mở. Nếu bấm rời phòng quá sớm, chọn **Quay lại** trong thông báo **Đang chờ xác nhận**. Sau khi máy khách nhận gói cuối ván, người chơi trên máy đó có thể vẫn đang xem hiệu ứng.
 - Ở bảng kết quả, dùng hai mũi tên đổi bộ **trước khi** bấm **TÁI ĐẤU**. Game giữ bộ bạn vừa gửi kể cả khi hai người bấm cùng lúc. Khi cả hai đã sẵn sàng, ván mới đổi người đi trước và giữ nguyên hai nửa sân cùng linh thú.
 - **Rời phòng** kết thúc phiên. Ván LAN không lưu để chơi tiếp hay xem lại. Bản lưu đấu máy và cốt truyện vẫn được giữ.
@@ -42,6 +43,7 @@ Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu c�
 | Dấu hiệu | Cách xử lý |
 | --- | --- |
 | Không chọn được địa chỉ | Bấm **Làm mới**, chọn đúng mạng đang dùng. Game nhận IPv4 riêng thuộc `10.x.x.x`, `172.16.x.x` đến `172.31.x.x` hoặc `192.168.x.x`. |
+| Địa chỉ trùng máy của bạn | Khi chơi hai máy, nhờ bạn đấu sao chép lời mời từ máy đang mở phòng. Nếu cùng thử hai cửa sổ trên một máy thì vẫn bấm **Vào phòng** được. |
 | Sai mã hoặc thiếu cổng | Sửa phần báo lỗi ngay trong ô nhập, hoặc bấm **Dán lời mời** để thay cả dòng. Nút **Xóa** làm trống ô. Nếu hết thời gian chờ, tạo phòng mới. |
 | Phòng đã có hai người | Lời mời đã dùng. Hãy đợi bạn đấu tạo phòng mới. |
 | Không tới được máy chủ | Kiểm tra cả hai đang cùng mạng. Nếu vẫn lỗi, chủ cũ bấm **Hủy chờ** rồi chọn **Vào phòng**. Người kia chọn **Tạo phòng** và gửi lời mời mới. |

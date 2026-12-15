@@ -148,6 +148,7 @@ namespace MemeDuel
             yield return ShowControl("CHỌN BIT");
             yield return Frames(21);
             yield return ShowControl("Đấu tự do");
+            if(curatedMatch)yield return ShowControl(StockLabel);
             yield return FreeOpening();
             yield return ShowControl("Tạm dừng");
             yield return Frames(8);

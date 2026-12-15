@@ -98,7 +98,7 @@ namespace MemeDuel
             string note="Giữ "+RecordLimit+" ván gần nhất trên máy. Tủ đầy sẽ thay ván cũ nhất.";
             if(invalidRecords>0)note+=" Có "+invalidRecords+" tệp chưa đọc được.";
             Text(R(354,745,771,83),note,17,Pale,Face.Plain,TextAnchor.MiddleLeft,true,14);
-            if(Button(R(1146,751,400,64),"Đấu tự do",Mint,true,21,true))GoSetup();
+            if(Button(R(1146,751,400,64),"Đấu tự do",Mint,true,21,true))GoSetup(OpenVerified);
         }
     }
 }

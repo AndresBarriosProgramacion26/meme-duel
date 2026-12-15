@@ -71,6 +71,14 @@ namespace MemeDuel
             var wifi=new LanAddress("192.168.1.9","Wi-Fi",0);
             var cable=new LanAddress("10.1.2.3","Ethernet",0);
             try {
+                manualIP="";
+                ApplyRoomAddresses(new List<LanAddress>(),false);
+                Verify(enterIP&&!CanHostHere&&LobbyMessage()==NoRoomNetwork,"first launch without a network");
+                manualIP=" 172.16.0.1 ";
+                Verify(CanHostHere&&LobbyMessage()==null,"manual address clears offline advice");
+                manualIP="";
+                ApplyRoomAddresses(new List<LanAddress>{wifi},true);
+                Verify(!enterIP&&CanHostHere&&Address==wifi.IP&&LobbyMessage()==null,"Wi-Fi after refresh");
                 ApplyRoomAddresses(new List<LanAddress>{wifi,cable},false);
                 Verify(!enterIP&&localAddress==0&&Address==wifi.IP,"default adapter");
                 localAddress=1;
@@ -82,7 +90,7 @@ namespace MemeDuel
                 Verify(!enterIP&&Address==wifi.IP&&!string.IsNullOrEmpty(roomProblem),"missing adapter warning");
                 manualIP="";
                 ApplyRoomAddresses(new List<LanAddress>(),true);
-                Verify(enterIP&&Address==""&&!string.IsNullOrEmpty(roomProblem),"no adapters");
+                Verify(enterIP&&Address==""&&!CanHostHere&&LobbyMessage()==NoRoomNetwork,"no adapters");
                 manualIP=" 172.16.0.1 ";
                 ApplyRoomAddresses(new List<LanAddress>{wifi},true);
                 Verify(enterIP&&Address=="172.16.0.1"&&roomProblem==null,"manual address survives refresh");
@@ -95,11 +103,31 @@ namespace MemeDuel
             // Exercise the real button without reading or writing the player's clipboard.
             const string sample="127.0.0.1:41234/";
             string valid=sample+new string('A',52);
+            // Only paste dummy invites. A local IP gives advice but must never
+            // disable joining. No test here presses Join on a valid address.
+            var previous=addresses;
+            try {
+                var wifi=new LanAddress("192.168.1.9","Wi-Fi",0);
+                ApplyRoomAddresses(new List<LanAddress>{new LanAddress("10.1.2.3","Ethernet",0),wifi},false);
+                auditRoomClipboard=valid.Replace("127.0.0.1",wifi.IP);
+                yield return Press("Dán lời mời");
+                Verify(InvitePointsHere()&&inviteField==auditRoomClipboard&&roomProblem==null&&
+                    controls.Exists(c=>c.label=="VÀO PHÒNG"),"local invite warns without blocking");
+                yield return Drawn; Snap("own-invite");
+                auditRoomClipboard=valid.Replace("127.0.0.1","192.168.1.90");
+                yield return Press("Dán lời mời");
+                Verify(!InvitePointsHere()&&roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),
+                    "a different host on the same Wi-Fi");
+                yield return Press("Xóa");
+                Verify(!InvitePointsHere(),"clear local address advice");
+            }finally{
+                auditRoomClipboard=null;ApplyRoomAddresses(previous,false);
+            }
             foreach(string other in new[]{null,"  ",valid.Replace("/",""),valid.Replace(":",""),
                                           sample+new string('B',161),"https://example.invalid/private"}){
                 auditRoomClipboard=" "+valid+"\r\n";
                 yield return Press("Dán lời mời");
-                Verify(inviteField==valid&&roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),"paste complete invitation");
+                Verify(inviteField==valid&&InvitePointsHere()&&roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),"paste complete invitation");
                 auditRoomClipboard=other;
                 yield return Press("Dán lời mời");
                 Verify(lan==null&&inviteField==""&&!string.IsNullOrEmpty(roomProblem)&&
@@ -174,6 +202,16 @@ namespace MemeDuel
             }
             File.WriteAllText(finished,"ok");
         }
+        void CheckInterruptedOrders()
+        {
+            Verify(RejoinAdvice((RoomOrder.Play,1,3),1,3,false,false)==ChooseAgain,"reselect missing command");
+            Verify(RejoinAdvice((RoomOrder.Play,1,3),1,4,false,false)==CheckMoves,"inspect accepted command");
+            Verify(RejoinAdvice((RoomOrder.Play,1,3),1,3,true,false)==null,"surrender wins race with play");
+            Verify(RejoinAdvice((RoomOrder.Surrender,1,3),1,4,false,false)==ConcedeAgain,"surrender not sent");
+            Verify(RejoinAdvice((RoomOrder.Rematch,1,46),1,46,true,false)==VoteAgain,"repeat missing vote");
+            Verify(RejoinAdvice((RoomOrder.Rematch,1,46),1,46,true,true)==null,"do not repeat a vote");
+            Verify(RejoinAdvice((RoomOrder.Rematch,1,46),2,0,false,false)==null,"new match clears hint");
+        }
         IEnumerator NetworkTest()
         {
             string role=Option("-duelRole");
@@ -192,7 +230,17 @@ namespace MemeDuel
             yield return Press("ĐẤU VỚI BẠN");
             Verify(page==Place.Rooms,"room entry");
             CheckRoomAddresses();
+            var local=addresses;
+            var typed=manualIP;
+            manualIP="";
+            ApplyRoomAddresses(new List<LanAddress>(),false);
+            yield return Drawn;Snap("no-wifi");
+            manualIP=typed;ApplyRoomAddresses(local,false);
+            CheckInterruptedOrders();
+            Verify(db.IsCurated(roomDeck)&&roomDeck==db.decks.Length+pickHome&&networkPage==0,"reviewed first network match");
+            Snap("first-lobby");
             bool full=Option("-duelPicks")=="verified";
+            if(!full)yield return Press(StockLabel);
             if(full){
                 yield return Press(FullArtLabel);
                 yield return Press("Chọn "+(host?"Phong Ấn":"Đấu Đồ"));
@@ -262,8 +310,16 @@ namespace MemeDuel
                     if(!drop&&Board.rev>=(host?9:3)&&lan!=null){
                         drop=true;
                         int previous=lanResumed;
+                        bool missing=!host&&!external;
+                        int before=Board.rev;
+                        if(missing){
+                            // A cable pull in place of the submitted command models
+                            // a transport that accepted the request but lost delivery.
+                            Verify(MarkSent(lan.SimulateDrop(),RoomOrder.Play),"interrupt play");
+                            sentMove=Board.actions[packet.hint];GUIReset();
+                            Verify(orderSent&&!canPlay,"pending before cable pull");
+                        }else Verify(lan.SimulateDrop(),"disconnect");
                         Pop(Overlay.Pause);
-                        Verify(lan.SimulateDrop(),"disconnect");
                         yield return NetworkWait(()=>recovering||frames.Count!=0,"connection status in menu");
                         Verify(overlay==Overlay.Pause&&!RoomInput,"disabled while interrupted");
                         if(recovering){
@@ -272,6 +328,12 @@ namespace MemeDuel
                         }
                         ClosePopup();
                         yield return NetworkWait(()=>lanResumed>previous,"resume");
+                        if(missing){
+                            Verify(Board.rev==before&&sentMove==null&&!orderSent&&interrupted.order==RoomOrder.None&&
+                                history[history.Count-1]==ChooseAgain&&historyTeam[history.Count-1]==LinkEvent&&
+                                toast==ChooseAgain,"unconfirmed move can be reselected but never replayed");
+                            yield return Drawn;Snap("move-not-received");
+                        }
                     }else{
                         int move=packet.hint;
                         Verify(move>=0&&move<Board.actions.Length,"legal choice");

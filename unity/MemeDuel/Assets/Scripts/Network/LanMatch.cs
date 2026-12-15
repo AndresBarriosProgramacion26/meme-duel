@@ -14,6 +14,22 @@ namespace MemeDuel
         int catchUpFrames;
         enum RoomOrder { None, Play, Surrender, Rematch }
         RoomOrder roomOrder;
+        // An outage can happen after submission and before the authoritative echo.
+        // Keep only public coordinates. Never cache an action to retry on the wire.
+        (RoomOrder order,int round,int rev) interrupted;
+        bool retryVote;
+        const string ChooseAgain="Đã nối lại. Nước vừa rồi chưa được ghi nhận. Hãy chọn lại.";
+        const string CheckMoves="Đã nối lại. Bàn đã đổi. Xem Nhật ký trước khi đi tiếp.";
+        const string ConcedeAgain="Đã nối lại. Ván vẫn tiếp tục. Bạn chưa xin thua.";
+        const string VoteAgain="Chưa nhận yêu cầu tái đấu. Bấm TÁI ĐẤU để gửi lại.";
+        static string RejoinAdvice((RoomOrder order,int round,int rev) pending,int round,int rev,bool over,bool ready)
+        {
+            if(pending.order==RoomOrder.None||round!=pending.round)return null;
+            if(pending.order==RoomOrder.Rematch)return over&&!ready?VoteAgain:null;
+            if(over)return null;
+            if(pending.order==RoomOrder.Surrender)return ConcedeAgain;
+            return rev==pending.rev?ChooseAgain:CheckMoves;
+        }
         bool myReady,theirReady,recovering;
         bool orderSent=>roomOrder!=RoomOrder.None;
         // The last result may reach the transport many frames before the
@@ -61,7 +77,7 @@ namespace MemeDuel
             if(!keepInvite)inviteField="";
             roomPing=-1;roomPort=0;roomRound=0;
             roomResult=roomReceipt=default;
-            recovering=myReady=theirReady=false;
+            recovering=myReady=theirReady=retryVote=false;interrupted=default;
             ClearRoomOrder();showCode=false;roomProblem=null;
         }
         void RoomFailed(string message)
@@ -115,6 +131,7 @@ namespace MemeDuel
                             // Older libraries only supply the whole-second field.
                             float left=e.remainingMs>0?e.remainingMs*.001f:e.seconds;
                             rejoinUntil=Time.realtimeSinceStartup+Mathf.Clamp(left,0,45);
+                            if(orderSent&&NetworkMatch)interrupted=(roomOrder,roomRound,Board.rev);
                             roomPing=-1;ClearRoomOrder();
                             roomInvite=roomCode=roomIP=null;inviteField="";showCode=false;
                             break;
@@ -164,6 +181,9 @@ namespace MemeDuel
             if(e.round!=roomRound||e.resumed||view.Over&&roomOrder!=RoomOrder.Rematch||
                roomOrder==RoomOrder.Rematch&&myReady||
                roomOrder==RoomOrder.Play&&view.rev!=Board.rev)ClearRoomOrder();
+            if(e.round!=roomRound||myReady)retryVote=false;
+            var advice=e.resumed?RejoinAdvice(interrupted,e.round,view.rev,view.Over,myReady):null;
+            if(e.resumed)interrupted=default;
             if(e.round!=roomRound){
                 if((NetworkMatch&&!Board.Over)||(view.rev!=0&&!e.resumed))throw new InvalidDataException();
                 roomRound=e.round;
@@ -197,11 +217,16 @@ namespace MemeDuel
                 GUIReset();stage.ResetCompanions();stage.State(view);wait=.18f;Record(view);
                 if(view.Over)QueueSeal();
             }
-            if(e.resumed&&!view.Over)Tell("Đã nối lại phòng. Tiếp tục từ lượt "+view.turn+".",2.6f);
+            if(advice==VoteAgain)retryVote=true;
+            else if(advice!=null){
+                AddHistory(advice,LinkEvent);
+                Tell(advice,5.5f);
+            }else if(e.resumed&&!view.Over)Tell("Đã nối lại phòng. Tiếp tục từ lượt "+view.turn+".",2.6f);
         }
         bool MarkSent(bool sent,RoomOrder order)
         {
             if(!sent){Tell("Chưa gửi được. Đợi kết nối rồi thử lại.");return false;}
+            if(order==RoomOrder.Rematch)retryVote=false;
             roomOrder=order;pendingSince=Time.realtimeSinceStartup;
             return true;
         }

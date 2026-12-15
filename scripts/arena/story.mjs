@@ -1,5 +1,6 @@
 // All encounters use legal presets. Nothing here creates a card or changes LP.
 import {readFileSync,writeFileSync} from 'node:fs';
+import {reviews} from './review.mjs';
 import {fileURLToPath} from 'node:url';
 const path=x=>fileURLToPath(new URL('../../'+x,import.meta.url));
 const episodes=[
@@ -31,7 +32,7 @@ const episodes=[
     lose:'Yuzu|Giá ghế lại tăng. Tin tốt là ta còn nguyên cả bốn chân.'
   },
   {
-    title:'Đua ghế văn phòng',away:'f1',card:'F1-2',seed:32743121,
+    title:'Đua ghế văn phòng',away:'f1',card:'F1-14',seed:32743121,
     scene:'Đường vành đai',prize:'Hộp bánh',motif:'F1-7',
     pitch:'Bánh xe ghế vừa chạm đường đua. Quạc có bốn lốp nhỏ xíu và chẳng biết phanh ở đâu.',
     intro:['Quạc|Họ bảo “Box, box!”. Tớ vào thay lốp hả?','Bit|Tớ phóng to ảnh cho rồi. Họ chỉ vào cái hộp.','Yuzu|Hộp gì mà có bốn cái bánh xe?','Mướp|Bánh sinh nhật! Tớ chọn giao hỏa tốc.'],
@@ -100,6 +101,8 @@ const callbacks = [
 for(const [n,ep] of episodes.entries())ep.echo=callbacks[n];
 const db=JSON.parse(readFileSync(path('arena/out/guide/library.json'),'utf8'));
 for(const [n,ep] of episodes.entries()){
+  if(reviews[ep.card]?.status!=='confirmed'||reviews[ep.card].art!=='match')
+    throw Error('Cần đối chiếu ảnh bìa tập '+(n+1)+' · '+ep.card);
   const d=db.decks.find(x=>x.id===ep.away), c=db.cards.find(x=>x.original.code===ep.card);
   if(!c||![...d.main,...d.extra].includes(c.original.id)||!db.cards.some(x=>x.original.code===ep.motif))throw Error('Invalid episode '+n);
   for(const line of [...ep.intro,ep.ar,ep.br,...ep.win,...ep.echo,ep.lose])if(!/^(Bit|Mướp|Quạc|Yuzu|Cổng)\|.+$/.test(line)||line.length>150)throw Error(line);
