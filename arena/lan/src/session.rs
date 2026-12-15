@@ -1,0 +1,204 @@
+//! One worker per handle. Keep all sockets, crypto, game work and serialization
+//! off the Unity thread. A client which never drains events cannot grow queues forever.
+use super::protocol::{Command, Fault, Opening, Result, INPUT_LIMIT};
+use super::readiness::Stop;
+use serde_json::{json, Value};
+use std::ffi::CString;
+use std::sync::{
+    atomic::{AtomicUsize, Ordering},
+    mpsc::{sync_channel, Receiver, SyncSender, TryRecvError},
+    Arc, Mutex, OnceLock,
+};
+use std::thread::{self, JoinHandle};
+use std::time::Duration;
+
+pub(crate) const CLIENTS: usize = 4;
+const QUEUE: usize = 16;
+const BACKLOG: usize = 8 * 1024 * 1024;
+// Keep a real join handle until every worker has returned. Never wait for
+// network I/O in lan_close or report safe-to-unload before joining the thread.
+fn workers() -> std::sync::MutexGuard<'static, Vec<JoinHandle<()>>> {
+    static POOL: Mutex<Vec<JoinHandle<()>>> = Mutex::new(Vec::new());
+    let mut pool = POOL.lock().unwrap_or_else(|e| e.into_inner());
+    for i in (0..pool.len()).rev() {
+        if pool[i].is_finished() {
+            let _ = pool.swap_remove(i).join();
+        }
+    }
+    pool
+}
+
+pub fn running() -> usize {
+    workers().len()
+}
+
+#[derive(Default)]
+struct Shared {
+    stop: Stop,
+    // Odd while connected. A command racing a disconnect stays on the old link.
+    epoch: AtomicUsize,
+    bytes: AtomicUsize,
+    ended: OnceLock<Fault>,
+}
+
+pub struct Session {
+    shared: Arc<Shared>,
+    commands: SyncSender<(usize, Command)>,
+    events: Receiver<CString>,
+    worker: thread::Thread,
+    terminal: bool,
+}
+
+pub(crate) struct Worker {
+    shared: Arc<Shared>,
+    commands: Receiver<(usize, Command)>,
+    events: SyncSender<CString>,
+}
+
+impl Session {
+    /// Exact same JSON contract as lan_open. No network wait on the calling thread.
+    pub fn open(input: &str) -> Option<Self> {
+        if input.len() > INPUT_LIMIT {
+            return None;
+        }
+        let request: Opening = serde_json::from_str(input).ok()?;
+        let mut pool = workers();
+        if pool.len() >= CLIENTS {
+            return None;
+        }
+        let shared = Arc::new(Shared::default());
+        let (commands, rx) = sync_channel(QUEUE);
+        let (tx, events) = sync_channel(QUEUE);
+        let runtime = Worker {
+            shared: shared.clone(),
+            commands: rx,
+            events: tx,
+        };
+        let handle = thread::Builder::new()
+            .name("meme-duel-lan".into())
+            .spawn(move || {
+                let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    super::network::run(request, &runtime)
+                }));
+                let fault = result
+                    .unwrap_or(Err(Fault::Internal))
+                    .err()
+                    .unwrap_or(Fault::Closed);
+                runtime.shared.epoch.store(0, Ordering::Release);
+                let _ = runtime.shared.ended.set(fault);
+            })
+            .ok()?;
+        let worker = handle.thread().clone();
+        pool.push(handle);
+        Some(Self {
+            shared,
+            commands,
+            events,
+            worker,
+            terminal: false,
+        })
+    }
+    pub fn send(&self, input: &str) -> bool {
+        let epoch = self.shared.epoch.load(Ordering::Acquire);
+        if input.len() > INPUT_LIMIT || epoch & 1 == 0 {
+            return false;
+        }
+        let Ok(cmd) = serde_json::from_str(input) else {
+            return false;
+        };
+        if self.commands.try_send((epoch, cmd)).is_err() {
+            return false;
+        }
+        self.shared.stop.notify();
+        true
+    }
+    /// At most one event. A poll with no pending event allocates nothing.
+    pub fn poll(&mut self) -> Option<CString> {
+        if self.terminal {
+            return None;
+        }
+        match self.events.try_recv() {
+            Ok(msg) => {
+                self.shared
+                    .bytes
+                    .fetch_sub(msg.as_bytes().len(), Ordering::AcqRel);
+                Some(msg)
+            }
+            Err(TryRecvError::Empty) => None,
+            Err(TryRecvError::Disconnected) => {
+                self.terminal = true;
+                let error = self.shared.ended.get().copied().unwrap_or(Fault::Internal);
+                CString::new(failure(error, true).to_string()).ok()
+            }
+        }
+    }
+}
+impl Drop for Session {
+    fn drop(&mut self) {
+        self.shared.stop.cancel();
+        self.worker.unpark();
+    }
+}
+
+impl Worker {
+    pub(crate) fn stop(&self) -> &Stop {
+        &self.shared.stop
+    }
+    pub(crate) fn stopped(&self) -> bool {
+        self.stop().cancelled()
+    }
+    pub(crate) fn until(&self, d: Duration) {
+        if !self.stopped() {
+            thread::park_timeout(d);
+        }
+    }
+    pub(crate) fn pause(&self) {
+        // The first link can break after the ticket but before state 0.
+        let epoch = self.shared.epoch.load(Ordering::Relaxed);
+        self.shared
+            .epoch
+            .store(epoch.wrapping_add(epoch & 1), Ordering::Release);
+        while self.commands.try_recv().is_ok() {}
+    }
+    pub(crate) fn online(&self) {
+        self.shared.epoch.fetch_or(1, Ordering::AcqRel);
+    }
+    pub(crate) fn command(&self) -> Option<Command> {
+        while let Ok((epoch, cmd)) = self.commands.try_recv() {
+            if self.shared.epoch.load(Ordering::Acquire) == epoch {
+                return Some(cmd);
+            }
+        }
+        None
+    }
+    pub(crate) fn emit(&self, bytes: Vec<u8>) -> Result<()> {
+        let msg = CString::new(bytes).map_err(|_| Fault::Protocol)?;
+        let len = msg.as_bytes().len();
+        self.shared
+            .bytes
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
+                (n + len <= BACKLOG).then_some(n + len)
+            })
+            .map_err(|_| Fault::Busy)?;
+        if self.events.try_send(msg).is_err() {
+            self.shared.bytes.fetch_sub(len, Ordering::AcqRel);
+            return Err(Fault::Busy);
+        }
+        Ok(())
+    }
+    pub(crate) fn event(&self, value: Value) -> Result<()> {
+        self.emit(value.to_string().into_bytes())
+    }
+    pub(crate) fn sample(&self, ms: u32) {
+        if self.shared.bytes.load(Ordering::Acquire) == 0 {
+            let _ = self.event(json!({"kind":"ping","ms":ms}));
+        }
+    }
+    pub(crate) fn warn(&self, error: Fault) -> Result<()> {
+        self.event(failure(error, false))
+    }
+}
+
+fn failure(error: Fault, fatal: bool) -> Value {
+    json!({"kind":"error","error":error,"fatal":fatal})
+}
