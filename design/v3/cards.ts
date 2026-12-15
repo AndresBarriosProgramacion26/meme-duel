@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { publishedImage } from '../../src/cards/published-art';
 import { byId } from '../data/sample-cards';
 import { ATTRIBUTES, MONSTER_TYPES, SPELL_SUB, TRAP_SUB, renderCard, type CardView, type RenderOpts } from '../../src/ui/card';
 
@@ -11,9 +12,9 @@ const imageIds: Record<string, string> = {
   'phong-chat-khoa': 'phong-chat-bi-khoa',
 };
 
-// Các màn v3 chọn từ lá mẫu đã có ảnh chính thức. Trang demo dùng URL nội bộ của bản Pages.
+// Các bản mẫu cũng cần tôn trọng vùng ảnh đã duyệt và mã chờ ảnh.
 export function sample(id: string): CardView {
-  return { ...byId(id), image: import.meta.env.BASE_URL + 'cards/' + (imageIds[id] ?? id) + '.webp' };
+  return { ...byId(id), image: publishedImage(imageIds[id] ?? id, import.meta.env.BASE_URL) };
 }
 
 export function face(card: CardView, options: RenderOpts = {}): HTMLElement {

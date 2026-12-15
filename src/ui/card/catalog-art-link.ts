@@ -1,6 +1,6 @@
 /** Đặt lối tắt cạnh nút đóng của hộp chi tiết Kho bài khi trang đó dùng renderer chung. */
 export function mountCatalogArtLink(): void {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined' || (import.meta.env?.PROD && import.meta.env.MODE !== 'authoring-local')) return;
   const detail = document.querySelector('dialog.cat-detail#detail');
   const slot = detail?.querySelector('#d-card'), actions = detail?.querySelector('.d-actions');
   if (!slot || !actions) return;

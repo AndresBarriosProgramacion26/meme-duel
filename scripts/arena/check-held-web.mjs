@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium, firefox, webkit } from '@playwright/test';
-import { createServer } from 'vite';
+import { createServer, preview } from 'vite';
 
 const root = resolve(import.meta.dirname, '../..');
 const json = file => JSON.parse(readFileSync(resolve(root, file), 'utf8'));
@@ -21,14 +21,19 @@ const target = process.env.DUEL_BROWSER || 'chromium';
 const engine = { chromium, firefox, webkit }[target];
 if (!engine) throw Error('Use chromium, webkit or firefox.');
 
-const server = await createServer({
-  configFile:resolve(root, 'vite.pages.config.ts'),
+const opts = { host:'127.0.0.1', port:0, open:false };
+const configFile = resolve(root, 'vite.pages.config.ts');
+const dist = process.argv[2];
+const server = dist ? await preview({
+  configFile, appType:'mpa', build:{outDir:resolve(dist)}, preview:opts,
+}) : await createServer({
+  configFile,
   cacheDir:resolve(root, 'arena/out/qa/held-vite'),
   logLevel:'error',
-  server:{ host:'127.0.0.1', port:0, open:false, fs:{allow:[root]} },
+  server:{...opts, fs:{allow:[root]}},
 });
 try {
-  await server.listen();
+  if (!dist) await server.listen();
   const url = server.resolvedUrls.local[0];
   const local = new URL(url).origin;
   const browser = await engine.launch({headless:true});
@@ -37,6 +42,20 @@ try {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/*', route => new URL(route.request().url()).origin === local ? route.continue() : route.abort());
+    page.on('response', res => {
+      if (res.status()>=400 && new URL(res.url()).pathname.includes('/cards/')) errors.push(res.url());
+    });
+    if (dist) {
+      for (const route of ['v2/deck.html','v3/moodboard.html','v3/deck.html','v3/duel.html','v3/pack.html']) {
+        await page.goto(url+route);
+        const urls = await page.locator('img').evaluateAll(items => items.map(i=>i.src));
+        assert(!urls.some(u=>u.endsWith('/tat-thong-bao.webp') || u.endsWith('/cards/thi.webp')),route);
+        for (const src of urls.filter(u=>u.includes('/cards/'))) {
+          assert.equal(new URL(src).origin,local);
+          assert.equal((await page.request.head(src)).status(),200,src);
+        }
+      }
+    }
     await page.goto(url+'catalog.html');
     await page.locator('article.cat-card').first().waitFor({state:'attached'});
     assert.equal(await page.locator('article.cat-card').count(), available);

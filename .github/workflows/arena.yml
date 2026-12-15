@@ -83,3 +83,8 @@ jobs:
         run: |
           npx playwright install chromium-headless-shell
           node studio/test/browser.mjs
+      - name: Verify the public gallery, archived cards and legacy holdings
+        run: |
+          npx vite build --config vite.pages.config.ts
+          node scripts/arena/check-pages.mjs
+          node scripts/arena/check-held-web.mjs dist-pages

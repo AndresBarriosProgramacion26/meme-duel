@@ -24,9 +24,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Sinh lại index ảnh lá (id → ảnh ứng viên tốt nhất) từ mọi manifest, để bản deploy luôn khớp.
-      - run: node scripts/images/build-index.mjs
+      - run: node scripts/arena/export.mjs --check
+      - run: node scripts/arena/web-frames.mjs
       - run: npx vite build --config vite.pages.config.ts
+      - run: node scripts/arena/check-pages.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages

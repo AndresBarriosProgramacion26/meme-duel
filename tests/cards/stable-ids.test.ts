@@ -205,4 +205,7 @@ it('cả ba trang chỉ dùng ảnh đã duyệt, gồm đúng phần ảnh tron
   expect(count).toBe(visible.length - PENDING_ART.size);
   expect(restricted).toBeGreaterThan(0);
   expect(publishedImage('../_candidates')).toBeUndefined();
+  expect(publishedImage('unknown-but-well-formed')).toBeUndefined();
+  expect(publishedImage('tat-thong-bao')).toBeUndefined();
+  expect(publishedImage('thi')).toBe('/cards/frames/thi.jpg');
 });

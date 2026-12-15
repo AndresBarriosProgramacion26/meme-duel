@@ -1,19 +1,17 @@
 /// <reference types="vite/client" />
 import { artId, waitingForArt } from '../../src/cards/identity';
-import { publishedImage } from '../../src/cards/published-art';
+import { publishedIds, publishedImage } from '../../src/cards/published-art';
 import type { CardView } from '../../src/ui/card';
 
 export interface CardImage { src: string; meme?: string }
 
 let cache: Map<string, CardImage> | undefined;
 
-// Vite only enumerates filenames. Pages don't fetch the candidate manifest.
-// The sample galleries also contain cards that never reached the live catalog.
+// Public builds never enumerate the authoring directory.
 export async function loadCardImages(): Promise<Map<string, CardImage>> {
   if (cache) return cache;
   cache = new Map();
-  for (const file of Object.keys(import.meta.glob('../../public/cards/*.webp'))) {
-    const id = file.split('/').pop()!.replace(/\.webp$/, '');
+  for (const id of publishedIds()) {
     const src = publishedImage(id, import.meta.env.BASE_URL);
     if (src) cache.set(id, { src });
   }
