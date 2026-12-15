@@ -9,12 +9,25 @@ import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {crc32, zip} from './zip.mjs';
-import {position} from './files.mjs';
+import {fileHints, movieContainer, position} from './files.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../..');
 const catalog = JSON.parse(readFileSync(join(root, 'arena/data/art-inbox.json'), 'utf8'));
 const available = new Set(catalog.rows.map(r => r.no));
+const hints = fileHints(catalog.rows);
+for (const {no, code} of catalog.rows) {
+    assert.equal(position(no + '_' + code + '.jpg', available, hints).no, no);
+    assert.equal(position(no + '/' + code.toLowerCase() + '.png', available, hints).no, no);
+    const wrong = (no === '01' ? '02' : '01') + '-' + code + '_photo.png';
+    assert.equal(position(wrong, available, hints).hint, no);
+}
+assert.equal(position('100-nguoi-dau-1-khi-dot.webp', available, hints).hint, '108');
+assert.equal(position('100 Người Đấu 1 Khỉ Đột (1).png', available, hints).hint, '108');
+assert.equal(position('01_HY8(2).jpg', available, hints).hint, '12');
+assert.equal(position('01 (1).png', available, hints).no, '01');
+assert.equal(position('29/80 Chữ Ký, 35 Sinh Viên.png', available, hints).no, '29');
+assert.equal(position('01_n19a.jpg', available, hints).no, '01');
 assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
 assert.equal(position('MD-01/1/01_a.JPG', available).no, '01');
 assert.equal(position('03/abc.PNG', available).no, '03');
@@ -57,7 +70,7 @@ try {
     build();
     assert.deepEqual(readFileSync(join(guide, 'Gom-anh.zip')), pack);
     const html = readFileSync(join(guide, 'Gom-anh.html'), 'utf8');
-    assert(!/(?:[A-Z]:[\\/]{1,2}Users[\\/]|file:\/\/\/|localhost|https?:\/\/[^\s"]+\.js)/i.test(html));
+    assert(!/(?:[A-Z]:[\\/]{1,2}Users[\\/]|file:\/\/\/|localhost|https?:\/\/[^\s"]+\.m?js\b)/i.test(html));
     py('-c', [
         'import csv, json, zipfile, sys',
         'from pathlib import Path',
@@ -115,6 +128,7 @@ try {
     }
     await page.goto(pathToFileURL(pageFile).href);
     await loc('#row-01').waitFor();
+    assert.equal(await loc('script[src], link[rel=stylesheet], iframe').count(), 0);
     const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
     await page.evaluate(axeSource);
     async function checkA11y(label) {
@@ -134,8 +148,25 @@ try {
     await click('#guide');
     await measure(320, 640, 'rules');
     await page.keyboard.press('Escape');
+    assert.equal(await loc('#row-03 .origin-open').count(), 0);
+    assert.equal(await loc('#rows .origin-open').count(), catalog.rows.filter(r => r.category !== 'reserved').length);
+    await page.fill('#search', 'sparkle best wingwoman');
+    assert.deepEqual(await loc('#rows .code').allTextContents(), ['HY8']);
+    await click('#row-12 .origin-open');
+    assert.equal(await loc('.origin h3').innerText(), 'Sparkle Best Wingwoman');
+    assert.match(await loc('.origin').innerText(), /Còn thiếu căn cứ/);
+    const targets = await loc('.origin a').evaluateAll(nodes => nodes.map(a => [a.protocol, a.target, a.rel]));
+    assert(targets.length && targets.every(t => t.join('|') === 'https:|_blank|noreferrer noopener'));
+    await checkA11y('origin');
+    await measure(320, 640, 'origin');
+    await page.keyboard.press('Escape');
+    assert.equal(await loc('#row-12 .origin-open:focus').count(), 1);
     await page.fill('#search', 'tat thong bao');
     assert.equal(await loc('#rows li').count(), 1);
+    for (const code of ['n1', 'BD1', 'F1-2']) {
+        await page.fill('#search', code);
+        assert.deepEqual(await loc('#rows .code').allTextContents(), [code.toUpperCase()]);
+    }
     await page.fill('#search', '');
     await measure(1366, 780, 'home');
 
@@ -210,7 +241,7 @@ try {
     assert(await loc('#save').isDisabled());
     await click('#queue button:not(.thumb)');
     assert(await loc('#save').isEnabled());
-    await click('#row-02 .link');
+    await page.getByRole('button', {name: 'Đổi số ảnh 02', exact: true}).click();
     await loc('#content select').selectOption('07');
     await click('#confirm');
     assert.deepEqual(await filled(), ['01', '03', '04', '07']);
@@ -260,6 +291,44 @@ try {
     await click('#confirm');
     assert.deepEqual(await filled(), ['01','02','04']);
     await clear();
+    await pick([file('03.png')]);
+    assert.match(await loc('#row-03 .fileinfo').innerText(), /giữ chỗ/);
+    await page.getByRole('button', {name: 'Đổi số ảnh 03', exact: true}).click();
+    await loc('#content select').selectOption('01');
+    await click('#confirm');
+    assert.doesNotMatch(await loc('#row-01 .fileinfo').innerText(), /giữ chỗ/);
+    await clear();
+    // A number at the start of a title or another card's code is ambiguous.
+    // The person preparing the ZIP must decide, even if filenames sort neatly.
+    await pick([file('80 Chữ Ký, 35 Sinh Viên.png'), file('100 Người Đấu 1 Khỉ Đột.png', award(1)),
+        file('01_HY8.png', award(2)), file('PK12.png', award(3))]);
+    assert.deepEqual(await filled(), []);
+    assert(await loc('#save').isDisabled() && await loc('#suggest').isHidden());
+    for (const no of ['29', '108', '12', '66']) {
+        const menu = loc('#queue select').first();
+        assert.equal(await menu.locator('option').nth(1).getAttribute('value'), no);
+        await menu.selectOption(no);
+        await click('#confirm');
+    }
+    assert.deepEqual(await filled(), ['12','29','66','108']);
+    assert(await loc('#save').isEnabled());
+    const corrected = join(lab, 'corrected.zip');
+    const fixedDownload = page.waitForEvent('download');
+    await click('#save');
+    await (await fixedDownload).saveAs(corrected);
+    const fixed = JSON.parse(py('scripts/arena/ingest.py', corrected, '--json'));
+    assert.deepEqual(fixed.rows.map(r => [r.code, r.sha256]), [
+        ['HY8',sha(award(2))],['SV-04',sha(png)],['PK12',sha(award(3))],['N19',sha(award(1))]]);
+    await clear();
+    const hiddenFolder = join(lab, 'sparse', '05', '.thumbnails');
+    mkdirSync(hiddenFolder, {recursive:true});
+    writeFileSync(join(hiddenFolder, 'preview.png'), png);
+    await loc('#folders').setInputFiles(join(lab, 'sparse'));
+    await idle();
+    assert.deepEqual(await filled(), []);
+    assert.equal(await loc('#queue img').count(), 0);
+    assert.match(await loc('#queue').innerText(), /thư mục ẩn/);
+    await clear();
     for (const num of ['1','01','100',end]) {
         await loc('#search').fill(num);
         assert.equal(await loc('#rows li').count(), 1);
@@ -269,6 +338,12 @@ try {
     // MP4 is preserved as separate, never numbered, never autoplayed media.
     // Only the envelope is tested here. check-film.ps1 exercises real frames.
     const film = Buffer.from('000000106674797069736f6d30303030000000096d6f6f767a000000096d6461746b', 'hex');
+    assert(movieContainer(film));
+    assert(!movieContainer(film.subarray(0, -1)));
+    assert(!movieContainer(Buffer.concat([film, Buffer.from('x')])));
+    const otherBrand = Buffer.from(film);
+    otherBrand.write('avif', 8);
+    assert(!movieContainer(otherBrand));
     const clip = (name = 'X1.mp4', buffer = film) => ({name, buffer, mimeType: 'video/mp4'});
     await pick([clip('unrelated.mp4'), file('01.png')]);
     assert(await loc('#save').isDisabled());
@@ -295,6 +370,10 @@ try {
     }
     await pick([clip('X1.mp4', png)]);
     assert(await loc('#save').isDisabled());
+    await clear();
+    await pick([clip('X1.mp4', film.subarray(0, -1)),file('01.png')]);
+    assert(await loc('#save').isDisabled());
+    assert.match(await loc('#queue').innerText(), /chưa tải đủ/);
     await clear();
     await pick([clip()]);
     await click('#remove-film');
@@ -325,6 +404,16 @@ try {
         assert(Math.abs(await loc('video').evaluate(v=>v.currentTime)-1.34)<.02);
         await click('#reset-film');
         assert(await loc('#reset-film').isDisabled());
+        await seek(9999);
+        await click('#mark-film');
+        assert.match(await loc('#clock-note').innerText(), /9,999.*0,14 giây/);
+        assert(await loc('#save').isEnabled());
+        const late = page.waitForEvent('download');
+        await click('#save');
+        const lastFrame = join(lab,'last-frame.zip');
+        await (await late).saveAs(lastFrame);
+        const tail = JSON.parse(py('scripts/arena/ingest.py',lastFrame,'--json'));
+        assert(tail.ok && tail.film.impactMs === 9999 && tail.film.sha256 === sha(calibration));
         await seek(8200);
         await click('#back-film');
         assert.equal(await loc('#time-film').inputValue(),'8167');
@@ -349,7 +438,7 @@ try {
         await click('#remove-film');
         assert.equal(await loc('video').count(),0);
         assert(await loc('#timing').isHidden());
-        console.log('OK · hai mốc 1.200 và 8.200 ms · MP4 giữ nguyên SHA-256');
+        console.log('OK · các mốc 1.200, 8.200 và 9.999 ms · MP4 giữ nguyên SHA-256');
     }
 
     // A full batch should also survive reversed input order. Read only

@@ -4,6 +4,7 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {zip} from './zip.mjs';
+import {reviews, labels} from '../review.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const root = resolve(here, '../../..');
@@ -17,14 +18,14 @@ const data = name => JSON.parse(read(join(root, 'arena/data', name + '.json')));
 const inline = (path, mime) => 'data:' + mime + ';base64,' + readFileSync(path).toString('base64');
 const cards = data('source').cards;
 const held = new Set(cards.filter(c => c.held).map(c => c.code));
-const source = new Map(cards.map(c => [c.code, c.art || c.id]));
+const source = new Map(cards.map(c => [c.code, c]));
 const edits = data('illustrations');
 const {version, batch, rows: raw} = data('art-inbox');
 if (version !== 1 || !/^[A-Z0-9-]{1,20}$/.test(batch) || !Array.isArray(raw) || !raw.length || raw.length > 999)
     throw Error('Kiểm tra phiên bản và đợt nhận ảnh.');
 const seen = new Set();
 const rows = raw.map(({no, code, title, need, category, preview}, index) => {
-    if (no !== String(index + 1).padStart(2, '0') || !source.has(code) || seen.has(code) ||
+    if (no !== String(index + 1).padStart(2, '0') || source.get(code)?.name !== title || seen.has(code) ||
         !/^[A-Z0-9-]+$/.test(code) || ![title, need].every(s => typeof s === 'string' && s.trim()) ||
         !['missing', 'replacement', 'reserved'].includes(category) ||
         (held.has(code) !== (category === 'reserved')) ||
@@ -34,10 +35,17 @@ const rows = raw.map(({no, code, title, need, category, preview}, index) => {
     if ((category !== 'replacement') !== (edits[code]?.mode === 'pending'))
         throw Error('Trạng thái ảnh cần đồng bộ với kho ' + code);
     const item = {no, code, title, need, category};
+    // Only reviewed public references. The draft ZIP itself carries none of these.
+    if (category !== 'reserved') {
+        const {meme, note, status, sources} = reviews[code];
+        item.origin = {meme, note, status: labels.status[status],
+            sources: sources.filter(href => !new URL(href).pathname.includes('/sensitive/'))};
+    }
     // Only include a public, already-rendered game JPEG. Never embed raw files,
     // unapproved candidates, alternate images or assets marked private/pending.
     if (category === 'replacement' && preview !== false && edits[code]?.mode !== 'pending') {
-        const stem = source.get(code);
+        const card = source.get(code);
+        const stem = card.art || card.id;
         if (!/^[a-zA-Z0-9_-]+$/.test(stem)) throw Error('Tên ảnh không hợp lệ ' + code);
         const jpg = join(root, 'unity/MemeDuel/Assets/StreamingAssets/Art', stem + '.jpg');
         if (existsSync(jpg)) {
@@ -104,6 +112,8 @@ const help = bom + [
     '4. Nén ảnh và clip đã chọn thành một tệp ZIP rồi gửi cho đội Meme Duel.',
     'Hoặc đặt tên ảnh theo số như 01.jpg, 04_ten.webp rồi nén thẳng. Không cần dùng ứng dụng.',
     'Nếu tên ảnh đã bắt đầu bằng số, hãy để đúng số thư mục. Không nén lồng nhiều tệp ZIP.',
+    'Số thứ tự nằm trước mã lá trong danh sách. Khi dễ nhầm, dùng tên chỉ gồm số và đuôi ảnh.',
+    'Chỉ nén các tệp đã kiểm tra. Bỏ các thư mục ẩn, ảnh xem trước và bản sao lưu.',
     'Giữ nguyên ảnh gốc được phép dùng. Kiểm tra thông tin cá nhân và vị trí trong ảnh trước khi gửi.',
     'Nếu có, gửi thông tin về nguồn và quyền sử dụng trong tin nhắn kèm theo.', '',
     ...rows.map(r => r.no + ' · ' + r.code + ' · ' + r.title + '\r\n' + r.need + '\r\n')

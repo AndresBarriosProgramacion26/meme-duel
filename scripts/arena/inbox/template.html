@@ -54,13 +54,13 @@
         <div id="monitor"></div>
         <div class="control">
             <h2 id="timing-title">Chọn lúc chạm đòn</h2>
-            <p>Tua tới khung hình muốn khớp với cú đánh ở giây 8 của cảnh thắng. Chỉ mốc bạn đánh dấu mới đi cùng tệp gốc.</p>
+            <p>Chọn khung từ giây 0,300 để khớp cú đánh ở giây 8 của cảnh thắng. Chỉ mốc bạn đánh dấu mới đi cùng tệp gốc.</p>
             <p id="clock-note" role="status"></p>
             <div id="adjust" hidden>
                 <div class="timing-row"><button id="toggle-film" type="button">Phát</button>
                 <label for="time-film">Thời gian trong clip</label><output id="clock" for="time-film"></output></div>
                 <input id="time-film" type="range" min="0" max="1" step="1" value="0">
-                <div class="timing-row"><button id="back-film" type="button">−0,03 s</button><button id="next-film" type="button">+0,03 s</button>
+                <div class="timing-row"><button id="back-film" type="button">−33 ms</button><button id="next-film" type="button">+33 ms</button>
                 <button id="mark-film" class="primary" type="button">Đánh dấu cú đánh</button></div>
                 <div class="timing-row"><button id="test-film" type="button">Xem đoạn đã chọn</button><button id="reset-film" type="button">Bỏ mốc</button></div>
                 <small>Khung xem tắt tiếng. Tệp gửi đi vẫn giữ âm thanh gốc.</small>
@@ -81,7 +81,7 @@
             <h2 id="list-title" tabindex="-1">Danh sách cần ảnh <span class="count">{{COUNT}}</span></h2>
             <label class="search">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
-                <input type="search" id="search" placeholder="Tìm số, mã hoặc tên lá" aria-label="Tìm số, mã hoặc tên lá">
+                <input type="search" id="search" placeholder="Tìm số, mã, tên lá hoặc meme" aria-label="Tìm số, mã, tên lá hoặc meme">
             </label>
         </div>
         <div class="line filters">
@@ -129,7 +129,8 @@
 <template id="help">
     <ol>
         <li><strong>Đối chiếu số trên trang.</strong> {{GROUPS}} Tên <b>1.jpg</b>, <b>01_ten.png</b> và <b>01/anh.webp</b> đều chỉ lá 01. Tên ảnh và tên thư mục nếu cùng có số, hãy dùng cùng một số.</li>
-        <li><strong>Mỗi số một ảnh tĩnh.</strong> Bỏ qua lá chưa có. Nếu chỉ có 01 và 03, giữ nguyên khoảng trống ở 02. Ưu tiên đúng meme, đủ chữ và mặt, cạnh ngắn từ 600 px.</li>
+        <li><strong>Mỗi số một ảnh tĩnh.</strong> Nếu chỉ có 01 và 04, cứ giữ nguyên hai số đó. Bỏ qua số giữ chỗ. Ưu tiên đúng meme, đủ chữ và mặt, cạnh ngắn từ 600 px.</li>
+        <li><strong>Dùng số thứ tự ở cột đầu.</strong> Mã lá và các con số trong tên meme giúp đối chiếu. Nếu tên tệp dễ nhầm, đổi thành số thứ tự kèm đuôi ảnh hoặc chọn số trên trang.</li>
         <li><strong>Chọn cách gửi.</strong> Nén các ảnh đã đánh số thành một tệp ZIP hoặc dùng trang này. Có thể kéo nhiều thư mục cùng lúc. Nếu ảnh chưa có số, tự chọn lá hoặc xem trước cách xếp theo tên.</li>
         <li><strong>Kiểm tra rồi gửi tệp ZIP cho đội.</strong> Trang giữ nguyên nội dung ảnh, kể cả thông tin máy ảnh và vị trí nếu có. Chỉ chia sẻ ảnh được phép dùng, không gửi thông tin riêng tư.</li>
     </ol>

@@ -33,7 +33,7 @@ class Intake(unittest.TestCase):
         local = patch.object(ingest, "LOCAL", self.local)
         local.start()
         self.addCleanup(local.stop)
-        self.batch, self.cards, self.reserved = ingest.read_catalog()
+        self.batch, self.cards, self.reserved, self.titles = ingest.read_catalog()
 
     def pack(self, entries, method=zipfile.ZIP_DEFLATED):
         with warnings.catch_warnings():
@@ -109,6 +109,35 @@ class Intake(unittest.TestCase):
         self.assert_rejected([("01.png", PNG), ("01.png", OTHER)], "trùng đường dẫn")
         self.assert_rejected([("01.png", PNG), ("02.png", PNG)], "trùng nội dung")
         self.assert_rejected([("01.png", PNG), ("01.png/02.png", OTHER)], "Trùng tên")
+
+    def test_card_codes_and_title_numbers_cannot_silently_change_a_slot(self):
+        for name, expected in (("80 Chữ Ký, 35 Sinh Viên.png", "SV-04"),
+                               ("100-nguoi-dau-1-khi-dot.png", "N19"),
+                               ("100 Người Đấu 1 Khỉ Đột (1).png", "N19"),
+                               ("01_HY8(2).png", "HY8"),
+                               ("01_hy8.png", "HY8"), ("02-TG-13_meme.png", "TG-13"),
+                               ("01/BD12.png", "BD12"), ("01/001.BD12.png", "BD12"),
+                               ("PK12.png", "PK12")):
+            with self.subTest(name=name):
+                self.assert_rejected([(name, PNG)], expected)
+        for name in ("01.png", "01 (1).png", "1/anh.png", "001_AH-14_meme.png", "01_n19a.png",
+                     "01/ah-14.png", "01/01-ah-14.png", "01/1_ten.png"):
+            with self.subTest(name=name):
+                self.pack([(name, PNG)])
+                report = ingest.inspect_zip(self.archive)
+                self.assertTrue(report["ok"], report)
+                self.assertEqual(report["rows"][0]["no"], "01")
+        self.pack([("29/80 Chữ Ký, 35 Sinh Viên.png", PNG), ("108_100 Người Đấu 1 Khỉ Đột.png", OTHER)])
+        report = ingest.inspect_zip(self.archive)
+        self.assertTrue(report["ok"], report)
+        self.assertEqual([r["code"] for r in report["rows"]], ["SV-04", "N19"])
+
+    def test_hidden_thumbnails_are_not_contributions(self):
+        for path in ("05/.thumbnails/preview.png", ".album/02.png", "06/.photo.png",
+                     "__MACOSX/04.png", ".backup/X1.mp4"):
+            with self.subTest(name=path):
+                self.assert_rejected([(path, PNG), ("01.png", OTHER)], "thư mục ẩn")
+                self.assertNotIn(path, json.dumps(ingest.inspect_zip(self.archive)))
 
     def test_non_image_and_truncated_bytes(self):
         for file, data in (("01.png", b""), ("01.png", WEBP), ("01.jpg", PNG), ("01.webp", JPEG),

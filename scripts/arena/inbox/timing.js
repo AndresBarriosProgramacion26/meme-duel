@@ -43,6 +43,8 @@ function filmTiming($, refresh) {
         note.textContent = (hit ? 'Đã đánh dấu ' + seconds(hit) + '. ' : 'Chưa đặt mốc. ') +
             'Phát từ ' + seconds(first) + ' đến ' + seconds(end) +
             (hit && hit < 5200 ? '. Lá X1 giữ trên màn hình đến giây ' + seconds(8000 - hit) + ' của cảnh.' : '.') +
+            (hit && length + 1 - hit < 140 ?
+                ' Mốc sát cuối clip. Nếu có thể, chừa 0,14 giây sau cú đánh để chuyển cảnh tự nhiên hơn.' : '') +
             (video.videoWidth * video.videoHeight > 1920 * 1080 || Math.max(video.videoWidth,video.videoHeight) > 1920 ?
                 ' Clip lớn hơn giới hạn 1080p của game. Vẫn có thể gửi nguyên tệp để duyệt.' : '');
         $('reset-film').disabled = !hit;

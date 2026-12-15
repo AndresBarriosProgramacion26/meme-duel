@@ -1,6 +1,8 @@
 // Inline module. Never persist selected photos, local paths, metadata or account data.
 const $ = id => document.getElementById(id);
 const rowsByNo = new Map(catalog.rows.map(r => [r.no, r]));
+const hints = fileHints(catalog.rows);
+const rowsByCode = new Map(catalog.rows.map(r => [r.code, r.no]));
 const cmp = new Intl.Collator('vi', {numeric: true, sensitivity: 'base'});
 const items = [];
 let film = null;
@@ -9,6 +11,8 @@ const downloadUrls = new Set();
 const itemCap = 400;
 let filter = 'all', busy = false, singleNo = '', serial = 0, generation = 0;
 const slot = no => items.find(it => it.no === no);
+const reserved = it => rowsByNo.get(it.no)?.category === 'reserved';
+const needsReview = it => it && (it.warnings.length || reserved(it));
 const waiting = () => items.filter(it => !it.no);
 const used = () => (film?.blob.size ?? 0) + items.reduce((sum, it) => sum + (it.blob?.size ?? 0), 0);
 const duplicate = it => it.blob && items.find(other => other !== it && other.no && other.identity === it.identity);
@@ -150,7 +154,9 @@ function choices(it) {
     for (const row of catalog.rows) {
         if (it.no === row.no || row.category === 'reserved') continue;
         const status = slot(row.no) ? ' (đã có ảnh)' : '';
-        menu.append(new Option(row.no + ' · ' + row.title + status, row.no));
+        const option = new Option(row.no + ' · ' + row.code + ' · ' + row.title + status, row.no);
+        if (row.no === it.hint) menu.add(option, 1);
+        else menu.add(option);
     }
     menu.disabled = busy;
     return menu;
@@ -167,6 +173,7 @@ function assign(it, no) {
     }
     it.no = no;
     it.unnamed = false;
+    delete it.hint;
     announce('Đã chọn ảnh cho số ' + no + ' · ' + rowsByNo.get(no).title + '.');
     refresh(no);
 }
@@ -204,7 +211,9 @@ function filebox(it, pending) {
     if (it.url) box.append(thumb(it.url, it.name, summary(it)));
     detail.append(node('b', 'name', it.name));
     if (it.blob) detail.append(node('p', '', summary(it)));
-    if (it.warnings?.length) detail.append(node('p', 'warning', it.warnings.join(' · ')));
+    const warnings = [...(it.warnings || [])];
+    if (reserved(it)) warnings.push('Số giữ chỗ từ đợt trước, chỉ lưu riêng.');
+    if (warnings.length) detail.append(node('p', 'warning', warnings.join(' · ')));
     if (pending) {
         const match = duplicate(it);
         const reason = match ? 'Trùng nội dung với ảnh số ' + match.no + '. Chỉ giữ một bản.' : it.reason;
@@ -236,6 +245,30 @@ function problem(it) {
     return li;
 }
 
+function originDialog(row) {
+    const {meme, note, status, sources} = row.origin;
+    const info = node('div', 'origin');
+    info.append(node('strong', '', status), node('h3', '', meme || row.title), node('p', '', note));
+    const hint = node('div', 'origin-hint');
+    hint.append(node('strong', '', 'Ảnh cần cho số ' + row.no), node('p', '', row.need));
+    info.append(hint);
+    if (sources.length) {
+        info.append(node('p', '', 'Bấm để mở trang tham khảo trong thẻ mới. Kiểm tra quyền dùng ảnh trước khi gửi.'));
+        const links = node('div', 'origin-links');
+        for (const [i, href] of sources.entries()) {
+            const url = new URL(href);
+            if (url.protocol !== 'https:') continue;
+            const anchor = node('a', '', String(i + 1).padStart(2, '0') + '   ' + url.hostname.replace(/^www\./, ''));
+            anchor.target = '_blank';
+            anchor.rel = 'noreferrer noopener';
+            anchor.href = url.href;
+            links.append(anchor);
+        }
+        info.append(links);
+    }
+    modal(row.no + ' · ' + row.code + ' · ' + row.title, info);
+}
+
 function line(row, it) {
     const li = node('li', 'item');
     li.dataset.no = row.no;
@@ -248,11 +281,12 @@ function line(row, it) {
     if (row.category === 'reserved') copy.append(node('span', 'category', 'Giữ chỗ · Bỏ qua'));
     if (row.category === 'replacement') copy.append(node('span', 'category', 'Thay ảnh · Tùy chọn'));
     copy.append(node('h3', '', row.title), node('p', '', row.need));
+    if (row.origin) copy.append(button('Gốc meme', 'Gốc meme số ' + row.no + ' · ' + row.title, () => originDialog(row), 'link origin-open'));
     desc.append(copy);
     li.append(node('span', 'no', row.no), desc);
     if (it) {
         li.classList.add('filled');
-        if (it.warnings.length) li.classList.add('issue');
+        if (needsReview(it)) li.classList.add('issue');
         li.append(filebox(it, false));
     } else if (row.category === 'reserved') {
         li.append(node('span', 'category', 'Không cần nộp'));
@@ -268,14 +302,17 @@ function line(row, it) {
 
 function renderList() {
     const query = normalize($('search').value.trim());
+    const exact = rowsByCode.get(query.toUpperCase());
     const children = [];
     for (const row of catalog.rows) {
         const it = slot(row.no);
-        if ((filter === 'warn' && !it?.warnings.length) || (filter === 'empty' && it) || (filter === 'ready' && !it)) continue;
+        if ((filter === 'warn' && !needsReview(it)) || (filter === 'empty' && it) || (filter === 'ready' && !it)) continue;
         if (filter === 'empty' && row.category === 'reserved') continue;
         if (/^#?\d+$/.test(query)) {
             if (Number(query.replace('#', '')) !== Number(row.no)) continue;
-        } else if (query && !normalize([row.no, row.code, row.title].join(' ')).includes(query)) continue;
+        } else if (exact) {
+            if (row.no !== exact) continue;
+        } else if (query && !normalize([row.no, row.code, row.title, row.origin?.meme].join(' ')).includes(query)) continue;
         children.push(line(row, it));
     }
     $('rows').replaceChildren(...children);
@@ -287,7 +324,7 @@ function renderList() {
 function render() {
     const pending = waiting();
     const ready = items.length - pending.length;
-    const cautions = items.filter(it => it.no && it.warnings.length).length;
+    const cautions = items.filter(it => it.no && needsReview(it)).length;
     const full = used();
     for (const id of ['pick', 'folder', 'clear', 'suggest']) $(id).disabled = busy;
     $('save').disabled = busy || !(ready || film) || pending.length > 0 || full > TOTAL_LIMIT;
@@ -340,7 +377,7 @@ $('suggest').onclick = () => {
     const list = node('ul', 'proposals');
     for (const [it, row] of pairs) {
         const line = node('li'), label = node('div');
-        label.append(node('b', '', it.name), node('strong', '', row.no + ' · ' + row.title), node('span', '', row.need));
+        label.append(node('b', '', it.name), node('strong', '', row.no + ' · ' + row.code + ' · ' + row.title), node('span', '', row.need));
         line.append(image(it.url, it.name), label);
         list.append(line);
     }
@@ -366,8 +403,8 @@ async function readFilm({file, path}, explicit) {
         return broken(file.name, 'Cần một MP4 gốc tối đa 64 MiB.');
     if (used() + file.size > TOTAL_LIMIT) return broken(file.name, 'Tổng ảnh và clip vượt 256 MiB.');
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.length !== file.size || String.fromCharCode(...bytes.subarray(4, 8)) !== 'ftyp')
-        return broken(file.name, 'Không nhận ra đầu tệp MP4. Kiểm tra tệp gốc.');
+    if (bytes.length !== file.size || !movieContainer(bytes))
+        return broken(file.name, 'MP4 không đúng định dạng hoặc chưa tải đủ. Hãy kiểm tra tệp gốc.');
     return {name: file.name, blob: new Blob([bytes], {type: 'video/mp4'}), crc: crc32(bytes)};
 }
 
@@ -403,10 +440,11 @@ async function readImage({file, path}, target) {
             err.message : 'Không đọc được ảnh. Hãy kiểm tra tệp và phần mở rộng.';
         return broken(file.name, message);
     }
-    const match = position(path, rowsByNo);
+    const match = position(path, rowsByNo, hints);
     const no = target || match.no;
-    if (target && !match.unnamed && target !== match.no) {
-        item.reason = 'Tên ảnh chưa khớp với số ' + target + '. Chọn lại số sau khi đối chiếu.';
+    if (target && !match.unnamed && target !== match.no && (match.conflict || target !== match.hint)) {
+        item.reason = match.reason || 'Tên ảnh chưa khớp với số ' + target + '. Chọn lại số sau khi đối chiếu.';
+        item.hint = match.hint;
     } else if (!no) {
         Object.assign(item, match);
     } else if (slot(no)) {
@@ -415,7 +453,6 @@ async function readImage({file, path}, target) {
         item.reason = 'Chọn lại số cho bản ảnh bạn muốn giữ.';
     } else {
         item.no = no;
-        if (rowsByNo.get(no)?.category === 'reserved') item.warnings.push('Số giữ chỗ từ đợt trước, chỉ lưu riêng.');
     }
     return item;
 }
@@ -487,8 +524,13 @@ async function add(gather, target = '') {
             items.push(broken('Chưa nhận loạt ảnh mới', 'Quá nhiều tệp. Hãy chọn ít hơn 400 tệp mỗi lần.'));
         } else {
             for (const [index, entry] of files.entries()) {
-                if (/^(?:HUONG-DAN\.txt|\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(entry.file.name)) {
+                const appleMeta = entry.file.name.startsWith('._') && entry.path.split('/').includes('__MACOSX');
+                if (appleMeta || /^(?:HUONG-DAN\.txt|\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(entry.file.name)) {
                     ignored++;
+                    continue;
+                }
+                if (hiddenPath(entry.path)) {
+                    items.push(broken(entry.file.name, 'Tệp hoặc thư mục ẩn. Hãy bỏ mục này và chọn riêng tệp gốc muốn gửi.'));
                     continue;
                 }
                 if (index % 4 === 0) announce('Đang kiểm tra ảnh ' + (index + 1) + ' / ' + files.length + '…');

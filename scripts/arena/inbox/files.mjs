@@ -2,20 +2,77 @@
 // decodes each image independently. Client checks only aid the person sending.
 export const MIB = 1024 * 1024, FILE_LIMIT = 20 * MIB, TOTAL_LIMIT = 256 * MIB;
 
-export function position(path, available) {
+// A card's serial number differs from its printed code. A title like
+// "100 Người Đấu 1 Khỉ Đột" even starts with another card's serial number.
+const titleKey = s => s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
+    .replaceAll('đ', 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+
+export function fileHints(rows) {
+    const codes = [...rows].sort((a, b) => b.code.length - a.code.length);
+    const titles = new Map(rows.filter(r => /^[0-9]+[ ._\t-]/.test(r.title)).map(r => [titleKey(r.title), r]));
+    return {codes, titles};
+}
+
+export function hiddenPath(path) {
+    return path.split('/').some(s => s.startsWith('.') || s.toUpperCase() === '__MACOSX');
+}
+
+export function position(path, available, hints) {
     const parts = path.split('/');
     const name = parts.pop();
-    const prefix = name.match(/^([0-9]+)(?=$|[ ._\x09-])/);
+    // Browsers commonly append " (1)" when downloading another copy.
+    const stem = name.replace(/\.[^.]+$/, '').replace(/\s*\([0-9]+\)$/, '');
+    const title = hints?.titles.get(titleKey(stem));
+    const prefix = !title && stem.match(/^([0-9]+)(?=$|[ ._\t-])/);
     const labels = parts.filter(s => /^[0-9]+$/.test(s));
     if (prefix) labels.push(prefix[1]);
     const ids = [...new Set(labels.map(n => String(Number(n)).padStart(2, '0')))];
-    if (!ids.length) return {unnamed: true, reason: 'Chưa có số. Hãy chọn lá phù hợp.'};
     if (ids.some(no => !available.has(no))) return {reason: 'Số này nằm ngoài danh sách. Hãy kiểm tra lại.'};
     if (ids.length > 1) return {reason: 'Tên ảnh và thư mục ghi hai số khác nhau.'};
+    if (hints) {
+        const rest = (prefix ? stem.slice(prefix[1].length).replace(/^[ ._\t-]+/, '') : stem).toUpperCase();
+        const row = title || hints.titles.get(titleKey(rest)) || hints.codes.find(({code}) =>
+            rest.startsWith(code) && (rest.length === code.length || /[ ._\t-]/.test(rest[code.length])));
+        if (row && ids[0] !== row.no) {
+            const label = 'Tên tệp nhắc đến ' + row.code + ' ở số ' + row.no;
+            const reason = label + (ids.length ? ', khác số ' + ids[0] + '.' : '.') + ' Hãy đối chiếu ảnh rồi chọn số.';
+            return {reason, hint: row.no, conflict: ids.length > 0};
+        }
+    }
+    if (!ids.length) return {unnamed: true, reason: 'Chưa có số. Hãy chọn lá phù hợp.'};
     return {no: ids[0]};
 }
 
 const tag = (view, offset) => String.fromCharCode(...new Uint8Array(view.buffer, view.byteOffset + offset, 4));
+
+// Same container-only check as ingest.check_movie. A partial download can
+// still have the right magic bytes. Don't invoke a decoder on file selection.
+export function movieContainer(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const brands = ['isom', 'iso2', 'iso4', 'iso5', 'iso6', 'avc1', 'mp41', 'mp42', 'M4V ', 'MSNV', 'dash'];
+    let moov = false, mdat = false, count = 0;
+    for (let at = 0; at < view.byteLength;) {
+        const left = view.byteLength - at;
+        if (left < 8 || ++count > 4096) return false;
+        const type = tag(view, at + 4);
+        let size = view.getUint32(at), header = 8;
+        if (size === 1) {
+            if (left < 16 || view.getUint32(at + 8) !== 0) return false;
+            size = view.getUint32(at + 12);
+            header = 16;
+        } else if (!size) size = left;
+        if (size < header || size > left) return false;
+        if (!at && (type !== 'ftyp' || size < header + 8 || !brands.includes(tag(view, at + header)))) return false;
+        if (type === 'moov' || type === 'mdat') {
+            if (size === header) return false;
+            if (type === 'moov') moov = true;
+            else mdat = true;
+        }
+        at += size;
+    }
+    return moov && mdat;
+}
+
 function malformed() { throw Error('Ảnh bị hỏng hoặc không đúng định dạng.'); }
 function animated() { throw Error('Đây là ảnh động. Hãy chọn một ảnh tĩnh.'); }
 

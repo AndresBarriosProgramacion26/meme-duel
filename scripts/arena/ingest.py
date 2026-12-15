@@ -53,6 +53,11 @@ def unique_keys(pairs):
     return result
 
 
+def title_key(text):
+    text = unicodedata.normalize("NFD", text).lower().replace("đ", "d")
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"[\u0300-\u036f]", "", text)).strip()
+
+
 def read_catalog():
     data = json.loads(CATALOG.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_keys)
     require(data["version"] == 1 and re.fullmatch(r"[A-Z0-9-]{1,20}", data["batch"]),
@@ -64,7 +69,10 @@ def read_catalog():
                 "Danh sách số hoặc mã lá không hợp lệ.")
         cards[no] = code
     require(0 < len(cards) <= 999, "Cần kiểm tra danh sách nhận ảnh.")
-    return data["batch"], cards, {row["no"] for row in data["rows"] if row["category"] == "reserved"}
+    reserved = {r["no"] for r in data["rows"] if r["category"] == "reserved"}
+    titles = {title_key(r["title"]): r["no"] for r in data["rows"]
+              if re.match(r"^[0-9]+[ ._\t-]", r["title"])}
+    return data["batch"], cards, reserved, titles
 
 
 def check_envelope(stream):
@@ -124,16 +132,31 @@ def safe_paths(infos):
                 "Trùng tên giữa thư mục và tệp.")
 
 
-def position(parts, cards, is_dir=False):
+def position(parts, cards, is_dir=False, titles=None):
     dirs = parts if is_dir else parts[:-1]
     labels = [p for p in dirs if re.fullmatch(r"[0-9]+", p)]
+    hint = None
     if not is_dir:
-        prefix = re.match(r"^([0-9]+)(?=$|[ ._\t-])", parts[-1])
+        # Keep this in sync with inbox/files.mjs. Never turn a title into
+        # the serial of another card, or infer a slot from a card code alone.
+        stem = re.sub(r"\s*\([0-9]+\)$", "", Path(parts[-1]).stem)
+        hint = (titles or {}).get(title_key(stem))
+        prefix = not hint and re.match(r"^([0-9]+)(?=$|[ ._\t-])", stem)
         if prefix:
             labels.append(prefix[1])
+            stem = stem[prefix.end():].lstrip(" ._\t-")
+        name = stem.upper()
+        hint = hint or (titles or {}).get(title_key(name))
+        if name and not hint:
+            for no, code in sorted(cards.items(), key=lambda pair: -len(pair[1])):
+                if name == code or (name.startswith(code) and name[len(code)] in " ._\t-"):
+                    hint = no
+                    break
     choices = {f"{int(n):02}" for n in labels}
     require(choices <= cards.keys(), "Số nằm ngoài danh sách đợt này.")
     require(len(choices) <= 1, "Số ở thư mục và tên tệp không khớp.")
+    if hint and hint not in choices:
+        raise Reject(f"Tên tệp nhắc đến {cards[hint]} ở số {hint}. Hãy kiểm tra và đặt lại tên theo số.")
     require(is_dir or choices, "Thiếu số ở tên tệp hoặc tên thư mục.")
     return next(iter(choices), None)
 
@@ -255,7 +278,7 @@ def match_manifest(payload, batch, rows, selected, film):
                 f"Ảnh {no} khác tên, mã, kích thước hoặc CRC trong manifest.json.")
 
 
-def scan(archive, report, cards, reserved):
+def scan(archive, report, cards, reserved, titles):
     manifests = []
     selected = {}
     hashes = {}
@@ -279,6 +302,8 @@ def scan(archive, report, cards, reserved):
                 else:
                     report["ignored"] += 1
                 continue
+            require(not any(p.startswith(".") or p.upper() == "__MACOSX" for p in parts),
+                    "Có tệp hoặc thư mục ẩn. Chỉ gửi tệp gốc đã chọn.")
             if filename == FILM.casefold():
                 require(position(parts[:-1], cards, is_dir=True) is None,
                         "Đặt X1.mp4 ngoài các thư mục ảnh đánh số.")
@@ -295,7 +320,7 @@ def scan(archive, report, cards, reserved):
                 continue
             ext = Path(filename).suffix
             require(ext in FORMATS, "Chỉ nhận ảnh JPG, PNG, WebP và clip X1.mp4. Không nhận ZIP lồng nhau.")
-            no = position(parts, cards)
+            no = position(parts, cards, titles=titles)
             require(no not in selected, f"Trùng số {no}. Mỗi số chỉ nhận một ảnh.")
             image_bytes += info.file_size
             require(image_bytes <= TOTAL_LIMIT, "Tổng ảnh và clip vượt 256 MiB.")
@@ -377,13 +402,13 @@ def inspect_zip(path, *, save=False):
     report = {"ok": False, "batch": None, "manifest": False, "rows": [],
               "ignored": 0, "errors": [], "staged": None, "film": None}
     try:
-        report["batch"], cards, reserved = read_catalog()
+        report["batch"], cards, reserved, titles = read_catalog()
         with Path(path).open("rb") as stream:
             count = check_envelope(stream)
             with zipfile.ZipFile(stream) as archive:
                 require(len(archive.infolist()) == count, "Số mục trong ZIP không khớp.")
                 safe_paths(archive.infolist())
-                selected = scan(archive, report, cards, reserved)
+                selected = scan(archive, report, cards, reserved, titles)
                 if not report["errors"] and save:
                     report["staged"] = stage(archive, selected, report)
                 report["ok"] = not report["errors"]

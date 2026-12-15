@@ -139,6 +139,15 @@ dialog h2{font-size:1.28rem}
 #content ol{padding-left:22px}
 #content li{margin-bottom:9px}
 #content select{width:100%;margin-top:10px}
+button.origin-open{font-size:.85rem;min-height:34px;padding-block:4px;margin-top:2px;justify-content:flex-start}
+.origin strong{font-size:.86rem;color:var(--mint)}
+.origin h3{font-size:1.3rem;margin:6px 0;color:var(--white)}
+.origin p{font-size:.94rem;line-height:1.6}
+.origin-hint{margin:17px 0;border-left:3px solid var(--yellow);background:var(--panel);padding:13px 16px}
+.origin-hint strong{color:var(--yellow)}
+.origin-links{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.origin-links a{padding:10px 13px;border:1px solid #416389;border-radius:10px;max-width:100%;font-size:.84rem;color:var(--mint);background:var(--panel);text-underline-offset:3px}
+.origin-links a:is(:focus-visible,:hover){outline:2px solid var(--mint);outline-offset:1px;color:var(--white)}
 #content .proposals{list-style:none;margin-top:15px;padding:0}
 .proposals li{display:flex;align-items:center;gap:14px;border-radius:12px;background:var(--panel);padding:9px}
 #content .proposals img{width:58px;height:58px;flex:none;margin:0}
