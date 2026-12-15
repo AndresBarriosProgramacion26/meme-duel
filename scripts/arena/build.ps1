@@ -45,6 +45,7 @@ try {
     $lab=Join-Path $target 'release\meme-lab.exe'
     Copy-DuelFile (Join-Path $target 'release\meme_duel_core.dll') (Join-Path $plugin 'meme_duel_core.dll')
     Copy-DuelFile (Join-Path $target 'release\meme_duel_image.dll') (Join-Path $plugin 'meme_duel_image.dll')
+    Copy-DuelFile (Join-Path $target 'release\meme_duel_lan.dll') (Join-Path $plugin 'meme_duel_lan.dll')
     & $lab catalog $guide
     Assert-DuelSuccess 'Catalog'
     if (!$SkipPrint) {
@@ -64,6 +65,8 @@ try {
     if (!$SkipPrint) {
         & $lab art $rawArt
         Assert-DuelSuccess 'Art'
+        cargo run --release --locked -p meme-duel-arena --example card_thumbnails
+        Assert-DuelSuccess 'Small album prints'
         node scripts/arena/sources.mjs
         Assert-DuelSuccess 'Sources'
         node scripts/arena/print.mjs

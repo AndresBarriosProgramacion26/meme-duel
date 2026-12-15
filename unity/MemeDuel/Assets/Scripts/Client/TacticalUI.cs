@@ -74,7 +74,7 @@ namespace MemeDuel
             if(!profile.coach && !Board.pendulum && Board.phase!="discard")return;
             bool first=Board.turn==1;
             string a,b;
-            if(!human){a="Lượt của máy";b="Bạn vẫn xem được bài ngửa, khu mộ và nhật ký.";}
+            if(!human){a=NetworkMatch?(orderSent?"Đang gửi…":"Lượt đối thủ"):"Lượt của máy";b="Bạn vẫn xem được bài ngửa, khu mộ và nhật ký.";}
             else if(Board.pendulum||Verb("pendulum")>=0){
                 a=PendulumWindow();if(a.Length==0)a="Gọi con lắc";
                 b=Board.pendulum?"Chọn quái từ tay hoặc thang ngửa ở bộ phụ. Bấm Dừng gọi con lắc khi xong.":
@@ -275,6 +275,7 @@ namespace MemeDuel
             Mid(R(422,242,758,126),Board.winner==0?"BẠN THẮNG!":Board.winner==1?"THUA RỒI":"HÒA",71,key,Face.Smash);
             Mid(R(435,373,730,55),Board.reason,23,Ivory,Face.Bold,15);
             if(!needsSave&&(episode<0||Board.winner!=0))Mid(R(451,448,698,46),Board.sides[0].lp+" LP      /      "+Board.sides[1].lp+" LP",31,Pale,Face.Number);
+            if(NetworkMatch){NextRoundPanel();return;}
             bool story=episode>=0;
             if(needsSave&&!string.IsNullOrEmpty(saveIssue)){
                 Text(R(442,429,717,75),saveIssue,17,Sun,Face.Bold,TextAnchor.MiddleCenter,true,13);

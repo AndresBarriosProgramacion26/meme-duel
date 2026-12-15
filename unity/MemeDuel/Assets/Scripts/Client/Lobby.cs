@@ -34,9 +34,10 @@ namespace MemeDuel
             if(Button(R(x,494,460,74),storyPending?"TIẾP TỤC CÂU CHUYỆN":"CHƠI CỐT TRUYỆN",Sun,true,26,true)){
                 if(storyPending)LoadGame("chapter");else BeginLines(profile.unlocked,0);
             }
-            if(Button(R(x,583,460,65),freePending?"TIẾP TỤC ĐẤU TỰ DO":"ĐẤU TỰ DO",Mint,true,23,true)){
+            if(Button(R(x,583,223,65),freePending?"TIẾP TỤC ĐẤU TỰ DO":"ĐẤU TỰ DO",Mint,true,20,true)){
                 if(freePending)LoadGame("table");else GoSetup();
             }
+            if(Button(R(x+237,583,223,65),"ĐẤU VỚI BẠN",Sky,true,20,true))GoRooms();
             if(Button(R(x,666,223,53),"Kho bài",null,true,18))OpenLibrary(false);
             if(Button(R(x+237,666,223,53),"Linh thú",null,true,18))Change(Place.Mascots);
             if(Button(R(x,735,223,53),"Danh sách tập"))Change(Place.Chapters);
@@ -161,7 +162,7 @@ namespace MemeDuel
             if(Button(R(1031,700,491,62),which==profile.familiar?"ĐANG ĐỒNG HÀNH":"CHỌN "+Names[which].ToUpperInvariant(),Mint,true,22,true)){
                 profile.familiar=which;stage.Preview(which,"win");Apply();SaveProfile();Tell("Đã chọn "+Names[which]+".");
             }
-            Text(R(67,797,349,46),"BÀN ĐẤU",18,Pale,Face.Bold);
+            Text(R(67,797,182,46),"NỬA SÂN BẠN",17,Pale,Face.Bold);
             if(Tab(R(255,793,337,49),"Toàn cầu",profile.skin==0)){profile.skin=0;Apply();SaveProfile();}
             if(Tab(R(601,793,337,49),"Phố đèn lồng",profile.skin==1)){profile.skin=1;Apply();SaveProfile();}
             if(Button(R(1031,791,491,54),"Đấu tự do",null,true,18,true))GoSetup();

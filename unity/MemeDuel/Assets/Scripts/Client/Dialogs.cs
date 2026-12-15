@@ -59,7 +59,12 @@ namespace MemeDuel
                         "Rời không lưu",()=>{needsSave=false;Home();});break;
                 case Overlay.EndTurn:
                     Confirm("Kết thúc lượt?","Bạn vẫn còn nước đi trên sân. Bạn muốn chuyển lượt cho đối thủ ngay?","Kết thúc lượt",()=>Do(Verb("end")));break;
+                case Overlay.LeaveRoom:
+                    Confirm("Rời phòng LAN?","Kết nối với người kia sẽ đóng. Ván LAN không được lưu để chơi lại.","Rời phòng",Home);break;
+                case Overlay.Surrender:
+                    Confirm("Xin thua ván này?","Đối thủ thắng ván này. Hai người vẫn có thể đổi bộ bài và tái đấu.","Xin thua",Concede);break;
                 case Overlay.Pause:
+                    if(NetworkMatch){RoomMenu();break;}
                     Sheet(R(501,101,598,710),"TẠM DỪNG");
                     if(Button(R(548,219,503,62),"TIẾP TỤC",Mint,true,22,true))ClosePopup();
                     if(Button(R(548,299,503,58),"Cách chơi"))Pop(Overlay.Help);
@@ -105,9 +110,12 @@ namespace MemeDuel
             toggled|=Toggle(374,"Triệu hồi 2D","Đầy đủ","Nhanh",ref profile.shortEffects);
             toggled|=Toggle(440,"Chuyển động","Đầy đủ","Giảm",ref profile.reduced);
             toggled|=Toggle(506,"Gợi ý trên bàn","Tắt","Bật",ref profile.coach);
-            Text(R(430,575,259,46),"Bàn đấu",18,Ivory,Face.Bold);
-            if(Tab(R(715,575,217,47),"Toàn cầu",profile.skin==0)){profile.skin=0;toggled=true;}
-            if(Tab(R(946,575,217,47),"Phố đèn lồng",profile.skin==1)){profile.skin=1;toggled=true;}
+            Text(R(430,575,259,46),"Nửa sân của bạn",18,Ivory,Face.Bold);
+            if(RoomLocked)Mid(R(715,575,448,47),"Đổi nửa sân trước khi mở phòng",16,Pale,Face.Plain);
+            else{
+                if(Tab(R(715,575,217,47),"Toàn cầu",profile.skin==0)){profile.skin=0;toggled=true;}
+                if(Tab(R(946,575,217,47),"Phố đèn lồng",profile.skin==1)){profile.skin=1;toggled=true;}
+            }
             Text(R(430,638,259,46),"Rung bàn",18,Ivory,Face.Bold);
             for(int i=0;i<3;i++)
                 if(Tab(R(715+153*i,638,144,46),i==0?"Đầy đủ":i==1?"Nhẹ":"Tắt",profile.shake==i)){
@@ -146,7 +154,7 @@ namespace MemeDuel
             "Mở Bộ phụ, chọn lá sáng rồi duyệt từng nhóm nguyên liệu. Đồng bộ cần đúng một Tuner và tổng cấp khớp. Xyz thường chồng quái cùng cấp. Link vào ô chung hoặc ô có mũi tên trỏ tới.\n\nDung hợp có thể dùng quái ngửa hoặc dùng cả tay qua phép Dung hợp. Xem Điều kiện trong phần chi tiết của từng lá.",
             "Nghi lễ dùng phép, quái đích và nguyên liệu trên tay hoặc trên sân. Đặt hai thang con lắc ở hai mép hàng hỗ trợ để gọi quái có cấp nằm giữa hai thang.\n\nĐủ sáu mã Phong Ấn khác nhau trên tay và trên sân ngửa của bạn thì thắng ngay. Nếu cuối lượt có quá 6 lá, bạn chọn lá bỏ xuống mộ cho tới khi còn 6.",
             "Hai lá tính là cùng chủ đề nếu trùng chủ đề, cùng hệ hoặc có chung một nhãn nhóm. Hệ Trung lập không tự nối các lá. Khi cần khác hệ, hãy so hai hệ chính.\n\nTrong Kho bài, bấm Phóng to rồi chọn Lá phối hợp. Hãy kiểm tra thêm cấp, vị trí và điều kiện trên từng lá. Bấm vào ảnh lớn để xem mặt sau.",
-            "Bấm phải vào một lá để đọc lớn. Dùng phím 1–9 chọn lá trên tay, H gợi ý, Enter xác nhận và Esc quay lại. Phím cách bỏ qua màn triệu hồi, F11 đổi toàn màn hình.\n\nTừng nước được xử lý trên máy. Về sảnh bằng nút Lưu và về sảnh để chơi tiếp. Tự do và cốt truyện có hai bản lưu riêng."
+            "Bấm phải vào một lá để đọc lớn. Dùng phím 1–9 chọn lá trên tay, H gợi ý, Enter xác nhận và Esc quay lại. Phím cách bỏ qua màn triệu hồi, F11 đổi toàn màn hình.\n\nTự do và cốt truyện có hai bản lưu riêng. Ở phòng LAN, máy chủ xử lý nước đi. Mất mạng thì cả hai cứ giữ phòng mở để nối lại trong 45 giây. Ván LAN không lưu khi rời phòng."
         };
         void Help()
         {

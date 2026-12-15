@@ -38,7 +38,7 @@ async function compile(work) {
     const compiler=spawnSync(host,[resolve(monoHome,"lib/mono/4.5/csc.exe"),"-nologo","-langversion:latest",
         "-target:exe","-define:DUEL_ROOM_LAB","-out:Probe.exe","-r:"+resolve(managed,"Newtonsoft.Json.dll"),
         "-r:"+resolve(profile,"Facades/netstandard.dll"),"Wire.cs",resolve(here,"Probe.cs"),
-        resolve(namespace,"Lab/RoomPerspective.cs")],{env,cwd:work,windowsHide:true,encoding:"utf8"});
+        resolve(namespace,"Network/RoomPerspective.cs")],{env,cwd:work,windowsHide:true,encoding:"utf8"});
     if(compiler.error)throw compiler.error;
     if(compiler.status!==0)throw Error("Adapter compiler failed: "+compiler.stdout+compiler.stderr);
 }

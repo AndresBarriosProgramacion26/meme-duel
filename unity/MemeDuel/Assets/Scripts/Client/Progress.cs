@@ -100,7 +100,7 @@ namespace MemeDuel
 
         bool SaveGame()
         {
-            if(isReview||match==null||packet==null)return false;
+            if(isReview||NetworkMatch||match==null||packet==null)return false;
             needsSave=true;
             try{
                 match.tape=JsonUtility.FromJson<Tape>(Engine.Save());
@@ -163,7 +163,7 @@ namespace MemeDuel
             FinishDrag();
             if(needsSave)SaveGame();
             if(profileDirty)SaveProfile();
-            if(!Unsaved)return true;
+            if(!Unsaved&&!RoomLocked)return true;
             // Alt+F4 may interrupt a confirmation, a deck example or the image editor.
             // Cancel must restore the entire navigation path, not resume a paused duel.
             interruptQuit=true;beforeQuit=overlay;parentBeforeQuit=returnTo;
@@ -172,6 +172,7 @@ namespace MemeDuel
         }
         string QuitText()
         {
+            if(RoomLocked)return "Thoát trò chơi sẽ đóng phòng LAN. Trận đấu này không được lưu.";
             if(!Unsaved)return "Tiến trình chơi được lưu trên máy này.";
             var pending=new System.Collections.Generic.List<string>();
             if(needsSave)pending.Add("ván đấu");
@@ -187,6 +188,7 @@ namespace MemeDuel
         void ExitGame(){allowQuit=true;Application.Quit();}
         void OnApplicationQuit()
         {
+            StopRoom();
             if(needsSave)SaveGame();
             if(profileDirty)SaveProfile();
         }

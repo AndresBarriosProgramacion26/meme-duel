@@ -1,10 +1,11 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
+    [string] $ExternalInviteFile,
     [ValidateRange(1,65535)][int] $Port,
     [ValidateSet('demo','chapter','effects','sample','lab')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
@@ -25,6 +26,18 @@ if (-not ('MemeDuelPlayerWindow' -as [type])) { Add-Type -Path (Join-Path $PSScr
 $log=Join-Path $folder 'player.log'
 $flags=@('-force-d3d11','-screen-fullscreen','0','-screen-width',$Width,'-screen-height',$Height,'-popupwindow',
           '-logFile',('"{0}"' -f $log),'-duelQA',('"{0}"' -f $folder),'-scenario',$Scenario,'-rounds',$Rounds)
+$duo=$Scenario -eq 'lan' -and !$ExternalInviteFile
+if ($duo) {
+    $guestFolder=Join-Path $folder 'guest'
+    [void][IO.Directory]::CreateDirectory($guestFolder)
+    $guestFlags=@($flags | ForEach-Object { ([string]$_).Replace($folder,$guestFolder) })
+    $guestFlags+=@('-duelRole','guest')
+    $flags+=@('-duelRole','host')
+} elseif ($Scenario -eq 'lan') {
+    $invitePath=[IO.Path]::GetFullPath($ExternalInviteFile)
+    if ($invitePath.Contains('"')) {throw 'Invalid invitation path'}
+    $flags+=@('-duelRole','external','-duelLink',('"{0}"' -f $invitePath))
+}
 if ($Scenario -eq 'room') { $flags+=@('-duelPort',$Port) }
 if ($Scenario -eq 'movie') { $flags+=@('-duelTake',$Take) }
 if ($Scenario -eq 'tactics') {
@@ -69,6 +82,15 @@ function Restore-DuelGeometry([hashtable]$Before) {
         }
     } finally { $prefs.Dispose() }
 }
+function Start-DuelProbe([object[]]$Arguments) {
+    $clock=[DateTime]::UtcNow
+    $child=Start-Process -FilePath $Player -WorkingDirectory (Split-Path $Player -Parent) -WindowStyle Hidden -ArgumentList $Arguments -PassThru
+    while (!$child.HasExited -and (([DateTime]::UtcNow-$clock).TotalSeconds -lt 35)){
+        if ([MemeDuelPlayerWindow]::Place($child.Id)) {break}
+        Start-Sleep -Milliseconds 40
+    }
+    return $child
+}
 $screenLock=[Threading.Mutex]::new($false,'Local\MemeDuelPlayerTestSurface')
 $owned=$false
 try {
@@ -76,27 +98,42 @@ try {
     catch [Threading.AbandonedMutexException] { $owned=$true }
     if (!$owned) { throw 'Another QA instance is using the test window.' }
     $geometry=Save-DuelGeometry
+    $job=$null
+    $guest=$null
     try {
-        $started=[DateTime]::UtcNow
-        $job=Start-Process -FilePath $Player -WorkingDirectory (Split-Path $Player -Parent) -WindowStyle Hidden -ArgumentList $flags -PassThru
+        $job=Start-DuelProbe $flags
         Write-Output "QA process $($job.Id) -> $folder"
-        while (!$job.HasExited -and (([DateTime]::UtcNow-$started).TotalSeconds -lt 35)){
-            if ([MemeDuelPlayerWindow]::Place($job.Id)) {break}
-            Start-Sleep -Milliseconds 40
+        if ($duo) { $guest=Start-DuelProbe $guestFlags }
+        $stopAt=[DateTime]::UtcNow.AddSeconds($Timeout)
+        while (!$job.HasExited -or ($guest -and !$guest.HasExited)) {
+            if ($guest -and $guest.HasExited -and $guest.ExitCode -ne 0) {throw "Guest failed. Inspect $guestFolder"}
+            if ($job.HasExited -and $job.ExitCode -ne 0) {throw "Player failed. Inspect $log"}
+            if ([DateTime]::UtcNow -gt $stopAt) { throw "Player audit timed out. Inspect $log" }
+            Start-Sleep -Milliseconds 200
         }
-        if (!$job.WaitForExit(1000*$Timeout)){
-            if (!$job.HasExited){$job.Kill()}
-            throw "Player audit timed out. Inspect $log"
+        if ($guest) {
+            if ($guest.ExitCode -ne 0 -or !(Test-Path -LiteralPath (Join-Path $guestFolder 'done.txt'))) {throw "Guest failed. Inspect $guestFolder"}
+            $serverTrace=Get-FileHash -LiteralPath (Join-Path $folder 'public.trace')
+            $guestTrace=Get-FileHash -LiteralPath (Join-Path $guestFolder 'public.trace')
+            if ($serverTrace.Hash -ne $guestTrace.Hash) {throw 'Public round histories diverged'}
+            Write-Output "Both players agree on every public revision • $($serverTrace.Hash)"
         }
-    } finally { Restore-DuelGeometry $geometry }
+    } finally {
+        foreach ($child in @($job,$guest)) {
+            if ($child -and !$child.HasExited) { $child.Kill(); [void]$child.WaitForExit(5000) }
+        }
+        Restore-DuelGeometry $geometry
+    }
 } finally {
     if ($owned) { $screenLock.ReleaseMutex() }
     $screenLock.Dispose()
 }
 $done=Join-Path $folder 'done.txt'
 $bad=@()
+$logs=@($log)
+if ($duo) { $logs+=Join-Path $guestFolder "player.log" }
 if ((Test-Path -LiteralPath $log)){
-    $bad=@(Select-String -LiteralPath $log -Pattern 'Exception|Shader error|(^|\s)Error:|Assertion failed|Could not load|MissingMethod|Audit .*hero|Meme Duel.*Rust' -Encoding UTF8)
+    $bad=@(Select-String -LiteralPath $logs -Pattern 'Exception|Shader error|(^|\s)Error:|Assertion failed|Could not load|MissingMethod|Audit .*hero|Meme Duel.*Rust|LAN PASS|LAN round' -Encoding UTF8)
     $bad | Select-Object -First 15 | ForEach-Object { Write-Output $_.Line }
 }
 if ($job.ExitCode -ne 0 -or !(Test-Path -LiteralPath $done)) {throw "QA failed ($($job.ExitCode)). Inspect $log"}

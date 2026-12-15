@@ -1,4 +1,3 @@
-#if DUEL_ROOM_LAB
 using System;
 using System.IO;
 
@@ -176,4 +175,3 @@ namespace MemeDuel
         }
     }
 }
-#endif

@@ -104,7 +104,7 @@ namespace MemeDuel
         void SharedMenu()
         {
             Picture(R(26,27,255,43),Tile("meme-duel"));
-            if(Button(R(25,93,123,44),isReview?"Trở về":"Tạm dừng",null,true,15)){
+            if(Button(R(25,93,123,44),isReview?"Trở về":NetworkMatch?"Phòng LAN":"Tạm dừng",null,true,15)){
                 if(isReview)ExitReview();else Pop(Overlay.Pause);
                 return;
             }

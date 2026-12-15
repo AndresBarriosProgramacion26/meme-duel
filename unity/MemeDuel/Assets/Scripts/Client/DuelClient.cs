@@ -27,8 +27,8 @@ namespace MemeDuel
         public int outcome,turns;
         public Tape tape;
     }
-    internal enum Place { Home, Setup, Library, Framing, Mascots, Chapters, Lines, Archive, Arena }
-    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Abandon }
+    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, Arena }
+    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Abandon, LeaveRoom, Surrender }
     [DefaultExecutionOrder(-500)]
     internal sealed partial class DuelClient:MonoBehaviour
     {
@@ -55,7 +55,7 @@ namespace MemeDuel
         bool playingReplay,isReview,showResult,savedAtEnd,hasLoaded;
         int endStep,clipStart;
         bool waiting=>dealing||stage.Busy||wait>0;
-        bool human=>!isReview&&Board!=null&&!Board.Over&&Board.actor==0;
+        bool human=>!isReview&&RoomInput&&Board!=null&&!Board.Over&&Board.actor==0;
         bool canPlay=>human&&!stage.Busy&&!dealing&&overlay==Overlay.None;
         static string[] args;
         static string Option(string flag)
@@ -121,7 +121,11 @@ namespace MemeDuel
                 if(profile.reduced&&dealing)EndDeal();
             }
             stage.Shake=shake;
-            stage.Dress(profile.skin,companions[0],companions[1],profile.reduced);
+            // The profile controls one seat. Offline opponents keep the same field on
+            // resume because the companion choice is part of the saved match.
+            int myField=NetworkMatch?roomHomeSkin:profile.skin;
+            int farField=NetworkMatch?roomAwaySkin:page==Place.Arena&&match!=null?(match.rival&1):myField;
+            stage.Dress(myField,companions[0],companions[1],profile.reduced,farField);
         }
         void Change(Place next)
         {
@@ -135,7 +139,7 @@ namespace MemeDuel
             audioBus.SetBattle(next==Place.Arena);
             if(next==Place.Mascots){stage.studioIndex=profile.familiar;stage.spin=0;}
         }
-        void Home(){SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
+        void Home(){StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
         bool toastFromPractice;
         void Tell(string msg,float life=3.6f){toastFromPractice=false;toast=msg;toastEnd=Time.unscaledTime+life;}
         void Fatal(Exception e){fatal=e.Message;Debug.LogException(e);if(isAudit)FailAudit(e.Message);}
@@ -147,6 +151,7 @@ namespace MemeDuel
                 var dt=recording?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
                 uiTime+=dt;transition+=dt;
                 if(Journal.Warning!=null&&toastEnd<=Time.unscaledTime){Tell(Journal.Warning,5);Journal.DismissWarning();}
+                if(lan!=null||frames.Count!=0)PollRoom();
                 CheckKeys();
                 if(overlay==Overlay.None){
                     bool paused=page==Place.Arena && isReview && replayFrozen;
@@ -176,7 +181,7 @@ namespace MemeDuel
             if(left.activeSelf!=away)left.SetActive(away);
             if(right.activeSelf!=home)right.SetActive(home);
         }
-        void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
+        void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;StopRoom();framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
         void CheckKeys()
         {
             if(isAudit)return;
@@ -211,6 +216,8 @@ namespace MemeDuel
         {
             if(overlay!=Overlay.None){ClosePopup();return;}
             if(page==Place.Home)Pop(Overlay.ConfirmQuit);
+            else if(page==Place.Rooms&&lan!=null)Pop(Overlay.LeaveRoom);
+            else if(RoomInterrupted){if(lan==null)Home();else Pop(Overlay.LeaveRoom);}
             else if(page==Place.Arena){
                 if(dealing)EndDeal();
                 else if(stage.Busy){stage.CancelScene();replayFrozen=false;}
@@ -251,10 +258,11 @@ namespace MemeDuel
             var previous=page;
             try{
                 bool popup=overlay!=Overlay.None;
-                G.Block=popup;
+                G.Block=popup||RoomInterrupted;
                 switch(page){
                     case Place.Home:Landing();break;
                     case Place.Setup:SetupPanel();break;
+                    case Place.Rooms:RoomLobby();break;
                     case Place.Mascots:Wardrobe();break;
                     case Place.Chapters:Chapters();break;
                     case Place.Lines:Talk();break;
@@ -264,9 +272,12 @@ namespace MemeDuel
                     case Place.Framing:DrawFraming();break;
                 }
                 G.Block=false;
+                if(previous==Place.Arena&&page==Place.Arena&&NetworkMatch&&!popup){
+                    if(RoomInterrupted)BrokenLink();else NetworkBanner();
+                }
                 if(previous==page && popup && overlay!=Overlay.None)Popup();
                 bool covering=overlay==Overlay.Training||page==Place.Arena&&overlay==Overlay.None&&(dealing||stage.Spotlight||stage.FullOverlay||showResult);
-                if(!covering && toastEnd>Time.unscaledTime && !string.IsNullOrEmpty(toast)){
+                if(!covering && !RoomInterrupted && toastEnd>Time.unscaledTime && !string.IsNullOrEmpty(toast)){
                     float width=Mathf.Clamp(Width(toast,17,Face.Bold)+66,420,1290);
                     Border(R(800-width/2,38,width,53),Ink,Mint,12,2);
                     Mid(R(817-width/2,38,width-34,53),toast,17,Ivory,Face.Bold,12);

@@ -78,6 +78,7 @@ namespace MemeDuel
         {
             if(scenario=="performance"){yield return PerformanceTest();yield break;}
             for(int i=0;i<14;i++)yield return Drawn;
+            if(scenario=="lan"){yield return NetworkTest();yield break;}
             if(scenario=="recovery"){yield return RecoveryTest();yield break;}
             if(scenario=="framing"){yield return FramingTest();yield break;}
             if(scenario=="movie"){yield return Movie();yield break;}

@@ -160,7 +160,7 @@ namespace MemeDuel
             if(stage.Spotlight)lastShotTurn=Board.turn;
             GUIReset();
             Record(Board);
-            if(!isReview){
+            if(!isReview&&!NetworkMatch){
                 needsSave=true;
                 SaveGame();
             }
@@ -171,6 +171,7 @@ namespace MemeDuel
         void Do(int n)
         {
             if(!canPlay||n<0||n>=Board.actions.Length)return;
+            if(NetworkMatch){PlayOnline(n);return;}
             var move=Board.actions[n];
             try{
                 var lesson=Training?Lesson():null;
@@ -201,11 +202,11 @@ namespace MemeDuel
             if(Board.Over){
                 if(!showResult){
                     showResult=true;
-                    if(!savedAtEnd)SaveGame();
+                    if(!NetworkMatch&&!savedAtEnd)SaveGame();
                     for(int k=0;k<2;k++)stage.pets[k].React(Board.winner<0?"tap":Board.winner==k?"win":"lose");
                     audioBus.Cue(Board.winner==0?"win":"lose");
                 }
-            }else if(Board.actor==1)Observe(Engine.Bot(Board.rev,match.level),null);
+            }else if(!NetworkMatch&&Board.actor==1)Observe(Engine.Bot(Board.rev,match.level),null);
         }
         bool Ongoing(string file)
         {

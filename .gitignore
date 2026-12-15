@@ -20,6 +20,9 @@ dist-pages/
 /unity/MemeDuel/*.sln*
 /unity/MemeDuel/Assets/StreamingAssets/Art/
 /unity/MemeDuel/Assets/StreamingAssets/Art.meta
+/unity/MemeDuel/Assets/StreamingAssets/CardThumbs.bin
+/unity/MemeDuel/Assets/StreamingAssets/CardThumbs.bin.meta
+/unity/MemeDuel/Assets/StreamingAssets/CardThumbs.*.tmp~
 /unity/MemeDuel/Assets/Plugins/x86_64/meme_duel_core.dll
 /unity/MemeDuel/Assets/Resources/GameArt/
 /unity/MemeDuel/Assets/Resources/GameArt.meta
@@ -29,3 +32,5 @@ dist-pages/
 /unity/MemeDuel/Assets/Plugins/x86_64/meme_duel_image.dll
 /unity/MemeDuel/Assets/StreamingAssets/Source/
 /unity/MemeDuel/Assets/StreamingAssets/Source.meta
+
+/unity/MemeDuel/Assets/Plugins/x86_64/meme_duel_lan.dll

@@ -36,7 +36,10 @@ namespace MemeDuel
         readonly Transform root,arena,dressing,room;
         readonly Prints prints;
         readonly Library db;
-        readonly Renderer mat,cove;
+        readonly Renderer[] halfFields=new Renderer[2];
+        readonly int[] fieldSkin=new int[2];
+        readonly Renderer cove;
+        public int FieldSkin(int seat)=>fieldSkin[seat];
         readonly MaterialPropertyBlock coveLight=new MaterialPropertyBlock();
         static readonly int Drift=Shader.PropertyToID("_Drift");
         float covePhase;
@@ -49,7 +52,7 @@ namespace MemeDuel
         readonly Texture2D[] floors;
         public bool reduced;
         public bool Loading {get;private set;}
-        int faceSkin;
+
         public int studioIndex;
         public Camera Camera => cam;
         public Transform Pet(int s)=>pets[s].transform;
@@ -73,8 +76,14 @@ namespace MemeDuel
             room=Node("Studio",root).transform;
             floors=new[]{Resources.Load<Texture2D>("GameArt/global-board"),Resources.Load<Texture2D>("GameArt/board")};
             Add("Arena",dressing,Vector3.zero,Swatch.Mint);
-            mat=Plane("Playmat",dressing,Vector3.zero,17.89f,9.85f,false,1);
-            Tint(mat,Color.white,floors[0]);
+            // Two coplanar pieces meet at the world centre. Each seat owns the
+            // complete 17.89 x 4.925 half, including its border and slot colours.
+            for(int s=0;s<2;s++){
+                float sign=s==0?-1f:1f;
+                halfFields[s]=Plane(s==0?"Near field":"Far field",dressing,
+                    new Vector3(0,0,sign*2.4625f),17.89f,4.925f,false,1);
+                SetField(s,0,false);
+            }
             var floorShader=Resources.Load<Shader>("Studio/Cove");
             if(floorShader&&floorShader.isSupported){
                 cove=Plane("Cove",dressing,new Vector3(0,-1,0),48,28);
@@ -133,6 +142,7 @@ namespace MemeDuel
         }
         public void Light(Station s,bool glowing,bool pointed)
         {
+            int faceSkin=s.zone==Zone.Unit&&s.index>=5?0:fieldSkin[s.side];
             int mark=(glowing?2:0)+(pointed?1:0)+s.side*4+faceSkin*10;
             if(s.look==mark)return;
             s.look=mark;s.glowing=glowing;s.pointed=pointed;
@@ -158,17 +168,29 @@ namespace MemeDuel
         }
         public Station Find(Zone z,int side,int index=0) => slots.Find(
             t=>t.zone==z && (z==Zone.Unit&&index>=5||t.side==side) && t.index==index);
-        public void Dress(int skin,int mine,int rival,bool reduce)
+        void SetField(int seat,int skin,bool seam)
         {
-            faceSkin=skin;
+            fieldSkin[seat]=skin;
+            var block=new MaterialPropertyBlock();
+            block.SetTexture("_MainTex",floors[skin]);
+            block.SetColor("_Color",skin==0?Color.white:Swatch.C(0xe1e1ed));
+            block.SetFloat("_Half",seat==0?-1:1);
+            block.SetFloat("_Joint",seam?1:0);
+            halfFields[seat].SetPropertyBlock(block);
+        }
+        public void Dress(int skin,int mine,int rival,bool reduce,int otherSkin=-1)
+        {
+            if(otherSkin<0)otherSkin=skin;
             reduced=reduce;
             if(cove){
                 coveLight.SetFloat("_Kind",skin);
-                coveLight.SetColor("_Color",Swatch.C(skin==0?0xff387f:0xff6425));
+                coveLight.SetFloat("_FarKind",otherSkin);
+                coveLight.SetColor("_Color",Swatch.C(otherSkin==0?0xff387f:0xff6425));
                 coveLight.SetColor("_Near",Swatch.C(skin==0?0x30f7d9:0xffb52c));
                 cove.SetPropertyBlock(coveLight);
             }
-            Tint(mat,skin==0?Color.white:Swatch.C(0xe1e1ed),floors[skin]);
+            SetField(0,skin,skin!=otherSkin);
+            SetField(1,otherSkin,skin!=otherSkin);
             for(int i=0;i<2;i++){
                 pets[i].Setup(i==0?mine:rival);
                 pets[i].SetReducedMotion(reduced);
