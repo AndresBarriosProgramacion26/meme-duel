@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -19,6 +20,30 @@ namespace MemeDuel
                 value.ToString()!=ip)return false;
             var b=value.GetAddressBytes();
             return b[0]==10 || b[0]==172&&b[1]>=16&&b[1]<32 || b[0]==192&&b[1]==168;
+        }
+        // Give a useful correction before opening a native worker. Rust still
+        // owns invitation validation, including the actual room code.
+        public static string InviteError(string value)
+        {
+            var invite=value?.Trim()??"";
+            int colon=invite.IndexOf(':'),slash=invite.IndexOf('/');
+            if(invite.Length>160||colon<1||slash<=colon+1)
+                return "Lời mời cần đủ địa chỉ, cổng và mã theo mẫu IPv4:cổng/mã.";
+            string ip=invite.Substring(0,colon).Trim();
+            if(!Private(ip)&&ip!="127.0.0.1")return "Kiểm tra địa chỉ IPv4 của máy chủ ở đầu lời mời.";
+            string port=invite.Substring(colon+1,slash-colon-1).Trim();
+            if(!int.TryParse(port,NumberStyles.None,CultureInfo.InvariantCulture,out int n)||n<1024||n>65535)
+                return "Kiểm tra số cổng giữa dấu hai chấm và dấu gạch chéo.";
+            int count=0;
+            for(int i=slash+1;i<invite.Length;i++){
+                char c=invite[i];
+                if(c=='-'||c<128&&char.IsWhiteSpace(c))continue;
+                // Crockford permits O, I and L as aliases for 0 and 1.
+                if(!(c>='0'&&c<='9'||c>='A'&&c<='Z'||c>='a'&&c<='z')||c=='u'||c=='U')
+                    return "Mã mời có ký tự lạ. Hãy kiểm tra nhóm ký tự thứ "+(count/4+1)+".";
+                count++;
+            }
+            return count==52?null:"Mã mời đang có "+count+"/52 ký tự. Bạn có thể sửa ngay trong ô hoặc dán lại cả dòng.";
         }
         public static List<LanAddress> Local()
         {

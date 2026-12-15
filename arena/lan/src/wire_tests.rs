@@ -41,6 +41,7 @@ fn records_round_trip_across_all_boundaries() {
         .map(|n| (n % 251) as u8)
         .collect::<Vec<_>>();
     let send = thread::spawn(move || {
+        assert_eq!(host.send(RESULT_ACK, &[]), Err(Fault::Protocol));
         assert_eq!(
             host.send(STATE, &vec![0; STATE_LIMIT + 1]),
             Err(Fault::Protocol)
@@ -55,6 +56,9 @@ fn records_round_trip_across_all_boundaries() {
         let (op, msg) = host.read().unwrap();
         assert_eq!(op, COMMAND);
         assert_eq!(msg.len(), INPUT_LIMIT);
+        let (kind, body) = host.read().unwrap();
+        assert_eq!(kind, RESULT_ACK);
+        assert_eq!(*body, b"result");
     });
     assert_eq!(guest.send(STATE, &[0; 3]), Err(Fault::Protocol));
     for n in [0, 1, CHUNK - 1, CHUNK, CHUNK + 1, 2 * CHUNK, STATE_LIMIT] {
@@ -64,7 +68,25 @@ fn records_round_trip_across_all_boundaries() {
         assert!(msg.iter().enumerate().all(|(i, &n)| n == (i % 251) as u8));
     }
     guest.send(COMMAND, &vec![1; INPUT_LIMIT]).unwrap();
+    guest.send(RESULT_ACK, b"result").unwrap();
     send.join().unwrap();
+}
+
+#[test]
+fn guest_refuses_a_room_without_result_receipts_before_joining() {
+    let server = listener();
+    let endpoint = server.local_addr().unwrap();
+    let old = thread::spawn(move || {
+        let (stream, _) = server.accept().unwrap();
+        let mut pipe = Pipe::new(stream, &Stop::default()).unwrap();
+        pipe.write(Instant::now() + TIMEOUT, b"MDL1I").unwrap();
+    });
+    let stream = TcpStream::connect(endpoint).unwrap();
+    assert_eq!(
+        Wire::connect(stream, &Stop::default(), None, None).err(),
+        Some(Fault::Version)
+    );
+    old.join().unwrap();
 }
 
 #[test]

@@ -212,7 +212,8 @@ fn run(mut peer: Peer) -> Result<()> {
     let mut dropped = false;
     let mut trace = Blake2s256::new();
     let mut event_bytes = 0;
-    loop {
+    let mut pending_result: Option<(u64, u64, i64)> = None;
+    let (moves, winner) = loop {
         if Instant::now() >= deadline {
             return Err("deadline");
         }
@@ -237,8 +238,16 @@ fn run(mut peer: Peer) -> Result<()> {
             }
             Some("reconnecting") => {
                 println!("{}", json!({"kind":"reconnecting"}));
+                deadline = Instant::now() + Duration::from_secs(60);
                 sent = None;
                 continue;
+            }
+            Some("resultAck") if peer.seat == 0 => {
+                let (round, rev, winner) = pending_result.ok_or("unexpected result receipt")?;
+                if e["round"] != round || e["rev"] != rev || e["winner"] != winner {
+                    return Err("result receipt differs");
+                }
+                break (rev, winner);
             }
             Some("error") => {
                 eprintln!("peer error {}", e["error"]);
@@ -282,20 +291,14 @@ fn run(mut peer: Peer) -> Result<()> {
             "resumed":resumed,"unity":unity_hash(&e),"ackMs":ms,"chain":b["chain"].as_array().map(Vec::len)})
         );
         if b["winner"] != -2 {
-            timings.sort_by(f64::total_cmp);
-            let p = |n: usize| timings.get(timings.len().saturating_sub(1) * n / 100);
-            let summary = trace
-                .finalize()
-                .iter()
-                .map(|b| format!("{b:02x}"))
-                .collect::<String>();
-            println!(
-                "{}",
-                json!({"kind":"complete","seat":peer.seat,"moves":rev,
-                "winner":b["winner"],"trace":summary,"stateBytes":event_bytes,"reconnects":resume_count,
-                "actions":timings.len(),"p50Ms":p(50),"p95Ms":p(95),"maxMs":timings.last()})
-            );
-            return Ok(());
+            let winner = b["winner"].as_i64().ok_or("missing winner")?;
+            if peer.seat == 1 {
+                break (rev, winner);
+            }
+            // Keep the authoritative table alive for a possible final reconnect.
+            let round = e["round"].as_u64().ok_or("missing round")?;
+            pending_result = Some((round, rev, winner));
+            continue;
         }
         if b["actor"] != peer.seat {
             continue;
@@ -312,7 +315,21 @@ fn run(mut peer: Peer) -> Result<()> {
         if !peer.session.send(&command.to_string()) {
             return Err("move queue unavailable");
         }
-    }
+    };
+    timings.sort_by(f64::total_cmp);
+    let p = |n: usize| timings.get(timings.len().saturating_sub(1) * n / 100);
+    let summary = trace
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>();
+    println!(
+        "{}",
+        json!({"kind":"complete","seat":peer.seat,"moves":moves,
+        "winner":winner,"trace":summary,"stateBytes":event_bytes,"reconnects":resume_count,
+        "actions":timings.len(),"p50Ms":p(50),"p95Ms":p(95),"maxMs":timings.last()})
+    );
+    Ok(())
 }
 
 fn main() {

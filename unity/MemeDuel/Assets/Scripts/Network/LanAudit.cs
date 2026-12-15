@@ -14,6 +14,9 @@ namespace MemeDuel
     {
         readonly List<string> lanTrace=new List<string>();
         int lanResumed,lanCommands;
+        // In the two-player audit, briefly stop the guest from polling a
+        // real transport. Its native worker stays online throughout.
+        bool holdRoomInbox;
         void CheckRoomFrame(LanTransport.Event e)
         {
             if(!isAudit||scenario!="lan")return;
@@ -103,6 +106,15 @@ namespace MemeDuel
                 using(var writer=new StreamWriter(stream,new UTF8Encoding(false)))writer.WriteLine(roomInvite);
             }else{
                 yield return Press("Vào phòng");Snap("join");
+                const string sample="127.0.0.1:41234/";
+                string partial=sample+new string('A',51);
+                inviteField=partial;yield return Drawn;
+                yield return Press("VÀO PHÒNG");
+                Verify(lan==null&&inviteField==partial&&roomProblem.Contains("51/52"),"retain incomplete invitation");
+                Verify(LanAddress.InviteError(partial+"i")==null&&LanAddress.InviteError(partial+"U")!=null,
+                    "invitation alphabet");
+                yield return Press("Xóa");
+                Verify(inviteField==""&&roomProblem==null,"clear invitation");
                 yield return NetworkWait(()=>File.Exists(note)&&new FileInfo(note).Length>=60,"receive invite",90);
                 inviteField=ReadInvite(note);
                 yield return Drawn;
@@ -111,6 +123,7 @@ namespace MemeDuel
             yield return NetworkWait(()=>NetworkMatch,"seats");
             if(host&&File.Exists(note)&&ReadInvite(note)==sentInvite)File.Delete(note);
             Verify(page==Place.Arena&&roomRound==1&&roomSeat==(host?0:1),"role");
+            Verify(inviteField==""&&roomCode==null&&roomInvite==null,"clear used invitation");
             Verify(stage.FieldSkin(0)==profile.skin&&companions[0]==profile.familiar,"my field");
             if(external)Verify(stage.FieldSkin(1)==1&&companions[1]==2,"Linux field");
             else{
@@ -132,7 +145,15 @@ namespace MemeDuel
                     if(!drop&&Board.rev>=(host?9:3)&&lan!=null){
                         drop=true;
                         int previous=lanResumed;
+                        Pop(Overlay.Pause);
                         Verify(lan.SimulateDrop(),"disconnect");
+                        yield return NetworkWait(()=>recovering||frames.Count!=0,"connection status in menu");
+                        Verify(overlay==Overlay.Pause&&!RoomInput,"disabled while interrupted");
+                        if(recovering){
+                            Verify(RejoinSeconds>0&&RejoinSeconds<=45,"real reconnect countdown");
+                            Snap("reconnecting");
+                        }
+                        ClosePopup();
                         yield return NetworkWait(()=>lanResumed>previous,"resume");
                     }else{
                         int move=packet.hint;
@@ -147,25 +168,78 @@ namespace MemeDuel
                 yield return Drawn;
             }
             Verify(Board.Over&&Board.winner>=-1,"terminal position");
+            if(host){
+                yield return NetworkWait(()=>!ReceiptMissing,"guest read round one");
+                Verify(roomReceipt==(roomRound,Board.rev,Board.winner),"natural result confirmed");
+            }else Verify(roomReceipt.round==0,"only the host gets a result receipt");
             if(drop)Verify(lanResumed>=1,"recovered");
             Verify(saved==File.ReadAllText(file)&&live==Engine.Save(),"separate table");
             Snap("result");
             Debug.Log("LAN round 1 • seat "+roomSeat+" • moves "+Board.rev+" • result "+Board.winner+" • resumes "+lanResumed);
             if(!external){
+                // Host votes first. The guest votes without reading that vote,
+                // then receives the opponent's ready frame ahead of its own.
                 yield return Press("Sau");
-                yield return Press("TÁI ĐẤU");
+                string guestWaiting=Path.Combine(root,"guest","vote.waiting");
+                string hostVoted=Path.Combine(root,"vote.sent");
+                if(host){
+                    yield return NetworkWait(()=>File.Exists(guestWaiting),"guest preparing vote");
+                    yield return Press("TÁI ĐẤU");
+                    yield return NetworkWait(()=>myReady,"host vote");
+                    File.WriteAllText(hostVoted,"ok");
+                }else{
+                    holdRoomInbox=true;
+                    try {
+                        File.WriteAllText(guestWaiting,"ok");
+                        yield return NetworkWait(()=>File.Exists(hostVoted),"opponent voted");
+                        yield return Press("TÁI ĐẤU");
+                        Verify(orderSent&&!CanPickAgain,"freeze the submitted deck");
+                    }finally{holdRoomInbox=false;}
+                    yield return NetworkWait(()=>theirReady||roomRound==2,"opponent vote arrived");
+                    Verify(roomRound==1&&!myReady&&theirReady&&orderSent&&!CanPickAgain,"do not acknowledge the wrong vote");
+                }
                 yield return NetworkWait(()=>roomRound==2,"rematch");
                 if(dealing)EndDeal();
                 Verify(match.first==(host?1:0)&&Board.rev==0&&roomDeck==(openedWith+1)%db.PlayCount,"swap");
+                Verify(!orderSent&&!ResultKnown&&!ReceiptMissing,"clear previous outcome");
                 Verify(stage.FieldSkin(0)==profile.skin&&stage.FieldSkin(1)==(host?1:0),"retain skin");
+                yield return NetworkWait(()=>!dealing&&!stage.Busy,"ready after deal");
                 Snap("again");
+                string guestPaused=Path.Combine(root,"guest","surrender.waiting");
+                string releaseGuest=Path.Combine(root,"result.release");
                 if(host){
+                    yield return NetworkWait(()=>File.Exists(guestPaused),"opposing surrender menu");
                     yield return Press("Phòng LAN");
                     yield return Press("Xin thua ván này");
                     yield return Press("Quay lại");
                     Verify(overlay==Overlay.Pause,"cancel surrender");
                     yield return Press("Xin thua ván này");
                     yield return Press("Xin thua");
+                    yield return NetworkWait(()=>showResult,"host surrender");
+                    Verify(AwaitingReceipt&&roomResult==(2,0,1),"wait for an actual guest poll");
+                    yield return Press("Rời phòng");
+                    Verify(overlay==Overlay.LeaveRoom&&AwaitingReceipt,"warn before dropping an unread result");
+                    Snap("unconfirmed");
+                    yield return Press("Quay lại");
+                    Verify(!ReadyToQuit()&&overlay==Overlay.ConfirmQuit&&AwaitingReceipt,"pending result on application exit");
+                    yield return Drawn;
+                    yield return Press("Quay lại");
+                    Verify(overlay==Overlay.None&&NetworkMatch&&AwaitingReceipt,"return to pending result");
+                    File.WriteAllText(releaseGuest,"ok");
+                    yield return NetworkWait(()=>!ReceiptMissing,"receipt after surrender");
+                    Verify(roomReceipt==(2,0,1),"confirmed surrender with unchanged revision");
+                }else{
+                    yield return Press("Phòng LAN");
+                    yield return Press("Xin thua ván này");
+                    holdRoomInbox=true;
+                    try {
+                        File.WriteAllText(guestPaused,"ok");
+                        yield return NetworkWait(()=>File.Exists(releaseGuest),"host waits before exit");
+                    }finally{holdRoomInbox=false;}
+                    yield return NetworkWait(()=>ResultKnown,"opponent surrendered with menu open");
+                    Verify(overlay==Overlay.Surrender&&!RoomInput&&!orderSent&&!Board.Over,"stale confirmation blocked");
+                    Snap("updated");
+                    yield return Press("Xem kết quả");
                 }
                 yield return NetworkWait(()=>showResult,"surrender");
                 Verify(Board.winner==(host?1:0)&&Board.reason=="Đầu hàng","surrender mirrors");
@@ -177,7 +251,7 @@ namespace MemeDuel
             File.WriteAllLines(Path.Combine(audit,"public.trace"),lanTrace);
             Verify(live==Engine.Save()&&saved==File.ReadAllText(file),"offline state untouched");
             Home();
-            Verify(!NetworkMatch&&lan==null&&page==Place.Home,"release");
+            Verify(!NetworkMatch&&lan==null&&page==Place.Home&&roomReceipt.round==0&&!ResultKnown,"release");
             yield return NetworkWait(()=>LanTransport.lan_running()==0,"worker exit",8);
             Debug.Log("LAN PASS • public positions "+lanTrace.Count+" • commands "+lanCommands);
         }

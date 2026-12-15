@@ -1,6 +1,6 @@
 //! Host-only state. The room replay and the other seat's observation never enter
 //! a message. Surrender is a room result, not a made-up move in the rules engine.
-use super::protocol::{preset, random, Command, Fault, Result, Style};
+use super::protocol::{preset, random, Command, Fault, Result, ResultAck, Style};
 use super::wire::STATE_LIMIT;
 use meme_duel_room::Room;
 use serde::{Deserialize, Serialize};
@@ -62,7 +62,7 @@ struct State<'a> {
 }
 
 // The guest accepts exactly its own envelope, even before Unity verifies the board.
-pub(crate) fn verify_guest(bytes: &[u8]) -> Result<()> {
+pub(crate) fn verify_guest(bytes: &[u8]) -> Result<Option<ResultAck>> {
     let event: State = serde_json::from_slice(bytes).map_err(|_| Fault::Protocol)?;
     if event.kind != "state" || event.seat != 1 || event.round == 0 || event.first > 1 {
         return Err(Fault::Protocol);
@@ -90,6 +90,7 @@ pub(crate) fn verify_guest(bytes: &[u8]) -> Result<()> {
     #[derive(Deserialize)]
     struct Board {
         actor: usize,
+        rev: u32,
         winner: i32,
         actions: Vec<serde::de::IgnoredAny>,
         sides: [Cards; 2],
@@ -152,7 +153,11 @@ pub(crate) fn verify_guest(bytes: &[u8]) -> Result<()> {
             }
         }
     }
-    Ok(())
+    Ok((p.state.winner != -2).then_some(ResultAck {
+        round: event.round,
+        rev: p.state.rev,
+        winner: p.state.winner,
+    }))
 }
 
 pub(crate) struct Duel {
@@ -164,11 +169,77 @@ pub(crate) struct Duel {
     decks: [String; 2],
     styles: [Style; 2],
     ready: [Option<String>; 2],
+    acknowledged: bool,
 }
 
 #[cfg(test)]
 #[path = "duel_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[test]
+fn confirmation_requires_the_current_final_result_once() {
+    let mut table = Duel::start(["meo".into(), "ai-hoi".into()], 0, [Style::default(); 2]).unwrap();
+    let expected = ResultAck {
+        round: 1,
+        rev: 0,
+        winner: 1,
+    };
+    assert_eq!(verify_guest(&table.event(1, false).unwrap()), Ok(None));
+    assert!(!table.acknowledge(expected).unwrap());
+    table
+        .apply(0, Command::Surrender { round: 1, rev: 0 })
+        .unwrap();
+    for wrong in [
+        ResultAck {
+            round: 2,
+            ..expected
+        },
+        ResultAck { rev: 1, ..expected },
+        ResultAck {
+            winner: 0,
+            ..expected
+        },
+        ResultAck {
+            winner: -1,
+            ..expected
+        },
+        ResultAck {
+            winner: -2,
+            ..expected
+        },
+    ] {
+        assert!(!table.acknowledge(wrong).unwrap());
+    }
+    for resumed in [false, true] {
+        let ack = verify_guest(&table.event(1, resumed).unwrap())
+            .unwrap()
+            .unwrap();
+        assert_eq!(ack, expected);
+        assert_eq!(table.acknowledge(ack), Ok(!resumed));
+    }
+    for seat in [0, 1] {
+        table
+            .apply(
+                seat,
+                Command::Rematch {
+                    round: 1,
+                    deck: "meo".into(),
+                },
+            )
+            .unwrap();
+    }
+    table
+        .apply(0, Command::Surrender { round: 2, rev: 0 })
+        .unwrap();
+    assert!(!table.acknowledge(expected).unwrap());
+    assert!(table
+        .acknowledge(ResultAck {
+            round: 2,
+            ..expected
+        })
+        .unwrap());
+}
 
 impl Duel {
     pub(crate) fn start(decks: [String; 2], first: u8, styles: [Style; 2]) -> Result<Self> {
@@ -193,7 +264,21 @@ impl Duel {
             decks,
             styles,
             ready: [None, None],
+            acknowledged: false,
         })
+    }
+    pub(crate) fn acknowledge(&mut self, ack: ResultAck) -> Result<bool> {
+        if self.acknowledged || !self.current.over || ack.round != self.round || ack.rev != self.rev
+        {
+            return Ok(false);
+        }
+        // A surrender keeps the revision of the last ongoing state. Compare
+        // with the actual guest result, including a possible draw, once per round.
+        if verify_guest(&self.event(1, false)?)? != Some(ack) {
+            return Ok(false);
+        }
+        self.acknowledged = true;
+        Ok(true)
     }
     pub(crate) fn event(&self, seat: usize, resumed: bool) -> Result<Vec<u8>> {
         serde_json::to_vec(&State {

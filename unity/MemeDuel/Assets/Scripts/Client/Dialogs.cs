@@ -48,7 +48,8 @@ namespace MemeDuel
                 case Overlay.LeaveFraming:
                     Confirm("Bỏ thay đổi ảnh?","Ảnh đang căn chưa được lưu. Bạn có thể quay lại để tiếp tục chỉnh.","Bỏ thay đổi",CloseFraming);break;
                 case Overlay.ConfirmQuit:
-                    Confirm("Thoát Meme Duel?",QuitText(),Unsaved?"Thoát và bỏ thay đổi":"Thoát game",ExitGame);break;
+                    Confirm("Thoát Meme Duel?",AwaitingReceipt?PendingResultWarning:QuitText(),
+                        Unsaved?"Thoát và bỏ thay đổi":"Thoát game",ExitGame,AwaitingReceipt);break;
                 case Overlay.Training: PracticeSheet();break;
                 case Overlay.ConfirmTraining:
                     Confirm("Tập lại từ đầu?","Ván tập của bộ này sẽ bắt đầu lại ở nước đầu tiên. Ván đấu tự do và cốt truyện vẫn được giữ.","Tập lại",()=>{if(page==Place.Arena)RestartMatch(false);else StartPractice(trainingPick);});break;
@@ -60,9 +61,11 @@ namespace MemeDuel
                 case Overlay.EndTurn:
                     Confirm("Kết thúc lượt?","Bạn vẫn còn nước đi trên sân. Bạn muốn chuyển lượt cho đối thủ ngay?","Kết thúc lượt",()=>Do(Verb("end")));break;
                 case Overlay.LeaveRoom:
-                    Confirm("Rời phòng LAN?","Kết nối với người kia sẽ đóng. Ván LAN không được lưu để chơi lại.","Rời phòng",Home);break;
+                    if(AwaitingReceipt)Confirm("Đang chờ xác nhận",PendingResultWarning,"Vẫn rời phòng",Home,true);
+                    else Confirm("Rời phòng LAN?","Kết nối với người kia sẽ đóng. Ván LAN không được lưu để chơi lại.","Rời phòng",Home);
+                    break;
                 case Overlay.Surrender:
-                    Confirm("Xin thua ván này?","Đối thủ thắng ván này. Hai người vẫn có thể đổi bộ bài và tái đấu.","Xin thua",Concede);break;
+                    SurrenderPrompt();break;
                 case Overlay.Pause:
                     if(NetworkMatch){RoomMenu();break;}
                     Sheet(R(501,101,598,710),"TẠM DỪNG");
@@ -90,13 +93,14 @@ namespace MemeDuel
                 case Overlay.Souvenirs: Souvenirs();break;
                 case Overlay.Log: LogPanel();break;
             }
+            if(overlay!=Overlay.None&&NetworkMatch)RoomNoticeStrip();
         }
-        void Confirm(string title,string body,string ok,Action act)
+        void Confirm(string title,string body,string ok,Action act,bool preferBack=false)
         {
             Sheet(R(449,269,702,354),title);
             Para(R(496,389,606,117),body,22,Pale,Face.Plain,17);
-            if(Button(R(493,519,249,58),"Quay lại"))ClosePopup();
-            if(Button(R(765,519,337,58),ok,Sun,true,19)){
+            if(Button(R(493,519,249,58),"Quay lại",preferBack?Mint:(Color?)null))ClosePopup();
+            if(Button(R(765,519,337,58),ok,preferBack?(Color?)null:Sun,true,19)){
                 overlay=Overlay.None;returnTo=Overlay.None;act();
             }
         }

@@ -11,12 +11,22 @@ namespace MemeDuel
         LanTransport lan;
         readonly Queue<RoomEvent> frames=new Queue<RoomEvent>();
         int roomRound,roomSeat,roomFirst,roomHomeSkin,roomAwaySkin,roomPing=-1;
-        bool myReady,theirReady,orderSent,recovering;
+        enum RoomOrder { None, Play, Surrender, Rematch }
+        RoomOrder roomOrder;
+        bool myReady,theirReady,recovering;
+        bool orderSent=>roomOrder!=RoomOrder.None;
+        // The last result may reach the transport many frames before the
+        // board catches up, for example during a summon or a confirmation.
+        (int round,int rev,int winner) roomResult,roomReceipt;
+        bool ResultKnown=>roomResult.round>0;
+        bool ReceiptMissing=>roomSeat==0&&ResultKnown&&roomReceipt!=roomResult;
+        bool AwaitingReceipt=>lan!=null&&ReceiptMissing;
+        bool CanPickAgain=>NetworkMatch&&Board.Over&&!myReady&&RoomInput;
         float pendingSince,rejoinUntil;
         string roomProblem;
         Move? sentMove;
         bool NetworkMatch=>roomRound>0;
-        bool RoomLocked=>lan!=null||NetworkMatch;
+        bool RoomLocked=>lan!=null||NetworkMatch||frames.Count!=0;
         bool RoomInput=>!NetworkMatch||lan!=null&&!orderSent&&!recovering&&frames.Count==0;
         bool LinkDown=>NetworkMatch&&(lan==null||recovering);
 
@@ -25,6 +35,10 @@ namespace MemeDuel
             if(RoomLocked)return;
             roomProblem=null;
             roomSeat=host?0:1;roomHost=host;
+            if(!host){
+                roomProblem=LanAddress.InviteError(invite);
+                if(roomProblem!=null)return;
+            }
             try {
                 RoomPerspective.Configure(db.cards);
                 string deck=db.PlayDeck(roomDeck).id;
@@ -35,26 +49,35 @@ namespace MemeDuel
             catch(EntryPointNotFoundException){RoomFailed("Thư viện LAN khác phiên bản. Hãy giải nén lại trò chơi.");}
             catch(Exception){RoomFailed("Không mở được kết nối. Kiểm tra địa chỉ và lời mời.");}
         }
-        void StopRoom()
+        void ClearRoomOrder()
+        {
+            roomOrder=RoomOrder.None;sentMove=null;
+        }
+        void StopRoom(bool keepInvite=false)
         {
             lan?.Dispose();lan=null;frames.Clear();
-            roomInvite=roomIP=roomCode=null;inviteField="";
+            roomInvite=roomIP=roomCode=null;
+            if(!keepInvite)inviteField="";
             roomPing=-1;roomPort=0;roomRound=0;
-            recovering=myReady=theirReady=orderSent=false;
-            sentMove=null;showCode=false;roomProblem=null;
+            roomResult=roomReceipt=default;
+            recovering=myReady=theirReady=false;
+            ClearRoomOrder();showCode=false;roomProblem=null;
         }
         void RoomFailed(string message)
         {
+            if(!NetworkMatch&&frames.Count==0){
+                StopRoom(!roomHost&&page==Place.Rooms);roomProblem=message;return;
+            }
             roomProblem=message;
-            if(!NetworkMatch){StopRoom();roomProblem=message;return;}
             lan?.Dispose();lan=null;
-            orderSent=recovering=false;sentMove=null;
+            recovering=false;ClearRoomOrder();
             // The result of a completed round remains visible after the other person leaves.
             // Any final state already in the queue must still reach the table.
         }
         void PollRoom()
         {
             try {
+                if(isAudit&&holdRoomInbox)return;
                 for(int i=0;i<12&&lan!=null;i++){
                     var e=lan.Poll();
                     if(e==null)break;
@@ -64,20 +87,29 @@ namespace MemeDuel
                             roomInvite=e.invite;roomIP=e.ip;roomPort=e.port;roomCode=e.code;
                             break;
                         case "state":
-                            if(e.seat!=roomSeat||e.round<1||frames.Count>=64)throw new InvalidDataException();
+                            if(e.seat!=roomSeat||e.round<1||e.packet?.state==null||frames.Count>=64)throw new InvalidDataException();
+                            if(e.round!=roomResult.round)roomResult=default;
+                            var raw=e.packet.state;
+                            if(raw.Over)roomResult=(e.round,raw.rev,raw.winner);
+                            inviteField="";roomInvite=roomCode=roomIP=null;showCode=false;
                             if(e.resumed){
                                 if(e.round==roomRound)frames.Clear();
-                                recovering=false;orderSent=false;sentMove=null;
+                                recovering=false;ClearRoomOrder();
                             }
                             frames.Enqueue(e);
+                            break;
+                        case "resultAck":
+                            if(roomSeat!=0||!ResultKnown||roomResult!=(e.round,e.rev,e.winner))throw new InvalidDataException();
+                            roomReceipt=roomResult;
                             break;
                         case "ping":roomPing=Math.Max(0,e.ms);break;
                         case "reconnecting":
                             recovering=true;rejoinUntil=Time.realtimeSinceStartup+Mathf.Clamp(e.seconds,1,90);
-                            roomPing=-1;orderSent=false;sentMove=null;
+                            roomPing=-1;ClearRoomOrder();
+                            roomInvite=roomCode=roomIP=null;inviteField="";showCode=false;
                             break;
                         case "error":
-                            orderSent=false;sentMove=null;
+                            ClearRoomOrder();
                             string explanation=e.error=="timeout"&&!NetworkMatch
                                 ?"Đã hết thời gian chờ. Hãy tạo phòng mới hoặc xin lời mời mới."
                                 :LanAddress.Explain(e.error);
@@ -113,8 +145,12 @@ namespace MemeDuel
             CheckRoomFrame(e);
             var view=next.state;
             var action=sentMove;
-            sentMove=null;orderSent=false;
             myReady=mine?e.homeReady:e.awayReady;theirReady=mine?e.awayReady:e.homeReady;
+            // Their vote can arrive after we sent ours, before the server has
+            // seen it. Only clear our pending order when its own effect arrives.
+            if(e.round!=roomRound||e.resumed||view.Over&&roomOrder!=RoomOrder.Rematch||
+               roomOrder==RoomOrder.Rematch&&myReady||
+               roomOrder==RoomOrder.Play&&view.rev!=Board.rev)ClearRoomOrder();
             if(e.round!=roomRound){
                 if((NetworkMatch&&!Board.Over)||(view.rev!=0&&!e.resumed))throw new InvalidDataException();
                 roomRound=e.round;
@@ -144,30 +180,32 @@ namespace MemeDuel
                 GUIReset();stage.ResetCompanions();stage.State(view);wait=.18f;Record(view);
                 if(view.Over)QueueSeal();
             }
-            if(e.resumed)Tell("Đã nối lại phòng. Tiếp tục từ lượt "+view.turn+".",2.6f);
+            if(e.resumed&&!view.Over)Tell("Đã nối lại phòng. Tiếp tục từ lượt "+view.turn+".",2.6f);
         }
-        bool MarkSent(bool sent)
+        bool MarkSent(bool sent,RoomOrder order)
         {
             if(!sent){Tell("Chưa gửi được. Đợi kết nối rồi thử lại.");return false;}
-            orderSent=true;pendingSince=Time.realtimeSinceStartup;
+            roomOrder=order;pendingSince=Time.realtimeSinceStartup;
             return true;
         }
         void PlayOnline(int index)
         {
             if(!RoomInput)return;
-            if(MarkSent(lan.Play(roomRound,Board.rev,index))){
+            if(MarkSent(lan.Play(roomRound,Board.rev,index),RoomOrder.Play)){
                 sentMove=Board.actions[index];GUIReset();
             }
         }
         void RequestRematch()
         {
-            if(!NetworkMatch||!RoomInput||!Board.Over||myReady)return;
-            MarkSent(lan.Rematch(roomRound,db.PlayDeck(roomDeck).id));
+            if(!CanPickAgain)return;
+            MarkSent(lan.Rematch(roomRound,db.PlayDeck(roomDeck).id),RoomOrder.Rematch);
         }
         void Concede()
         {
-            if(!NetworkMatch||!RoomInput||Board.Over)return;
-            MarkSent(lan.Surrender(roomRound,Board.rev));
+            if(!NetworkMatch||!RoomInput||Board.Over||ResultKnown){
+                Tell("Bàn đấu vừa thay đổi. Kiểm tra lại trước khi xin thua.");return;
+            }
+            MarkSent(lan.Surrender(roomRound,Board.rev),RoomOrder.Surrender);
         }
     }
 }

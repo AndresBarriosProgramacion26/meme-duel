@@ -247,6 +247,10 @@ fn lifecycle_and_real_duel() {
         .as_array()
         .unwrap()
         .is_empty());
+    assert_eq!(
+        home.event("resultAck"),
+        json!({"kind":"resultAck","round":1,"rev":1,"winner":0})
+    );
     away.send(json!({"op":"surrender","round":1,"rev":1}));
     away.err("over", false);
     home.send(json!({"op":"rematch","round":1,"deck":"invalid"}));
@@ -291,6 +295,10 @@ fn lifecycle_and_real_duel() {
         end["rev"]
     );
     drop(away);
+    assert_eq!(
+        home.event("resultAck"),
+        json!({"kind":"resultAck","round":2,"rev":end["rev"],"winner":end["winner"]})
+    );
     home.err("closed", true);
     lan_close(home.0);
     lan_close(home.0);

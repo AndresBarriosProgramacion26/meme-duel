@@ -231,11 +231,11 @@ fn guest(ui: &Worker, addr: SocketAddr, key: Key, deck: String, style: Style) ->
             if kind != wire::STATE {
                 return Err(Fault::Protocol);
             }
-            verify_guest(&body)?;
+            let ack = verify_guest(&body)?;
             invite = None;
             deadline = None;
             ui.online();
-            ui.emit(std::mem::take(&mut *body))?;
+            ui.enqueue(std::mem::take(&mut *body), ack)?;
             play::run(ui, &mut w, None)
         })();
         match result {

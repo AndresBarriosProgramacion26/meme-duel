@@ -1,6 +1,6 @@
 //! One worker per handle. Keep all sockets, crypto, game work and serialization
 //! off the Unity thread. A client which never drains events cannot grow queues forever.
-use super::protocol::{Command, Fault, Opening, Result, INPUT_LIMIT};
+use super::protocol::{Command, Fault, Opening, Result, ResultAck, INPUT_LIMIT};
 use super::readiness::Stop;
 use serde_json::{json, Value};
 use std::ffi::CString;
@@ -37,14 +37,22 @@ struct Shared {
     stop: Stop,
     // Odd while connected. A command racing a disconnect stays on the old link.
     epoch: AtomicUsize,
+    // A single result can await delivery on a link. Keep it independent of the
+    // bounded command queue, so even a full queue cannot hide a receipt.
+    delivered: Mutex<Option<(usize, ResultAck)>>,
     bytes: AtomicUsize,
     ended: OnceLock<Fault>,
+}
+
+struct Event {
+    data: CString,
+    receipt: Option<(usize, ResultAck)>,
 }
 
 pub struct Session {
     shared: Arc<Shared>,
     commands: SyncSender<(usize, Command)>,
-    events: Receiver<CString>,
+    events: Receiver<Event>,
     worker: thread::Thread,
     terminal: bool,
 }
@@ -52,7 +60,7 @@ pub struct Session {
 pub(crate) struct Worker {
     shared: Arc<Shared>,
     commands: Receiver<(usize, Command)>,
-    events: SyncSender<CString>,
+    events: SyncSender<Event>,
 }
 
 impl Session {
@@ -118,11 +126,24 @@ impl Session {
             return None;
         }
         match self.events.try_recv() {
-            Ok(msg) => {
+            Ok(Event { data, receipt }) => {
                 self.shared
                     .bytes
-                    .fetch_sub(msg.as_bytes().len(), Ordering::AcqRel);
-                Some(msg)
+                    .fetch_sub(data.as_bytes().len(), Ordering::AcqRel);
+                // A queued result may never reach the caller, or may belong to
+                // a link that has since dropped. Only polling the current link
+                // schedules a receipt. The worker owns all network operations.
+                if let Some((epoch, ack)) = receipt {
+                    if self.shared.epoch.load(Ordering::Acquire) == epoch {
+                        *self
+                            .shared
+                            .delivered
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner()) = Some((epoch, ack));
+                        self.shared.stop.notify();
+                    }
+                }
+                Some(data)
             }
             Err(TryRecvError::Empty) => None,
             Err(TryRecvError::Disconnected) => {
@@ -172,15 +193,28 @@ impl Worker {
         None
     }
     pub(crate) fn emit(&self, bytes: Vec<u8>) -> Result<()> {
-        let msg = CString::new(bytes).map_err(|_| Fault::Protocol)?;
-        let len = msg.as_bytes().len();
+        self.enqueue(bytes, None)
+    }
+    pub(crate) fn take_ack(&self) -> Option<ResultAck> {
+        let (epoch, ack) = self
+            .shared
+            .delivered
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()?;
+        (epoch == self.shared.epoch.load(Ordering::Acquire)).then_some(ack)
+    }
+    pub(crate) fn enqueue(&self, bytes: Vec<u8>, ack: Option<ResultAck>) -> Result<()> {
+        let data = CString::new(bytes).map_err(|_| Fault::Protocol)?;
+        let len = data.as_bytes().len();
+        let receipt = ack.map(|ack| (self.shared.epoch.load(Ordering::Acquire), ack));
         self.shared
             .bytes
             .try_update(Ordering::AcqRel, Ordering::Acquire, |n| {
                 (n + len <= BACKLOG).then_some(n + len)
             })
             .map_err(|_| Fault::Busy)?;
-        if self.events.try_send(msg).is_err() {
+        if self.events.try_send(Event { data, receipt }).is_err() {
             self.shared.bytes.fetch_sub(len, Ordering::AcqRel);
             return Err(Fault::Busy);
         }

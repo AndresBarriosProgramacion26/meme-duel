@@ -96,6 +96,16 @@ pub(crate) enum Command {
     Drop {},
 }
 
+// Generated only by the guest's event consumer. This is deliberately not a
+// Command: no extra lan_send call is required, even for an immediate exit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ResultAck {
+    pub(crate) round: u32,
+    pub(crate) rev: u32,
+    pub(crate) winner: i32,
+}
+
 #[derive(Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Version {
@@ -112,7 +122,7 @@ impl Version {
             // serde skips Catalog's internal lookups. The public card/action order matters.
             let bytes = serde_json::to_vec(catalog()).expect("catalog is JSON");
             Version {
-                protocol: 1,
+                protocol: 2,
                 build: env!("CARGO_PKG_VERSION").to_owned(),
                 ruleset: RULESET,
                 catalog: Blake2s256::digest(bytes).into(),
@@ -166,7 +176,7 @@ pub(crate) fn parse_code(code: &str) -> Result<Key> {
     }
     // Hash a random invitation, never a user-selected password.
     let hash = Blake2s256::new()
-        .chain_update(b"meme-duel-lan/invite/v1")
+        .chain_update(b"meme-duel-lan/invite/v2")
         .chain_update(&symbols[..]);
     Ok(Zeroizing::new(hash.finalize().into()))
 }
@@ -223,6 +233,9 @@ mod tests {
                 .unwrap()
         };
         assert!(fresh().check().is_ok());
+        let mut previous = fresh();
+        previous.protocol = 1;
+        assert_eq!(previous.check(), Err(Fault::Version));
         for n in 0..4 {
             let mut v = fresh();
             match n {
@@ -243,6 +256,7 @@ mod tests {
             r#"{"op":"play","round":1,"rev":0,"index":4294967296}"#,
             r#"{"op":"surrender","round":1,"rev":0,"rev":1}"#,
             r#"{"op":"rematch","round":1,"deck":"meo","skin":1}"#,
+            r#"{"op":"resultAck","round":1,"rev":0,"winner":0}"#,
         ] {
             assert!(serde_json::from_str::<Command>(input).is_err());
         }

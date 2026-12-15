@@ -12,7 +12,7 @@ namespace MemeDuel
         string roomInvite,roomIP,roomCode,inviteField="",manualIP="";
         int roomPort,roomDeck,roomRegular,roomCurated,localAddress,networkPage;
         bool roomHost,showCode,enterIP;
-        GUIStyle inviteStyle;
+        GUIStyle inviteStyle,addressStyle;
         string Address=>enterIP?manualIP.Trim():addresses.Count==0?"":addresses[localAddress].IP;
 
         void GoRooms()
@@ -39,7 +39,9 @@ namespace MemeDuel
             DrawRoomDeck();
             Border(R(755,146,791,672),Panel,Thin,18);
             if(lan==null){
-                if(Tab(R(783,174,358,57),"Tạo phòng",roomHost)&&!roomHost){roomHost=true;roomProblem=null;}
+                if(Tab(R(783,174,358,57),"Tạo phòng",roomHost)&&!roomHost){
+                    roomHost=true;roomProblem=null;inviteField="";GUI.FocusControl(null);
+                }
                 if(Tab(R(1155,174,360,57),"Vào phòng",!roomHost)&&roomHost){roomHost=false;roomProblem=null;}
                 if(roomHost)HostSettings();else JoinSettings();
             }else WaitingRoom();
@@ -137,7 +139,9 @@ namespace MemeDuel
         string RoomField(Rect r,string value,string name,string prompt,int max)
         {
             if(inviteStyle==null){
-                inviteStyle=new GUIStyle(TextStyle(18,Face.Plain,TextAnchor.MiddleLeft,false));
+                addressStyle=new GUIStyle(TextStyle(18,Face.Plain,TextAnchor.MiddleLeft,false));
+                addressStyle.normal.textColor=addressStyle.focused.textColor=Ivory;
+                inviteStyle=new GUIStyle(TextStyle(14,Face.Plain,TextAnchor.MiddleLeft,false));
                 inviteStyle.normal.textColor=inviteStyle.focused.textColor=Ivory;
             }
             bool focused=!Block&&GUI.GetNameOfFocusedControl()==name;
@@ -145,7 +149,7 @@ namespace MemeDuel
             var at=Inset(r,13);
             if(!Block){
                 GUI.SetNextControlName(name);
-                value=GUI.TextField(at,value,max,inviteStyle);
+                value=GUI.TextField(at,value,max,name=="JoinRoom"?inviteStyle:addressStyle);
                 if(value.Length==0&&!focused)Text(at,prompt,17,Pale);
             }
             return value;
@@ -153,12 +157,14 @@ namespace MemeDuel
         void JoinSettings()
         {
             Text(R(799,264,642,45),"Lời mời từ chủ phòng",22,Ivory,Face.Bold);
-            Para(R(799,326,700,80),"Nhờ bạn chọn Tạo phòng rồi sao chép và gửi riêng lời mời. Dán nguyên dòng gồm địa chỉ, cổng và mã vào ô bên dưới.",18,Pale);
-            inviteField=RoomField(R(798,417,700,70),inviteField,"JoinRoom","Dán lời mời vào đây",160);
+            Text(R(799,316,700,40),"Dán cả dòng mà chủ phòng gửi, gồm địa chỉ, cổng và mã.",18,Pale);
+            Text(R(799,363,700,37),"IPv4:cổng/mã      ·      Mã gồm 13 nhóm, mỗi nhóm 4 ký tự",17,Mint,Face.Bold);
+            var entered=RoomField(R(798,417,700,70),inviteField,"JoinRoom","Dán lời mời vào đây",160);
+            if(entered!=inviteField){inviteField=entered;roomProblem=null;}
             if(Button(R(798,511,224,49),"Dán lời mời")){
                 string value=GUIUtility.systemCopyBuffer?.Trim()??"";
-                if(value.Length>=55&&value.Length<=160&&value.Contains("/")&&value.Contains(":")){
-                    inviteField=value;roomProblem=null;GUI.FocusControl(null);
+                if(value.Length<=160&&value.Contains("/")&&value.Contains(":")){
+                    inviteField=value;roomProblem=LanAddress.InviteError(value);GUI.FocusControl(null);
                 }else roomProblem="Bộ nhớ tạm chưa có lời mời đầy đủ. Hãy sao chép lại từ máy chủ.";
             }
             if(Button(R(1036,511,142,49),"Xóa",null,inviteField.Length>0)){inviteField="";roomProblem=null;GUI.FocusControl(null);}
@@ -169,7 +175,7 @@ namespace MemeDuel
         void WaitingRoom()
         {
             bool waiting=!string.IsNullOrEmpty(roomInvite);
-            string title=waiting?"ĐANG CHỜ BẠN ĐẤU":roomHost?"ĐANG TẠO PHÒNG":"ĐANG KẾT NỐI";
+            string title=recovering?RejoinLabel:waiting?"ĐANG CHỜ BẠN ĐẤU":roomHost?"ĐANG TẠO PHÒNG":"ĐANG KẾT NỐI";
             Racing(800,220,19,Mint);
             Text(R(866,192,609,59),title,30,Ivory,Face.Smash);
             if(waiting){
@@ -190,7 +196,7 @@ namespace MemeDuel
                 for(int i=0;i<5;i++)Diamond(1030+58*i,385,10,Alpha(Mint,profile.reduced?.8f:.55f+.42f*Mathf.Sin(uiTime*4-i)));
                 Mid(R(813,452,671,67),"Đang ghép hai nửa sân…",20,Pale);
             }
-            if(Button(R(798,615,700,66),"Hủy chờ",null,true,18)){StopRoom();roomProblem=null;}
+            if(Button(R(798,615,700,66),"Hủy chờ",null,true,18))StopRoom(!roomHost);
         }
     }
 }

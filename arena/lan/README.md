@@ -6,6 +6,8 @@ Dùng IPv4 cụ thể thuộc 10/8, 172.16/12, 192.168/16 hoặc `127.0.0.1` khi
 
 ## Giao diện Unity
 
+Hai máy dùng giao thức LAN **phiên bản 2**. Khi nâng cấp hãy dựng lại cả thư viện Unity và `lan_peer`. Bản 1 sẽ nhận lỗi `version` lúc ghép phòng. Các hàm C và định dạng mã mời giữ nguyên.
+
 Tên thư viện là `meme_duel_lan`. Gọi theo Cdecl, dùng `uint` cho handle, `Encoding.UTF8.GetBytes(json + '\0')` cho đầu vào và `Marshal.PtrToStringUTF8` cho đầu ra. Mỗi chuỗi gửi vào dài tối đa 4.096 byte trước NUL. Chỉ gửi các trường của lệnh tương ứng.
 
 | Hàm C | Hợp đồng |
@@ -46,6 +48,7 @@ Chỉ máy chủ nhận `{kind:"hosting",seat:0,ip,port,code,invite}`. Lời m�
 | `{"op":"drop"}` | Chỉ dùng trong QA để ngắt kết nối của chính bên gọi. |
 
 - `kind="state"` có `seat, round, first, home, away, homeReady, awayReady, homeSkin, awaySkin, homeFamiliar, awayFamiliar, resumed, packet`. Round bắt đầu từ 1. `home` và `away` là ID bộ đang dùng. Hai bên cùng dùng hệ tọa độ máy chủ. Áp dụng `RoomPerspective.ForTable(packet, seat)` một lần, giữ nguyên thứ tự lệnh và gửi đúng `index`. Xử lý cả trạng thái cùng rev khi có đầu hàng, đồng ý tái đấu hay nối lại. Tránh chạy lại hiệu ứng cũ.
+- Chỉ chủ phòng nhận `{"kind":"resultAck","round":1,"rev":49,"winner":0}`. Khách tự gửi xác nhận sau khi `lan_poll` lấy trạng thái kết thúc ván. `winner` là 0 nếu chủ thắng, 1 nếu khách thắng và -1 khi hòa. Chủ giữ phòng tới khi cả ba trường khớp kết quả đang xem. Lưu xác nhận ngay cả khi hiệu ứng cuối ván còn chạy. Sự kiện xác nhận ứng dụng khách đã lấy gói, chưa cho biết người chơi đã xem xong.
 - `kind="ping"` có `ms` đo khứ hồi, tối đa khoảng một mẫu mỗi 4 giây nếu hàng đợi đang trống. Hết 10 giây sau yêu cầu ping mà chưa có đáp thì coi kết nối đã gián đoạn.
 - `kind="reconnecting"` có `seconds=45`. Khóa thao tác và bỏ lệnh đang chờ. Khách tự nối bằng vé riêng trong RAM rồi hai bên nhận `state` với `resumed=true`. Có thể rev đã tăng nếu máy chủ nhận nước trước khi đường truyền đứt. Không tự gửi lại nước cũ. Tắt ứng dụng làm mất vé hoặc ván đấu.
 - `kind="error"` có `error` và `fatal`. Khi `fatal=true`, đóng handle. Nhóm thiết lập gồm `ip, port, code, deck, bind, connect, full, version, request`. Nhóm nước đi gồm `round, rev, turn, index, over, playing, ready`. Nhóm vận hành gồm `busy, offline, timeout, closed, protocol, internal`. Lỗi version ở khách kết thúc kết nối đó, chủ vẫn có thể đón khách cùng bản.
@@ -77,6 +80,8 @@ Unity khách → lan_send → TCP qua Noise ────┤ ghế 1
 ```
 
 Mỗi lệnh `play` hợp lệ tăng `rev` đúng một lần. Tại máy chủ, ghế do đầu kết nối xác định. Người gửi không tự khai ghế trong lệnh. Khi lệnh bị từ chối, chỉ bên gửi nhận lỗi. Máy khách có thể gửi `sync` để lấy lại trạng thái của mình.
+
+Nếu đường truyền đứt ở nước cuối, khách gửi lại xác nhận khi lấy kết quả từ kết nối mới. Chủ phát sự kiện đúng một lần mỗi ván, kể cả khi có yêu cầu `sync`, nối lại hay bỏ phiếu tái đấu. Khi khách lấy kết quả rồi rời ngay, luồng nền ưu tiên gửi xác nhận trước lúc đóng và không chặn giao diện. Nếu mạng đã mất hoặc ứng dụng bị tắt đột ngột, xác nhận có thể chưa đến chủ phòng.
 
 Mỗi phiên dùng một bộ đợi sự kiện [polling](https://docs.rs/polling/3.12.0/polling/) cho socket, lệnh từ giao diện và tín hiệu đóng. Luồng đang chờ sẽ thức dậy khi có công việc hoặc tới hạn kiểm tra kết nối. Chương trình không thay đổi độ phân giải đồng hồ hệ thống hay gửi thêm gói đánh thức.
 
@@ -124,6 +129,7 @@ python -B arena/lan/examples/latency_ab.py $dll --idle
 - `check_peers.py` chạy lần lượt 35 ván bằng hai tiến trình riêng. Bộ mẫu thứ `i` gặp bộ `(i + 7) % 35`. Ván đầu và mỗi bốn ván tiếp theo bật thử ngắt kết nối ở cả hai máy. Chương trình kiểm ghế, thứ tự rev, dấu băm từng bước công khai, số lần nối lại và kết quả hai đầu. Không ghi lời mời ra màn hình.
 - `latency_ab.py` gọi thẳng C ABI. Khi kiểm hai bản, chạy `python -B arena/lan/examples/latency_ab.py $dllCu $dll --idle` sau khi đặt `$dllCu` là đường dẫn bản cũ. Chương trình chạy luân phiên A B B A B A A B. Mỗi lượt mở phòng mới với bộ Mèo gặp Ai Hỏi, chủ đi trước, bỏ 5 mẫu làm nóng rồi đo 50 yêu cầu `sync` từ khách tại rev 0. Mẫu tính đến sau khi Python đọc và giải mã JSON, có chờ 1 ms giữa hai lần đọc rỗng. Nếu chạy một bản, kết quả mang nhãn A.
 - `cargo test --locked -p meme-duel-lan` còn kiểm riêng từng góc nhìn với `Game::replay`, đổi ghế nhầm, bài ẩn, sai mã, lệch phiên bản, khung lớn, nước trùng, đầu hàng, đổi bộ khi tái đấu, đóng luồng và cấp phát khi đọc hàng đợi rỗng.
+- `cargo test --locked -p meme-duel-lan --test receipt -- --include-ignored --nocapture` kiểm cả 12 ván tái đấu nhanh, lấy kết quả sau nối lại rồi rời ngay và chờ đủ 45 giây khi khách chưa lấy kết quả. Số đo từ lúc khách lấy gói đến khi chủ đọc xác nhận gồm cả nhịp đọc sự kiện trên cùng máy.
 
 ### Kết quả tham khảo trên Windows
 

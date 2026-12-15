@@ -1,9 +1,10 @@
 //! One authoritative stream of accepted moves. Only guest events cross the network.
 use super::duel::{verify_guest, Duel};
-use super::protocol::{allowed, Command, Fault, Result};
+use super::protocol::{allowed, Command, Fault, Result, ResultAck};
 use super::readiness::Listener;
 use super::session::Worker;
 use super::wire::{self, Wire};
+use serde_json::json;
 use std::net::SocketAddr;
 use std::time::{Duration, Instant};
 
@@ -32,14 +33,39 @@ fn apply(ui: &Worker, w: &mut Wire, table: &mut Duel, seat: usize, cmd: Command)
 }
 
 pub(crate) fn run(ui: &Worker, w: &mut Wire, host: Option<(&Listener, &mut Duel)>) -> Result<()> {
-    let result = connected(ui, w, host);
+    let guest = host.is_none();
+    let mut sent_ack = None;
+    let result = connected(ui, w, host, &mut sent_ack);
+    // A poll followed immediately by lan_close can stop the worker while
+    // waiting or queueing a later event. Try the receipt before BYE. A stopped
+    // worker never waits for the socket to become writable.
+    if guest && ui.stopped() && !matches!(result, Err(Fault::Offline | Fault::Timeout)) {
+        let _ = flush_ack(ui, w, &mut sent_ack);
+    }
     if !matches!(result, Err(Fault::Offline | Fault::Timeout | Fault::Closed)) {
         let _ = w.send(wire::BYE, &[]);
     }
     result
 }
 
-fn connected(ui: &Worker, w: &mut Wire, mut host: Option<(&Listener, &mut Duel)>) -> Result<()> {
+// One confirmation per round per link. After a reconnect the new link must
+// confirm its own resumed state, even if the previous write seemed successful.
+fn flush_ack(ui: &Worker, w: &mut Wire, sent: &mut Option<ResultAck>) -> Result<()> {
+    if let Some(ack) = ui.take_ack() {
+        if *sent != Some(ack) {
+            w.json(wire::RESULT_ACK, &ack)?;
+            *sent = Some(ack);
+        }
+    }
+    Ok(())
+}
+
+fn connected(
+    ui: &Worker,
+    w: &mut Wire,
+    mut host: Option<(&Listener, &mut Duel)>,
+    sent_ack: &mut Option<ResultAck>,
+) -> Result<()> {
     let mut next_ping = Instant::now() + PING_EVERY;
     let mut waiting: Option<Instant> = None;
     let mut serial = 0u32;
@@ -65,8 +91,16 @@ fn connected(ui: &Worker, w: &mut Wire, mut host: Option<(&Listener, &mut Duel)>
                     }
                 }
                 wire::STATE if host.is_none() => {
-                    verify_guest(&body)?;
-                    ui.emit(std::mem::take(&mut *body))?;
+                    let ack = verify_guest(&body)?;
+                    ui.enqueue(std::mem::take(&mut *body), ack)?;
+                }
+                wire::RESULT_ACK => {
+                    let (_, table) = host.as_mut().ok_or(Fault::Protocol)?;
+                    let ack: ResultAck = wire::decode(&body)?;
+                    if table.acknowledge(ack)? {
+                        ui.event(json!({"kind":"resultAck","round":ack.round,
+                            "rev":ack.rev,"winner":ack.winner}))?;
+                    }
                 }
                 wire::REJECT if host.is_none() => ui.warn(wire::decode(&body)?)?,
                 wire::COMMAND => {
@@ -76,7 +110,12 @@ fn connected(ui: &Worker, w: &mut Wire, mut host: Option<(&Listener, &mut Duel)>
                 _ => return Err(Fault::Protocol),
             }
         }
-        if let Some(cmd) = ui.command() {
+        let command = ui.command();
+        // A rematch queued immediately after poll must not overtake the ack.
+        if host.is_none() {
+            flush_ack(ui, w, sent_ack)?;
+        }
+        if let Some(cmd) = command {
             idle = false;
             // Local-only cable-pull test. A remote command can never trigger it.
             if matches!(cmd, Command::Drop {}) {

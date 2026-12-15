@@ -14,10 +14,10 @@ const CHUNK: usize = 60 * 1024;
 const MORE: u8 = 128;
 const TIMEOUT: Duration = Duration::from_secs(3);
 const PATTERN: &str = "Noise_NNpsk0_25519_ChaChaPoly_BLAKE2s";
-const OPEN: &[u8] = b"MDL1I";
-const RESUME: &[u8] = b"MDL1R";
-const FULL: &[u8] = b"MDL1F";
-const BAD_KEY: &[u8] = b"MDL1K";
+const OPEN: &[u8] = b"MDL2I";
+const RESUME: &[u8] = b"MDL2R";
+const FULL: &[u8] = b"MDL2F";
+const BAD_KEY: &[u8] = b"MDL2K";
 
 pub(crate) const VERSION: u8 = 1;
 pub(crate) const JOIN: u8 = 2;
@@ -28,6 +28,7 @@ pub(crate) const REJECT: u8 = 6;
 pub(crate) const PING: u8 = 7;
 pub(crate) const PONG: u8 = 8;
 pub(crate) const BYE: u8 = 9;
+pub(crate) const RESULT_ACK: u8 = 10;
 
 struct Pipe {
     stream: Stream,
@@ -208,7 +209,10 @@ impl Wire {
         decode(&data)
     }
     pub(crate) fn send(&mut self, kind: u8, mut data: &[u8]) -> Result<()> {
-        if data.len() > limit(kind) || (kind == STATE && self.guest) {
+        if data.len() > limit(kind)
+            || (kind == STATE && self.guest)
+            || (kind == RESULT_ACK && !self.guest)
+        {
             return Err(Fault::Protocol);
         }
         let end = Instant::now() + TIMEOUT;
@@ -246,6 +250,7 @@ impl Wire {
             let kind = self.clear[0] & !MORE;
             let more = self.clear[0] & MORE != 0;
             if (kind == STATE && !self.guest)
+                || (kind == RESULT_ACK && self.guest)
                 || expected.is_some_and(|v| v != kind)
                 || data.len() + k - 1 > limit(kind)
                 || (more && k != CHUNK + 1)
