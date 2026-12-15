@@ -43,8 +43,33 @@ namespace MemeDuel
                         Glide(when,.054,236+146*softness,86,.154f*weight,pan);
                 }
             }
-            void GroundHit(bool lethal,bool direct)
+            // Choose from the actual public LP change. A fresh hit at full health
+            // and a hit that leaves a quarter of the bar should sound different.
+            internal static int Pressure(int before,int after)
             {
+                if(after<=0||before<=after)return 0;
+                if(after<=2000)return 2;
+                return before-after>=2200?1:0;
+            }
+            void Pulse(double at,float level)
+            {
+                Glide(at,.095,187,73,.34f*level);
+                Glide(at+.012,.145,114,56,.27f*level);
+                // Include the midrange so the knock survives a phone speaker.
+                Glide(at+.002,.058,368,176,.14f*level);
+                Brush(at+.006,.049,.32f*level,.24f);
+            }
+            void GroundHit(bool lethal,bool direct,int pressure)
+            {
+                if(direct&&!lethal&&pressure==0){
+                    Glide(0,.12,257,76,.59f);
+                    Glide(.011,.286,137,58,.43f);
+                    Plate(.004,456,.245f,-.09f);
+                    Clap(.008,.52f);
+                    Brush(.022,.21,.54f,.3f,.27f);
+                    Fracture(.41f);
+                    return;
+                }
                 // Coherent low transient followed by a delayed body and a short
                 // stereo tail. No pre-echo on the downbeat.
                 Glide(.0,.155,226,55,.73f);
@@ -62,11 +87,22 @@ namespace MemeDuel
                     Glide(.054,.34,621,89,.094f,-.41f);
                     Brush(.135,.26,.45f,.63f,-.47f);
                 }
+                if(!lethal&&direct&&pressure==2){
+                    // The second, quieter knock lands between the LP clicks.
+                    Plate(.067,186,.194f,-.28f);
+                    Pulse(.214,1f);
+                    Pulse(.38,.77f);
+                    Glide(.181,.45,407,159,.124f,.18f);
+                }
                 if(lethal){
                     Glide(.13,.76,92,32,.39f);
                     Brush(.176,.69,.64f,.39f,.32f);
                     Note(Voice.Air,.119,52,1.02,.148f,-.58f);
                     Plate(.198,164,.156f,.37f);
+                    Glide(.083,.29,740,94,.152f,-.14f);
+                    Brush(.113,.27,.62f,.83f,.25f);
+                    for(int i=0;i<5;i++)
+                        Plate(.182+i*.054,520-i*76,.113f-.013f*i,i%2==0?-.56f:.56f);
                 }
             }
             void Sweep(int side)

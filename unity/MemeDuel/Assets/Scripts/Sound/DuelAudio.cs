@@ -156,6 +156,7 @@ namespace MemeDuel
                 case "charge":case "impact":case "summon":return 7;
                 case "tick":case "chain":return 6;
                 case "rush":return 2;
+                case "directHit":return 3;
                 case "companion":return 4;
                 default:return 1;
             }
@@ -686,7 +687,7 @@ namespace MemeDuel
                     case "parade":s.Unlock();break;
                     case "companion":s.Companion(v);break;
                     case "quake": case "directHit": case "finishHit":
-                        s.GroundHit(kind=="finishHit",kind!="quake");
+                        s.GroundHit(kind=="finishHit",kind!="quake",v);
                         break;
                     case "coil":
                         s.Brush(.015,.472,.46f,.54f,.11f,true);

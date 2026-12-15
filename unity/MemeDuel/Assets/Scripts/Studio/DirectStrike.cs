@@ -57,7 +57,8 @@ namespace MemeDuel
                 if(Connected){
                     CrackAt(dst,power,C(0xff3f2f),Shot.dest);
                     MakeWave(dst,Shake*power*1.25f,null,attacker);
-                    sound?.Cue(deadly?"finishHit":"directHit",Shot.dest);
+                    if(deadly)sound?.Cue("finishHit");
+                    else sound?.Cue("directHit",DuelAudio.Score.Pressure(lifeFrom[Shot.dest],lifeTo[Shot.dest]));
                     if(pets[Shot.dest]&&pets[Shot.dest].isActiveAndEnabled)
                         sound?.Cue("companion",petKinds[Shot.dest]);
                 }

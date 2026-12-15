@@ -181,8 +181,30 @@ namespace MemeDuel
             }
             Verify(aimed&&hit&&hurt&&stage.AtRest&&stage.DefendingSeat<0,"rest after recoil "+name);
         }
+        void CheckImpactAudio()
+        {
+            Verify(DuelAudio.Score.Pressure(8000,6900)==0&&DuelAudio.Score.Pressure(8000,5800)==1&&
+                DuelAudio.Score.Pressure(8000,4600)==1&&DuelAudio.Score.Pressure(4600,1400)==2&&
+                DuelAudio.Score.Pressure(2300,2000)==2&&DuelAudio.Score.Pressure(1400,1700)==0,
+                "direct strike follows loss and remaining LP");
+            float[] previous=null;
+            for(int tier=0;tier<4;tier++){
+                var pcm=DuelAudio.Score.Sound(tier==3?"finishHit":"directHit",tier);
+                double energy=0,difference=0;
+                for(int i=0;i<pcm.Length;i++){
+                    float sample=pcm[i];
+                    if(!(Math.Abs(sample)<1))throw new InvalidDataException("Invalid impact PCM");
+                    energy+=sample*sample;
+                    if(previous!=null&&i<previous.Length)difference+=Math.Abs(sample-previous[i]);
+                }
+                Verify(energy/pcm.Length>.00025&&(previous==null||difference/previous.Length>.003),
+                    "distinct strike tier "+tier);
+                previous=pcm;
+            }
+        }
         IEnumerator ImpactTest()
         {
+            CheckImpactAudio();
             profile.shortEffects=profile.reduced=false;profile.shake=0;profile.skin=0;profile.familiar=2;
             yield return SealProbe("p0-deal",true);
             if(scenario=="festival")yield break;
