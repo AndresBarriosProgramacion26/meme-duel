@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MemeDuel
@@ -19,18 +21,80 @@ namespace MemeDuel
             return thumbnails.TryGet(library,id,out tile,prepare);
         }
 
+        // This is the same bounded image decoder the framing room uses.
+        // Only read bundled public Print JPEGs, one per worker. There is
+        // no Unity API or path to a user's art on the worker thread.
+        [DllImport("meme_duel_image",CallingConvention=CallingConvention.Cdecl)]
+        static extern int md_decode([In]byte[] data,UIntPtr size,out uint w,out uint h,out IntPtr pixels);
+        [DllImport("meme_duel_image",CallingConvention=CallingConvention.Cdecl)]
+        static extern void md_pixels_release(IntPtr pixels,uint w,uint h);
+
+        byte[] previewBytes;
+        int previewId;
+        Task<bool> previewJob;
+        int uploadedAt=-1;
+        internal bool Preparing=>previewJob!=null;
+        internal bool PreviewUploaded=>uploadedAt==Time.frameCount;
+
+        static bool ReadPreview(string file,byte[] target)
+        {
+            try{
+                var data=ImageFile.Read(file);
+                int status=md_decode(data,(UIntPtr)data.Length,out uint w,out uint h,out IntPtr pixels);
+                if(status!=0||pixels==IntPtr.Zero)return false;
+                try{
+                    if(w!=FaceW||h!=FaceH)return false;
+                    Marshal.Copy(pixels,target,0,target.Length);
+                    return true;
+                }finally{md_pixels_release(pixels,w,h);}
+            }catch(Exception){
+                // Optional read. If the file or plug-in is unavailable, the
+                // ordinary full-resolution path still runs on demand.
+                return false;
+            }
+        }
+
         internal bool PrepareFace(int id)
         {
-            if(cache.ContainsKey(id) || Customized(id) || NeedsRepair(id))return false;
-            try{
-                Get(id);
-                // Prepared textures must never count as a displayed card.
-                touched[id]=Time.frameCount-1;
-            }catch(Exception e)when(e is IOException || e is UnauthorizedAccessException || e is UnityException){
-                // Optional read. The visible path reports missing artwork when requested.
-                touched.Remove(id);
-            }
+            if(Preparing||thumbnails.Count==0||cache.ContainsKey(id)||Customized(id)||NeedsRepair(id))return false;
+            var tag=library.cards[id].original.code;
+            string file=Path.Combine(Application.streamingAssetsPath,"Print",tag+".jpg");
+            var bytes=previewBytes??(previewBytes=new byte[FaceW*FaceH*4]);
+            previewId=id;
+            // The worker captures immutable file metadata and its own buffer,
+            // not this client. No Unity callback, wait or join on shutdown.
+            previewJob=Task.Run(()=>ReadPreview(file,bytes));
             return true;
+        }
+
+        void CompletePreview(bool gallery)
+        {
+            if(previewJob==null){
+                if(!gallery)previewBytes=null;
+                return;
+            }
+            if(!previewJob.IsCompleted)return;
+            int id=previewId;
+            bool valid=previewJob.Status==TaskStatus.RanToCompletion&&previewJob.Result;
+            previewJob=null;
+            if(!valid||!gallery||cache.ContainsKey(id)||Customized(id)||NeedsRepair(id))return;
+            Texture2D tex=null;
+            try{
+                // md_decode returns bottom-up sRGB bytes with opaque alpha.
+                // Match the full card's mip chain and filtering exactly.
+                tex=new Texture2D(FaceW,FaceH,TextureFormat.RGBA32,true,false);
+                tex.name=library.cards[id].original.code;
+                tex.wrapMode=TextureWrapMode.Clamp;
+                tex.filterMode=FilterMode.Trilinear;
+                tex.anisoLevel=4;
+                tex.SetPixelData(previewBytes,0);
+                tex.Apply(true,true);
+                cache[id]=tex;
+                touched[id]=Time.frameCount-1; // prepared, never an actual draw pin
+                uploadedAt=Time.frameCount;
+            }catch(Exception e)when(e is UnityException||e is ArgumentException){
+                if(tex!=null)UnityEngine.Object.Destroy(tex);
+            }
         }
     }
 

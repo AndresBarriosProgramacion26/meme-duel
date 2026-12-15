@@ -229,6 +229,7 @@ namespace MemeDuel
             // The grid has its own small textures. Keep fewer full inspector
             // faces while paging, preserving the board's existing budget.
             bool gallery=thumbnails.Trim();
+            CompletePreview(gallery);
             if(cache.Count<(gallery?16:82))return;
             victims.Clear();
             foreach(var entry in touched)

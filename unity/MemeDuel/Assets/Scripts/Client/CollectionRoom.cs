@@ -46,6 +46,7 @@ namespace MemeDuel
         readonly List<Deck> slots = new List<Deck>(), undo = new List<Deck>();
         readonly HashSet<int> pins = new HashSet<int>();
         readonly Dictionary<(string, int, int, bool), string> captions = new Dictionary<(string, int, int, bool), string>();
+        readonly Dictionary<int, float> ellipsisWidths = new Dictionary<int, float>();
         float captionScale;
 
         Window modal, underneath;
@@ -925,7 +926,12 @@ namespace MemeDuel
         string Caption(string text, int size, int width, bool card = true)
         {
             if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(text)) return "";
-            if (captionScale != G.Scale) { captionScale = G.Scale; captions.Clear(); }
+            if (captionScale != G.Scale)
+            {
+                captionScale = G.Scale;
+                captions.Clear();
+                ellipsisWidths.Clear();
+            }
             var key = (text, size, width, card);
             if (captions.TryGetValue(key, out var cached)) return cached;
             int sub = card ? Subtitle(text) : -1;
@@ -944,7 +950,9 @@ namespace MemeDuel
             else if (Width(text, size, Face.Bold) <= width) return captions[key] = text;
             int[] stops = LabelStops(text, out int count);
             int lo = 0, hi = count - 1;
-            if (Width("…", size, Face.Bold) > width) return captions[key] = "";
+            if (!ellipsisWidths.TryGetValue(size, out float ellipsis))
+                ellipsisWidths[size] = ellipsis = Width("…", size, Face.Bold);
+            if (ellipsis > width) return captions[key] = "";
             while (lo < hi)
             {
                 int n = (lo + hi + 1) / 2;
@@ -1181,12 +1189,13 @@ namespace MemeDuel
             lastPaint = frame;
             if (frame - settled < 2) return;
             int end = Math.Min(results.Count, start + Capacity);
-            while (nextFace < end)
+            while (!prints.Preparing && nextFace < end)
             {
                 int pos = nextFace++;
                 int id = results[pos];
-                if ((pos == start || prints.Pending(id)) && prints.PrepareFace(id)) return;
+                if ((pos == start || prints.Pending(id)) && prints.PrepareFace(id)) break;
             }
+            if (prints.PreviewUploaded) return;
             for (int i = 0; i < 4 && nextThumb < end; i++)
             {
                 int id = results[nextThumb++];
