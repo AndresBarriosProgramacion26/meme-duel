@@ -53,6 +53,7 @@ try {
     $lab=Join-Path $target 'release\meme-lab.exe'
     Copy-DuelFile (Join-Path $target 'release\meme_duel_core.dll') (Join-Path $plugin 'meme_duel_core.dll')
     Copy-DuelFile (Join-Path $target 'release\meme_duel_image.dll') (Join-Path $plugin 'meme_duel_image.dll')
+    Copy-DuelFile (Join-Path $target 'release\meme_duel_clip.dll') (Join-Path $plugin 'meme_duel_clip.dll')
     Copy-DuelFile (Join-Path $target 'release\meme_duel_lan.dll') (Join-Path $plugin 'meme_duel_lan.dll')
     node scripts/arena/review.mjs --unity
     Assert-DuelSuccess 'Meme identity'

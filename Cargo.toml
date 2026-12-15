@@ -1,5 +1,5 @@
 [workspace]
-members = ["arena/core", "arena", "arena/room", "arena/lan"]
+members = ["arena/core", "arena", "arena/room", "arena/lan", "arena/clip"]
 default-members = ["arena", "arena/core", "arena/room", "arena/lan"]
 resolver = "2"
 
