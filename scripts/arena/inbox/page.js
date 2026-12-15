@@ -16,6 +16,27 @@ const reserved = it => rowsByNo.get(it.no)?.category === 'reserved';
 const needsReview = it => it && (it.warnings.length || reserved(it));
 const waiting = () => items.filter(it => !it.no);
 const used = () => (film?.blob.size ?? 0) + items.reduce((sum, it) => sum + (it.blob?.size ?? 0), 0);
+
+// The bytes are frozen on selection. Remember just the local IDs, numbers and
+// notes from the last ZIP so an edit followed by an undo needs no warning.
+let lastExport = '';
+function selectionKey() {
+    const photos = items.filter(it => it.blob).map(it => [it.id, it.no, it.credit]);
+    return photos.length || film ? JSON.stringify([photos, film?.id, film?.impactMs]) : '';
+}
+
+function warnBeforeLeaving(event) {
+    event.preventDefault();
+    event.returnValue = true;
+}
+
+function watchChanges(editingCredit = false) {
+    const current = selectionKey();
+    if (!current) lastExport = '';
+    if (editingCredit || current !== lastExport) window.addEventListener('beforeunload', warnBeforeLeaving);
+    else window.removeEventListener('beforeunload', warnBeforeLeaving);
+}
+
 // Round free space down so the estimate never promises room for an extra byte.
 function remainingSpace(bytes) {
     if (bytes <= 0) return 'Đã đầy gói';
@@ -85,6 +106,7 @@ $('close').onclick = $('cancel').onclick = () => $('dialog').close();
 $('dialog').onclose = () => {
     $('content').replaceChildren();
     $('confirm').onclick = null;
+    watchChanges();
 };
 $('guide').onclick = () => modal('Cách đặt số và gửi ảnh', $('help').content.cloneNode(true));
 
@@ -271,7 +293,12 @@ function creditDialog(it) {
     error.id = 'credit-error';
     for (const el of [source, stamp]) {
         el.setAttribute('aria-describedby', 'credit-help credit-error');
-        el.oninput = () => { error.textContent = ''; };
+        el.oninput = () => {
+            error.textContent = '';
+            const changed = source.value.trim() !== (it.credit?.source || '') ||
+                stamp.value.trim() !== printMark(it.credit?.atMs);
+            watchChanges(changed);
+        };
     }
     box.append(message, error);
     const no = it.no;
@@ -282,7 +309,7 @@ function creditDialog(it) {
             (cause.message.startsWith('Dùng phút') || cause.message.startsWith('Mốc cuối') ? stamp : source).focus();
             return false;
         }
-        renderList();
+        render();
         announce((it.credit ? 'Đã lưu nguồn hoặc mốc của ảnh ' : 'Đã bỏ ghi chú ở ảnh ') + no + '.');
         go('row-' + no, '.credit');
     }, 'Lưu');
@@ -409,6 +436,7 @@ function renderList() {
 }
 
 function render() {
+    watchChanges();
     const pending = waiting();
     const ready = items.length - pending.length;
     const cautions = items.filter(it => it.no && needsReview(it)).length;
@@ -520,7 +548,7 @@ async function readFilm({file, path}, explicit) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (bytes.length !== file.size || !movieContainer(bytes))
         return broken(file.name, 'MP4 không đúng định dạng hoặc chưa tải đủ. Hãy kiểm tra tệp gốc.');
-    return {name: file.name, blob: new Blob([bytes], {type: 'video/mp4'}), crc: crc32(bytes)};
+    return {id: ++serial, name: file.name, blob: new Blob([bytes], {type: 'video/mp4'}), crc: crc32(bytes)};
 }
 
 async function readImage({file, path}, target) {
@@ -759,13 +787,25 @@ $('save').onclick = () => {
         const link = node('a');
         link.href = url;
         link.download = 'Meme-Duel-' + batch + '.zip';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        setTimeout(() => {
+        const release = () => {
             downloadUrls.delete(url);
             URL.revokeObjectURL(url);
-        }, 60_000);
+        };
+        // A browser can report a cancelled click, but not whether the person
+        // saved the file in the subsequent OS dialog.
+        let request;
+        link.onclick = event => { request = event; };
+        document.body.append(link);
+        try {
+            link.click();
+            if (!request || request.defaultPrevented) throw Error();
+        } catch (error) {
+            release();
+            throw error;
+        } finally { link.remove(); }
+        setTimeout(release, 60_000);
+        lastExport = selectionKey();
+        watchChanges();
         announce('Đã tạo ' + link.download + ' với ' + rows.length + ' ảnh gốc' + (film ? ' và clip X1' : '') + '. Mở mục tải xuống và gửi tệp ZIP cho đội Meme Duel.');
         $('size').textContent = 'Đã tạo ZIP';
     } catch {

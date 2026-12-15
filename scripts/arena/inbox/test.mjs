@@ -142,6 +142,10 @@ try {
     const click = selector => loc(selector).first().click();
     const filled = async () => loc('#rows .filled').evaluateAll(nodes => nodes.map(n => n.dataset.no));
     const idle = () => page.waitForFunction(() => !document.querySelector('#pick').disabled);
+    // Probe registration without navigating away. A real reload and dismissal
+    // below also exercise the native, activation-gated Chromium prompt.
+    const guarded = async expected => assert.equal(await page.evaluate(() =>
+        !window.dispatchEvent(new Event('beforeunload', {cancelable:true}))), expected);
     const pick = async entries => { await loc('#files').setInputFiles(entries); await idle(); };
     const clear = async () => { await click('#clear'); await click('#confirm'); await loc('#clear').waitFor({state: 'hidden'}); };
     const focused = selector => page.waitForFunction(s => document.activeElement?.matches(s), selector);
@@ -174,6 +178,7 @@ try {
     }
     await page.goto(pathToFileURL(pageFile).href);
     await loc('#row-01').waitFor();
+    await guarded(false);
     assert.equal(await loc('script[src], link[rel=stylesheet], iframe').count(), 0);
     const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
     await page.evaluate(axeSource);
@@ -227,6 +232,18 @@ try {
     assert.match(await loc('#content').innerText(), /1424 × 810/);
     await click('#close');
     assert(await loc('#save').isEnabled());
+    await guarded(true);
+    await page.evaluate(() => {
+        document.addEventListener('click', function cancelOne(event) {
+            if (!event.target.matches('a[download]')) return;
+            document.removeEventListener('click', cancelOne);
+            event.preventDefault();
+        });
+    });
+    await click('#save');
+    assert.match(await loc('#notice').innerText(), /không tạo được ZIP/);
+    assert.equal(await loc('a[download]').count(), 0);
+    await guarded(true);
     const pendingDownload = page.waitForEvent('download', {timeout:25000});
     await click('#save');
     const transfer = await pendingDownload;
@@ -234,6 +251,7 @@ try {
     assert.equal(transfer.suggestedFilename(), expected);
     const path = join(lab, expected);
     await transfer.saveAs(path);
+    await guarded(false);
     const report = JSON.parse(py('scripts/arena/ingest.py', path, '--json'));
     assert(report.ok && report.manifest && !report.staged);
     assert.deepEqual(report.rows.map(r => r.no), ['01', '03', '11']);
@@ -255,6 +273,7 @@ try {
     await measure(390, 844, 'picked');
     await pick([file('01_other.png', award(1)), file('02_broken.png', jpeg), file('600.png', award(3))]);
     assert.equal(await loc('#queue li').count(), 3);
+    await guarded(true);
     assert(await loc('#save').isDisabled());
     assert.match(await loc('#queue').innerText(), /đã có ảnh/);
     assert.match(await loc('#queue').innerText(), /không đúng định dạng/);
@@ -345,6 +364,15 @@ try {
     await (await picker).setFiles(file('khác.webp', webp));
     await idle();
     assert.deepEqual(await filled(), ['02', '05', '08']);
+    const leaving = page.waitForEvent('dialog');
+    await page.evaluate(() => { setTimeout(() => location.reload(), 0); });
+    const prompt = await leaving;
+    assert.equal(prompt.type(), 'beforeunload');
+    await prompt.dismiss();
+    assert.deepEqual(await filled(), ['02', '05', '08']);
+    await guarded(true);
+    await clear();
+    await guarded(false);
     await page.reload();
     await page.evaluate(axeSource);
     await loc('#row-01').waitFor();
@@ -391,12 +419,27 @@ try {
     const note = JSON.parse(py('scripts/arena/ingest.py',annotated,'--json'));
     assert(note.ok && note.manifest && note.rows[0].no==='01' && note.rows[0].sha256===sha(png));
     assert.deepEqual(note.rows[0].credit,{source:'Kênh mẫu · tập 3', atMs:301125});
+    await guarded(false);
+    for (const [from, to, dirty] of [['01','02',true],['02','01',false]]) {
+        await page.getByRole('button', {name:'Đổi số ảnh ' + from, exact:true}).click();
+        await loc('#content select').selectOption(to);
+        await click('#confirm');
+        await guarded(dirty);
+    }
+    await click('#row-01 .credit');
+    await loc('#credit-stamp').fill('00:01');
+    await guarded(true);
+    await click('#cancel');
+    await loc('#credit-stamp').waitFor({state:'detached'});
+    await guarded(false);
     await click('#row-01 .credit');
     await loc('#credit-source').fill('');
     await loc('#credit-stamp').fill('');
     await click('#confirm');
     assert.equal(await loc('#row-01 .credit-hint').count(),0);
+    await guarded(true);
     await clear();
+    await guarded(false);
     // A number at the start of a title or another card's code is ambiguous.
     // The person preparing the ZIP must decide, even if filenames sort neatly.
     await pick([file('80 Chữ Ký, 35 Sinh Viên_bản gốc.png'), file('100 Người Đấu 1 Khỉ Đột - Copy.png', award(1)),
@@ -425,7 +468,29 @@ try {
     assert.deepEqual(fixed.rows.map(r => [r.code, r.sha256]), [
         ['HY8',sha(award(2))],['SV-04',sha(png)],['PK12',sha(award(3))],['N19',sha(award(1))]]);
     assert.deepEqual(fixed.rows.map(r => r.credit?.source), [undefined, sources[29], undefined, sources[108]]);
+    await guarded(false);
+    await click('#row-12 .credit');
+    await loc('#credit-source').fill('  ');
+    await guarded(false);
+    await click('#confirm');
+    await focused('#row-12 .credit');
+    await guarded(false);
+    await click('#row-29 .credit');
+    await loc('#credit-source').fill('Nguồn mới');
+    await guarded(true);
+    await page.keyboard.press('Escape');
+    await loc('#credit-source').waitFor({state:'detached'});
+    await guarded(false);
+    for (const source of ['Nguồn mới', sources[29]]) {
+        await click('#row-29 .credit');
+        await loc('#credit-source').fill(source);
+        await click('#confirm');
+        await focused('#row-29 .credit');
+        await guarded(source !== sources[29]);
+        if (source !== sources[29]) assert.notEqual(await loc('#size').innerText(), 'Đã tạo ZIP');
+    }
     await clear();
+    console.log('OK · nhắc rời trang khi chưa xuất · giữ số và nguồn · bỏ qua khi hoàn tác hoặc đã xuất ZIP');
     const hiddenFolder = join(lab, 'sparse', '05', '.thumbnails');
     mkdirSync(hiddenFolder, {recursive:true});
     writeFileSync(join(hiddenFolder, 'preview.png'), png);
@@ -526,12 +591,20 @@ try {
         await (await late).saveAs(lastFrame);
         const tail = JSON.parse(py('scripts/arena/ingest.py',lastFrame,'--json'));
         assert(tail.ok && tail.film.impactMs === 9999 && tail.film.sha256 === sha(calibration));
+        await guarded(false);
+        await click('#reset-film');
+        await guarded(true);
+        await seek(9999);
+        await click('#mark-film');
+        await guarded(false);
         await seek(8200);
+        await guarded(false);
         await click('#back-film');
         assert.equal(await loc('#time-film').inputValue(),'8167');
         await click('#next-film');
         await click('#mark-film');
         assert.match(await loc('#clock-note').innerText(),/8,200.*3,000.*8,340/);
+        await guarded(true);
         await measure(320,740,'clock');
         await checkA11y('timing');
         await measure(1440,900,'clock');
@@ -546,7 +619,9 @@ try {
         await (await out).saveAs(packet);
         const report=JSON.parse(py('scripts/arena/ingest.py',packet,'--json'));
         assert(report.ok&&report.film.impactMs===8200&&report.film.sha256===sha(calibration));
+        await guarded(false);
         await click('#remove-film');
+        await guarded(false);
         assert.equal(await loc('video').count(),0);
         assert(await loc('#timing').isHidden());
         console.log('OK · các mốc 1.200, 8.200 và 9.999 ms · MP4 giữ nguyên SHA-256');
