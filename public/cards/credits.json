@@ -8786,12 +8786,14 @@
   "name": "Những Meme Đến Từ Năm 2030",
   "code": "RL-E1",
   "meme": "https://www.youtube.com/watch?v=3GBF3nPPY2Q (991 nghìn)",
-  "url": "https://i.ytimg.com/vi/5lZpKg1EdOc/maxres2.jpg",
-  "page": "https://www.youtube.com/watch?v=5lZpKg1EdOc",
-  "context": "Malcolm in the Middle clip 'The future is now, old man!'",
+  "url": "https://i.imgflip.com/218sbp.jpg",
+  "page": "https://imgflip.com/meme/123021925/The-future-is-now-old-man",
+  "context": "https://imgflip.com/meme/123021925/The-future-is-now-old-man",
+  "author": null,
+  "license_url": null,
   "license": null,
-  "crop": "center",
-  "quality": 88
+  "crop": null,
+  "quality": null
  },
  "nhung-meme-nang-nhat-internet": {
   "name": "Những Meme NẶNG Nhất Internet",

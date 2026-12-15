@@ -29,8 +29,8 @@ class Case(NamedTuple):
 CASES = {
     "hit-heavy": Case("Đòn trực tiếp 3.200 công", "dau-do", "reels", 560, 1, 11, 12),
     "hit-final": Case("Mèo Chonky chốt ván", "vocaloid", "meo", 1002404, 1, 70, 71),
-    "heal": Case("Còn 300 LP, hồi thêm 1.400", "mixi", "naruto", 202834, 0, 16, 17),
-    "lp-run": Case("Ba đòn từ 8.000 LP về 0", "vtuber", "500bro", 52, 1, 10, 13),
+    "heal": Case("Còn 300 LP, hồi thêm 1.400", "mixi", "dau-do", 19597, 0, 16, 17),
+    "lp-run": Case("Ba đòn từ 8.000 LP về 0", "ai-hoi", "dau-do", 8659, 1, 15, 18),
     "p0-deal": Case("Bạn đủ sáu ngay lúc chia", "phong-an", "meo", 1042028, 0, 0, 0),
     "p1-deal": Case("Máy đủ sáu ngay lúc chia", "meo", "phong-an", 11173124, 1, 0, 0),
     "p0-all-hand": Case("Rút mảnh thứ sáu đầu lượt", "phong-an", "f1", 1042028, 1, 4, 5),
@@ -48,8 +48,8 @@ LOCAL_MOVES = {
     "hit-heavy": {7: ("end",)},
     # Bring seat 0 to 3,200 LP before Chonky Cat attacks with 3,850 ATK.
     "hit-final": {44: ("end",), 68: ("end",)},
-    "heal": {0: ("end",), 15: ("cast", "MX17"), 16: ("cast", "MX10")},
-    "lp-run": {7: ("end",)},
+    "heal": {0: ("end",), 16: ("cast", "MX10")},
+    "lp-run": {10: ("end",)},
     "seal-vs-lp": {
         6: ("end",), 16: ("summon", "X4", 2), 17: ("cast", "TG-16"),
         18: ("cast", "TG-17", 2), 19: ("set", "RP5", 2), 20: ("end",), 25: ("trigger", "RP5"),
@@ -61,7 +61,7 @@ LOCAL_MOVES = {
 STRIKES = {
     "hit-heavy": (8000, [("RL-E4", 3200, 4800)]),
     "hit-final": (3200, [("CE1-MM-E1", 3850, 0)]),
-    "lp-run": (8000, [("AE-E1", 3150, 4850), ("TL-E3", 2550, 2300), ("RP4", 2450, 0)]),
+    "lp-run": (8000, [("DD8", 3400, 4600), ("DD-E5", 3200, 1400), ("DD9", 1500, 0)]),
 }
 
 
@@ -123,12 +123,13 @@ def check_strikes(game, key, frames):
 
 
 def check_heal(game, key, states):
-    earlier, before, last = states[-3:]
-    check([lp(s) for s in (earlier, before, last)] == [600, 300, 1700]
-          and [(e["kind"], e["side"], game.code(e["id"]), e["n"]) for e in before["cues"]] == [
-              ("spell", 0, "MX17", 0), ("roll", 0, None, 0),
-              ("draw", 0, None, 0), ("damage", 0, None, 300),
-          ], key, "Damage before recovery")
+    before, last = states[-2:]
+    # The last 100 points of a lethal hit belong to overkill. Here a real
+    # three-hit turn instead leaves a sliver of LP, followed by a legal heal.
+    losses = [(lp(a), lp(b)) for a, b in zip(states, states[1:]) if lp(a) > lp(b)]
+    check(losses == [(8000, 4900), (4900, 1800), (1800, 300)]
+          and lp(before) == 300 and lp(last) == 1700 and before["actor"] == 0,
+          key, "Damage before recovery")
     check([(e["kind"], e["side"], game.code(e["id"]), e["n"]) for e in last["cues"]] ==
           [("spell", 0, "MX10", 0), ("heal", 0, None, 1400)] and last["winner"] == -2,
           key, "Actual recovery")

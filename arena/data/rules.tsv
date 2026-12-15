@@ -82,7 +82,7 @@ BR-12	Boast	Chase	effect	Lan truyền	4	banh-mi-ten-lua	Bánh Mì Tên Lửa	160
 BR-13	Pop	Relay	effect	Lan truyền	1	ca-ro-cam-dep-lao	Cá Rô Cầm Dép Lào	600	200
 BR-14	Gather	Base	field	Lan truyền	0	lo-duc-brainrot-ai	Frigo Camelo (Phép Sân)	0	0
 BR-15	Merge	Sting	normal	Lan truyền	0	bay-cau-prompt	Bảy Câu Prompt	0	0
-BR-16	Hype	Sip	normal	Lan truyền	0	doc-ten-ba-lan	Đọc Tên Ba Lần	0	0
+BR-16	Hype	Sip	normal	Lan truyền	0	doc-ten-ba-lan	Thử Thách Đọc Tên Brainrot	0	0
 BR-17	Counter	Sting	counter	Lan truyền	0	tay-chum-kieu-y	Tay Chụm Kiểu Ý	0	0
 BR-19	Surprise	Base	continuous	Lan truyền	0	brainrot-lay-lan	Brainrot Lây Lan	0	0
 BR-20	Silence	Sting	counter	Lan truyền	0	gen-alpha-gao-thet	Gen Alpha Gào Thét	0	0
@@ -125,7 +125,7 @@ CK-18	Charge	Sting	normal	Đối đáp	0	mai-dinh	Đỉnh Kout!!!	0	0
 CK-19	Reflect	Base	continuous	Đối đáp	0	ca-khia-den-cung	Cà khịa đến cùng	0	0
 CK-20	Nope	Sip	counter	Đối đáp	0	noi-it-hieu-nhieu	Nói ít hiểu nhiều	0	0
 CK-E1	Thorns	Salvage	fusion	Đối đáp	7	thi-max-cap	Thì? Max cấp	2650	2000
-CK-E2	Swerve	Rival	fusion	Đối đáp	8	con-cai-nit-toi-thuong	Còn cái nịt Tối Thượng	3000	2000
+CK-E2	Swerve	Rival	fusion	Đối đáp	8	con-cai-nit-toi-thuong	Tham Lam, Ngu Dốt, Còn Cái Nịt	3000	2000
 CK-E3	Double	Finish	fusion	Đối đáp	6	bao-thu-vo-doi	Joker Đốt Tiền	2250	1500
 CK-E4	Burn	Backbeat	fusion	Đối đáp	9	trum-khau-nghiep	Trùm khẩu nghiệp	3600	2500
 CK-E5	Mute	Leader	fusion	Đối đáp	5	anti-fan-cung	Anti-fan cứng	2550	2550
@@ -168,17 +168,17 @@ CW18	Parry	CrossDraw	normal	Thú cưng	0	mat-rung-rung	Mắt Rưng Rưng	0	0
 CW19	HealUp	Crowd	normal	Thú cưng	0	ramen-rou-lay-roi	Ramen Rou Lấy Rồi!!	0	0
 CW25	Hype	Sip	normal	Thú cưng	0	tiec-ngu-pyjama	Tiệc Ngủ Pyjama	0	0
 CE1-CKG-E1	Ward	Finish	xyz	Lên sóng	4	ga-chien-vang	Gà Chiên Vàng	1800	2000
-CE1-CKG1	Signal	Relay	effect	Lên sóng	2	jett-tran-dance	Jett Trần Dance	1600	1100
+CE1-CKG1	Signal	Relay	effect	Lên sóng	2	jett-tran-dance	Jett Biên Hòa	1600	1100
 CE1-CKG2	Nope	Sip	counter	Lên sóng	0	han-la-tin	Hẳn Là Tin	0	0
 CE1-CKG3	Collect	Base	normal	Lên sóng	0	ban-da-doan-dung	Bạn Đã Đoán Đúng	0	0
 CE1-CKG5	Gather	Base	continuous	Lên sóng	0	chuong-ga	Chuồng Gà	0	0
 CKG-E2	Pact	Cross	xyz	Lên sóng	2	ckg-but-weezer	CKG But Weezer	2400	2200
-CKG-E3	Guard	Leader	xyz	Lên sóng	4	sangtraan-dai-ca	Sangtraan Đại Ca	2300	3250
+CKG-E3	Guard	Leader	xyz	Lên sóng	4	sangtraan-dai-ca	Absolute Sangtraan	2300	3250
 CKG-E4	Drain	Rival	xyz	Lên sóng	2	ckg-mat-chat	CKG Mất Chất	1450	1000
 CKG-E5	Viral	Finish	xyz	Lên sóng	3	chien-thang-bua-toi-ga	Winner Winner Chicken Dinner!	2700	1800
 CKG1	DrainLife	Crowd	normal	Lên sóng	0	dua-tien-day	Đưa Tiền Đây	0	0
 CKG2	Reveal	Pair	effect	Lên sóng	4	sangtraan-phan-xet-ban	Sangtraan Phán Xét Bạn	1700	1000
-CKG3	Recruit	Relay	effect	Lên sóng	4	angseng	Angseng	1300	1300
+CKG3	Recruit	Relay	effect	Lên sóng	4	angseng	Ăng Seng	1300	1300
 CKG4	Copy	Memo	effect	Lên sóng	4	neu-may-nhay-thi-tao-nhay	Nếu Mày Nhảy Thì Tao Nhảy	1500	1300
 CKG5	Scout	Relay	effect	Lên sóng	2	remind-pikachu	Remind Pikachu	1400	1400
 CKG6	Ping	Crowd	normal	Lên sóng	0	lua	Lửa	0	0
@@ -530,7 +530,7 @@ MX2	Scout	Relay	effect	Lên sóng	4	alo-vu-ha-vu	Alo Vũ Hả Vũ?	1500	1200
 MX3	Kick	CrossDraw	normal	Lên sóng	0	so-qua-so-qua-phai-ban-no-thoi	Sợ Quá Sợ Quá, Phải Ban Nó Thôi	0	0
 MX4	Thorns	Kin	effect	Lên sóng	4	tuong-the-la-kinh-a	Tưởng Thế Là Kinh À	1800	900
 MX5	Revenge	Base	equip	Lên sóng	0	may-toi-so-roi-a	Mày Tới Số Rồi À!!!	0	0
-MX6	Erase	CrossDraw	normal	Lên sóng	0	nem-dep	Ném Dép	0	0
+MX6	Erase	CrossDraw	normal	Lên sóng	0	nem-dep	Độ Mixi Cầm Dép	0	0
 MX7	Rally	Relay	effect	Lên sóng	2	toc-truong-say-hi	Tộc Trưởng Say Hi	800	600
 MX8	Draw	Memo	effect	Lên sóng	3	toc-truong-ha-hoc-mom	Tộc Trưởng Há Hốc Mồm	1100	1100
 MX9	Signal	Memo	effect	Lên sóng	4	toc-truong-like-manh	Tộc Trưởng Like Mạnh	1800	1300
@@ -559,7 +559,7 @@ US12	Charge	Base	continuous	Lan truyền	0	moi-thu-deu-to-hon-o-texas	Mọi Th�
 US13	DrainLife	Crowd	normal	Lan truyền	0	hoa-don-vien-phi	Hoá Đơn Viện Phí	0	0
 US16	Weak	CrossDraw	quickplay	Lan truyền	0	burger-king-foot-lettuce	Burger King Foot Lettuce	0	0
 US17	Team	Sting	normal	Lan truyền	0	storm-area-51-ho-khong-the-can-tat-ca-chung-ta	Storm Area 51: Họ Không Thể Cản Tất Cả Chúng Ta	0	0
-US18	Shell	Base	equip	Lan truyền	0	quan-dui-co-my	Quần Đùi Cờ Mỹ	0	0
+US18	Shell	Base	equip	Lan truyền	0	quan-dui-co-my	Ricardo Milos (Trang Bị)	0	0
 US19	Gamble	Sip	normal	Lan truyền	0	dao-no-la-stonks	Đảo Nợ Là Stonks	0	0
 US20	Silence	Sting	counter	Lan truyền	0	cho-toi-gap-quan-ly	Cho Tôi Gặp Quản Lý!	0	0
 US21	Rescue	Sting	normal	Lan truyền	0	dung-goi-xe-cuu-thuong	Đừng Gọi Xe Cứu Thương!	0	0
@@ -739,7 +739,7 @@ CP37	Fresh	Base	continuous	Trở lại	0	chung-ta-song-trong-mot-xa-hoi	Chúng T
 CP39	Chill	Heritage	effect	Thú cưng	2	vit-dau-dau	Vịt Đau Đầu	600	800
 CP40	Nope	Sip	counter	Trở lại	0	lai-that-bai-roi	Lại Thất Bại Rồi!	0	0
 CP45	Gamble	Sip	normal	Trở lại	0	wubba-lubba-dub-dub	Wubba Lubba Dub Dub	0	0
-N15	Legacy	Cross	effect	Trở lại	3	xiu-ngang	Xỉu Ngang	1000	1000
+N15	Legacy	Cross	effect	Trở lại	3	xiu-ngang	Fainting Goats	1000	1000
 N16	Drain	Rival	effect	Trở lại	2	canh-bao-hoc-vu	Cảnh Báo Học Vụ	600	600
 N17	Plain	Base	normal	Trở lại	1	npc	NPC	100	100
 N18	Exile	PassOn	normal	Trở lại	0	bay-mau	Bay Màu	0	0
@@ -807,7 +807,7 @@ CP38	Gather	Base	normal	Thú cưng	0	ta-chon-nguoi	Ta Chọn Ngươi!	0	0
 CP43	Team	Base	field	Đồng đội	0	banh-truong-lanh-dia	Bành Trướng Lãnh Địa	0	0
 CP47	Replay	Base	normal	Trở lại	0	vai-tieng-sau	Vài Tiếng Sau…	0	0
 CP48	Surprise	Base	normal	Tự do	0	oi-khong	Ôi Không…	0	0
-CW22	Ping	Crowd	normal	Thú cưng	0	pyaa	Pyaa!	0	0
+CW22	Ping	Crowd	normal	Thú cưng	0	pyaa	Usagi – Yaha!	0	0
 CW26	HealUp	Crowd	normal	Thú cưng	0	kurimanju-va-coc-bia	Kurimanju Và Cốc Bia	0	0
 DD21	Focus	Cover	effect	Tự do	4	nguoi-lam-cong	Người Làm Công 打工人	1500	1300
 DD22	Boast	Finish	effect	Tự do	4	van-hoc-versailles	Văn Học Versailles 凡尔赛文学	1200	1600
@@ -891,11 +891,11 @@ VC-E5	Pierce	Salvage	xyz	Lên sóng	4	ngan-canh-hoa-miku	Ngàn Cánh Hoa Miku	25
 VC1	Pivot	Pair	effect	Lên sóng	4	miku-xoay-hanh-la	Miku Xoay Hành Lá	1600	1200
 VC2	Hype	Base	continuous	Lên sóng	0	ievan-polkka	Ievan Polkka	0	0
 VC3	Erase	CrossDraw	normal	Lên sóng	0	1-2-3-miku-miku-beam	1, 2, 3, Miku Miku Beam!!!	0	0
-VC4	Pact	Relay	effect	Lên sóng	3	kagamine-rin	Kagamine Rin	1000	600
+VC4	Pact	Relay	effect	Lên sóng	3	kagamine-rin	Rin và Len Trên Xe Lu	1000	600
 VC6	Charge	CrossDraw	normal	Lên sóng	0	xe-lu-song-sinh	Xe Lu Song Sinh	0	0
 VC7	Guard	Chase	effect	Lên sóng	5	luka-vac-ca-ngu	Luka Vác Cá Ngừ	2100	1500
 VC8	Chill	Kin	effect	Lên sóng	4	kaito-va-que-kem	KAITO Và Que Kem	1750	1200
-VC10	Signal	Relay	effect	Lên sóng	4	gumi-cuoi-ca-rot	GUMI Cưỡi Cà Rốt	1400	1600
+VC10	Signal	Relay	effect	Lên sóng	4	gumi-cuoi-ca-rot	GUMI Cà Rốt	1400	1600
 VC11	Heal	Cover	effect	Lên sóng	4	mon-an-yeu-thich-cua-toi-la-banh-mi-phap-an-voi-bo-thuc-vat	Món Ăn Yêu Thích Của Tôi Là Bánh Mì Pháp Ăn Với Bơ Thực Vật	1500	1100
 VC12	Scout	Relay	effect	Lên sóng	3	akita-neru-bam-dien-thoai	Akita Neru Bấm Điện Thoại	1200	1200
 VC13	Recruit	Memo	effect	Lên sóng	1	hachune-miku	Hachune Miku	0	0
@@ -913,10 +913,10 @@ VC27	Ambush	CrossDraw	normal	Lên sóng	0	meltdown	Meltdown	0	0
 VC32	Rescue	CrossDraw	normal	Lên sóng	0	servant-of-evil	Servant of Evil	0	0
 CE1-VT-E1	Mute	Backbeat	link	Lên sóng	2	evil-neuro	Evil Neuro	1550	0
 CE1-VT1	Charge	Base	continuous	Lên sóng	0	pekodam	Pekora – Pardun?	0	0
-CE1-VT3	Heal	Cover	effect	Lên sóng	3	mogu-mogu	Mogu Mogu	1000	1100
+CE1-VT3	Heal	Cover	effect	Lên sóng	3	mogu-mogu	Okayu Ôm Korone	1000	1100
 CE1-VT4	Signal	Memo	effect	Lên sóng	4	wah	Ninomae Ina’nis Drake Meme	1400	1400
-CE1-VT5	Recruit	Relay	effect	Lên sóng	4	kikkeriki	Kikkeriki	1600	1000
-VT1	Pivot	Memo	effect	Lên sóng	4	peko-peko	Peko Peko	1500	1300
+CE1-VT5	Recruit	Relay	effect	Lên sóng	4	kikkeriki	Takanashi Kiara	1600	1000
+VT1	Pivot	Memo	effect	Lên sóng	4	peko-peko	Pekora Khóc	1500	1300
 VT2	Draw	Pair	effect	Lên sóng	3	a	A	800	1000
 VT3	DrainLife	Crowd	normal	Lên sóng	0	senpai-tax	Senpai Tax	0	0
 VT4	Ward	Relay	effect	Lên sóng	4	doog	Doog	1700	1000

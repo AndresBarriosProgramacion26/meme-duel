@@ -572,7 +572,7 @@
   },
   {
     "id": "doc-ten-ba-lan",
-    "name": "Đọc Tên Ba Lần",
+    "name": "Thử Thách Đọc Tên Brainrot",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -3385,7 +3385,7 @@
   },
   {
     "id": "xiu-ngang",
-    "name": "Xỉu Ngang",
+    "name": "Fainting Goats",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "nuoc",

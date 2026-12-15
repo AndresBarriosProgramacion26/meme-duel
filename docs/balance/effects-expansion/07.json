@@ -898,7 +898,7 @@
   },
   {
     "id": "angseng",
-    "name": "Angseng",
+    "name": "Ăng Seng",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "lua",

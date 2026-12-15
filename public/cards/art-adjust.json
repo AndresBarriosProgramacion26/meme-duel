@@ -90,6 +90,15 @@
     "background": "solid"
   },
   {
+    "id": "nhung-meme-den-tu-nam-2030",
+    "scale": 1,
+    "x": 0,
+    "y": 0,
+    "rotate": 0,
+    "fit": "contain",
+    "background": "solid"
+  },
+  {
     "id": "qiqi-quen-mat-roi",
     "scale": 1,
     "x": 0,

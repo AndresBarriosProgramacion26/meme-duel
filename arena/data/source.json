@@ -697,7 +697,7 @@
     },
     {
       "id": "angseng",
-      "name": "Angseng",
+      "name": "Ăng Seng",
       "code": "CKG3",
       "family": "ckg",
       "art": "angseng",
@@ -4356,7 +4356,7 @@
     },
     {
       "id": "con-cai-nit-toi-thuong",
-      "name": "Còn cái nịt Tối Thượng",
+      "name": "Tham Lam, Ngu Dốt, Còn Cái Nịt",
       "code": "CK-E2",
       "family": "ca-khia",
       "art": "con-cai-nit-toi-thuong",
@@ -5835,7 +5835,7 @@
     },
     {
       "id": "doc-ten-ba-lan",
-      "name": "Đọc Tên Ba Lần",
+      "name": "Thử Thách Đọc Tên Brainrot",
       "code": "BR-16",
       "family": "brainrot",
       "art": "doc-ten-ba-lan",
@@ -8149,7 +8149,7 @@
     },
     {
       "id": "gumi-cuoi-ca-rot",
-      "name": "GUMI Cưỡi Cà Rốt",
+      "name": "GUMI Cà Rốt",
       "code": "VC10",
       "family": "vocaloid",
       "art": "gumi-cuoi-ca-rot",
@@ -9661,7 +9661,7 @@
     },
     {
       "id": "jett-tran-dance",
-      "name": "Jett Trần Dance",
+      "name": "Jett Biên Hòa",
       "code": "CE1-CKG1",
       "family": "ckg",
       "art": "jett-tran-dance",
@@ -9779,7 +9779,7 @@
     },
     {
       "id": "kagamine-rin",
-      "name": "Kagamine Rin",
+      "name": "Rin và Len Trên Xe Lu",
       "code": "VC4",
       "family": "vocaloid",
       "art": "kagamine-rin",
@@ -10456,7 +10456,7 @@
     },
     {
       "id": "kikkeriki",
-      "name": "Kikkeriki",
+      "name": "Takanashi Kiara",
       "code": "CE1-VT5",
       "family": "vtuber",
       "art": "kikkeriki",
@@ -12955,7 +12955,7 @@
     },
     {
       "id": "mogu-mogu",
-      "name": "Mogu Mogu",
+      "name": "Okayu Ôm Korone",
       "code": "CE1-VT3",
       "family": "vtuber",
       "art": "mogu-mogu",
@@ -13584,7 +13584,7 @@
     },
     {
       "id": "nem-dep",
-      "name": "Ném Dép",
+      "name": "Độ Mixi Cầm Dép",
       "code": "MX6",
       "family": "mixi",
       "art": "nem-dep",
@@ -15133,7 +15133,7 @@
     },
     {
       "id": "peko-peko",
-      "name": "Peko Peko",
+      "name": "Pekora Khóc",
       "code": "VT1",
       "family": "vtuber",
       "art": "peko-peko",
@@ -15730,7 +15730,7 @@
     },
     {
       "id": "pyaa",
-      "name": "Pyaa!",
+      "name": "Usagi – Yaha!",
       "code": "CW22",
       "family": "trung-lap",
       "art": "pyaa",
@@ -15872,7 +15872,7 @@
     },
     {
       "id": "quan-dui-co-my",
-      "name": "Quần Đùi Cờ Mỹ",
+      "name": "Ricardo Milos (Trang Bị)",
       "code": "US18",
       "family": "murica",
       "art": "quan-dui-co-my",
@@ -16845,7 +16845,7 @@
     },
     {
       "id": "sangtraan-dai-ca",
-      "name": "Sangtraan Đại Ca",
+      "name": "Absolute Sangtraan",
       "code": "CKG-E3",
       "family": "ckg",
       "art": "sangtraan-dai-ca",
@@ -22328,7 +22328,7 @@
     },
     {
       "id": "xiu-ngang",
-      "name": "Xỉu Ngang",
+      "name": "Fainting Goats",
       "code": "N15",
       "family": "toang",
       "art": "xiu-ngang",

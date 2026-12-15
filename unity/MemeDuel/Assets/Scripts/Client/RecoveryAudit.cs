@@ -20,9 +20,9 @@ namespace MemeDuel
             }
             for(int i=0;i<previousChapters.Length;i++)Check(tutorials.clips[i],i,"chapter",previousChapters[i]);
             foreach(var entry in previousDrills){
-                int n=db.Preset(entry.Key);
-                Verify(practice.clips[n].key==entry.Key,"previous deck exists");
-                Check(practice.clips[n],-1,PracticeFile(n),entry.Value);
+                int n=db.Preset(entry.key);
+                Verify(practice.clips[n].key==entry.key,"previous deck exists");
+                Check(practice.clips[n],-1,PracticeFile(n),entry.seed);
             }
             Debug.Log("Previous draws • "+previousChapters.Length+" chapters • "+previousDrills.Count+" drills");
         }

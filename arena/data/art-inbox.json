@@ -146,7 +146,7 @@
       "no": "21",
       "code": "TB-E1",
       "title": "Thỏ Bảy Màu Và Én Xanh",
-      "need": "Cần đúng cặp Thỏ Bảy Màu và Én Xanh. Bản cũ thiếu Én Xanh.",
+      "need": "Tìm bản chế ghép nhãn dán Thỏ Bảy Màu và Én Xanh. Cần giữ lời thoại của cả hai. Ảnh bìa cũ có nhiều nhân vật.",
       "category": "missing"
     },
     {
@@ -925,14 +925,168 @@
       "no": "132",
       "code": "PN25",
       "title": "Chống Rickroll",
-      "need": "Ưu tiên bản chế Rick Roll Protection thể hiện đúng trò chặn Rickroll. Ảnh hiện tại chỉ có ca sĩ đang diễn.",
-      "category": "replacement"
+      "need": "Tìm bản chế Rick Roll Protection hoặc Unrick-roll. Cần thấy chi tiết chặn Rickroll. Ảnh ca sĩ trên sân khấu thiếu phần chốt.",
+      "category": "missing"
     },
     {
       "no": "133",
       "code": "RL-E1",
       "title": "The Future Is Now, Old Man",
-      "need": "Cần cảnh Dewey nói “The future is now, old man” trong Malcolm in the Middle, đủ khuôn mặt và câu nói.",
+      "need": "Đã có đúng Dewey và câu “The future is now, old man”. Nếu có bản cùng khoảnh khắc rõ hơn, giữ vành rổ và phụ đề.",
+      "category": "replacement"
+    },
+    {
+      "no": "134",
+      "code": "PT11",
+      "title": "Nước Đi Hay Đấy",
+      "need": "Cần bản chế câu “Nước đi hay đấy” từ tiểu phẩm Chuyện đánh cờ của BLVCK Vines. Giữ gương mặt và phần chữ nếu có. Ảnh quân hậu thuộc kênh khác.",
+      "category": "missing"
+    },
+    {
+      "no": "135",
+      "code": "PJ21",
+      "title": "Rớt Combo Ở Nốt Cuối",
+      "need": "Tìm ảnh chế rớt Full Combo ngay nốt cuối của bài nhạc. Cần thấy MISS hoặc GOOD và vị trí cuối bản. Ảnh Emu cũ còn hiện COMBO 31 và nhiều nốt phía trước.",
+      "category": "missing"
+    },
+    {
+      "no": "136",
+      "code": "NR16",
+      "title": "Killer B: Ya Fool!",
+      "need": "Cần khung rõ của Killer B đang rap và câu “Ya fool, ya fool!”. Tránh khung bị chồng hình hoặc phụ đề của câu rap khác.",
+      "category": "missing"
+    },
+    {
+      "no": "137",
+      "code": "CN1",
+      "title": "Đại Sư Huynh, Sư Phụ Bị Yêu Quái Bắt Đi Rồi! 大师兄，师父被妖怪抓走了",
+      "need": "Cần bản chế Sa Tăng báo đại sư huynh rằng sư phụ đã bị yêu quái bắt đi. Giữ nét mặt hốt hoảng và câu báo tin.",
+      "category": "missing"
+    },
+    {
+      "no": "138",
+      "code": "JJ-E5",
+      "title": "Gold Experience Requiem",
+      "need": "Tìm khung chế Gold Experience Requiem nói “You will never reach the truth” hoặc bản Việt. Giữ trọn câu, tránh ảnh có lời thoại khác.",
+      "category": "missing"
+    },
+    {
+      "no": "139",
+      "code": "TN11",
+      "title": "Được Rồi Đi Thôi",
+      "need": "Tìm bản chế “Được rồi đi thôi, đồng chí tlinh, lên đồ!” ở phần rap của RZ Mas. Giữ câu nói và tình huống, tránh chân dung riêng của tlinh.",
+      "category": "missing"
+    },
+    {
+      "no": "140",
+      "code": "US7",
+      "title": "Yeehaw! 🤠",
+      "need": "Cần ảnh chế Yeehaw! có trò đùa về tiếng reo của cao bồi. Ưu tiên bản chơi chữ yee và haw, giữ cả câu chốt.",
+      "category": "missing"
+    },
+    {
+      "no": "141",
+      "code": "F1-30",
+      "title": "Blue Flags!",
+      "need": "Cần ảnh chế Vettel gọi “Blue flags!” trên radio. Ưu tiên câu lặp hoặc bản ghép thành bài hát. Bảng đèn số 99 chỉ minh họa tín hiệu.",
+      "category": "missing"
+    },
+    {
+      "no": "142",
+      "code": "CE1-F1-1",
+      "title": "Get In There, Lewis!",
+      "need": "Tìm khung chế câu “Get in there, Lewis!” của Bono khi Hamilton thắng chặng. Giữ lời gọi và phản ứng trong xe hoặc tại pit.",
+      "category": "missing"
+    },
+    {
+      "no": "143",
+      "code": "CE1-F1-2",
+      "title": "Valtteri, It's James",
+      "need": "Tìm bản chế “Valtteri, it’s James” về Bottas phải nhường vị trí. Ưu tiên khung có câu mở radio và phản ứng của tay đua.",
+      "category": "missing"
+    },
+    {
+      "no": "144",
+      "code": "MX1",
+      "title": "Hí Anh Em",
+      "need": "Tìm mẫu “Hí anh em” mở đầu thông báo nghỉ live của Độ Mixi. Giữ lời chào và lý do xin nghỉ. Che tên, ảnh và bình luận của khán giả.",
+      "category": "missing"
+    },
+    {
+      "no": "145",
+      "code": "MX13",
+      "title": "Vui Vẻ Không Quạu Nha",
+      "need": "Cần ảnh chế “Vui vẻ không quạu nha” gắn với Độ Mixi. Giữ biểu cảm và câu đùa để phân biệt với chân dung quảng cáo.",
+      "category": "missing"
+    },
+    {
+      "no": "146",
+      "code": "MX14",
+      "title": "Chúng Tôi Không Làm Gì Sai Cả",
+      "need": "Tìm đoạn cắt hoặc ảnh chế Độ Mixi nói “Chúng tôi không làm gì sai cả”. Cần phần lời hoặc ngữ cảnh rõ, kèm mốc video nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "147",
+      "code": "MX15",
+      "title": "Kệ Đi",
+      "need": "Tìm bản chế “Kệ đi” có đúng biểu cảm hoặc lời thoại của Độ Mixi. Cần xem được tình huống trước câu chốt.",
+      "category": "missing"
+    },
+    {
+      "no": "148",
+      "code": "MX16",
+      "title": "Nghèo Nhưng Không Hèn",
+      "need": "Cần meme “Nghèo nhưng không hèn” trong cộng đồng Mixi. Giữ phần chữ và nhân vật. Tránh ảnh quảng cáo dùng chung.",
+      "category": "missing"
+    },
+    {
+      "no": "149",
+      "code": "MX17",
+      "title": "Âu Mài Gót",
+      "need": "Cần khung phản ứng “Âu mài gót” của Độ Mixi. Ưu tiên bản có lời nhại và biểu cảm rõ hoặc mốc trong buổi phát.",
+      "category": "missing"
+    },
+    {
+      "no": "150",
+      "code": "MX-E5",
+      "title": "Hí Anh Em, Hẹn Mai Live",
+      "need": "Cần bản chế “Hí anh em, hẹn mai live” với lời hẹn hoặc màn báo nghỉ. Hình giơ hai ngón tay đã có ở MX7.",
+      "category": "missing"
+    },
+    {
+      "no": "151",
+      "code": "F1-8",
+      "title": "Plan B",
+      "need": "Cần bản chế radio của Ferrari hỏi chuyển sang “Plan B” và phản ứng của tay đua. Ảnh cũ trùng ảnh dừng pit của F1-7.",
+      "category": "missing"
+    },
+    {
+      "no": "152",
+      "code": "BR-16",
+      "title": "Thử Thách Đọc Tên Brainrot",
+      "need": "Tìm màn thử thách đọc tên Italian Brainrot có cá mập đi giày, tốt nhất có điểm hoặc câu hỏi trên màn hình. Tránh trùng hình BR-01.",
+      "category": "replacement"
+    },
+    {
+      "no": "153",
+      "code": "F1-7",
+      "title": "We Are Checking",
+      "need": "Cần khung có “We are checking” trên radio của Ferrari hoặc bản chế đúng câu trả lời này. Hình dừng pit chỉ cho biết đội.",
+      "category": "replacement"
+    },
+    {
+      "no": "154",
+      "code": "F1-2",
+      "title": "Box, Box",
+      "need": "Tìm bản chế lời gọi “Box, box!” qua radio, giữ phần chữ hoặc phản ứng của tay đua. Ưu tiên bản đã được dùng lại.",
+      "category": "replacement"
+    },
+    {
+      "no": "155",
+      "code": "JJ27",
+      "title": "Dojyaaa~n",
+      "need": "Cần đúng khung có câu “Dojyaaan!” đầy đủ và dáng tay của Funny Valentine. Bản dự phòng trong kho cụt nét chữ ở mép trên.",
       "category": "replacement"
     }
   ]

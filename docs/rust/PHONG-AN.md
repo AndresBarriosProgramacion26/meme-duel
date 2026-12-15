@@ -14,11 +14,11 @@ Lần đo này diễn ra trước khi tạm rút bốn mã. Phong Ấn giữ ngu
 
 ## Vì sao đổi một lá
 
-Ở vị trí thứ 38 trong [bộ chính](../../arena/data/presets.json), **Xỉu Ngang (N15)** thay **Chằm Zn (TG-03)**. Cả hai là Tuner cấp 3, 1.000 công, cùng chủ đề Trở lại. Chằm Zn có thể tự gọi bằng cách loại một quái trong mộ. Nếu chọn nhầm mảnh Phong Ấn, bộ này không còn cách lấy lại. Trong 34.816 ván đối chứng, bot trả phí bằng một mảnh ở 6.393 ván, rồi thua 5.616 ván trong số đó. Bot chưa từng bỏ mảnh để giảm tay về sáu trong tập này.
+Ở vị trí thứ 38 trong [bộ chính](../../arena/data/presets.json), **Fainting Goats (N15)** thay **Chằm Zn (TG-03)**. Cả hai là Tuner cấp 3, 1.000 công, cùng chủ đề Trở lại. Chằm Zn có thể tự gọi bằng cách loại một quái trong mộ. Nếu chọn nhầm mảnh Phong Ấn, bộ này không còn cách lấy lại. Trong 34.816 ván đối chứng, bot trả phí bằng một mảnh ở 6.393 ván, rồi thua 5.616 ván trong số đó. Bot chưa từng bỏ mảnh để giảm tay về sáu trong tập này.
 
 Mỗi mã X chỉ được dùng một bản. [Trình kiểm bộ](../../arena/core/src/catalog.rs) chặn bản thứ hai, nên ưu tiên tìm mã chưa có sẽ không giúp các bộ hợp lệ. Giữ nguyên số mảnh, cách chia bài, điều kiện thắng và giới hạn tay. Các bộ khác vẫn dùng được Chằm Zn.
 
-Xỉu Ngang có 1.000 thủ gốc, thấp hơn 200 so với Chằm Zn. Khi có một mảnh ngửa cùng chủ đề khác hệ trên sân của bạn, Xỉu Ngang nhận thêm 500 công và thủ. Khi bị phá, nó cho rút một lá. Khi cần chuyển sang tấn công, ghép nó với Nghe Nói Mà Vã Cả Mồ Hôi cấp 3 để Đồng bộ Hội người ổn mà vẫn giữ đủ mảnh. Đổi lại, bộ mất cách tự gọi Tuner từ tay và giảm 500 công của quái đối phương.
+Fainting Goats có 1.000 thủ gốc, thấp hơn 200 so với Chằm Zn. Khi có một mảnh ngửa cùng chủ đề khác hệ trên sân của bạn, Fainting Goats nhận thêm 500 công và thủ. Khi bị phá, nó cho rút một lá. Khi cần chuyển sang tấn công, ghép nó với Nghe Nói Mà Vã Cả Mồ Hôi cấp 3 để Đồng bộ Hội người ổn mà vẫn giữ đủ mảnh. Đổi lại, bộ mất cách tự gọi Tuner từ tay và giảm 500 công của quái đối phương.
 
 ## Đối chứng cùng tay bài
 
@@ -75,4 +75,4 @@ cargo run --locked --release -p meme-duel-core --example seal_match -- 192 73386
 cargo run --locked --release -p meme-duel-core --example seal_match -- 192 733869299 3 1 3 --novice-set
 ```
 
-Các [kiểm thử Rust](../../arena/core/src/tests.rs) bao gồm trường hợp thắng từ lần rút mở màn ở cả hai ghế, đủ sáu trước khi giảm tay, bẫy bị chặn hoặc kích hoạt thành công, cạn bộ ở lần rút thứ hai và Xỉu Ngang bị phá giúp thắng trong lượt đối thủ. Bản ghi vẫn dùng `RULESET = 2`. [Chương 8](GOI-Y-CHUONG.md) giữ seed 543 và đổi đoạn cuối để khớp lựa chọn của máy với bộ mẫu mới.
+Các [kiểm thử Rust](../../arena/core/src/tests.rs) bao gồm trường hợp thắng từ lần rút mở màn ở cả hai ghế, đủ sáu trước khi giảm tay, bẫy bị chặn hoặc kích hoạt thành công, cạn bộ ở lần rút thứ hai và Fainting Goats bị phá giúp thắng trong lượt đối thủ. Bản ghi vẫn dùng `RULESET = 2`. [Chương 8](GOI-Y-CHUONG.md) giữ seed 543 và đổi đoạn cuối để khớp lựa chọn của máy với bộ mẫu mới.

@@ -4,7 +4,7 @@
 
 **Bộ mẫu v2.1 · Luật Rust v2 · Đo ngày 15/12/2026.** Trên 28.560 ván kiểm giữa hai bot Chiến thuật, cả 35 bộ đều nằm trong khoảng 40–60% thắng. Toang thấp nhất với **43,87%**, Triều Đình cao nhất với **58,82%**. Người đi trước thắng **53,98%** số ván.
 
-Phiên bản này chỉ đổi lá thứ 38 trong bộ chính Phong Ấn, từ Chằm Zn sang Xỉu Ngang. Trên cùng lịch kiểm 1.632 ván của bộ này, số lần thắng nhờ đủ sáu mảnh tăng từ **695 lên 749**, còn tổng số ván thắng tăng từ **782 lên 784**. [Phép thử riêng với 34 đối thủ](PHONG-AN.md) dùng thêm 34.816 ván cho mỗi phương án để phân biệt thay đổi nhỏ với dao động của tay bài.
+Phiên bản này chỉ đổi lá thứ 38 trong bộ chính Phong Ấn, từ Chằm Zn sang Fainting Goats. Trên cùng lịch kiểm 1.632 ván của bộ này, số lần thắng nhờ đủ sáu mảnh tăng từ **695 lên 749**, còn tổng số ván thắng tăng từ **782 lên 784**. [Phép thử riêng với 34 đối thủ](PHONG-AN.md) dùng thêm 34.816 ván cho mỗi phương án để phân biệt thay đổi nhỏ với dao động của tay bài.
 
 Độ lệch theo cặp vẫn cao. Ở 34 trong 595 cặp, một bên thắng ít nhất 34/48 ván. Cặp lệch nhất là Ai Hỏi gặp Brainrot, kết quả 7–41. Xem [kết quả theo độ khó](BOT.md) trước khi suy rộng sang mức Tập sự và Cao thủ.
 
@@ -44,11 +44,11 @@ Mỗi bộ có 40 lá chính với 21–37 mã khác nhau và 1–10 lá phụ. 
 | Ai Hỏi và Lật Kèo | Seen không rep chặn phép hoặc bẫy. Uno Reverse chặn đòn và trả nửa công thành sát thương, tối đa 1.200. Cả hai có thể bật từ tay trong lượt đối thủ khi bạn hết quái. Nếu còn quái, hãy úp bẫy từ lượt trước. |
 | Mèo Meme và Triều Đình | Gọi thường Tuner Mèo “Hả?” cấp 2 để kéo Mèo Xoay Vòng Vòng cấp 4, rồi Đồng bộ Hoàng Thượng. Triều Đình có thể dùng Thần Lĩnh Chỉ và Tuner Mèo Thỉnh Kinh, cùng cấp 3. Song hành lấy quái hợp lệ đầu tiên trên tay. Quái đi cùng ra thủ, bỏ hiệu ứng vào sân. |
 | Murica | Tiếng Thét Đại Bàng Hói là Tuner cấp 3, ghép Florida Man cấp 5 lên Đại Bàng Tự Do. Dùng Chuối Để So Sánh cấp 1 ghép Đại Bàng Hói Kêu Thật cấp 3 ra Grimace Shake. |
-| Chicken Gang | Hai cấp 2 gọi CKG Mất Chất, ba cấp 2 gọi CKG But Weezer. Ba cấp 3 gọi Winner Winner Chicken Dinner! Với cấp 4, dùng hai quái để lấy khiên của Gà Chiên Vàng hoặc chờ đủ ba để gọi Sangtraan Đại Ca đứng chắn. |
+| Chicken Gang | Hai cấp 2 gọi CKG Mất Chất, ba cấp 2 gọi CKG But Weezer. Ba cấp 3 gọi Winner Winner Chicken Dinner! Với cấp 4, dùng hai quái để lấy khiên của Gà Chiên Vàng hoặc chờ đủ ba để gọi Absolute Sangtraan đứng chắn. |
 | Brainrot và Lướt Reels | Bảy Câu Prompt cho phép dùng cả quái trên tay. Ba nguyên liệu gọi Brainrot Hợp Thể đánh hai lần, bốn gọi Hội Đồng Brainrot kéo thêm quái. Để kích hoạt Khách mời, cần đồng đội ngửa cùng chủ đề và khác hệ. |
 | Sinh Viên | Lớp Trưởng tăng công cho đồng đội. Đồ Án Nhóm Một Người Gánh được thêm 500 công khi là quái ngửa duy nhất. Bảo Vệ Đồ Án cấp khiên và thêm 350 công khi còn trang bị. |
 | Toang và Pokémon | Lễ cúng deadline cần đủ tổng cấp và không hiến thừa quái. Tiến Hoá cần Magikarp cho Gyarados, Eevee hoặc Ditto cho Charizard. Tập kiểm có 698/1.632 ván Toang gọi được quái Nghi lễ (42,77%) và 500/1.632 ván Pokémon làm được điều đó (30,64%). |
-| Phong Ấn | Cần đủ sáu mã khác nhau trên tay và ngửa trên sân cộng lại. Press F lấy lại mảnh trong mộ. Mất ngủ kết thúc pha đánh. Xỉu Ngang cấp 3 ghép với Nghe Nói Mà Vã Cả Mồ Hôi cấp 3 lên Hội người ổn. Khi bị phá, Xỉu Ngang cho rút 1 lá. |
+| Phong Ấn | Cần đủ sáu mã khác nhau trên tay và ngửa trên sân cộng lại. Press F lấy lại mảnh trong mộ. Mất ngủ kết thúc pha đánh. Fainting Goats cấp 3 ghép với Nghe Nói Mà Vã Cả Mồ Hôi cấp 3 lên Hội người ổn. Khi bị phá, Fainting Goats cho rút 1 lá. |
 
 ### Những tương tác cần kiểm riêng ở v2
 

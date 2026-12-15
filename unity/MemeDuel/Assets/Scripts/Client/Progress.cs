@@ -32,15 +32,15 @@ namespace MemeDuel
         bool profileDirty;
         string saveIssue;
 
-        // Draws used by the first two desktop builds. Preserve an unfinished
+        // Draws used by the earlier desktop builds. Preserve an unfinished
         // hand exactly as dealt. Lesson() only uses coaching text if the deck,
         // seed and entire prefix still match the current recording.
         static readonly ulong[] previousChapters={981,424,742,959,1302,422,484,543};
-        static readonly Dictionary<string,ulong> previousDrills=new Dictionary<string,ulong>{
-            {"ca-khia",3},{"toang",135},{"meo",105},{"sinh-vien",11},{"trieu-dinh",64},
-            {"mixi",54},{"ckg",5},{"ngot",41},{"f1",4},{"chiikawa",20},{"sekai",147},
-            {"500bro",0},{"one-piece",9},{"vtuber",23},{"bong-da",23},{"cs",6},
-            {"khoi",58},{"murica",20},{"lol",45}
+        static readonly HashSet<(string key,ulong seed)> previousDrills=new HashSet<(string,ulong)>{
+            ("ca-khia",3),("toang",135),("meo",105),("sinh-vien",11),("trieu-dinh",64),
+            ("mixi",54),("mixi",19705),("ckg",5),("ngot",41),("f1",4),("chiikawa",20),("sekai",147),
+            ("500bro",0),("one-piece",9),("vtuber",23),("bong-da",23),("cs",6),
+            ("khoi",58),("murica",20),("lol",45)
         };
 
         // Validate the slot as well as the moves. A copied or stale practice file
@@ -62,7 +62,7 @@ namespace MemeDuel
             var line=practice.clips[index];
             return line.key==m.practice&&file==PracticeFile(index)&&t.first==0&&t.decks[0].id==m.practice&&
                 t.decks[1].id==line.tape.decks[1].id&&
-                (t.seed==line.tape.seed||(previousDrills.TryGetValue(line.key,out var earlier)&&t.seed==earlier));
+                (t.seed==line.tape.seed||previousDrills.Contains((line.key,t.seed)));
         }
 
         MatchFile ReadMatch(string file,out Board final)

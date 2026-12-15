@@ -22,7 +22,7 @@ def replay(game, clip):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("rev", nargs="*", default=["dcb8a3a", "a0a077c"])
+    parser.add_argument("rev", nargs="*", default=["dcb8a3a", "a0a077c", "38efc41"])
     parser.add_argument("--dll", type=Path, default=DEFAULT_DLL)
     args = parser.parse_args()
     game = Duel(args.dll)
