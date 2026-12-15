@@ -30,7 +30,8 @@ jobs:
           cargo run --release --locked -p meme-duel-core --example album_lines -- --check
   catalog:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A cold hosted mirror can take over 15 minutes to fetch the codecs.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,8 +42,12 @@ jobs:
           package-manager-cache: false
       - name: Install ffmpeg and ffprobe for image fixtures
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          if ! { ffmpeg -version && ffprobe -version; } >/dev/null 2>&1; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
       - run: npm ci
       - run: node scripts/arena/export.mjs --check
       - run: node scripts/arena/sources.mjs --inputs-only
