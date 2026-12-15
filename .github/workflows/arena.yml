@@ -54,6 +54,7 @@ jobs:
       - run: node scripts/arena/sources.mjs --inputs-only
       - run: node scripts/arena/web-frames.mjs
       - run: node --test scripts/arena/review.test.mjs
+      - run: node experiments/rooms/cost/verify.mjs
       - run: node --test scripts/images/*.test.mjs
       - run: npm run typecheck
       - run: npm test

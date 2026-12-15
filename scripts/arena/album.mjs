@@ -3,6 +3,7 @@ import {readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync} from '
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {pictures,writeCredits} from './credits.mjs';
+import {plan} from '../../experiments/rooms/cost/plan.mjs';
 import {labels,reviews,samePicture} from './review.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -66,4 +67,5 @@ detail=inject(detail,'/*__SCRIPT__*/',read('arena/print/identify.js'));
 writeFileSync(join(out,'Doi-chieu-meme.html'),detail);
 const help=inject(inject(read('arena/print/quickstart.html'),'/*__GUIDE__*/',css),'{{PLAYABLE}}',String(lib.cards.length));
 writeFileSync(join(out,'Choi-ngay.html'),help);
+writeFileSync(join(out,'Phong-ban.html'),plan());
 console.log('Kho bài · '+lib.cards.length+' lá · '+lib.decks.length+' bộ mẫu và '+lib.curated.length+' bộ đủ ảnh · '+(player?'Windows':'Bản xem riêng'));

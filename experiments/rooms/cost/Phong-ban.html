@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Phòng bạn · Ước tính chi phí chơi Meme Duel</title>
+<link rel="icon" href="{{MARK}}">
+<style>
+:root{
+  --ink:#070f2b;--panel:#101c3d;--edge:#304575;--paper:#fff9ea;--muted:#bac9ec;
+  --mint:#54ffbd;--sky:#93caff;--sun:#ffe339;--rose:#ff799d;--blue:#3757ff;
+  color-scheme:dark;font:16px/1.5 "Segoe UI",Arial,sans-serif;color:var(--paper);background:var(--ink);
+  font-variant-numeric:tabular-nums;scroll-padding-top:1rem
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% 0,#3757ff29,transparent 56rem),radial-gradient(#879aff18 1px,transparent 1.1px) 0 0 / 13px 13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.wrap{width:min(1120px,calc(100% - 64px));margin-inline:auto}
+header{border-bottom:1px solid var(--edge);background:#080f29e0}
+.top,.section-head,.sources,.offline,.reset,.presets,.choices,.triple{display:flex;align-items:center;gap:14px}
+.top{height:68px;gap:20px}
+.top img{object-fit:contain}
+.brandline{border-left:1px solid #3b507f;padding-left:20px;font-size:.93rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.offline{margin-left:auto;font-size:.9rem;font-weight:600;gap:9px;color:var(--mint)}
+.offline b{height:.55rem;width:.55rem;background:var(--mint);border-radius:50%;box-shadow:0 0 0 4px #54ffbd18}
+h1,h2,p{margin:0}
+h1{font:900 clamp(2rem,4vw,3rem)/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:-.04em}
+em{color:var(--sun);font-style:normal}
+h2{font-size:1.27rem;letter-spacing:-.02em;line-height:1.35}
+.lead{padding:31px 0 24px}
+.lead p{margin-top:8px;color:var(--muted);font-size:1.04rem}
+.layout{display:grid;grid-template-columns:minmax(307px,1fr) minmax(0,1.91fr);gap:18px;align-items:start}
+.results{display:grid;gap:17px;min-width:0}
+.panel,#error,noscript{border:1px solid var(--edge);padding:22px 24px;border-radius:19px;background:linear-gradient(115deg,#14234a,#101c3d 67%);box-shadow:0 5px 0 #03092275}
+.section-head{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.section-head>span,.sources span{color:var(--muted);font-size:.9rem;font-weight:600}
+button,input,summary{font:inherit;color:inherit;line-height:1.35}
+button,summary{cursor:pointer;touch-action:manipulation}
+a{color:var(--sky);text-underline-offset:3px;text-decoration-thickness:1px}
+button,summary,a,input{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button{background:#0b1734;border:1px solid #405688;border-radius:9px;font-weight:600}
+button:hover,summary:hover,a:hover{color:var(--mint);border-color:var(--mint)}
+.reset{min-height:36px;padding:0 12px;font-size:.88rem;color:var(--muted)}
+.presets{margin:13px 0 18px;gap:6px}
+.presets button{flex:1;padding:6px 3px;min-height:40px;font-size:.83rem}
+.presets button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#061533;font-weight:750}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 13px}
+label{display:flex;flex-direction:column;justify-content:end;gap:6px;font-size:.92rem;color:#dce7ff;font-weight:600}
+label span{font-size:.8rem;color:var(--muted);font-weight:500}
+label input{border:1px solid #41598b;border-radius:9px;background:var(--ink);padding:8px 12px;min-height:49px;font-size:1.4rem;font-weight:700;width:100%;color:var(--paper)}
+input:hover{border-color:var(--mint)}
+input[aria-invalid=true]{border-color:var(--rose)}
+.smaller{margin:0 0 8px;gap:12px}
+.smaller input{font-size:1.1rem}
+.full{grid-column:1/-1}
+.helper,.sub,.workings p,footer p,.offer p{font-size:.89rem;color:var(--muted);line-height:1.5}
+.helper{margin-top:12px}
+.sub{margin-top:4px}
+.helper a{white-space:nowrap}
+.compact{display:none}
+.advanced{margin-top:14px;border-block:1px solid var(--edge)}
+.advanced[open]{padding-bottom:16px}
+.advanced summary{font-size:.94rem;color:var(--mint)}
+.schedule,.note,#status{padding:12px 14px;background:#54ffbd10;color:#bcf6e2;border-radius:10px;font-size:.93rem;line-height:1.5}
+.schedule{margin-top:18px;background:#07142e;color:var(--muted)}
+.schedule b{display:block;color:var(--paper);font-size:1.06rem;margin-bottom:3px}
+#error,noscript,.warning{color:#ffd6e5!important;background:#501c3d!important;border-color:var(--rose)}
+.triple,.choices{align-items:stretch;gap:10px;margin-top:15px}
+.offer,.choices button{border:1px solid var(--edge);border-radius:12px;background:#0b1735;flex:1;min-width:0}
+.offer{padding:13px 14px}
+.offer span,.choices span{font-weight:700;font-size:.94rem;display:block}
+.offer strong{display:block;margin:5px 0;font-size:clamp(1.4rem,2.4vw,1.95rem);line-height:1.2;font-weight:800;letter-spacing:-.025em;color:var(--sky)}
+.offer strong small{font-size:.83rem;letter-spacing:.01em}
+.offer strong.long{font-size:1.3rem}
+.offer.lan{background:linear-gradient(120deg,#114046,#103343);border-color:#327864}
+.offer.lan strong{color:var(--mint)}
+.offer.paid strong{color:var(--sun)}
+.offer.excess strong{color:var(--rose)}
+.offer p,.choices small{font-size:.84rem;line-height:1.4}
+#status{margin-top:14px}
+.choices button{padding:12px 14px;display:flex;flex-direction:column;gap:5px;text-align:left;justify-content:flex-start}
+.choices button:hover{border-color:var(--sky)}
+.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--mint);border-color:var(--mint);background:#103145}
+.choices button span::before{content:"";display:inline-block;vertical-align:middle;width:10px;height:10px;border:2px solid var(--muted);border-radius:50%;margin-right:8px}
+.choices button[aria-pressed=true] span::before{border-color:var(--mint);box-shadow:inset 0 0 0 2px #103145;background:var(--mint)}
+.choices strong{font-weight:600;color:var(--sky);font-size:.94rem}
+.choices small{color:var(--muted)}
+.choices .hot{color:var(--rose)}
+.quota,.workings{margin-top:18px}
+#usage{display:grid;gap:13px;margin:18px 0}
+.metric{display:grid;grid-template-columns:225px minmax(80px,1fr) minmax(15rem,auto) 86px;align-items:center;gap:15px;font-size:.92rem}
+.meter{background:#081330;height:9px;border-radius:99px;overflow:hidden}
+.meter b{display:block;background:var(--mint);height:100%;border-radius:99px}
+.metric>span:nth-child(3){color:var(--muted);text-align:right}
+.metric strong{text-align:right;color:var(--mint)}
+.metric.high strong{color:var(--sun)}
+.metric.high b{background:var(--sun)}
+.metric.excess strong{color:var(--rose)}
+.metric.excess b{background:var(--rose)}
+.workings h2{margin-bottom:14px}
+.workings details{border-top:1px solid var(--edge)}
+.workings details[open]{padding-bottom:14px}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:50px;font-weight:650;padding:13px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.32rem;color:var(--mint);line-height:1;flex-shrink:0}
+details[open] summary::after{content:"−"}
+.workings p{margin:7px 0;max-width:96ch}
+.workings p b{color:var(--paper)}
+.sumrow{border-bottom:1px solid var(--edge);display:grid;grid-template-columns:1.2fr 1fr 2fr 1fr;gap:11px;align-items:center;padding:9px;font-size:.88rem}
+.sumrow span:last-child{text-align:right;font-weight:700;color:var(--sun)}
+.sumrow span:nth-child(3){color:var(--muted)}
+.sumrow.total{font-weight:700;border:0;background:#0b1735;border-radius:8px;margin-top:8px}
+.sumrow.total span:first-child{grid-column:1/4}
+code{color:var(--paper);font-size:.95em}
+footer{padding:29px 5px 42px}
+.sources{flex-wrap:wrap;gap:9px}
+.sources span{margin-left:auto}
+.sources h2{font-size:1.05rem}
+footer p{margin:9px 0}
+nav{display:flex;gap:6px 20px;flex-wrap:wrap}
+nav a{font-size:.9rem;padding-block:4px}
+@media(max-width:1040px){
+  .wrap{width:calc(100% - 36px)}
+  .layout{gap:12px;grid-template-columns:minmax(298px,1fr) minmax(0,1.9fr)}
+  .panel{padding:17px}
+  .offer,.choices button{padding:11px 10px}
+  .metric{grid-template-columns:195px 1fr 230px 70px;gap:10px}
+}
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr}
+  .compact{display:flex;align-items:center;gap:6px 12px;justify-content:space-between;margin-bottom:14px;padding:10px 12px;background:#102b40;border:1px solid #327864;border-radius:12px;color:var(--paper);font-size:.9rem;text-decoration:none}
+  .compact span{min-width:0}
+  .compact b{display:block;color:var(--mint);margin-top:3px}
+  .compact.warning b{color:#fff9ea}
+  .compact::after{content:"↓";color:inherit;font-size:1.4rem}
+  .controls .inputs:not(.smaller){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .metric{grid-template-columns:1fr auto auto;gap:7px 11px}
+  .meter{grid-row:2;grid-column:1/-1}
+  .results,.layout{gap:15px}
+  .quota,.workings{margin-top:15px}
+  .offer,.choices button{padding:14px}
+}
+@media(max-width:640px){
+  .wrap{width:min(100% - 24px,520px)}
+  .top{height:57px;gap:12px}
+  .top img{width:132px;height:auto}
+  .brandline{display:none}
+  .lead{padding:21px 4px 16px}
+  h1{font-size:clamp(1.9rem,8vw,2.3rem);max-width:15ch}
+  em{display:block}
+  .lead p{font-size:.95rem}
+  h2{font-size:1.15rem}
+  .controls .inputs:not(.smaller){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel{padding:15px;border-radius:15px}
+  .presets{margin:10px 0 14px;gap:5px}
+  .presets button{min-height:42px;font-size:.81rem}
+  .inputs{gap:12px}
+  label{font-size:.86rem}
+  label input{min-height:45px;font-size:1.25rem;padding-inline:9px}
+  .triple,.choices{display:grid;grid-template-columns:1fr;gap:8px}
+  .offer,.choices button{padding:12px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:6px 9px}
+  .offer p,.choices small{grid-column:1/-1}
+  .offer strong,.choices strong{text-align:right;font-size:1.28rem;margin:0}
+  .offer strong.long{font-size:1.06rem}
+  .choices strong{font-size:.87rem}
+  .choices button{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+  .choices button span::before{margin-right:5px}
+  .choices span{font-size:.89rem}
+  .choices small{margin-left:22px}
+  .metric{grid-template-columns:1fr auto;gap:4px 9px}
+  .metric strong{grid-column:2;grid-row:1}
+  .meter{grid-row:3}
+  .metric>span:nth-child(3){text-align:left;grid-column:1/-1;font-size:.86rem}
+  .sumrow{grid-template-columns:1fr auto;gap:3px 6px;padding:11px 2px}
+  .sumrow span:last-child{grid-column:2;grid-row:1}
+  .sumrow span:nth-child(2),.sumrow span:nth-child(3){grid-column:1/-1}
+  .sumrow.total{padding:10px}
+  .sumrow.total span:first-child{grid-column:1}
+  .sources span{width:100%;margin-left:0}
+}
+@media print{
+  body{background:var(--ink);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .wrap{width:100%}
+  .layout{display:block}
+  .controls,.panel{break-inside:avoid;margin-block:10px}
+  .presets,.reset{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <img width="172" height="28" src="{{BRAND}}" alt="Meme Duel">
+    <div class="brandline">Phòng bạn</div>
+    <span class="offline"><b></b> Tính tại máy</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="lead">
+    <div>
+      <h1>Đấu cùng bạn <em>tốn bao nhiêu?</em></h1>
+      <p>Chơi LAN ngay trên hai máy cùng mạng. Phương án Cloudflare cho bạn ở xa mới được thử cục bộ.</p>
+    </div>
+  </div>
+  <noscript><style>.layout,.quota,.workings,.compact{display:none}</style>Hãy bật JavaScript trong trình duyệt để tính trên máy. Công cụ không gửi dữ liệu đi.</noscript>
+  <a class="compact" href="#results" id="quick"><span>Phí 30 ngày · LAN 0 USD<b id="quickPrices"></b></span></a>
+  <div class="layout">
+    <section class="panel controls" aria-labelledby="inputsLabel">
+      <div class="section-head">
+        <h2 id="inputsLabel">Lịch chơi</h2>
+        <button id="reset" type="button" class="reset">Đặt lại</button>
+      </div>
+      <div class="presets" aria-label="Lịch mẫu">
+        <button type="button" data-preset="20" aria-pressed="true">Hai máy</button>
+        <button type="button" data-preset="100" aria-pressed="false">Nhóm bạn</button>
+        <button type="button" data-preset="1000" aria-pressed="false">Cộng đồng</button>
+      </div>
+      <div class="inputs">
+        <label>Trận mỗi ngày<input id="games" type="number" required min="0" max="1000000" step="1" value="20" inputmode="numeric"></label>
+        <label>Phút mỗi trận<input id="minutes" type="number" required min="1" max="119" step="1" value="20" inputmode="numeric"></label>
+        <label>Nước mỗi trận<input id="moves" type="number" required min="1" max="3000" step="1" value="100" inputmode="numeric"></label>
+        <label>Lần nối lại mỗi trận<input id="reconnects" type="number" required min="0" max="300" step="1" value="1" inputmode="numeric"></label>
+      </div>
+      <p class="helper">Cộng cả hai người. Mỗi trận mở một phòng mới. Tính cùng lịch suốt 30 ngày.</p>
+      <details id="advanced" class="advanced">
+        <summary>Chỉnh giả định</summary>
+        <div class="inputs smaller">
+          <label>Giờ mở trận/ngày<input id="span" type="number" required min="1" max="24" step="1" value="8" inputmode="numeric"></label>
+          <label>Tin phụ mỗi trận<input id="extra" type="number" required min="0" max="3000" step="1" value="0" inputmode="numeric"></label>
+          <label>Phòng bận <span>ms / sự kiện</span><input id="work" type="number" required min="1" max="30000" step="1" value="20" inputmode="numeric"></label>
+          <label>CPU Worker <span>ms / lần gọi</span><input id="cpu" type="number" required min="1" max="1000" step="1" value="1" inputmode="numeric"></label>
+          <label class="full">Dung lượng giả định mỗi phòng <span>kB, gồm cả SQLite · từ 13 kB</span><input id="kB" type="number" required min="13" max="1000000" step="1" value="128" inputmode="numeric"></label>
+        </div>
+        <p class="helper">Tin phụ gồm yêu cầu đồng bộ hoặc lệnh lặp đã đọc ván mà không ghi. Mỗi lần nối lại tính cho một máy. Mỗi kết nối nhận tối đa 24 tin trong một giây. Gửi dồn vẫn có thể bị ngắt dù trung bình cả trận thấp.</p>
+      </details>
+      <div id="schedule" class="schedule"></div>
+      <p class="helper">Thời gian xử lý và dung lượng là giả định. <a href="#math">Xem cách tính</a></p>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <div class="results" id="results">
+      <section class="panel estimates" aria-labelledby="costTitle">
+        <div class="section-head"><h2 id="costTitle">Phí máy chủ</h2><span id="monthLabel"></span></div>
+        <div class="triple">
+          <div class="offer lan">
+            <span>LAN tại chỗ</span>
+            <strong>0 <small>USD</small></strong>
+            <p>Máy chủ là máy của một người chơi. Không thuê dịch vụ.</p>
+          </div>
+          <div class="offer" id="freeBox">
+            <span>Cloudflare Free</span>
+            <strong id="free"></strong>
+            <p id="freeHint"></p>
+          </div>
+          <div class="offer paid">
+            <span>Workers Paid</span>
+            <strong id="paid"></strong>
+            <p id="paidHint"></p>
+          </div>
+        </div>
+        <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="helper">Giá tính thử cho cả tài khoản chỉ dùng game này. Chưa gồm điện, cước mạng, thuế, lưu nhật ký và dịch vụ khác.</p>
+      </section>
+      <section class="panel modes" aria-labelledby="awakeLabel">
+        <div class="section-head"><h2 id="awakeLabel">Khi phòng được ngủ</h2></div>
+        <p class="sub">Mỗi ô cho biết số GB-s mỗi ngày và phí Paid cho 30 ngày. Chọn một ô để xem hạn mức.</p>
+        <div id="choices" class="choices" role="group" aria-label="Cách phòng hoạt động">
+          <button type="button" data-mode="sleep" aria-pressed="true"><span>Ngủ khi rảnh</span><strong></strong><small></small></button>
+          <button type="button" data-mode="play" aria-pressed="false"><span>Bận suốt ván</span><strong></strong><small></small></button>
+          <button type="button" data-mode="ttl" aria-pressed="false"><span>Bận đủ 2 giờ</span><strong></strong><small></small></button>
+        </div>
+        <p class="helper" id="awakeInfo"></p>
+      </section>
+    </div>
+  </div>
+  <section class="panel quota" id="quota" aria-labelledby="quotaTitle">
+    <div class="section-head"><h2 id="quotaTitle">Hạn mức Free</h2><span id="activeMode"></span></div>
+    <p class="sub">Hạn mức ngày làm mới lúc 7 giờ sáng tại Việt Nam. Dung lượng xét tại đỉnh, CPU xét từng lần gọi.</p>
+    <div id="usage"></div>
+    <div class="note" id="threshold"></div>
+    <p class="helper">Mức trung bình của CPU không đảm bảo từng yêu cầu đều dưới 10 ms. Vượt bất kỳ giới hạn nào có thể làm gián đoạn phòng.</p>
+  </section>
+  <section class="panel workings" id="math" aria-labelledby="mathTitle">
+    <h2 id="mathTitle">Cách tính và sai số</h2>
+    <details id="operations">
+      <summary>Một trận tạo bao nhiêu yêu cầu?</summary>
+      <div id="perMatch"></div>
+      <p>Mỗi phòng có hai ghế. Worker tiếp nhận yêu cầu vào phòng rồi chuyển cho một Durable Object giữ ván. Người thứ hai có tối đa 10 phút để vào. Bảng tính giả sử vào ngay, cả hai rời sau ván và dữ liệu được dọn đúng 2 giờ sau khi tạo phòng.</p>
+      <p>Mỗi lệnh <code>play</code> thành công tạo một tin đến. Lệnh <code>sync</code> hay lặp tính trong ô tin phụ. Tin đi và ping giao thức được miễn. Cộng các tin đến trước khi chia 20. Mỗi lần đóng kết nối chỉ cộng thời gian xử lý <code>webSocketClose</code> trong mô hình này.</p>
+      <p>Đặt lịch bằng <code>setAlarm()</code> tính một dòng ghi. Đến hạn, mỗi lần gọi <code>alarm()</code> tính một yêu cầu riêng, có thể rơi vào ngày kế tiếp. Nếu xử lý lỗi, hệ thống có thể thử lại tối đa 6 lần.</p>
+    </details>
+    <details id="runtime">
+      <summary>Thời gian tính phí của phòng</summary>
+      <div id="durationMath"></div>
+      <p>Cloudflare cấp 128 MB cho mỗi phòng. Một giây bận tương ứng 0,128 GB-s, tính chung cho cả hai người. Mã dùng <code>acceptWebSocket</code>. Thời gian rảnh đủ điều kiện ngủ được miễn ngay cả khi hệ thống chờ khoảng 10 giây mới đưa phòng vào trạng thái ngủ.</p>
+      <p>Giả sử các sự kiện diễn ra lần lượt. Nếu trùng nhau, thời gian thực có thể ngắn hơn. Chờ ghi hoặc khôi phục ván có thể kéo dài thời gian bận. Mỗi thao tác vào ra đang chờ có thể giữ phòng trong bộ nhớ tối đa 15 phút tính từ khi bắt đầu. Chưa đo thời gian tính phí trên Cloudflare.</p>
+    </details>
+    <details id="sql">
+      <summary>Dữ liệu SQLite và giờ mở phòng</summary>
+      <div id="storageMath"></div>
+      <p>Ở bản thử cục bộ, <code>CREATE TABLE</code> đọc 1 và ghi 2 dòng. <code>INSERT</code> và mỗi <code>UPDATE</code> đọc 1 và ghi 1 dòng. Mỗi lần khởi tạo phòng, truy vấn <code>sqlite_master</code> đọc 1 dòng trước khi tạo bảng hoặc 2 dòng sau khi đặt lịch dọn.</p>
+      <p><code>deleteAll()</code> xóa toàn bộ dữ liệu cùng thông tin hệ thống. Cloudflare tính thao tác xóa vào số dòng ghi. Bảng tạm cộng 1 dòng cho lần dọn vì phòng chỉ lưu 1 dòng ván đấu. Lệnh này không trả bộ đếm SQL để đo riêng chi phí xóa.</p>
+      <p>Cloudflare ước tính SQLite trống chiếm khoảng 12 kB. Bản thử ghi nhận 12.288 byte sau khi tạo phòng và hẹn dọn. Mức nhập tối thiểu 13 kB là số làm tròn lên của mẫu đó. Dùng 1 GB = 1.000.000 kB. Dung lượng thực thay đổi theo số nước đã đi và khác với số byte truyền trên mạng.</p>
+    </details>
+    <details id="sample">
+      <summary>Hai ván đo tại máy</summary>
+      <p><b>Mèo Meme gặp Ai Hỏi</b> trên Miniflare 5.20261208.1. Mỗi phòng khởi tạo một lần, có một lần nối lại, 5 yêu cầu vào phòng, 3 lần đóng kết nối và 1 lần dọn. Mỗi nước đi có một tin đến.</p>
+      <p><b>Ván 54 nước</b> · SQL đọc 117 dòng và ghi 58 dòng. Dung lượng cao nhất quan sát được là 20.480 byte. Cộng dòng đặt lịch theo bảng giá và dự trù một dòng xóa thành 60 dòng ghi.</p>
+      <p><b>Ván 100 nước</b> · SQL đọc 209 dòng và ghi 104 dòng. Dung lượng cao nhất là 24.576 byte. Sau khi cộng đặt lịch và dự trù xóa, tổng là 106 dòng ghi. Mức 425 dòng đọc trong lịch mặc định đã dự phòng cho những lần khởi tạo lại.</p>
+      <p>Phép thử <code>probe.mjs</code> dùng hai máy khách trên cùng máy tính, tăng giới hạn gửi tin và rút thời gian dọn còn 4,5 giây. Số đo lấy từ <code>rowsRead</code>, <code>rowsWritten</code> và <code>databaseSize</code>. Truy vấn phụ để kiểm số dòng cấu trúc sau khi đặt lịch được tách riêng. Thời gian bận, số lần thức dậy và phí thực tế cần đo khi chạy trên Cloudflare.</p>
+    </details>
+    <details id="breakdown">
+      <summary>Phí Workers Paid trong 30 ngày</summary>
+      <div id="invoice"></div>
+      <p>Đơn giá áp dụng cho phần vượt mức sau khi cộng cả kỳ. Phí Worker tính theo tỷ lệ. Yêu cầu và thời gian Durable Objects làm tròn lên từng triệu đơn vị vượt mức. Bảng dự trù cũng làm tròn phần vượt SQLite lên từng triệu dòng và từng GB-tháng. Khoản cơ bản 5 USD chỉ cộng một lần cho tài khoản.</p>
+      <p>Ước tính giả sử mỗi ngày đều nhau trong kỳ 30 ngày, không có phòng bỏ dở, lỗi kết nối trước khi vào, tin nhắn ngoài mô hình hoặc báo thức phải thử lại. Nếu tài khoản đang dùng cho dự án khác, hãy tính chung lượng dùng của cả tài khoản trước khi ước tính phần tăng thêm.</p>
+    </details>
+  </section>
+  <footer>
+    <div class="sources">
+      <img src="{{MARK}}" width="32" height="32" alt="">
+      <h2>Nguồn Cloudflare</h2><span>Đối chiếu 16/12/2026</span>
+    </div>
+    <p>Trang tính chạy ngoại tuyến, không lưu thông tin. Chỉ các liên kết dưới đây cần Internet.</p>
+    <nav aria-label="Tài liệu Cloudflare">
+      <a target="_blank" rel="noreferrer noopener" href="https://developers.cloudflare.com/workers/platform/pricing/">Giá Workers</a>
+      <a target="_blank" rel="noreferrer noopener" href="https://developers.cloudflare.com/durable-objects/platform/pricing/">Giá Durable Objects và SQLite</a>
+      <a target="_blank" rel="noreferrer noopener" href="https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/">Vòng đời phòng</a>
+      <a target="_blank" rel="noreferrer noopener" href="https://developers.cloudflare.com/durable-objects/best-practices/websockets/">WebSocket khi ngủ</a>
+      <a target="_blank" rel="noreferrer noopener" href="https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/">Cách đếm dòng SQLite</a>
+      <a target="_blank" rel="noreferrer noopener" href="https://developers.cloudflare.com/durable-objects/api/alarms/">Đặt lịch và thử lại</a>
+    </nav>
+    <p>Đối chiếu mã tại <code>experiments/rooms/worker.mjs</code> và <code>players.mjs</code>. Bản thử hiện chỉ chạy trên chính máy thử, chưa mở phòng Internet. Bảng tính không đo độ trễ giữa hai máy.</p>
+  </footer>
+</main>
+<script id="model">
+// Bảng giá công khai đã đối chiếu ngày 16/12/2026, xem liên kết ở cuối trang.
+// Dùng mili giây nguyên và số tin nhắn nguyên, chỉ đổi đơn vị sau khi cộng.
+const COST = (() => {
+  const defaults = {games:20, minutes:20, moves:100, reconnects:1, span:8, extra:0, work:20, cpu:1, kB:128}
+  const limits = {
+    games:[0,1000000], minutes:[1,119], moves:[1,3000], reconnects:[0,300],
+    span:[1,24], extra:[0,3000], work:[1,30000], cpu:[1,1000], kB:[13,1000000]
+  }
+  const names = {sleep:'Ngủ khi rảnh', play:'Bận suốt ván', ttl:'Bận đủ 2 giờ'}
+  const days=30, expiry=7200000, million=1000000
+  // Hạn mức Free trên ngày, trừ CPU tính mỗi lần gọi và dung lượng là số GB tại đỉnh.
+  const quotas = [
+    ['worker','Yêu cầu Worker',100000,''],
+    ['requests','Yêu cầu phòng quy đổi',100000,''],
+    ['duration','Thời gian tính phí',13000,'GB-s'],
+    ['writes','Dòng ghi dự trù',100000,''],
+    ['reads','Dòng đọc dự trù',5000000,''],
+    ['storage','Dung lượng tại đỉnh',5,'GB'],
+    ['cpu','CPU Worker mỗi lần',10,'ms']
+  ]
+  const blocks = (value, included, size=million) => Math.ceil(Math.max(0,value-included)/size)
+  const over = (value, included) => Math.max(0,value-included)/million
+  function evaluate(input=defaults,mode='sleep') {
+    for(const [name,[min,max]] of Object.entries(limits)){
+      if(!Number.isSafeInteger(input[name]) || input[name]<min || input[name]>max) throw new RangeError(name)
+    }
+    if(!Object.hasOwn(names,mode)) throw new RangeError('mode')
+    const {games:n, minutes, moves, reconnects, span, extra, work, cpu, kB}=input
+    const ms=minutes*60000, upgrades=2+reconnects, worker=2+upgrades, incoming=moves+extra
+    // Đóng bình thường chạy webSocketClose. Ở đây không tính khung đóng như tin ứng dụng.
+    const closes=upgrades, events=worker+incoming+closes+1
+    // Mỗi SELECT body đọc một dòng khi ghế hai vào, mở socket, xử lý tin hoặc dọn.
+    const readDirect=1+upgrades+incoming+1
+    // Bộ đếm SQL cục bộ. CREATE đọc 1 ghi 2, INSERT và UPDATE đọc 1 ghi 1.
+    const updates=1+moves, readSetup=1+1, writesSQL=2+1+updates
+    // Phòng đầu tiên đọc 1 dòng sqlite_master. Sau setAlarm, đọc 2 dòng nếu khởi tạo lại.
+    const readSchema=1+2*(events-1)
+    const readsWarm=readDirect+updates+readSetup+1
+    const reads=readDirect+updates+readSetup+readSchema
+    // setAlarm tính 1 dòng theo bảng giá. deleteAll tạm dự trù 1 cho dòng ván duy nhất.
+    const writes=writesSQL+1+1
+    const twentieths=20*(worker+1)+incoming
+    const gameTime = Math.min(ms,(events-1)*work)
+    // Đồng hồ dọn phòng chạy một lần sau ván.
+    const activeMs = {sleep:gameTime+work, play:ms+work, ttl:expiry+work}
+    const per={worker,upgrades,incoming,events,closes,readDirect,updates,readSetup,readSchema,readsWarm,reads,writesSQL,writes,requests:twentieths/20,activeMs}
+    const concurrent = time=>Math.min(n,Math.ceil(n*time/(60*span)))
+    const pairs=concurrent(minutes), retained=concurrent(120)
+    const storage=retained*kB/million
+    const averageGB=n*kB/(12*million)
+    const dayBase={worker:n*worker,requests:n*twentieths/20,reads:n*reads,writes:n*writes,storage,cpu:n?cpu:0}
+    const monthBase={worker:dayBase.worker*days,requests:n*days*twentieths/20,
+      reads:dayBase.reads*days,writes:dayBase.writes*days,storage:averageGB,cpu:dayBase.worker*cpu*days}
+    function scenario(kind) {
+      const active=activeMs[kind]
+      const day={...dayBase,duration:active*n*128/million}
+      const month={...monthBase,duration:active*n*days*128/million}
+      const bars=quotas.map(([key,name,limit,unit])=>({
+        key,name,limit,unit,amount:day[key],fraction:day[key]/limit,exceeded:day[key]>limit
+      }))
+      const breaches=bars.filter(b=>b.exceeded)
+      const fees={
+        worker:over(month.worker,10*million)*0.30,
+        cpu:over(month.cpu,30*million)*0.02,
+        requests:blocks(month.requests,million)*0.15,
+        duration:blocks(month.duration,400000)*12.50,
+        reads:blocks(month.reads,25000*million)*0.001,
+        writes:blocks(month.writes,50*million),
+        storage:blocks(month.storage,5,1)*0.20
+      }
+      const extraCost = Object.values(fees).reduce((a,b)=>a+b,0)
+      const capacity=Math.floor(Math.min(
+        100000/worker,2000000/twentieths,13000*million/(128*active),
+        5000000/reads,100000/writes,Math.floor(5*million/kB)*Math.max(1,span/2),cpu>10?0:Infinity
+      ))
+      return {kind,day,month,bars,breaches,fees,extraCost,total:5+extraCost,capacity}
+    }
+    const all=Object.keys(names).map(scenario)
+    return {n,pairs,retained,per,all,selected:all.find(s=>s.kind===mode),
+      rateWarning:n>0&&incoming>minutes*60*48,
+      saturated:n>0&&gameTime===ms}
+  }
+  return {defaults,limits,names,days,quotas,evaluate}
+})()
+
+</script>
+<script>
+'use strict'
+const get = id=>document.getElementById(id)
+const fields=Object.keys(COST.limits)
+const num = (n,precision=3)=>n.toLocaleString('vi-VN',{maximumFractionDigits:precision})
+const cash=(n)=>n===0?'0':(n<0.001?'< 0,001':n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:3}))
+const dollars=(n)=>cash(n)+' USD'
+const percent=f=>f>0&&f<.0001?'< 0,01%':f>1&&f<1.0001?'> 100%':f<1&&f>.9999?'< 100%':num(f*100,2)+'%'
+const val=(id,value)=>{get(id).textContent=value}
+const quote=(id,amount)=>{
+  const e=get(id)
+  e.replaceChildren(document.createTextNode(cash(amount)+' '),Object.assign(document.createElement('small'),{textContent:'USD'}))
+  e.classList.toggle('long',amount>=10000)
+}
+const msg=(id,content)=>{get(id).innerHTML=content}
+const presets=[...document.querySelectorAll('[data-preset]')]
+const options=[...document.querySelectorAll('[data-mode]')]
+let mode='sleep'
+function fill(data) {
+  for(const key of fields)get(key).value=data[key]
+  mode='sleep'
+  draw()
+}
+function draw() {
+  const input=Object.fromEntries(fields.map(k=>[k,get(k).valueAsNumber]))
+  const invalid=fields.filter(k=>{
+    const [min,max]=COST.limits[k]
+    const bad=!Number.isSafeInteger(input[k])||input[k]<min||input[k]>max
+    get(k).setAttribute('aria-invalid',String(bad))
+    return bad
+  })
+  presets.forEach(b=>b.setAttribute('aria-pressed',String(fields.every(k=>input[k]===(k==='games'?Number(b.dataset.preset):COST.defaults[k])))))
+  get('error').hidden=!invalid.length
+  for(const k of ['results','quota','schedule','math','quick'])get(k).hidden=!!invalid.length
+  if(invalid.length){
+    const k=invalid[0], [lo,hi]=COST.limits[k]
+    if(get('advanced').contains(get(k)))get('advanced').open=true
+    val('error','Ô “'+get(k).labels[0].firstChild.textContent.trim()+'” cần số nguyên từ '+num(lo)+' đến '+num(hi)+'.')
+    return
+  }
+  const a=COST.evaluate(input,mode)
+  const {games:n,minutes,moves,reconnects,span,extra,work,cpu,kB}=input
+  const {per:p,pairs,retained,selected:s}=a
+  const {day,month,breaches,fees,capacity}=s
+  const over=breaches.length>0, kind=COST.names[mode]
+  const enough=over?'Vượt hạn mức':a.rateWarning?'Xem lại lịch':'0 USD'
+  val('monthLabel',num(n*COST.days)+' trận · 30 ngày')
+  msg('schedule','<b>'+num(pairs*2)+' máy cùng lúc</b>'+num(n)+' trận bắt đầu rải đều trong '+span+' giờ mỗi ngày. '+(n>0?'Cao điểm có '+num(pairs)+' cặp đang đấu.':'Chưa mở phòng nào.'))
+  val('activeMode',kind)
+  get('freeBox').classList.toggle('excess',over||a.rateWarning)
+  if(over||a.rateWarning){val('free',enough);get('free').classList.add('long')}
+  else quote('free',0)
+  val('freeHint',over?'Hết hạn mức có thể làm gián đoạn phòng.':a.rateWarning?'Nhịp gửi vượt giới hạn của phòng.':'Có thể đủ theo giả định và hạn mức hiện tại.')
+  val('quickPrices','Free '+enough.toLocaleLowerCase('vi').replace('usd','USD')+' · Paid '+dollars(s.total))
+  get('quick').classList.toggle('warning',over||a.rateWarning)
+  quote('paid',s.total)
+  val('paidHint',s.extraCost>0?'Phí gói 5 USD và '+dollars(s.extraCost)+' vượt mức.':'Phí gói 5 USD. Chưa phát sinh phí vượt mức.')
+  const status=over?'Vượt mức Free ở '+breaches.map(b=>b.name.toLocaleLowerCase('vi')).join(', ')+'.':
+      n?'Cùng mạng, chọn LAN để chơi ngay. Khác mạng, phương án thử vẫn trong các mức Free đã tính.':
+      'Chưa có lượt chơi. Nếu giữ gói Paid, tài khoản vẫn chịu phí tháng.'
+  val('status',a.rateWarning?'Trung bình hai máy gửi hơn 48 tin mỗi giây. Bản thử cho phép 24 tin mỗi giây mỗi kết nối. Hãy giảm số tin hoặc tăng thời lượng. Chi phí dưới đây chỉ minh họa phép tính.':status)
+  get('status').classList.toggle('warning',over||a.rateWarning)
+  options.forEach((button,i)=>{
+    const z=a.all[i], issue=z.breaches.length>0
+    button.setAttribute('aria-pressed',String(z.kind===mode))
+    button.querySelector('strong').textContent=(z.day.duration>0&&z.day.duration<.001?'< 0,001':num(z.day.duration))+' GB‑s'
+    const bottom=button.querySelector('small')
+    bottom.classList.toggle('hot',issue||a.rateWarning)
+    bottom.textContent=(a.rateWarning?'Quá nhiều tin':issue?'Vượt Free':'Trong mức Free')+' · Paid\u00a0'+cash(z.total)+'\u00a0USD'
+  })
+  const explanations={
+    sleep:'Bản thử cho phòng ngủ khi rảnh. Tạm tính '+num(work)+' ms mỗi sự kiện, tổng '+num(p.activeMs.sleep/1000)+' giây bận mỗi trận.'+(a.saturated?' Các sự kiện đã chiếm hết thời gian trận trong mô hình.':''),
+    play:'Giả sử công việc kéo dài khiến phòng bận cả '+num(minutes)+' phút chơi, sau đó chỉ hoạt động lại lúc dọn dữ liệu.',
+    ttl:'Kịch bản dự phòng khi nhiều tác vụ liên tiếp giữ phòng bận tới lúc dọn dữ liệu. Chỉ lưu dữ liệu và hẹn dọn sau hai giờ vẫn cho phép phòng ngủ.'
+  }
+  val('awakeInfo',explanations[mode])
+  msg('usage',s.bars.map(b=>{
+    const cls=b.exceeded?'excess':b.fraction>=.8?'high':''
+    const text=num(b.amount,6)+' / '+num(b.limit)+(b.unit?' '+b.unit:'')
+    return '<div class="metric '+cls+'"><span>'+b.name+'</span><div class="meter" aria-hidden="true"><b style="width:'+Math.min(100,b.fraction*100)+'%"></b></div><span>'+text+'</span><strong>'+percent(b.fraction)+'</strong></div>'
+  }).join(''))
+  val('threshold',a.rateWarning?'Cần phân bố lại số tin trước khi ước tính sức chứa.':
+      (cpu>10?'CPU giả định đã vượt mức 10 ms cho một lần gọi Worker trên Free.':
+      'Trong kịch bản “'+kind.toLocaleLowerCase('vi')+'”, các hạn mức trên tương ứng khoảng '+num(capacity)+' trận mỗi ngày. Đây là phép chia theo chi phí, chưa đo khả năng phục vụ đồng thời.'))
+  get('threshold').classList.toggle('warning',over||a.rateWarning)
+  msg('perMatch','<p><b>Worker</b> · 2 POST + (2 + '+num(reconnects)+') lần mở WebSocket = <b>'+num(p.worker)+' yêu cầu/trận</b>, tương ứng '+num(day.worker)+' yêu cầu/ngày.</p>'+
+    '<p><b>Durable Object</b> · '+num(p.worker)+' yêu cầu chuyển tiếp + 1 lần dọn phòng + ('+num(moves)+' nước + '+num(extra)+' tin phụ) ÷ 20 = <b>'+num(p.requests)+' yêu cầu quy đổi/trận</b>, tương ứng '+num(day.requests)+' yêu cầu/ngày.</p>')
+  msg('durationMath','<p><b>Khi được ngủ</b> · '+num(p.worker)+' lần mở và chuyển tiếp + '+num(p.incoming)+' tin đến + '+num(p.closes)+' lần đóng + 1 lần dọn = '+num(p.events)+' sự kiện. Mỗi sự kiện tạm tính '+num(work)+' ms. Phần trước khi dọn được chặn ở thời lượng trận.</p>'+
+    '<p><b>'+kind+'</b> · '+num(n)+' trận × '+num(p.activeMs[mode]/1000)+' giây × 0,128 GB = '+num(day.duration,6)+' GB-s/ngày. Mỗi kịch bản cộng riêng '+num(work)+' ms để dọn một phòng.</p>')
+  msg('storageMath','<p><b>Ghi</b> · 2 dòng tạo bảng + 1 dòng mở phòng + 1 dòng thêm người chơi + '+num(moves)+' nước = '+num(p.writesSQL)+' dòng SQL. Cộng 1 dòng đặt lịch và dự trù 1 dòng xóa, tổng <b>'+num(p.writes)+' dòng/trận</b>.</p>'+
+    '<p><b>Đọc</b> · '+num(p.readDirect)+' dòng lấy ván + '+num(p.updates)+' dòng cập nhật + '+num(p.readSetup)+' dòng tạo bảng và mở phòng. Nếu chỉ khởi tạo một lần, cộng 1 dòng kiểm tra cấu trúc, tổng '+num(p.readsWarm)+' dòng.</p>'+
+    '<p><b>Dự trù đọc cao</b> · Bảng giả sử phòng phải khởi tạo lại ở từng sự kiện sau lần đầu. Phần kiểm tra cấu trúc khi đó tính 1 + 2 × '+num(p.events-1)+' = '+num(p.readSchema)+' dòng. Tổng dự trù <b>'+num(p.reads)+' dòng/trận</b>.</p>'+
+    '<p><b>Đỉnh trong ngày</b> · '+num(retained)+' phòng còn dữ liệu × '+num(kB)+' kB = '+num(day.storage,6)+' GB. Số phòng tại đỉnh bằng số lượt mở trong 2 giờ đông nhất, làm tròn lên trong lịch cách đều, tối đa '+num(n)+' phòng.</p>'+
+    '<p><b>Trung bình tháng</b> · '+num(n)+' trận/ngày × 2 giờ ÷ 24 giờ × '+num(kB)+' kB = '+num(month.storage,8)+' GB-tháng cho một kỳ 30 ngày.</p>')
+  const lines=[
+    ['Yêu cầu Worker','worker','10 triệu · 0,30 USD/triệu'],
+    ['CPU Worker','cpu','30 triệu ms · 0,02 USD/triệu ms',' ms'],
+    ['Yêu cầu phòng','requests','1 triệu · 0,15 USD/triệu'],
+    ['Thời gian phòng','duration','400.000 GB-s · 12,50 USD/triệu GB-s',' GB-s'],
+    ['Dòng đọc SQLite','reads','25 tỷ · 0,001 USD/triệu'],
+    ['Dòng ghi SQLite','writes','50 triệu · 1 USD/triệu'],
+    ['Dung lượng SQLite','storage','5 GB-tháng · 0,20 USD/GB-tháng',' GB-tháng']
+  ]
+  msg('invoice','<p><b>'+kind+'</b> · Mỗi dòng ghi lượng dùng trong 30 ngày, phần đã bao gồm, đơn giá vượt mức và phần phí tăng thêm.</p>'+
+    lines.map(([title,key,rate,unit])=>'<div class="sumrow"><b>'+title+'</b><span>'+num(month[key],key==='storage'?8:6)+(unit||'')+'</span><span>'+rate+'</span><span>'+dollars(fees[key])+'</span></div>').join('')+
+    '<div class="sumrow total"><span>Phí gói + phần vượt mức</span><span>'+dollars(s.total)+'</span></div>'+
+    '<p>CPU Worker tạm tính '+num(cpu)+' ms/lần × '+num(month.worker)+' lần gọi. Hiển thị tới ba chữ số thập phân. Tổng cộng tính trước khi rút gọn từng dòng.</p>')
+}
+for(const field of fields)get(field).addEventListener('input',draw)
+presets.forEach(b=>b.addEventListener('click',()=>fill({...COST.defaults,games:Number(b.dataset.preset)})))
+options.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;draw()}))
+get('reset').addEventListener('click',()=>{get('advanced').open=false;fill(COST.defaults)})
+fill(COST.defaults)
+
+</script>
+</body>
+</html>

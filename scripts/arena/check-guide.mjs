@@ -115,11 +115,20 @@ try{
     for(const w of [320,390,740,820,1024,1280,1600]){
         await page.setViewportSize({width:w,height:w<550?846:900});
         const screen=w===390||w===1280;
-        for(const file of ['Choi-ngay','Nguon-anh','Can-bo-sung-anh','Bo-bai','Doi-chieu-meme']){
+        for(const file of ['Choi-ngay','Nguon-anh','Can-bo-sung-anh','Bo-bai','Phong-ban','Doi-chieu-meme']){
             await visit(file+'.html');
             await check(file+'-'+w,screen);
             assert.deepEqual(await page.evaluate(()=>Array.from(document.links).filter(a=>!a.href.startsWith('file:')&&!/^https?:/.test(a.href)).map(a=>a.href)),[]);
+            if(file==='Phong-ban'){
+                assert.match(await page.locator('#monthLabel').innerText(),/600/);
+                assert.equal(await page.locator('#usage .metric').count(),7);
+                await page.locator('#games').fill('7');
+                assert.match(await page.locator('#monthLabel').innerText(),/210/);
+                await page.locator('#reset').click();
+                assert.match(await page.locator('#monthLabel').innerText(),/600/);
+            }
             if(file==='Choi-ngay'){
+                assert.equal(await page.locator('a[href="Phong-ban.html"]').count(),1);
                 await page.getByRole('link',{name:'Đấu LAN trên hai máy'}).click();
                 assert.equal(new URL(page.url()).hash,'#lan');
                 const lan=page.locator('#lan');
@@ -152,6 +161,7 @@ try{
                 assert.equal(await page.locator('tbody tr:visible').count(),1);
             }
         }
+        if(!page.url().endsWith('/Doi-chieu-meme.html'))await visit('Doi-chieu-meme.html');
         assert.equal(await count(),available.length+4);
         const refs=await page.locator('#refs a').evaluateAll(items=>items.map(a=>a.href));
         assert.ok(refs.some(l=>l.endsWith('zIGbnt-3HIg&t=22s')));
@@ -189,5 +199,5 @@ try{
     }
     assert.ok(readFileSync(join(dir,'Can-bo-sung-anh.csv'),'utf8').startsWith('\ufeff'));
     assert.deepEqual(errors,[]);
-    console.log('PASS • '+available.length+' JPEG • 35 + 4 bộ • '+Object.keys(queryCounts).length+' truy vấn • 5 trang × 7 cỡ màn hình • không gọi mạng');
+    console.log('PASS • '+available.length+' JPEG • 35 + 4 bộ • '+Object.keys(queryCounts).length+' truy vấn • 6 trang × 7 cỡ màn hình • không gọi mạng');
 } finally {await browser.close();}
