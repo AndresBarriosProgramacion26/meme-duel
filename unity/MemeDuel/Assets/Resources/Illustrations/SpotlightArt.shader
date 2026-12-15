@@ -19,7 +19,7 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
-            #pragma multi_compile_local _ PROFILE_ATLAS PROFILE_HOMECOMING PROFILE_CHAIR PROFILE_BIGCAT PROFILE_TRAFFIC PROFILE_REPLY PROFILE_SIGH PROFILE_SMILE PROFILE_STAMP PROFILE_CHICKEN PROFILE_TROPHY
+            #pragma multi_compile_local _ PROFILE_ATLAS PROFILE_HOMECOMING PROFILE_CHAIR PROFILE_BIGCAT PROFILE_TRAFFIC PROFILE_REPLY PROFILE_SIGH PROFILE_SMILE PROFILE_STAMP PROFILE_CHICKEN PROFILE_TROPHY PROFILE_FLEX_CAT PROFILE_NINE_LIVES PROFILE_THUMBS_UP PROFILE_ROAST PROFILE_TEAM_HORSE PROFILE_SANDALS
             #include "UnityCG.cginc"
 
             sampler2D _MainTex, _ClipMask;
@@ -204,11 +204,14 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
             }
 
             #include "SpotlightScenes.cginc"
+            #include "SpotlightEncore.cginc"
 
             half4 frag(Interpolated i) : SV_Target
             {
                 float2 px = float2(i.uv.x,1.-i.uv.y)*600.;
-                #if defined(PROFILE_SMILE)
+                #if defined(SPOTLIGHT_ENCORE)
+                    float2 q = encorePoint(px,_Motion.x);
+                #elif defined(PROFILE_SMILE)
                     float2 q = smile(px,_Motion.x);
                 #elif defined(PROFILE_STAMP)
                     float2 q = silverback(px,_Motion.x);
@@ -244,7 +247,9 @@ Shader "MemeDuel/Illustrations/SpotlightArt"
                 #ifndef UNITY_COLORSPACE_GAMMA
                     color.rgb = LinearToGammaSpace(color.rgb);
                 #endif
-                #if defined(PROFILE_SMILE)
+                #if defined(SPOTLIGHT_ENCORE)
+                    half coverage = encoreAlpha(px,q,uv,_Motion.x,color.rgb);
+                #elif defined(PROFILE_SMILE)
                     half coverage = smileCoverage(q,color.rgb);
                 #elif defined(PROFILE_STAMP)
                     half coverage = stampCoverage(q,color.rgb);

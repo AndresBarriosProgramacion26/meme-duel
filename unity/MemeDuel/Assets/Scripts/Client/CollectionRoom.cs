@@ -19,7 +19,7 @@ namespace MemeDuel
         }
 
         enum Window { None, Inspect, Filter, Shelf, Confirm }
-        enum ArtFilter { All, Pending, Expanded }
+        enum ArtFilter { All, Pending, Expanded, Animated }
         const string FileKey = "collection";
         const string SearchField = "collection-search", NameField = "collection-name";
         const int DeckRows = 7, ShelfSize = 9, MaxName = 48;
@@ -58,7 +58,7 @@ namespace MemeDuel
         bool pinsOnly;
         int affinity = -1;
         ArtFilter artFilter;
-        int pendingCount, expandedCount, framed = -1;
+        int pendingCount, expandedCount, animatedCount, framed = -1;
         bool wasPending, wasExpanded, wasCustomized;
         Deck draft, saved;
         GUIStyle searchStyle;
@@ -364,7 +364,8 @@ namespace MemeDuel
             if (pinsOnly && !pins.Contains(id)) return false;
             if (affinity >= 0 && (id == affinity || c.Connection(db.cards[affinity]) == null)) return false;
             if (artFilter == ArtFilter.Pending && !prints.Pending(id) ||
-                artFilter == ArtFilter.Expanded && !prints.Expanded(id)) return false;
+                artFilter == ArtFilter.Expanded && !prints.Expanded(id) ||
+                artFilter == ArtFilter.Animated && !SpotlightArt.Supports(db.cards[id].original.code)) return false;
             if (tab == 1 && c.kind != "monster" || tab == 2 && c.kind != "spell" ||
                 tab == 3 && c.kind != "trap" || tab == 4 && !c.extra ||
                 tab == 5 && counts[id] == 0) return false;
@@ -778,9 +779,10 @@ namespace MemeDuel
             if (!isEditor)
             {
                 if (affinity < 0) Mid(R(360, 22, 102, 43), db.cards.Length + " LÁ", 18, Mint);
-                ArtFilters(R(570, 19, 308, 48));
-                Right(R(888, 13, 228, 24), "BỘ ĐANG XEM", 13, Sky);
-                Right(R(888, 33, 228, 40), Caption(draft.name, 18, 218), 21, Ivory, Face.Smash, 14);
+                float left = affinity < 0 ? 470 : 566;
+                ArtFilters(R(left, 19, 967 - left, 48));
+                Right(R(974, 13, 142, 24), "BỘ ĐANG XEM", 13, Sky);
+                Right(R(974, 33, 142, 40), Caption(draft.name, 17, 142), 19, Ivory, Face.Smash, 13);
                 if (Button(R(1350, 19, 222, 48), "SỬA BỘ", Sun, true, 20, true))
                 {
                     isEditor = true;
@@ -913,11 +915,12 @@ namespace MemeDuel
 
         void CountArt()
         {
-            pendingCount = expandedCount = 0;
+            pendingCount = expandedCount = animatedCount = 0;
             for (int i = 0; i < db.cards.Length; i++)
             {
                 if (prints.Pending(i)) pendingCount++;
                 if (prints.Expanded(i)) expandedCount++;
+                if (SpotlightArt.Supports(db.cards[i].original.code)) animatedCount++;
             }
         }
 
@@ -929,11 +932,18 @@ namespace MemeDuel
             return prints.Expanded(id) ? "Mở rộng" : null;
         }
 
+        internal void AnimatedArt()
+        {
+            artFilter = ArtFilter.Animated;
+            Filter();
+        }
+
         void ArtFilters(Rect row)
         {
-            float half = (row.width - 10) / 2;
-            ArtOption(R(row.x, row.y, half, row.height), ArtFilter.Pending, "Chờ ảnh", pendingCount, Sun);
-            ArtOption(R(row.x + half + 10, row.y, half, row.height), ArtFilter.Expanded, "Mở rộng", expandedCount, Sky);
+            float width = (row.width - 16) / 3;
+            ArtOption(R(row.x, row.y, width, row.height), ArtFilter.Pending, "Chờ ảnh", pendingCount, Sun);
+            ArtOption(R(row.x + width + 8, row.y, width, row.height), ArtFilter.Expanded, "Mở rộng", expandedCount, Sky);
+            ArtOption(R(row.x + 2 * (width + 8), row.y, width, row.height), ArtFilter.Animated, "Tranh động", animatedCount, Mint);
         }
 
         void ArtOption(Rect r, ArtFilter option, string title, int count, Color color)
@@ -998,10 +1008,24 @@ namespace MemeDuel
                 15, Pale, Face.Plain, 12);
             float buttons = isEditor ? 695 : 812;
             float half = (w - 46) / 2;
-            float third = (w - 54) / 3;
-            if (Button(R(45, buttons, third, 42), "Phóng to", null, true, 16)) { flipped = false; modal = Window.Inspect; }
-            FrameButton(R(55 + third, buttons, third, 42), openFraming);
-            PinButton(R(65 + third * 2, buttons, third, 42));
+            bool direct = !isEditor && examples != null && examples.Has(selected) && showExample != null;
+            float widthButton = direct ? 88 : (w - 54) / 3;
+            float x = 45;
+            if (direct)
+            {
+                if (Button(R(x, buttons, 124, 42), "Xem trên sân", Sun, true, 15, true))
+                {
+                    flipped = false;
+                    modal = Window.Inspect;
+                    showExample(selected);
+                    return;
+                }
+                x += 130;
+            }
+            float offset = widthButton + (direct ? 6 : 10);
+            if (Button(R(x, buttons, widthButton, 42), "Phóng to", null, true, 16)) { flipped = false; modal = Window.Inspect; }
+            FrameButton(R(x + offset, buttons, widthButton, 42), openFraming);
+            PinButton(R(x + 2 * offset, buttons, widthButton, 42));
             if (isEditor && selected >= 0)
             {
                 Mid(R(44, 746, w - 32, 31),
@@ -1285,7 +1309,7 @@ namespace MemeDuel
             Rect panel = R(225, 76, 1150, 748);
             Border(panel, Slab, Rail, 20, 2);
             Text(R(265, 99, 650, 52), "BỘ LỌC", 32, Ivory, Face.Smash);
-            ArtFilters(R(542, 102, 314, 44));
+            ArtFilters(R(460, 102, 472, 44));
             Right(R(907, 102, 380, 44), "Chọn một mục ở mỗi nhóm", 17, Pale, Face.Plain);
             float y = OptionsGrid(170, "Chủ đề", themes, ref theme, 5);
             y = OptionsGrid(y, "Vai trò trong bộ", roles, ref role, 5);

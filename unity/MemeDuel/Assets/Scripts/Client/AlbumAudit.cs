@@ -25,6 +25,14 @@ namespace MemeDuel
             var file=Journal.PathOf("table");
             string checkpoint=File.ReadAllText(file);
             string native=Engine.Save();
+            Change(Place.Archive);clipPage=1;yield return Drawn;
+            yield return Press("Mở kho tranh 2D");yield return Drawn;
+            Verify(page==Place.Library&&AnimatedTotal>0,"animated gallery");
+            Snap("moving-library");
+            yield return Press("Xem trên sân");
+            Verify(FromAlbum&&SpotlightArt.Supports(db.cards[exampleId].original.code),"direct player");
+            yield return Press("Về chi tiết lá");
+            EscapeLibrary();EscapeLibrary();Home();
             OpenLibrary(true);
             yield return Drawn;yield return Drawn;
             var draft=libraryRoom.Draft;
@@ -40,12 +48,19 @@ namespace MemeDuel
                 Verify(index>=0&&start.state.actor==0&&(start.source[index]==id||start.via[index]==id),"example source "+code);
                 packet=start;
                 Verify(VerbLabel(index).Length>0&&TargetText(index)!=null,"example label "+code);
+                string heading=ExampleOutcome.Heading(db,id,start,index,VerbLabel(index));
+                string before=ExampleOutcome.Before(db,id,start,index,TargetText(index));
+                Verify(!string.IsNullOrWhiteSpace(heading)&&!string.IsNullOrWhiteSpace(before)&&before.Length<=70,"example plan "+code);
                 bool monster=c.kind=="monster";
                 if(monster)monsters++;else if(c.kind=="trap")traps++;else spells++;
                 bool seen=false;
                 for(int n=step+1;n<=tape.moves.Length;n++){
                     var next=Engine.Review(tape,n);
                     steps++;
+                    if(n==tape.moves.Length){
+                        string outcome=ExampleOutcome.After(db,id,start,next,index);
+                        Verify(!string.IsNullOrWhiteSpace(outcome)&&outcome.Length<=70,"example outcome "+code);
+                    }
                     Verify(next.state.rev==n&&Array.TrueForAll(next.state.sides[1].hand,k=>k<0),"example privacy "+code);
                     foreach(var e in next.state.cues){
                         if(e.side!=0||e.id!=id)continue;
@@ -91,6 +106,7 @@ namespace MemeDuel
                 yield return Press("Về chi tiết lá");
                 Verify(page==Place.Library&&libraryRoom.Showing(id)&&libraryRoom.Draft==draft,"same album state "+code);
             }
+            Verify(pictures==AnimatedTotal,"animation coverage");
             Verify(checkpoint==File.ReadAllText(file)&&native==Engine.Save(),"examples do not advance live game");
             Debug.Log("Album PASS • "+monsters+" summons • "+spells+" spells • "+traps+" traps • "+steps+" steps • "+pictures+" moving prints");
         }

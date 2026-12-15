@@ -166,6 +166,8 @@ namespace MemeDuel
             if(Tab(R(601,793,337,49),"Phố đèn lồng",profile.skin==1)){profile.skin=1;Apply();SaveProfile();}
             if(Button(R(1031,791,491,54),"Đấu tự do",null,true,18,true))GoSetup();
         }
+        int animatedTotal=-1;
+        int AnimatedTotal=>animatedTotal<0?(animatedTotal=Array.FindAll(db.cards,c=>SpotlightArt.Supports(c.original.code)).Length):animatedTotal;
         int clipPage;
         const int RecordingShelf=3;
         // IDs are stable in replays, display order groups summons, portraits and combat.
@@ -229,9 +231,13 @@ namespace MemeDuel
                 if(Button(R(1072,590,202,58),"Hoàng Thượng")){PlayClip(1);return;}
                 if(Button(R(1287,590,234,58),"Cột sống của team")){PlayClip(3);return;}
             }
-            Text(R(57,740,713,39),clipPage==0?"7 cách triệu hồi":clipPage==1?"12 lá có tranh chuyển động riêng":"Phát lại từ nước đi thật trong ván đấu",22,Mint,Face.Smash);
+            Text(R(57,740,713,39),clipPage==0?"7 cách triệu hồi":clipPage==1?AnimatedTotal+" lá có tranh chuyển động riêng":"Phát lại từ nước đi thật trong ván đấu",22,Mint,Face.Smash);
             Text(R(57,789,839,45),"Dùng phím mũi tên để xem từng nước. Phím cách để tạm dừng, Esc để bỏ qua.",17,Pale);
-            if(Button(R(844,761,289,60),"Xem kho bài"))OpenLibrary(false);
+            if(Button(R(844,761,289,60),clipPage==1?"Mở kho tranh 2D":"Xem kho bài")){
+                bool animated=clipPage==1;OpenLibrary(false);
+                if(animated)libraryRoom.AnimatedArt();
+                return;
+            }
             if(Button(R(1149,761,390,60),"Xem ván gần nhất",Sun,Journal.Has("last"),21,true))PlayClip(reel.clips.Length);
         }
     }

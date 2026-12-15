@@ -58,14 +58,14 @@ namespace MemeDuel
         AlbumExamples examples;
         int exampleId=-1,exampleStart;
         bool FromAlbum=>isReview&&exampleId>=0;
-        string exampleLabel,exampleTarget;
+        string exampleLabel,exampleTarget,exampleOutcome;
         void ShowExample(int id)
         {
             if(page!=Place.Library||examples==null||!examples.Has(id))return;
             try{
                 var tape=examples.Example(id,out int step);
                 // Check the entire sequence before leaving the album or the deck editor.
-                Engine.Review(tape,tape.moves.Length);
+                var finish=Engine.Review(tape,tape.moves.Length);
                 var initial=Engine.Review(tape,step);
                 int n=Array.IndexOf(initial.state.actions,tape.moves[step]);
                 if(n<0||initial.state.actor!=0||(initial.source[n]!=id&&initial.via[n]!=id))
@@ -76,9 +76,10 @@ namespace MemeDuel
                     home=tape.decks[0].name,away=tape.decks[1].name};
                 playingReplay=true;
                 OpenMatch(initial,true);
-                exampleLabel=VerbLabel(n);
-                exampleTarget=TargetText(n);
-                wait=1.18f;
+                exampleLabel=ExampleOutcome.Heading(db,id,initial,n,VerbLabel(n));
+                exampleTarget=ExampleOutcome.Before(db,id,initial,n,TargetText(n));
+                exampleOutcome=ExampleOutcome.After(db,id,initial,finish,n);
+                wait=1.42f;
             }catch(Exception e){
                 if(isAudit)throw;
                 if(FromAlbum)ExitReview();
@@ -97,17 +98,19 @@ namespace MemeDuel
         void ExamplePanel()
         {
             var c=db.cards[exampleId];
-            Border(R(1307,185,266,495),Panel,Thin,14);
-            Picture(R(1371,202,138,138*Prints.FaceH/(float)Prints.FaceW),prints.Get(exampleId),null,6);
-            Mid(R(1319,430,242,33),c.original.code+"    /    "+match.home,15,Mint,Face.Bold,12);
-            Mid(R(1319,462,242,36),exampleLabel,17,Sun,Face.Bold,13);
-            Text(R(1321,501,238,54),exampleTarget,16,Ivory,Face.Plain,TextAnchor.UpperCenter,true,11);
-            if(Button(R(1325,562,230,44),"Đọc lá",null,true,16)){Inspect(exampleId);return;}
+            bool done=Board.rev>=endStep&&!stage.Busy;
+            Border(R(1298,172,277,245),Panel,Thin,14);
+            Picture(R(1312,186,81,81*Prints.FaceH/(float)Prints.FaceW),prints.Get(exampleId),null,5);
+            Mid(R(1402,186,159,26),c.original.code+"    /    "+(done?"KẾT QUẢ":"MỤC TIÊU"),14,Mint,Face.Bold,11);
+            Text(R(1404,214,155,54),exampleLabel,16,Sun,Face.Bold,TextAnchor.MiddleCenter,true,12);
+            if(Button(R(1405,274,153,40),"Đọc lá",null,true,15)){Inspect(exampleId);return;}
+            Box(R(1316,328,240,1),Thin);
+            Text(R(1319,336,235,67),done?exampleOutcome:exampleTarget,15,Ivory,Face.Bold,TextAnchor.MiddleCenter,true,12);
             if(exampleStart>0){
-                if(Button(R(1325,618,230,44),clipStart==0?"Đến nước minh họa":"Xem từ đầu ván",null,true,16)){
+                if(Button(R(1307,682,259,44),clipStart==0?"Đến nước minh họa":"Xem từ đầu ván",null,true,16)){
                     RewindExample(clipStart==0?exampleStart:0);return;
                 }
-            }else Mid(R(1321,618,238,44),"Nước đầu tiên",16,Pale);
+            }
         }
     }
 }
