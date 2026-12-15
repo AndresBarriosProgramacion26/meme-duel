@@ -15,6 +15,8 @@ Không cần cài ứng dụng. Nếu muốn giữ tên cũ, giải nén `Thu-mu
 ### Dùng trang Gom ảnh để kiểm tra trước
 
 - Giải nén `Gom-anh.zip` rồi mở `Gom-anh.html` bằng Chrome hoặc Edge. Trang chạy độc lập khi không có mạng. Có thể chọn nhiều ảnh, chọn lần lượt từng thư mục hoặc kéo cùng lúc nhiều thư mục vào trang.
+- Dòng **Còn … MiB** ở cuối trang đã trừ dung lượng ảnh, clip và các tệp hợp lệ đang chờ gán số. Gói nhận tối đa 256 MiB. Ví dụ, gửi 160 ảnh cùng clip X1 64 MiB còn 192 MiB cho ảnh, trung bình 1,2 MiB mỗi ảnh. Thiếu chỗ thì bỏ bớt ảnh tùy chọn, giữ nguyên chất lượng tệp còn lại.
+- Nếu tên ảnh là `IMG_…`, bấm **Chọn số** ở mục cần xử lý. Có thể chọn số bằng bàn phím, nhấn Esc để trở về đúng tệp. Khi ảnh mới thay một ảnh đã chọn, cả hai vẫn còn trong trang để bạn quyết định.
 - Tên `1.JPG`, `01_ten.png` và `01/anh.webp` đều chỉ số 01. Nếu tên ảnh chứa mã khác ngay sau số, chẳng hạn `01_HY8.png`, trang sẽ nhắc bạn đối chiếu với số 12 của HY8. Tên chỉ có mã như `HY8.png` cũng cần xác nhận. Chọn đúng số hoặc bỏ tệp dư. Ảnh vừa bị thay sẽ quay về danh sách cần xử lý.
 - Nếu ảnh chưa có số, chọn số thủ công. Nút **Xếp ảnh chưa có số** cho xem trước cách xếp theo tên, chẳng hạn ảnh 2 đứng trước ảnh 10. Chỉ xác nhận khi các ảnh khớp đúng lá. Nếu thiếu một số ở giữa, hãy tự gán từng ảnh.
 - Bấm ảnh nhỏ để xem lớn. Lọc **Cần xem** để kiểm tra ảnh nhỏ, khung quá dài hay ảnh có dữ liệu EXIF. Cảnh báo chất lượng vẫn cho phép gửi. Tệp hỏng, trùng hoặc chưa có số phải được xử lý trước.

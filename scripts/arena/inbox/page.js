@@ -15,6 +15,12 @@ const reserved = it => rowsByNo.get(it.no)?.category === 'reserved';
 const needsReview = it => it && (it.warnings.length || reserved(it));
 const waiting = () => items.filter(it => !it.no);
 const used = () => (film?.blob.size ?? 0) + items.reduce((sum, it) => sum + (it.blob?.size ?? 0), 0);
+// Round free space down so the estimate never promises room for an extra byte.
+function remainingSpace(bytes) {
+    if (bytes <= 0) return 'Đã đầy gói';
+    const tenths = Math.floor(bytes * 10 / MIB);
+    return (tenths ? 'Còn ' + (tenths / 10).toLocaleString('vi') : 'Còn dưới 0,1') + ' MiB';
+}
 const duplicate = it => it.blob && items.find(other => other !== it && other.no && other.identity === it.identity);
 
 // CRC32 is an integrity check, not proof of identity. Never block a different
@@ -96,20 +102,32 @@ function clearFilter() {
     $('search').value = '';
 }
 
-function go(id) {
+function go(id, selector) {
     if ($('dialog').open) {
-        $('dialog').addEventListener('close', () => go(id), {once: true});
+        $('dialog').addEventListener('close', () => go(id, selector), {once: true});
         return;
     }
     const el = $(id);
-    el.focus({preventScroll: true});
+    if (!el) return;
+    const focus = selector && el.querySelector(selector);
+    (focus || el).focus({preventScroll: true});
     el.scrollIntoView({block: 'start'});
 }
 
-function refresh(no) {
+// Rebuilding a queue removes its focused button. Continue near that file,
+// without moving focus onto a destructive action or resetting to the top.
+function neighbour(it) {
+    if (it.no) return;
+    const pending = waiting();
+    const index = pending.indexOf(it);
+    return pending[index + 1] || pending[index - 1];
+}
+
+function refresh(no, next) {
     clearFilter();
     render();
-    if (waiting().length) go('pending-title');
+    if (next && !next.no) go('pending-' + next.id, '.assign');
+    else if (waiting().length) go('pending-title');
     else if (no) go('row-' + no);
 }
 
@@ -122,10 +140,11 @@ function remove(it) {
     const no = it.no;
     const index = items.indexOf(it);
     if (index < 0) return;
+    const next = neighbour(it);
     items.splice(index, 1);
     dispose(it);
     announce('Đã bỏ ảnh khỏi danh sách. Tệp trên máy vẫn nguyên vẹn.');
-    refresh(no || catalog.rows[0].no);
+    refresh(no || catalog.rows[0].no, next);
 }
 
 function clearAll() {
@@ -164,6 +183,7 @@ function choices(it) {
 
 function assign(it, no) {
     const old = slot(no);
+    const next = old || neighbour(it);
     if (old && old !== it) {
         // A replaced photo always stays visible and blocks the ZIP until
         // explicitly reassigned or removed by the person preparing it.
@@ -175,13 +195,26 @@ function assign(it, no) {
     it.unnamed = false;
     delete it.hint;
     announce('Đã chọn ảnh cho số ' + no + ' · ' + rowsByNo.get(no).title + '.');
-    refresh(no);
+    refresh(no, next);
 }
 
-function move(it, to) {
+// Build one native select only inside the dialog. Hundreds of copies of
+// the catalog can otherwise block the browser on every queue redraw.
+function moveButton(it, pending = false) {
+    const open = button(pending ? 'Chọn số' : 'Đổi số',
+        pending ? 'Chọn số cho ' + it.name : 'Đổi số ảnh ' + it.no,
+        () => move(it, open), pending ? 'assign' : 'link');
+    open.setAttribute('aria-haspopup', 'dialog');
+    if (pending) open.setAttribute('aria-describedby', 'reason-' + it.id);
+    return open;
+}
+
+function move(it, opener) {
     const select = choices(it);
-    const box = node('div');
-    const info = node('p');
+    const box = node('div', 'number-picker');
+    const info = node('div');
+    info.setAttribute('role', 'status');
+    info.setAttribute('aria-atomic', 'true');
     const update = () => {
         const row = rowsByNo.get(select.value);
         const old = slot(select.value);
@@ -196,13 +229,16 @@ function move(it, to) {
         info.replaceChildren(...details);
     };
     select.onchange = update;
-    if (to) select.value = to;
     box.append(image(it.url, it.name), node('b', '', it.name), select, info);
+    // Some browsers do not give a clicked button focus. Remember it for
+    // the native dialog's Escape / cancel focus restoration.
+    opener.focus({preventScroll: true});
     modal('Chọn số cho ảnh', box, () => {
         if (!select.value) return false;
         assign(it, select.value);
     }, 'Dùng ảnh này');
     update();
+    select.focus();
 }
 
 function filebox(it, pending) {
@@ -217,10 +253,12 @@ function filebox(it, pending) {
     if (pending) {
         const match = duplicate(it);
         const reason = match ? 'Trùng nội dung với ảnh số ' + match.no + '. Chỉ giữ một bản.' : it.reason;
-        detail.append(node('p', 'reason', reason || 'Chọn số để tiếp tục.'));
+        const notice = node('p', 'reason', reason || 'Chọn số để tiếp tục.');
+        notice.id = 'reason-' + it.id;
+        detail.append(notice);
     } else {
         detail.append(
-            button('Đổi số', 'Đổi số ảnh ' + it.no, () => move(it), 'link'),
+            moveButton(it),
             button('Bỏ ảnh', 'Bỏ ảnh số ' + it.no, () => remove(it), 'link muted')
         );
     }
@@ -231,16 +269,10 @@ function filebox(it, pending) {
 function problem(it) {
     const li = node('li', 'item');
     li.dataset.item = it.id;
+    li.id = 'pending-' + it.id;
+    li.tabIndex = -1;
     li.append(filebox(it, true));
-    if (it.blob && !duplicate(it)) {
-        const select = choices(it);
-        select.onchange = () => {
-            const no = select.value;
-            select.value = '';
-            if (no) move(it, no);
-        };
-        li.append(select);
-    } else li.append(node('span'));
+    li.append(it.blob && !duplicate(it) ? moveButton(it, true) : node('span'));
     li.append(button('Bỏ', 'Bỏ ' + it.name, () => remove(it), 'muted'));
     return li;
 }
@@ -338,8 +370,13 @@ function render() {
         (film.impactMs ? ' Cú đánh tại ' + timing.time(film.impactMs) + '.' : '') : filmHelp;
     $('total').textContent = 'Đã chọn ' + ready + ' / ' + catalog.rows.length;
     $('meter').value = ready;
-    $('size').textContent = film ? (full / MIB).toFixed(1) + ' MiB · Có clip X1' : !ready ? 'Có một ảnh là gửi được.' :
-        (full / MIB).toFixed(1) + ' MiB · ' + (cautions ? cautions + ' ảnh cần xem lại' : 'Giữ nguyên ảnh gốc');
+    const capacity = $('capacity');
+    capacity.hidden = !full && !pending.length;
+    capacity.textContent = remainingSpace(TOTAL_LIMIT - full);
+    capacity.dataset.freeBytes = String(TOTAL_LIMIT - full);
+    capacity.title = 'Đang dùng ' + full.toLocaleString('vi') + ' byte trong tổng số 256 MiB, gồm cả các tệp đang chờ.';
+    $('size').textContent = !ready && !film ? 'Có một ảnh là gửi được.' :
+        cautions ? cautions + ' ảnh cần xem lại' : film ? 'Có clip X1' : 'Giữ nguyên ảnh gốc';
     $('size').hidden = !!pending.length;
     $('fix').hidden = !pending.length;
     $('fix').textContent = pending.length + ' tệp cần xử lý ↑';
@@ -652,7 +689,7 @@ $('save').onclick = () => {
             URL.revokeObjectURL(url);
         }, 60_000);
         announce('Đã tạo ' + link.download + ' với ' + rows.length + ' ảnh gốc' + (film ? ' và clip X1' : '') + '. Mở mục tải xuống và gửi tệp ZIP cho đội Meme Duel.');
-        $('size').textContent = 'Đã tạo ZIP · Gửi tệp này cho đội Meme Duel.';
+        $('size').textContent = 'Đã tạo ZIP';
     } catch {
         announce('Trình duyệt không tạo được ZIP. Hãy thử lại với ít ảnh hơn hoặc nén trực tiếp các ảnh theo số.', true);
     }

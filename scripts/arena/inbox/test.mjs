@@ -116,6 +116,23 @@ try {
     const idle = () => page.waitForFunction(() => !document.querySelector('#pick').disabled);
     const pick = async entries => { await loc('#files').setInputFiles(entries); await idle(); };
     const clear = async () => { await click('#clear'); await click('#confirm'); await loc('#clear').waitFor({state: 'hidden'}); };
+    const focused = selector => page.waitForFunction(s => document.activeElement?.matches(s), selector);
+    async function openNumber(opener = loc('#queue .assign').first()) {
+        assert.equal(await loc('#queue select, #queue option').count(), 0);
+        assert.equal(await opener.getAttribute('aria-haspopup'), 'dialog');
+        const label = await opener.getAttribute('aria-label');
+        const reason = await opener.getAttribute('aria-describedby');
+        assert.ok(reason && await loc('#' + reason).innerText());
+        await opener.press('Enter');
+        await focused('#dialog[open] #content select');
+        const menu = loc('#content select');
+        assert.equal(await menu.getAttribute('aria-label'), label);
+        assert.equal(await menu.inputValue(), '');
+        assert.equal(await menu.locator('option[value="03"]').count(), 0);
+        assert.equal(await loc('#content [role="status"]').count(), 1);
+        assert(await loc('#confirm').isDisabled());
+        return menu;
+    }
     async function measure(width, height, label) {
         await page.setViewportSize({width, height});
         const [body, dialog] = await page.evaluate(async () => {
@@ -217,11 +234,27 @@ try {
     await measure(320, 640, 'conflict');
     await checkA11y('conflicts');
     await measure(1366, 830, 'conflict');
-    await loc('#queue select').first().selectOption('01');
+    assert.equal(await loc('#queue .assign').count(), 2);
+    const freeBytes = async () => Number(await loc('#capacity').getAttribute('data-free-bytes'));
+    assert(await loc('#capacity').isVisible());
+    assert.match(await loc('#capacity').innerText(), /Còn /);
+    const unassignedFree = await freeBytes();
+    assert(unassignedFree < 256 * 1024 * 1024);
+    const replace = page.getByRole('button', {name: 'Chọn số cho 01_other.png', exact: true});
+    await openNumber(replace);
+    await page.keyboard.press('Escape');
+    await focused('#queue .assign[aria-label="Chọn số cho 01_other.png"]');
+    await (await openNumber(replace)).selectOption('01');
+    assert.match(await loc('#content [role="status"]').innerText(), /đã có ảnh/);
+    await checkA11y('choose number');
+    await measure(320, 640, 'number');
     await click('#confirm');
+    await focused('#queue .assign[aria-label="Chọn số cho 1.JPEG"]');
     assert.equal(await loc('#queue li').count(), 3);
     assert.match(await loc('#row-01').innerText(), /01_other/);
     assert.match(await loc('#queue').innerText(), /1.JPEG/);
+    assert.equal(await freeBytes(), unassignedFree);
+    await measure(320, 640, 'space');
     await clear();
 
     await pick([file('01.png'), file('03.webp', webp), file('mèo10.png', award(3)), file('mèo2.png', award(4))]);
@@ -240,11 +273,13 @@ try {
     await pick([file('05.png')]);
     assert.match(await loc('#queue').innerText(), /Trùng nội dung/);
     assert(await loc('#save').isDisabled());
-    await click('#queue button:not(.thumb)');
+    await click('#queue button.muted');
     assert(await loc('#save').isEnabled());
     await page.getByRole('button', {name: 'Đổi số ảnh 02', exact: true}).click();
+    await focused('#content select');
     await loc('#content select').selectOption('07');
     await click('#confirm');
+    await focused('#row-07');
     assert.deepEqual(await filled(), ['01', '03', '04', '07']);
     await clear();
 
@@ -271,10 +306,11 @@ try {
     await clear();
 
     await pick([file('không số.png'), file('02.png', award(8)), file('03.jpg', Buffer.alloc(0))]);
-    await loc('#queue select').selectOption('05');
+    await (await openNumber()).selectOption('05');
     await click('#confirm');
+    await focused('#queue li');
     assert.deepEqual(await filled(), ['02', '05']);
-    await click('#queue button:not(.thumb)');
+    await click('#queue button.muted');
     assert(await loc('#save').isEnabled());
     const picker = page.waitForEvent('filechooser');
     await click('#row-08 button.chooser');
@@ -306,7 +342,7 @@ try {
     assert.deepEqual(await filled(), []);
     assert(await loc('#save').isDisabled() && await loc('#suggest').isHidden());
     for (const no of ['29', '108', '12', '66']) {
-        const menu = loc('#queue select').first();
+        const menu = await openNumber();
         assert.equal(await menu.locator('option').nth(1).getAttribute('value'), no);
         await menu.selectOption(no);
         await click('#confirm');
@@ -349,14 +385,15 @@ try {
     await pick([clip('unrelated.mp4'), file('01.png')]);
     assert(await loc('#save').isDisabled());
     assert(await loc('#add-film').isVisible());
-    await click('#queue button:not(.thumb)');
+    await click('#queue button.muted');
     await loc('#video').setInputFiles(clip('clip gốc.MP4'));
     await idle();
     assert(await loc('#remove-film').isVisible());
+    assert.equal(await freeBytes(), 256 * 1024 * 1024 - film.length - png.length);
     assert(await loc('#save').isEnabled());
     await pick([clip()]);
     assert(await loc('#save').isDisabled());
-    await click('#queue button:not(.thumb)');
+    await click('#queue button.muted');
     for (const imageCount of [1, 0]) {
         const pendingFilm = page.waitForEvent('download', {timeout:25000});
         await click('#save');
@@ -473,6 +510,32 @@ try {
     assert.equal(complete.rows.at(-1).no, end);
     assert.equal(complete.rows[99].file,'100.webp');
     assert.deepEqual(complete.rows.map(r => r.code), catalog.rows.map(r => r.code));
+    await clear();
+    // A full camera roll must not instantiate a separate catalog for each file.
+    await pick(fixtures.map((f, i) => ({...f, name: 'IMG_' + (1001 + i) + '.webp'})));
+    assert.equal(await loc('#queue .assign').count(), fixtures.length);
+    assert.equal(await loc('#queue option').count(), 0);
+    const row = loc('#queue li').nth(9);
+    const one = await openNumber(row.locator('.assign'));
+    assert.equal(await loc('select').count(), 1);
+    assert.equal(await one.locator('option').count(), 1 + catalog.rows.filter(r => r.category !== 'reserved').length);
+    await click('#cancel');
+    await focused('#queue .assign[aria-label="Chọn số cho IMG_1010.webp"]');
+    await loc('#content select').waitFor({state:'detached'});
+    const next = await openNumber(row.locator('.assign'));
+    await next.press('ArrowDown');
+    assert.equal(await next.inputValue(), '01');
+    await page.keyboard.press('Tab');
+    await focused('#cancel');
+    await page.keyboard.press('Tab');
+    await focused('#confirm');
+    await page.keyboard.press('Enter');
+    await focused('#queue .assign[aria-label="Chọn số cho IMG_1011.webp"]');
+    assert.deepEqual(await filled(), ['01']);
+    assert.equal(await loc('#queue select').count(), 0);
+    await loc('#queue button[aria-label="Bỏ IMG_1011.webp"]').click();
+    await focused('#queue .assign[aria-label="Chọn số cho IMG_1012.webp"]');
+    assert(await loc('#save').isDisabled());
     await clear();
     assert(await loc('#save').isDisabled());
     assert.deepEqual(errors, []);
