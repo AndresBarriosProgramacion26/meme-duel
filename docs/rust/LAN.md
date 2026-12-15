@@ -29,8 +29,9 @@ Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Nếu c�
 ## Trong và sau ván đấu
 
 - Trên mỗi máy, bạn ở phía dưới với nửa sân và linh thú mình chọn. Đối thủ ở phía trên. Bạn thấy số lá trên tay đối thủ, còn mặt các lá ấy được giấu. Xem thêm [luật chơi](LUAT.md).
-- Khi thấy **ĐANG GỬI…**, chờ bàn cập nhật. Mở **Phòng LAN** để xem nhật ký hoặc cách chơi. Đối thủ vẫn có thể đi khi bạn mở menu.
-- Nếu hiện **ĐANG NỐI LẠI**, giữ cả hai trò chơi mở và khôi phục kết nối mạng. Game tự thử nối lại trong **45 giây** kể từ khi phát hiện mất kết nối. Bạn vẫn thấy đồng hồ khi mở menu. Chờ bàn hiện nước đã xác nhận rồi mới đi tiếp. Lời mời cũ không dùng để nối lại.
+- Khi thấy **Đang xác nhận nước đi…**, chờ bàn cập nhật. Quyền đi chỉ chuyển khi máy chủ đã xác nhận. Mở **Phòng LAN** để xem nhật ký hoặc cách chơi. Đối thủ vẫn có thể đi khi bạn mở menu.
+- Nếu hiện **ĐANG NỐI LẠI**, giữ cả hai trò chơi mở và khôi phục kết nối mạng. Game tự thử nối lại trong **45 giây** kể từ khi phát hiện mất kết nối. Đồng hồ vẫn hiện khi mở menu, kể cả khi đã có kết quả. Nếu game vừa khựng vài giây, thời gian đó đã tính vào hạn. Chờ bàn hiện nước đã xác nhận rồi mới đi tiếp. Lời mời cũ không dùng để nối lại.
+- Sau khi nối lại, mở **Nhật ký**. Những nước đã nhận trong lúc menu mở vẫn xếp theo thứ tự. Game bỏ qua hoạt ảnh cũ để bạn kịp theo ván. Nếu có nước chưa chuyển tới máy, một dòng **LAN** ghi số nước thiếu. Hai bên tiếp tục từ bàn mới nhất của chủ phòng.
 - Muốn nhường ván mà vẫn ở trong phòng, bấm **Phòng LAN → Xin thua ván này → Xin thua**. Bấm **Quay lại** nếu đổi ý trước khi xác nhận. Nếu đối thủ vừa đi, hãy trở lại bàn xem nước mới rồi quyết định. Nếu ván đã kết thúc, bấm **Xem kết quả**.
 - Khi chủ phòng thấy **Đang gửi kết quả**, hãy giữ phòng mở. Nếu bấm rời phòng quá sớm, chọn **Quay lại** trong thông báo **Đang chờ xác nhận**. Sau khi máy khách nhận gói cuối ván, người chơi trên máy đó có thể vẫn đang xem hiệu ứng.
 - Ở bảng kết quả, dùng hai mũi tên đổi bộ **trước khi** bấm **TÁI ĐẤU**. Game giữ bộ bạn vừa gửi kể cả khi hai người bấm cùng lúc. Khi cả hai đã sẵn sàng, ván mới đổi người đi trước và giữ nguyên hai nửa sân cùng linh thú.
@@ -54,7 +55,7 @@ Chế độ này dành cho mạng riêng. Giữ nguyên tường lửa và khôn
 - [ ] Chọn hai bộ khác nhau, chẳng hạn **Mèo Meme** và **Ai Hỏi**. Máy A dùng **Bit** với **Toàn cầu**, máy B dùng **Quạc** với **Phố đèn lồng**.
 - [ ] A tạo phòng, chọn **Bạn** đi trước. B dán lời mời. Cả hai thấy A đi trước và thấy hai nửa sân đúng phía theo góc nhìn của mình.
 - [ ] Mỗi bên úp một lá khi có thể. Đối thủ chỉ thấy mặt lưng. So sánh lượt, LP, số lá trên tay và kết quả một chuỗi đáp trả. Bấm nhanh hai lần vào cùng lệnh chỉ thực hiện một nước.
-- [ ] Mở **Phòng LAN** rồi ngắt mạng ngắn trên máy B. Kiểm tra đồng hồ trên menu và kết nối lại trước khi hết đếm ngược. Xác nhận đúng quyền đi, không mất hay nhân đôi nước đã nhận.
+- [ ] Máy B mở **Phòng LAN** và giữ menu. Máy A đi hai nước liên tiếp khi có thể. Chờ máy B báo bàn đã cập nhật rồi ngắt mạng ngắn trên máy B. Kiểm tra đồng hồ trên menu và kết nối lại trước khi hết đếm ngược. Xác nhận đúng quyền đi, hai nước đều có trong nhật ký và mỗi sự kiện chỉ xuất hiện một lần.
 - [ ] Mở hộp thoại xin thua khi đối thủ sắp đi. Đợi người kia đánh một lá, trở lại bàn xem nước mới rồi kiểm tra xem lệnh xin thua có bị gửi ngoài ý muốn hay không.
 - [ ] Kết thúc ván, đổi bộ và để một bên bấm **TÁI ĐẤU** trước. Ván mới chỉ bắt đầu khi bên kia đồng ý. B đi trước, hai nửa sân và linh thú giữ nguyên.
 - [ ] Thử hủy rồi xác nhận xin thua. Nếu mất Wi-Fi đúng lúc gửi kết quả, giữ cửa sổ chủ phòng mở. Thử bấm rời, đọc cảnh báo rồi bấm **Quay lại**. Khôi phục Wi-Fi và đối chiếu kết quả hai bên. Rời phòng, kiểm tra bản lưu đấu máy cũ và đổi vai để B mở phòng mới cho A vào.
@@ -64,6 +65,9 @@ Chế độ này dành cho mạng riêng. Giữ nguyên tường lửa và khôn
 
 | Phép thử | Kết quả |
 | --- | --- |
+| 16/12/2026 · hai tiến trình Windows trên cùng máy, giao thức 2 | 8 lượt thử ở 1280×720, 1440×1080 và 1600×900. Khớp 621 trạng thái công khai cho 597 nước, các lần chia bài và tái đấu có đầu hàng. Mỗi ván đầu có ba lần nối lại. Cả tám lần giữ đủ hai nước đã nhận khi mở menu. Lần thử đầu hàng còn ngắt kết nối lúc thông báo kết quả đang mở. |
+| 16/12/2026 · Linux x86_64 trên WSL2 mở phòng, Unity Windows vào bằng Đấu Đồ, giao thức 2 | 35 bộ mẫu và 4 bộ đủ ảnh làm chủ phòng, mỗi bộ một ván. Hai phía khớp 2.444 trạng thái công khai trên 2.405 nước, 78 lần nối lại. |
+| 16/12/2026 · Rust LAN trên Windows | 20 phép thử đạt, gồm kiểm hộp thư khách bị chậm sau khi mất mạng. Phòng giữ kết quả chưa đọc đến khi hết hạn sau 45,010 giây trong một lượt đo. |
 | `wifi06-lan` · hai tiến trình Unity Windows, giao thức LAN phiên bản 2 | Ván đầu 67 nước, hai lần nối lại khi đang mở menu. Cả 70 dòng công khai khớp sau khi đổi bộ, tái đấu và thử xin thua. Đã kiểm tra giữ lời mời nhập thiếu, cảnh báo khi khách đọc kết quả muộn và quay lại từ hộp thoại thoát. |
 | Rust LAN phiên bản 2 trên Windows, hai tiến trình `lan_peer` | 5 ván vòng lặp nội bộ, 307 nước, 6 lần nối lại, khớp 318 trạng thái công khai. Hai tiến trình cùng dùng bản Rust mới. |
 | Rust LAN phiên bản 2, `cargo test` có chạy cả kiểm thử chờ đủ 45 giây | 18 phép thử đạt. Trong 12 ván tái đấu ngay, độ trễ từ khi khách lấy kết quả tới khi chủ đọc xác nhận có trung vị 1,42 ms, lớn nhất 1,96 ms. Khách vừa nối lại rồi thoát ngay đạt 1,98 ms. Khi khách mất mạng trước khi đọc gói, chủ chờ 45,002 giây. Các số đo gồm nhịp đọc trên cùng máy. |
@@ -90,14 +94,15 @@ $peer = 'E:\MemeDuel-QA\linux\lan_peer'
 .\scripts\arena\check-guest.ps1 -LinuxPeer $peer -Distro Ubuntu -Deck meo
 ```
 
-Để lặp lại đủ 35 bộ như `bridge03`, dùng cùng biến `$peer` và nhãn mới cho từng ván.
+Để thử 39 bộ như lần chạy ngày 16/12, dùng cùng biến `$peer`. Chọn `-FullArt` cho người vào phòng. Mỗi lượt cần một nhãn chưa dùng.
 
 ```powershell
 $run = Get-Date -Format 'yyyyMMdd-HHmmss'
 $sets = Get-Content .\arena\data\presets.json -Raw -Encoding UTF8 | ConvertFrom-Json
-foreach ($deck in $sets.decks) {
-    $label = "lan-$run-$($deck.id)"
-    .\scripts\arena\check-guest.ps1 -LinuxPeer $peer -Distro Ubuntu -Deck $deck.id -Label $label
+$picks = Get-Content .\arena\data\curated.json -Raw -Encoding UTF8 | ConvertFrom-Json
+$ids = @($sets.decks.id) + @($picks | ForEach-Object { $_.deck.id })
+foreach ($id in $ids) {
+    .\scripts\arena\check-guest.ps1 -LinuxPeer $peer -Distro Ubuntu -Deck $id -FullArt -Label "lan-$run-$id"
 }
 ```
 

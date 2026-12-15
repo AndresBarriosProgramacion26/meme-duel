@@ -151,15 +151,22 @@ namespace MemeDuel
             history.Clear();historyTeam.Clear();Record(Board);
             wait=.35f;
         }
+        const int LinkEvent=-2;
+        void AddHistory(string label,int side)
+        {
+            history.Add(label);historyTeam.Add(side);
+            if(history.Count>160){history.RemoveAt(0);historyTeam.RemoveAt(0);}
+        }
         void Record(Board state)
         {
+            if(NetworkMatch&&state.Over&&state.reason=="Đầu hàng"&&(uint)state.winner<2)
+                AddHistory("Xin thua ván này.",1-state.winner);
             foreach(var evt in state.cues){
                 string label=evt.text;
                 if(string.IsNullOrWhiteSpace(label))
                     label=evt.kind=="attack"?db.Name(evt.id)+" tấn công":evt.id>=0?db.Name(evt.id):null;
                 if(string.IsNullOrEmpty(label))continue;
-                history.Add(label);historyTeam.Add(evt.side);
-                if(history.Count>160){history.RemoveAt(0);historyTeam.RemoveAt(0);}
+                AddHistory(label,evt.side);
             }
         }
         void Observe(Packet next,Move? command)

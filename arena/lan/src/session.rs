@@ -1,4 +1,4 @@
-//! One worker per handle. Keep all sockets, crypto, game work and serialization
+//! One worker per handle. Keep all sockets, crypto, game work and state serialization
 //! off the Unity thread. A client which never drains events cannot grow queues forever.
 use super::protocol::{Command, Fault, Opening, Result, ResultAck, INPUT_LIMIT};
 use super::readiness::Stop;
@@ -10,7 +10,7 @@ use std::sync::{
     Arc, Mutex, OnceLock,
 };
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub(crate) const CLIENTS: usize = 4;
 const COMMANDS: usize = 16;
@@ -47,9 +47,23 @@ struct Shared {
     ended: OnceLock<Fault>,
 }
 
-struct Event {
-    data: CString,
-    receipt: Option<(usize, ResultAck)>,
+enum Event {
+    Packet {
+        data: CString,
+        receipt: Option<(usize, ResultAck)>,
+    },
+    // Use the worker's local, monotonic deadline. A stalled frame must not
+    // restart the reconnect countdown when the UI eventually polls it.
+    Reconnecting(Instant),
+}
+
+fn countdown(deadline: Instant, now: Instant) -> CString {
+    let ms = deadline.saturating_duration_since(now).as_millis();
+    CString::new(format!(
+        r#"{{"kind":"reconnecting","seconds":{},"remainingMs":{ms}}}"#,
+        ms.div_ceil(1000)
+    ))
+    .expect("timer event consists of an ASCII literal and two integers")
 }
 
 pub struct Session {
@@ -132,7 +146,8 @@ impl Session {
             return None;
         }
         match self.events.try_recv() {
-            Ok(Event { data, receipt }) => {
+            Ok(Event::Reconnecting(until)) => Some(countdown(until, Instant::now())),
+            Ok(Event::Packet { data, receipt }) => {
                 self.shared
                     .bytes
                     .fetch_sub(data.as_bytes().len(), Ordering::AcqRel);
@@ -220,11 +235,20 @@ impl Worker {
                 (n + len <= BACKLOG).then_some(n + len)
             })
             .map_err(|_| Fault::Busy)?;
-        if self.events.try_send(Event { data, receipt }).is_err() {
+        if self
+            .events
+            .try_send(Event::Packet { data, receipt })
+            .is_err()
+        {
             self.shared.bytes.fetch_sub(len, Ordering::AcqRel);
             return Err(Fault::Busy);
         }
         Ok(())
+    }
+    pub(crate) fn reconnecting(&self, until: Instant) -> Result<()> {
+        self.events
+            .try_send(Event::Reconnecting(until))
+            .map_err(|_| Fault::Busy)
     }
     pub(crate) fn event(&self, value: Value) -> Result<()> {
         self.emit(value.to_string().into_bytes())
@@ -241,4 +265,30 @@ impl Worker {
 
 fn failure(error: Fault, fatal: bool) -> Value {
     json!({"kind":"error","error":error,"fatal":fatal})
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn queued_timer_reports_the_remaining_window_not_a_fresh_lease() {
+        let start = Instant::now();
+        let until = start + Duration::from_secs(45);
+        for (delay, seconds, millis) in [
+            (0, 45, 45000),
+            (8000, 37, 37000),
+            (8250, 37, 36750),
+            (44999, 1, 1),
+            (45000, 0, 0),
+            (52000, 0, 0),
+        ] {
+            let data = countdown(until, start + Duration::from_millis(delay));
+            let event: Value = serde_json::from_slice(data.as_bytes()).unwrap();
+            assert_eq!(
+                event,
+                json!({"kind":"reconnecting","seconds":seconds,"remainingMs":millis})
+            );
+        }
+    }
 }

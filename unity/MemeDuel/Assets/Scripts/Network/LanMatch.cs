@@ -11,6 +11,7 @@ namespace MemeDuel
         LanTransport lan;
         readonly Queue<RoomEvent> frames=new Queue<RoomEvent>();
         int roomRound,roomSeat,roomFirst,roomHomeSkin,roomAwaySkin,roomPing=-1;
+        int catchUpFrames;
         enum RoomOrder { None, Play, Surrender, Rematch }
         RoomOrder roomOrder;
         bool myReady,theirReady,recovering;
@@ -55,7 +56,7 @@ namespace MemeDuel
         }
         void StopRoom(bool keepInvite=false)
         {
-            lan?.Dispose();lan=null;frames.Clear();
+            lan?.Dispose();lan=null;frames.Clear();catchUpFrames=0;
             roomInvite=roomIP=roomCode=null;
             if(!keepInvite)inviteField="";
             roomPing=-1;roomPort=0;roomRound=0;
@@ -95,7 +96,10 @@ namespace MemeDuel
                             // If the first ticket never reached the host, a retry joins
                             // a fresh room. Its first state legitimately has resumed=false.
                             if(e.resumed||recovering&&!NetworkMatch){
-                                if(e.round==roomRound)frames.Clear();
+                                // Keep the decisions already received while a menu or a
+                                // summon was open. Read them in order, without replaying
+                                // old animations before the authoritative snapshot.
+                                if(e.round==roomRound)catchUpFrames=frames.Count;
                                 recovering=false;ClearRoomOrder();
                             }
                             frames.Enqueue(e);
@@ -106,7 +110,11 @@ namespace MemeDuel
                             break;
                         case "ping":roomPing=Math.Max(0,e.ms);break;
                         case "reconnecting":
-                            recovering=true;rejoinUntil=Time.realtimeSinceStartup+Mathf.Clamp(e.seconds,1,90);
+                            recovering=true;
+                            // New libraries deduct time spent in the native event queue.
+                            // Older libraries only supply the whole-second field.
+                            float left=e.remainingMs>0?e.remainingMs*.001f:e.seconds;
+                            rejoinUntil=Time.realtimeSinceStartup+Mathf.Clamp(left,0,45);
                             roomPing=-1;ClearRoomOrder();
                             roomInvite=roomCode=roomIP=null;inviteField="";showCode=false;
                             break;
@@ -124,18 +132,21 @@ namespace MemeDuel
                         default:throw new InvalidDataException();
                     }
                 }
-                if(frames.Count>0&&!dealing&&!stage.Busy&&overlay==Overlay.None)
-                    ApplyFrame(frames.Dequeue());
+                if(frames.Count>0&&!dealing&&!stage.Busy&&overlay==Overlay.None){
+                    bool catchUp=catchUpFrames>0;
+                    if(catchUp)catchUpFrames--;
+                    ApplyFrame(frames.Dequeue(),catchUp);
+                }
                 if(lan!=null&&orderSent&&frames.Count==0&&Time.realtimeSinceStartup-pendingSince>4){
                     pendingSince=Time.realtimeSinceStartup;
                     lan.Sync(); // An unanswered action is never replayed automatically.
                 }
             }catch(Exception){
-                frames.Clear();RoomFailed(LanAddress.Explain("protocol"));
+                frames.Clear();catchUpFrames=0;RoomFailed(LanAddress.Explain("protocol"));
                 if(isAudit)throw;
             }
         }
-        void ApplyFrame(RoomEvent e)
+        void ApplyFrame(RoomEvent e,bool catchUp)
         {
             if(e.first<0||e.first>1||e.round<roomRound||e.round>roomRound+1||
                (uint)e.homeSkin>1||(uint)e.awaySkin>1||(uint)e.homeFamiliar>3||(uint)e.awayFamiliar>3)
@@ -173,11 +184,15 @@ namespace MemeDuel
                 return;
             }
             if(view.rev<Board.rev||Board.Over&&!view.Over)throw new InvalidDataException();
-            if(view.rev==Board.rev+1){
+            bool surrender=view.Over&&view.reason=="Đầu hàng";
+            // Surrender carries no action cues and can end the same revision.
+            // Mark only absent decisions and never attribute them to either seat.
+            int missed=view.rev-Board.rev-(surrender?0:1);
+            if(missed>0)AddHistory("Mất kết nối. Nhật ký thiếu "+missed+" nước đi.",LinkEvent);
+            if(!catchUp&&!surrender&&view.rev==Board.rev+1){
                 Observe(next,Board.actor==0?action:null);
             }else if(view.rev!=Board.rev||view.Over!=Board.Over){
-                // A reconnect can jump over unseen decisions. Do not invent moves, hidden
-                // cards or replay data. Surrender also ends a match without advancing rev.
+                // A refreshed state without a new decision adds no duplicate cue.
                 stage.CancelScene();packet=next;raisedIndex=-1;
                 GUIReset();stage.ResetCompanions();stage.State(view);wait=.18f;Record(view);
                 if(view.Over)QueueSeal();

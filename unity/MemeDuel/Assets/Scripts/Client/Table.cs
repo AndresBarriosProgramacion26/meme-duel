@@ -142,7 +142,7 @@ namespace MemeDuel
                     float width=Mathf.Clamp(Width(info,14,Face.Bold)+69,154,504);
                     var r=R(800-width*.5f,77,width,37);
                     Box(r,C(0x040924,.91f),13);
-                    Diamond(r.x+19,r.center.y,8,Team(historyTeam[end]));
+                    Diamond(r.x+19,r.center.y,8,historyTeam[end]==LinkEvent?Sun:Team(historyTeam[end]));
                     Text(R(r.x+37,r.y,r.width-48,r.height),info,14,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,11);
                 }
             }

@@ -68,7 +68,13 @@ fn only_polling_the_resumed_result_acknowledges_before_immediate_close() {
     // confirm the new link. Prove the resumed worker is active with a ping.
     let stale = next(&mut guest, "state");
     assert_eq!(stale["resumed"], false);
-    assert_eq!(next(&mut guest, "reconnecting")["seconds"], 45);
+    // Both workers have resumed. Leaving the UI stalled for another second
+    // must consume time from the existing window, even with a result queued.
+    std::thread::sleep(Duration::from_millis(1100));
+    let timer = next(&mut guest, "reconnecting");
+    let ms = timer["remainingMs"].as_u64().unwrap();
+    assert!((1..=43900).contains(&ms));
+    assert_eq!(timer["seconds"], ms.div_ceil(1000));
     next(&mut host, "ping");
 
     let result = guest.poll().unwrap();

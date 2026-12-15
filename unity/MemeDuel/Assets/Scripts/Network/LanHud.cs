@@ -12,14 +12,22 @@ namespace MemeDuel
         const string PendingResultWarning="Chưa có xác nhận từ máy đối thủ. Nếu bạn rời ngay, người kia có thể bỏ lỡ kết quả cuối ván.";
         bool RoomStarting=>page==Place.Rooms&&frames.Count>0;
         bool UnseenRoomResult=>ResultKnown&&(!NetworkMatch||!showResult);
+        const string ConfirmingMove="Đang xác nhận nước đi…";
+        string RoomWait=>recovering?"Đang nối lại…":lan==null?"Đã ngắt kết nối":
+            frames.Count>0?"Đang cập nhật bàn…":orderSent?ConfirmingMove:"Đối thủ đang chọn…";
+        string RoomNotice(){
+            bool modal=overlay!=Overlay.None&&overlay!=Overlay.Surrender;
+            bool result=(modal||overlay==Overlay.Surrender&&LinkDown)&&UnseenRoomResult;
+            if(recovering||lan==null)return (result?"ĐÃ CÓ KẾT QUẢ   ·   ":"")+
+                (recovering?RejoinLabel:"ĐÃ NGẮT KẾT NỐI");
+            if(result)return "ĐÃ CÓ KẾT QUẢ   ·   TRỞ LẠI BÀN ĐỂ XEM";
+            if(RoomStarting)return "ĐÃ GHÉP PHÒNG   ·   VÁN ĐẤU ĐÃ BẮT ĐẦU";
+            return modal&&frames.Count>0?"BÀN ĐẤU VỪA CẬP NHẬT":null;
+        }
         void RoomNoticeStrip()
         {
             if(!NetworkMatch&&!RoomStarting)return;
-            bool modal=overlay!=Overlay.None&&overlay!=Overlay.Surrender;
-            string label=modal&&UnseenRoomResult?"ĐÃ CÓ KẾT QUẢ   ·   TRỞ LẠI BÀN ĐỂ XEM":
-                recovering?RejoinLabel:lan==null?"ĐÃ NGẮT KẾT NỐI":
-                RoomStarting?"ĐÃ GHÉP PHÒNG   ·   VÁN ĐẤU ĐÃ BẮT ĐẦU":
-                modal&&frames.Count>0?"BÀN ĐẤU VỪA CẬP NHẬT":null;
+            string label=RoomNotice();
             if(label==null)return;
             // Keep status visible above a modal, a cut-in or the initial deal.
             Border(R(505,5,590,31),Ink,LinkDown?Sun:Mint,8);
@@ -58,9 +66,10 @@ namespace MemeDuel
             if(Button(R(548,472,503,53),"Xem khu loại đối thủ"))OpenPile(1,Zone.Out);
             if(Button(R(548,547,503,53),"Xin thua ván này",Sun,RoomInput&&!Board.Over,18))Pop(Overlay.Surrender);
             if(Button(R(548,619,503,53),"Rời phòng"))Pop(Overlay.LeaveRoom);
-            string status=UnseenRoomResult&&!AwaitingReceipt?"Trở lại bàn để xem kết quả ván này.":
-                recovering?"Giữ phòng mở trên cả hai máy để nối lại.":
-                lan==null?"Kết nối với người kia đã đóng.":AwaitingReceipt?"Đang chờ xác nhận từ máy đối thủ.":
+            string status=recovering?"Giữ phòng mở trên cả hai máy để nối lại.":
+                lan==null?(UnseenRoomResult?"Đã ngắt kết nối. Trở lại bàn để xem kết quả.":"Kết nối với người kia đã đóng."):
+                AwaitingReceipt?"Đang chờ xác nhận từ máy đối thủ.":
+                UnseenRoomResult?"Trở lại bàn để xem kết quả ván này.":
                 frames.Count>0?"Trở lại bàn để xem cập nhật mới nhất.":
                 Board.Over?"Trở lại bàn để xem kết quả.":"Người kia vẫn có thể chơi khi bạn mở menu.";
             Mid(R(545,694,510,46),status,16,LinkDown||AwaitingReceipt?Sun:Pale);

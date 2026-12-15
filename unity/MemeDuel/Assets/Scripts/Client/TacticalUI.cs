@@ -17,6 +17,8 @@ namespace MemeDuel
             if(l==0||r==0||hi<lo)return "";
             return lo==hi?"Gọi cấp "+lo:"Gọi cấp "+lo+"–"+hi;
         }
+        string PhaseWait=>Board.Over?"Đã phân thắng bại":
+            NetworkMatch?RoomWait:"Đối thủ đang chọn…";
         void PhaseButtons()
         {
             const float x=1301,w=274;
@@ -41,7 +43,7 @@ namespace MemeDuel
                 if(Board.phase=="discard")Mid(R(x,468,w,42),"Bỏ "+Math.Max(1,Board.sides[0].hand.Length-6)+" lá",18,Sun);
             }else{
                 Box(R(x,466,w,47),Fade,8);
-                Mid(R(x,466,w,47),Board.Over?"Đã phân thắng bại":"Đối thủ đang chọn…",16,Ivory);
+                Mid(R(x,466,w,47),PhaseWait,16,Ivory);
             }
             if(isHint&&!string.IsNullOrEmpty(reasonHint)){
                 const float start=573;
@@ -75,7 +77,7 @@ namespace MemeDuel
             if(!profile.coach && !Board.pendulum && Board.phase!="discard")return;
             bool first=Board.turn==1;
             string a,b;
-            if(!human){a=NetworkMatch?(orderSent?"Đang gửi…":"Lượt đối thủ"):"Lượt của máy";b="Bạn vẫn xem được bài ngửa, khu mộ và nhật ký.";}
+            if(!human){a=NetworkMatch?PhaseWait:"Lượt của máy";b="Bạn vẫn xem được bài ngửa, khu mộ và nhật ký.";}
             else if(Board.pendulum||Verb("pendulum")>=0){
                 a=PendulumWindow();if(a.Length==0)a="Gọi con lắc";
                 b=Board.pendulum?"Chọn quái từ tay hoặc thang ngửa ở bộ phụ. Bấm Dừng gọi con lắc khi xong.":

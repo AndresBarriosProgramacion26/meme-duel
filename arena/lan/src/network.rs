@@ -68,8 +68,9 @@ pub(crate) fn run(request: Opening, ui: &Worker) -> Result<()> {
 
 fn reconnect(ui: &Worker) -> Result<Instant> {
     ui.pause();
-    ui.event(json!({"kind":"reconnecting","seconds":REJOIN}))?;
-    Ok(Instant::now() + Duration::from_secs(REJOIN))
+    let until = Instant::now() + Duration::from_secs(REJOIN);
+    ui.reconnecting(until)?;
+    Ok(until)
 }
 
 fn register(w: &mut Wire, resume: bool) -> Result<(Hello, Option<Key>)> {

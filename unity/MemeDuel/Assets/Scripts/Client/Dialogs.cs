@@ -211,7 +211,8 @@ namespace MemeDuel
                 if(k<0)break;
                 float y=190+n*51;
                 Box(R(376,y,852,46),n%2==0?Card:Night,5);
-                Text(R(392,y,122,47),historyTeam[k]==0?"Bạn":"Đối thủ",16,Team(historyTeam[k]),Face.Bold);
+                int side=historyTeam[k];
+                Text(R(392,y,122,47),side==LinkEvent?"LAN":side==0?"Bạn":"Đối thủ",16,side==LinkEvent?Sun:Team(side),Face.Bold);
                 Text(R(505,y,697,47),history[k],17,Ivory,Face.Plain,TextAnchor.MiddleLeft,false,12);
             }
             logPage=G.Page(R(389,729,236,46),logPage,pages);

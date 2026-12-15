@@ -116,6 +116,64 @@ namespace MemeDuel
             yield return Press("Xóa");
             Verify(inviteField==""&&roomProblem==null,"clear invitation");
         }
+        // The guest leaves the menu open while the host plays. Drop the
+        // connection with real outstanding frames. On resume those public cues
+        // must reach the journal exactly once, before control returns.
+        IEnumerator PendingRoomActions(bool host,string root)
+        {
+            if(dealing)EndDeal();
+            if(stage.Busy)stage.CancelScene();
+            string waiting=Path.Combine(root,"guest","menu.waiting");
+            string sent=Path.Combine(root,"moves.sent-");
+            string finished=Path.Combine(root,"guest","menu.checked");
+            if(host){
+                yield return NetworkWait(()=>File.Exists(waiting),"guest menu open");
+                for(int i=0;i<2&&canPlay;i++){
+                    int rev=Board.rev;
+                    Do(packet.hint);lanCommands++;
+                    Verify(orderSent&&!canPlay&&PhaseWait==ConfirmingMove,"no false turn change after sending");
+                    if(i==0){
+                        holdRoomInbox=true;
+                        try{yield return Drawn;Snap("pending-move");}
+                        finally{holdRoomInbox=false;}
+                    }
+                    yield return NetworkWait(()=>Board.rev==rev+1,"host move accepted");
+                    if(stage.Busy)stage.CancelScene();
+                }
+                Verify(Board.rev>0,"at least one queued action");
+                File.WriteAllText(sent+Board.rev,"ok");
+                yield return NetworkWait(()=>File.Exists(finished),"reconnect journal checked");
+                yield break;
+            }
+            Pop(Overlay.Pause);
+            File.WriteAllText(waiting,"ok");
+            yield return NetworkWait(()=>File.Exists(sent+1)||File.Exists(sent+2),"host submitted two moves");
+            int count=File.Exists(sent+2)?2:1;
+            yield return NetworkWait(()=>frames.Count>=count,"receive before disconnect");
+            Verify(Board.rev==0&&frames.Count==count,"menu keeps old board");
+            var expected=new List<string>(history);
+            foreach(var e in frames){
+                var position=RoomPerspective.ForTable(e.packet,roomSeat).state;
+                foreach(var cue in position.cues){
+                    var label=cue.text;
+                    if(string.IsNullOrWhiteSpace(label))
+                        label=cue.kind=="attack"?db.Name(cue.id)+" tấn công":cue.id>=0?db.Name(cue.id):null;
+                    if(!string.IsNullOrEmpty(label))expected.Add(label);
+                }
+            }
+            Verify(lan.SimulateDrop(),"disconnect queued moves");
+            yield return NetworkWait(()=>catchUpFrames==count,"resume before leaving menu");
+            Verify(!RoomInput&&frames.Count==count+1&&Board.rev==0,"preserve outstanding snapshots");
+            yield return Press("TRỞ LẠI BÀN");
+            yield return NetworkWait(()=>frames.Count==0&&lanResumed>0,"replay queued moves");
+            Verify(Board.rev==count&&history.Count==expected.Count&&historyTeam.Count==history.Count,"keep full journal");
+            for(int i=0;i<expected.Count;i++)Verify(history[i]==expected[i],"one copy of each public cue");
+            Debug.Log("LAN journal • kept "+count+" actions • "+history.Count+" labels");
+            if(!Board.Over){
+                Pop(Overlay.Log);yield return Drawn;Snap("resumed-journal");ClosePopup();
+            }
+            File.WriteAllText(finished,"ok");
+        }
         IEnumerator NetworkTest()
         {
             string role=Option("-duelRole");
@@ -190,6 +248,7 @@ namespace MemeDuel
             }
             Verify(openedWith==roomDeck,"accepted deck choice");
             Snap("dealt");
+            if(!external&&!Board.Over)yield return PendingRoomActions(host,root);
             bool drop=false,photo=false;
             float deadline=Time.realtimeSinceStartup+210;
             while(!showResult){
@@ -218,7 +277,7 @@ namespace MemeDuel
                         Verify(move>=0&&move<Board.actions.Length,"legal choice");
                         if(!photo&&Board.rev>10){photo=true;Snap("mid");}
                         Do(move);
-                        Verify(orderSent&&!canPlay,"block repeated submission");
+                        Verify(orderSent&&!canPlay&&PhaseWait==ConfirmingMove,"block repeated submission");
                         Do(move);
                         lanCommands++;
                     }
@@ -297,10 +356,21 @@ namespace MemeDuel
                     yield return NetworkWait(()=>ResultKnown,"opponent surrendered with menu open");
                     Verify(overlay==Overlay.Surrender&&!RoomInput&&!orderSent&&!Board.Over,"stale confirmation blocked");
                     Snap("updated");
+                    // A result and a network outage can coexist in a stale
+                    // confirmation. The countdown must remain visible too.
+                    Verify(lan.SimulateDrop(),"disconnect with a pending result");
+                    yield return NetworkWait(()=>recovering||catchUpFrames>0,"result reconnect pending");
+                    if(recovering){
+                        Verify(RoomNotice().Contains("KẾT QUẢ")&&RoomNotice().Contains("NỐI LẠI"),"both statuses");
+                        Snap("reconnect-result");
+                    }
+                    yield return NetworkWait(()=>catchUpFrames>0,"rejoined with result");
                     yield return Press("Xem kết quả");
                 }
                 yield return NetworkWait(()=>showResult,"surrender");
                 Verify(Board.winner==(host?1:0)&&Board.reason=="Đầu hàng","surrender mirrors");
+                yield return NetworkWait(()=>frames.Count==0&&!recovering,"finish queued handshake");
+                Verify(history.FindAll(line=>line=="Xin thua ván này.").Count==1,"exactly one surrender cue");
                 Snap("surrender");
                 string mark=Path.Combine(audit,"result.checked");
                 File.WriteAllText(mark,"ok");
