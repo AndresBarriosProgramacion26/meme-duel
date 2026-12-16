@@ -10,7 +10,7 @@
 
 ## Chơi ngay trên Windows
 
-Trong **Assets** của bản phát hành, tải gói **Meme-Duel-Windows-x64** có đuôi `.zip`. Giải nén toàn bộ rồi mở **MemeDuel.exe**. Game chạy trực tiếp, không cần cài Rust hay Unity. Trong sảnh, vào **Hướng dẫn chơi** để tập ra bài hoặc **Đấu tự do → 4 bộ đủ ảnh** để chơi với máy. Khi chơi LAN, hai máy cần dùng cùng bản.
+Trong **Assets** của bản phát hành, tải gói **Meme-Duel-Windows-x64** có đuôi `.zip`. Nhấp phải tệp ZIP, chọn **Extract All / Giải nén tất cả** vào một thư mục mới và đợi cửa sổ giải nén đóng. Mở **MemeDuel.exe** từ thư mục có **UnityPlayer.dll** bên cạnh. [Cách xử lý nếu thiếu tệp](docs/rust/CHOI-NGAY.md#khi-windows-báo-thiếu-unityplayerdll). Game chạy trực tiếp, không cần cài Rust hay Unity. Trong sảnh, vào **Hướng dẫn chơi** để tập ra bài hoặc **Đấu tự do → 4 bộ đủ ảnh** để chơi với máy. Khi chơi LAN, hai máy cần dùng cùng bản.
 
 ## Chọn chỗ bắt đầu
 

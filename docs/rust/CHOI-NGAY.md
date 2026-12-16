@@ -1,10 +1,22 @@
 # Mở ván đầu tiên
 
-[Tải ZIP Windows 64 bit trong mục Assets](https://github.com/JameSteven404/meme-duel/releases/latest). Giải nén toàn bộ thư mục vào một chỗ bạn có quyền ghi, chẳng hạn `D:\Game\Meme-Duel`. Mở **MemeDuel.exe** trên Windows 64 bit. Giữ nguyên các thư mục cạnh game. Bạn có thể mở **Choi-ngay.html** bằng trình duyệt để xem hình và cách chơi khi không có Internet.
+[Tải ZIP Windows 64 bit trong mục Assets](https://github.com/JameSteven404/meme-duel/releases/latest).
+
+1. Nhấp phải vào **Meme-Duel-Windows-x64-…zip**, chọn **Extract All / Giải nén tất cả** và chọn thư mục mới mà bạn có quyền ghi, chẳng hạn `D:\Game\MemeDuel`.
+2. Chờ giải nén hoàn tất. Dù bạn đã thấy biểu tượng game, hãy đợi cửa sổ tiến trình đóng.
+3. Trong thư mục vừa giải nén, mở **MemeDuel.exe**. Giữ **UnityPlayer.dll**, **MemeDuel_Data**, **MonoBleedingEdge** và các tệp khác cùng chỗ. Muốn mở nhanh ở màn hình nền, hãy tạo lối tắt cho `MemeDuel.exe`.
+
+Mở **Choi-ngay.html** để xem hướng dẫn có hình khi ngoại tuyến.
+
+## Khi Windows báo thiếu UnityPlayer.dll
+
+- Bấm **OK**, đợi giải nén xong, nhấn **F5** trong thư mục đích và tìm `UnityPlayer.dll` ngay cạnh `MemeDuel.exe`. Nếu mở từ bên trong tệp ZIP hoặc đã kéo riêng file chạy ra ngoài, hãy mở lại từ thư mục đã giải nén.
+- Nếu thiếu, giải nén **toàn bộ ZIP** vào một thư mục trống có đường dẫn ngắn. Không cần cài Unity hay tải DLL lẻ. Nếu có lỗi khi giải nén, kiểm tra dung lượng trống và tải lại gói từ GitHub. Có thể dùng `Get-FileHash` trong PowerShell để so mã SHA-256 của ZIP với `SHA256SUMS.txt` cùng phiên bản.
+- Nếu tệp xuất hiện rồi biến mất, xem **Windows Security → Protection history** và giữ nguyên cài đặt bảo vệ. Khi [báo lỗi](https://github.com/JameSteven404/meme-duel/issues/new/choose), gửi phiên bản, kết quả kiểm tra và ảnh thông báo, che đường dẫn riêng tư.
 
 ## Thử trong vài phút
 
-- **Hướng dẫn chơi → Cơ bản → Lá đầu tiên**. [15 bài hướng dẫn](HUONG-DAN-CHOI.md) có câu hỏi và 39 bước thực hành trên bàn. Nhấn **H** để xem vị trí cần bấm và **Esc** để trở về danh sách.
+- **Hướng dẫn chơi → Cơ bản → Lá đầu tiên**. [15 bài hướng dẫn](https://github.com/JameSteven404/meme-duel/blob/main/docs/rust/HUONG-DAN-CHOI.md) có câu hỏi và 39 bước thực hành trên bàn. Nhấn **H** để xem vị trí cần bấm và **Esc** để trở về danh sách.
 
 - **Ra bài** bằng cách bấm lá rồi chọn lệnh, hoặc giữ chuột kéo lá vào ô sáng. Có thể bấm chọn thế rồi kéo nút lệnh vàng đến ô muốn đặt. Khi kéo, dùng **R** để đổi cách nếu có nhiều lựa chọn. Chuột phải hoặc **Esc** để hủy.
 

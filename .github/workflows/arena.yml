@@ -14,6 +14,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/arena
+      - name: Test Windows ZIP on Windows PowerShell 5.1
+        shell: powershell
+        run: .\scripts\arena\pack-player.test.ps1
+      - name: Test Windows ZIP on PowerShell 7
+        shell: pwsh
+        run: .\scripts\arena\pack-player.test.ps1
   rules:
     runs-on: ubuntu-latest
     timeout-minutes: 20
