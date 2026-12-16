@@ -149,6 +149,9 @@ namespace MemeDuel
         }
         void Home(){StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
         bool arenaNotice;
+        bool HasToast=>toastEnd>Time.unscaledTime&&!string.IsNullOrEmpty(toast);
+        // The room header carries the version both players must be able to compare.
+        float ToastTop=>page==Place.Rooms?826:38;
         void Tell(string msg,float life=3.6f){arenaNotice=false;toast=msg;toastEnd=Time.unscaledTime+life;}
         void Fatal(Exception e){clipDraft?.Pause();stage?.MixClip(0);fatal=e.Message;Debug.LogException(e);if(isAudit)FailAudit(e.Message);}
         void Update()
@@ -231,7 +234,8 @@ namespace MemeDuel
         {
             if(overlay!=Overlay.None){ClosePopup();return;}
             if(page==Place.Home)Pop(Overlay.ConfirmQuit);
-            else if(page==Place.Rooms&&lan!=null)Pop(Overlay.LeaveRoom);
+            else if(page==Place.Rooms&&(editInvite||showCode))ConcealRoomCodes();
+            else if(page==Place.Rooms&&RoomLocked)Pop(Overlay.LeaveRoom);
             else if(RoomInterrupted){if(lan==null)Home();else Pop(Overlay.LeaveRoom);}
             else if(page==Place.Arena){
                 if(dealing)EndDeal();
@@ -296,10 +300,10 @@ namespace MemeDuel
                 }
                 if(previous==page && popup && overlay!=Overlay.None)Popup();
                 bool covering=overlay==Overlay.Training||page==Place.Arena&&overlay==Overlay.None&&(dealing||stage.Spotlight||stage.FullOverlay||showResult);
-                if(!covering && !RoomInterrupted && toastEnd>Time.unscaledTime && !string.IsNullOrEmpty(toast)){
+                if(!covering&&!RoomInterrupted&&HasToast){
                     float width=Mathf.Clamp(Width(toast,17,Face.Bold)+66,420,1290);
-                    Border(R(800-width/2,38,width,53),Ink,Mint,12,2);
-                    Mid(R(817-width/2,38,width-34,53),toast,17,Ivory,Face.Bold,12);
+                    Border(R(800-width/2,ToastTop,width,53),Ink,Mint,12,2);
+                    Mid(R(817-width/2,ToastTop,width-34,53),toast,17,Ivory,Face.Bold,12);
                 }
                 if(recording)MovieCursor();
             }catch(ExitGUIException){throw;}

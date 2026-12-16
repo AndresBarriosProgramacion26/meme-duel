@@ -10,7 +10,7 @@ namespace MemeDuel
         int RejoinSeconds=>Mathf.Max(0,Mathf.CeilToInt(rejoinUntil-Time.realtimeSinceStartup));
         string RejoinLabel=>"ĐANG NỐI LẠI   ·   "+RejoinSeconds+" s";
         const string PendingResultWarning="Chưa có xác nhận từ máy đối thủ. Nếu bạn rời ngay, người kia có thể bỏ lỡ kết quả cuối ván.";
-        bool RoomStarting=>page==Place.Rooms&&frames.Count>0;
+        bool RoomStarting=>page==Place.Rooms&&(recovering||frames.Count>0);
         bool UnseenRoomResult=>ResultKnown&&(!NetworkMatch||!showResult);
         const string ConfirmingMove="Đang xác nhận nước đi…";
         string RoomWait=>recovering?"Đang nối lại…":lan==null?"Đã ngắt kết nối":

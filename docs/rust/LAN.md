@@ -18,15 +18,19 @@ Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN tr�
 
 1. Chọn **Tạo phòng**. Ở **Mạng trên máy của bạn**, dùng mũi tên chọn Wi-Fi hoặc Ethernet nối với máy bạn đấu. Nếu chưa thấy, bấm **Làm mới**. Mục **Nhập IPv4 thủ công** nhận địa chỉ của chính máy chủ. Nếu game báo mạng ảo, kiểm tra lại tên mạng và địa chỉ. Khi bạn quay lại từ **Linh thú**, mạng đã chọn vẫn được ưu tiên nếu còn kết nối.
 2. Chọn người đi trước. **Bạn** là chủ phòng, **Người kia** là khách. Cũng có thể chọn **Ngẫu nhiên**. Bấm **TẠO PHÒNG LAN**.
-3. Khi thấy **ĐANG CHỜ BẠN ĐẤU**, bấm **SAO CHÉP LỜI MỜI** rồi gửi riêng cho bạn đấu. Gửi nguyên dòng `IPv4:cổng/mã`. Nút **Hiện mã** chỉ để đối chiếu. Game tự che mã khi chuyển cửa sổ hoặc sao chép. Nếu báo chưa sao chép được, thử lại và kiểm tra bên nhận đã có lời mời mới.
+3. Khi thấy **ĐANG CHỜ BẠN ĐẤU**, bấm **SAO CHÉP LỜI MỜI** rồi gửi riêng cho bạn đấu. Gửi nguyên dòng `IPv4:cổng/mã`. Nút **Hiện mã** chỉ để đối chiếu. Nếu mã đang hiện, nhấn **Esc** để che mã và giữ phòng mở. Game cũng che mã khi chuyển cửa sổ hoặc sao chép. Nếu báo chưa sao chép được, thử lại và kiểm tra bên nhận đã có lời mời mới.
 
 **Người vào phòng**
 
 1. Sao chép nguyên dòng vừa nhận. Chọn thẻ **Vào phòng** rồi bấm **Dán lời mời** hoặc nhấn **Ctrl+V** để thay cả dòng. Mặc định game hiện địa chỉ và cổng, che mã mời. Nếu nút **Dán lời mời** không nhận ra địa chỉ và định dạng, game xóa dòng cũ để tránh vào nhầm phòng. Hãy sao chép lại cả dòng. Nếu chỉ thiếu ký tự trong mã, bấm **Hiện và sửa**. Bấm **Ẩn mã** khi đã sửa xong.
-2. Nếu phải nhập tay, bấm **Hiện và sửa** rồi nhập địa chỉ IPv4 của chủ phòng, dấu `:`, cổng, dấu `/` rồi mã. Mã có 13 nhóm, mỗi nhóm 4 ký tự. Có thể bỏ gạch nối giữa các nhóm.
+2. Nếu ô trống, bấm **Nhập tay** rồi nhập địa chỉ IPv4 của chủ phòng, dấu `:`, cổng, dấu `/` rồi mã. Mã có 13 nhóm, mỗi nhóm 4 ký tự. Có thể bỏ gạch nối giữa các nhóm. Bấm **Ẩn mã** để kiểm tra định dạng. Nếu có ký tự lạ, game chỉ ra nhóm cần sửa. Dòng **52/52 ký tự** chỉ báo đã đủ độ dài.
 3. Kiểm tra bộ lần cuối rồi bấm **VÀO PHÒNG**. Nếu nhập sai, game che lại mã. Bấm **Hiện và sửa** để kiểm tra rồi thử lại. Tránh chụp màn hình có mã. Khi kết nối thành công, game xóa lời mời khỏi ô nhập và hai người tự vào trận.
 
-Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Đồng hồ bên phải địa chỉ đổi màu trong phút cuối. Hết giờ, tạo lại phòng và gửi mã mới. Nếu cần đổi bộ trong lúc chờ, bấm **Hủy chờ**. Để đổi nửa sân hoặc linh thú, về sảnh và mở **Linh thú**. Trong cùng lần mở game, khi quay lại **Đấu với bạn** bạn sẽ thấy vai trò, bộ bài và lựa chọn đi trước lần gần nhất. Game nhớ riêng bộ mẫu và bộ đủ ảnh trong phiên. Lời mời cũ được xóa. Khi tạo lại phòng, gửi lời mời mới.
+Khi đang sửa lời mời, nhấn **Esc** hoặc bấm mũi tên quay lại để che mã và giữ dòng đang nhập. Thao tác này cũng kiểm tra định dạng. Bấm lần nữa để về sảnh và xóa lời mời.
+
+Lời mời dùng **một lần**. Phòng chờ tối đa **10 phút**. Đồng hồ bên phải địa chỉ đổi màu trong phút cuối. Hết giờ, tạo lại phòng và gửi mã mới. Nếu cần đổi bộ trong lúc chờ, bấm **Hủy chờ** khi nút này còn hiện. Để đổi nửa sân hoặc linh thú, về sảnh và mở **Linh thú**. Trong cùng lần mở game, khi quay lại **Đấu với bạn** bạn sẽ thấy vai trò, bộ bài và lựa chọn đi trước lần gần nhất. Game nhớ riêng bộ mẫu và bộ đủ ảnh trong phiên. Nếu đổi mạng, hãy kiểm tra lại địa chỉ ở thẻ **Tạo phòng**. Khi tạo lại phòng, gửi lời mời mới.
+
+**Đang nối lại** có thể xuất hiện ngay cả khi máy khách chưa thấy bàn. Chủ phòng có thể đã bắt đầu ván. Giữ game mở ở cả hai máy. Nếu lỡ bấm **Rời phòng**, chọn **Quay lại** hoặc nhấn **Esc** trong hộp xác nhận để tiếp tục chờ. Nếu bàn đã tới trong lúc hộp thoại mở, game đưa bạn vào ván ngay khi quay lại.
 
 ## Trong và sau ván đấu
 
@@ -59,6 +63,7 @@ Chế độ này dành cho mạng riêng. Giữ nguyên tường lửa và khôn
 ## Kiểm thử trên hai máy Windows vật lý
 
 - [ ] Chọn hai bộ khác nhau, chẳng hạn **Mèo Meme** và **Ai Hỏi**. Máy A dùng **Bit** với **Toàn cầu**, máy B dùng **Quạc** với **Phố đèn lồng**.
+- [ ] Ở máy B, nhập thử một mã thiếu ký tự. Bấm **Esc** để kiểm tra báo lỗi khi đã che mã. Bấm **Esc** lần hai, vào lại **Đấu với bạn** và kiểm tra ô mời đã trống.
 - [ ] A tạo phòng, chọn **Bạn** đi trước. B dán lời mời. Cả hai thấy A đi trước và thấy hai nửa sân đúng phía theo góc nhìn của mình.
 - [ ] Mỗi bên úp một lá khi có thể. Đối thủ chỉ thấy mặt lưng. So sánh lượt, LP, số lá trên tay và kết quả một chuỗi đáp trả. Bấm nhanh hai lần vào cùng lệnh chỉ thực hiện một nước.
 - [ ] Máy B mở **Phòng LAN** và giữ menu. Máy A đi hai nước liên tiếp khi có thể. Chờ máy B báo bàn đã cập nhật rồi ngắt mạng ngắn trên máy B. Kiểm tra đồng hồ trên menu và kết nối lại trước khi hết đếm ngược. Xác nhận đúng quyền đi, hai nước đều có trong nhật ký và mỗi sự kiện chỉ xuất hiện một lần.
@@ -79,6 +84,7 @@ Mã bàn là tám ký tự đầu của SHA-256 trên trạng thái chung theo t
 
 | Phép thử | Kết quả |
 | --- | --- |
+| `pair12b-1` đến `pair12b-6` · hai tiến trình Unity Windows trên cùng máy | 394 nước, 412 trạng thái công khai khớp, 18 lần nối lại. Thử hai nhóm bộ bài ở 1280×720, 1440×1080 và 1600×900. Kiểm cả Esc khi mở mã mời, thông báo sao chép ở chân trang và gói bàn đến lúc đang xác nhận rời phòng. Ca cuối giữ gói trong hàng đợi để thử đúng thời điểm. Vẫn cần kiểm trên hai máy thật. |
 | 16/12/2026 · mã bàn hiển thị trong menu, chủ phòng Linux WSL2 và khách Unity Windows | Hai cách tính độc lập trong Rust và C# khớp sau 2.528 nước cùng 39 lần chia đầu ván, tổng cộng 2.567 trạng thái công khai. Đã thử 39 bộ, 78 lần nối lại và ba kích thước cửa sổ. |
 | 16/12/2026 · máy chủ Rust mới trong WSL2, khách Unity Windows | 39 bộ lần lượt làm chủ, 39 ván và 78 lần nối lại. Hai bên khớp 2.797 trạng thái công khai trên 2.758 nước. |
 | 16/12/2026 · sau khi thêm hạn mời, che mã và tách nhóm tái đấu | 6 lượt dùng hai tiến trình Unity Windows trên một máy. Khớp 419 trạng thái công khai, gồm 401 nước. Thử mã nhập sai, đổi nhóm, biên đầu và cuối nhóm, mạng ảo, nối lại và xác nhận kết quả. Mốc phút cuối và hết hạn trên giao diện được kiểm bằng cách dịch đồng hồ của lượt thử. |

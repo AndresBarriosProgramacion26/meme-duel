@@ -74,16 +74,18 @@ namespace MemeDuel
         void StopRoom(bool keepInvite=false)
         {
             lan?.Dispose();lan=null;frames.Clear();catchUpFrames=0;
+            ConcealRoomCodes();
             roomInvite=roomIP=roomCode=null;
             if(!keepInvite)inviteField="";
             roomPing=-1;roomPort=0;roomRound=0;roomDeckLabels=roomDigest=roomCheck=null;
             roomResult=roomReceipt=default;
             recovering=myReady=theirReady=retryVote=false;interrupted=default;
-            ClearRoomOrder();showCode=false;roomProblem=null;
+            ClearRoomOrder();roomProblem=null;
         }
         void RoomFailed(string message)
         {
             if(!NetworkMatch&&frames.Count==0){
+                if(page==Place.Rooms&&overlay==Overlay.LeaveRoom)ClosePopup();
                 StopRoom(!roomHost&&page==Place.Rooms);roomProblem=message;return;
             }
             roomProblem=message;
@@ -91,6 +93,16 @@ namespace MemeDuel
             recovering=false;ClearRoomOrder();
             // The result of a completed round remains visible after the other person leaves.
             // Any final state already in the queue must still reach the table.
+        }
+        void BeginRoomRecovery(int remainingMs,int seconds)
+        {
+            recovering=true;
+            // Older libraries only supply the whole-second field.
+            float left=remainingMs>0?remainingMs*.001f:seconds;
+            rejoinUntil=Time.realtimeSinceStartup+Mathf.Clamp(left,0,45);
+            if(orderSent&&NetworkMatch)interrupted=(roomOrder,roomRound,Board.rev);
+            roomPing=-1;ClearRoomOrder();
+            ConcealRoomCodes();roomInvite=roomCode=roomIP=null;inviteField="";
         }
         void PollRoom()
         {
@@ -128,14 +140,7 @@ namespace MemeDuel
                             break;
                         case "ping":roomPing=Math.Max(0,e.ms);break;
                         case "reconnecting":
-                            recovering=true;
-                            // New libraries deduct time spent in the native event queue.
-                            // Older libraries only supply the whole-second field.
-                            float left=e.remainingMs>0?e.remainingMs*.001f:e.seconds;
-                            rejoinUntil=Time.realtimeSinceStartup+Mathf.Clamp(left,0,45);
-                            if(orderSent&&NetworkMatch)interrupted=(roomOrder,roomRound,Board.rev);
-                            roomPing=-1;ClearRoomOrder();
-                            roomInvite=roomCode=roomIP=null;inviteField="";showCode=false;
+                            BeginRoomRecovery(e.remainingMs,e.seconds);
                             break;
                         case "error":
                             ClearRoomOrder();

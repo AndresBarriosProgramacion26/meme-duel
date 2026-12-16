@@ -70,15 +70,26 @@ namespace MemeDuel
                 ApplyRoomAddresses(new List<LanAddress>{wifi,cable},true,keepTyped:false);
                 Verify(localAddress==1&&Address==cable.IP,"do not revert to first adapter after wardrobe");
                 ApplyRoomAddresses(new List<LanAddress>{wifi},true);
-                Verify(!enterIP&&Address==wifi.IP&&!string.IsNullOrEmpty(roomProblem),"missing adapter warning");
+                Verify(!enterIP&&Address==wifi.IP&&LobbyMessage()==MissingRoomAddress,"missing adapter warning");
+                yield return Drawn;
+                yield return Press("Vào phòng");
+                Verify(!roomHost&&LobbyMessage()==null,"host warning stays off the join tab");
+                // The guest returns to the lobby after the cable was unplugged.
+                ApplyRoomAddresses(new List<LanAddress>{cable,wifi},false);
+                ApplyRoomAddresses(new List<LanAddress>{wifi},true,keepTyped:false);
+                Verify(!roomHost&&Address==wifi.IP&&LobbyMessage()==null,"guest returns on Wi-Fi");
+                roomProblem=LanAddress.Explain("connect");
+                Verify(LobbyMessage()==roomProblem,"guest sees the connection error");
+                yield return Press("Tạo phòng");
+                Verify(roomHost&&LobbyMessage()==MissingRoomAddress,"host sees the new adapter before creating");
                 manualIP="";
                 ApplyRoomAddresses(new List<LanAddress>(),true);
                 Verify(enterIP&&Address==""&&!CanHostHere&&LobbyMessage()==NoRoomNetwork,"no adapters");
                 manualIP=" 172.16.0.1 ";
                 ApplyRoomAddresses(new List<LanAddress>{wifi},true);
-                Verify(enterIP&&Address=="172.16.0.1"&&roomProblem==null,"manual address survives refresh");
+                Verify(enterIP&&Address=="172.16.0.1"&&LobbyMessage()==null,"manual address survives refresh");
                 ApplyRoomAddresses(new List<LanAddress>{wifi},true,keepTyped:false);
-                Verify(!enterIP&&Address==wifi.IP&&manualIP==""&&roomProblem!=null,"forget a stale typed address");
+                Verify(!enterIP&&Address==wifi.IP&&manualIP==""&&LobbyMessage()==MissingRoomAddress,"forget a stale typed address");
                 var vm=new LanAddress("172.20.0.1","vEthernet (Default Switch)",110,true);
                 Verify(LanAddress.IsVirtual(vm.Label,"")&&LanAddress.IsVirtual("LAN","VirtualBox Adapter")&&
                     !LanAddress.IsVirtual(wifi.Label,"Wireless")&&LanAddress.Compare(wifi,vm)<0,
@@ -123,7 +134,8 @@ namespace MemeDuel
                 roomProblem=LanAddress.Explain("connect");
                 Verify(!InviteVisible,"fail closed before the next repaint");
                 yield return Drawn;
-                Verify(!editInvite&&inviteField==auditRoomClipboard&&controls.Exists(c=>c.label=="Hiện và sửa"),
+                Verify(!editInvite&&inviteField==auditRoomClipboard&&roomProblem==LanAddress.Explain("connect")&&
+                    controls.Exists(c=>c.label=="Hiện và sửa"),
                     "connection error hides the code and preserves it for correction");
                 Snap("join-error");
                 yield return Press("Hiện và sửa");
@@ -151,7 +163,8 @@ namespace MemeDuel
             auditRoomClipboard=partial;
             yield return Press("Dán lời mời");
             auditRoomClipboard=null;
-            Verify(!InviteVisible&&invitePreview.Contains("51/52")&&!invitePreview.Contains("AAAA"),
+            Verify(!InviteVisible&&invitePreview.Contains("51/52")&&!invitePreview.Contains("AAAA")&&
+                roomProblem==LanAddress.InviteError(partial),
                 "incomplete paste stays hidden");
             yield return Press("Hiện và sửa");
             yield return Press("VÀO PHÒNG");
@@ -162,12 +175,67 @@ namespace MemeDuel
             Verify(InviteVisible&&roomProblem==null&&inviteField==partial,"edit after a rejected join");
             inviteField+="i";
             yield return Press("Ẩn mã");
-            Verify(!InviteVisible&&inviteField==partial+"i"&&invitePreview.Contains("52/52"),"hide corrected code");
+            Verify(!InviteVisible&&inviteField==partial+"i"&&invitePreview.Contains("52/52")&&
+                roomProblem==null&&controls.Exists(c=>c.label=="VÀO PHÒNG"),"hide corrected code");
             yield return Press("Xóa");
             Verify(inviteField==""&&invitePreview==null&&roomProblem==null,"clear invitation");
             yield return Press("Nhập tay");
             Verify(InviteVisible,"open a blank editor");
+            inviteField=partial+"U";
             yield return Press("Ẩn mã");
+            Verify(!InviteVisible&&lan==null&&roomProblem.Contains("13")&&!roomProblem.Contains("AAAA")&&
+                !invitePreview.Contains("AAAA")&&!invitePreview.Contains("52/52"),"manual error before connecting");
+            yield return Press("Hiện và sửa");
+            inviteField=partial;
+            yield return HitPoint(G.R(48,41,52,50).center,"hide invite with header back");
+            Verify(page==Place.Rooms&&!InviteVisible&&inviteField==partial&&roomProblem==LanAddress.InviteError(partial),
+                "header back keeps incomplete text and shows the same error as Paste");
+            yield return Press("Hiện và sửa");
+            inviteField=valid.Replace("41234","99999");
+            OnApplicationFocus(false);
+            yield return Drawn;
+            Verify(!InviteVisible&&roomProblem.Contains("cổng")&&!invitePreview.Contains("99999")&&
+                !invitePreview.Contains("AAAA"),"focus loss hides invalid port and invitation");
+            yield return Press("Hiện và sửa");
+            inviteField=valid;
+            yield return Press("Ẩn mã");
+            Verify(roomProblem==null&&invitePreview.Contains("52/52")&&!invitePreview.Contains("AAAA"),
+                "manual correction clears the old error");
+            yield return Press("Xóa");
+            yield return Press("Nhập tay");
+            yield return Press("Ẩn mã");
+            Verify(!InviteVisible&&roomProblem==null&&!controls.Exists(c=>c.label=="VÀO PHÒNG"),"empty editor stays clear");
+        }
+        // Hold only the Unity inbox. Simulate the recovery notification before
+        // the real first state, then deliver that state during the leave prompt.
+        IEnumerator CheckFirstRoomRecovery()
+        {
+            var link=lan;
+            int deck=roomDeck;
+            Verify(link!=null&&!NetworkMatch&&frames.Count==0&&controls.Exists(c=>c.label=="Hủy chờ"),
+                "ordinary join can still be cancelled");
+            BeginRoomRecovery(45000,45);
+            yield return Drawn;
+            Verify(RoomStarting&&!InviteVisible&&inviteField==""&&invitePreview==null&&
+                !controls.Exists(c=>c.label=="Hủy chờ")&&controls.Exists(c=>c.label=="Rời phòng"),
+                "a pending ticket cannot be discarded with one click");
+            Snap("rejoin-first");
+            yield return Press("Rời phòng");
+            Verify(overlay==Overlay.LeaveRoom&&RoomNotice().Contains("NỐI LẠI"),"countdown stays on leave prompt");
+            yield return Press("Quay lại");
+            Verify(overlay==Overlay.None&&recovering&&lan==link&&roomDeck==deck,"cancel leaving before first board");
+            Back();yield return Drawn;
+            Verify(overlay==Overlay.LeaveRoom&&lan==link,"Escape asks before abandoning recovery");
+            Back();yield return Drawn;
+            Verify(overlay==Overlay.None&&RoomStarting&&recovering&&lan==link,"second Escape continues recovery");
+            yield return Press("Trước",0);
+            Verify(overlay==Overlay.LeaveRoom&&lan==link,"header back also asks before leaving");
+            holdRoomInbox=false;
+            yield return NetworkWait(()=>frames.Count>0,"first board received under prompt");
+            Verify(!recovering&&RoomStarting&&lan==link&&!NetworkMatch&&overlay==Overlay.LeaveRoom&&
+                !string.IsNullOrEmpty(RoomNotice()),"first board waits for the user's decision");
+            yield return Press("Quay lại");
+            Verify(lan==link&&roomDeck==deck,"first board retained after returning");
         }
         // The guest leaves the menu open while the host plays. Drop the
         // connection with real outstanding frames. On resume those public cues
@@ -242,8 +310,14 @@ namespace MemeDuel
             yield return Press("Chọn "+db.decks[other].name);
             yield return Press("Người kia");
             yield return Press("Vào phòng");
+            yield return Press("Nhập tay");
             manualIP="10.1.2.3";inviteField="127.0.0.1:41234/";
             Back();yield return Drawn;
+            Verify(page==Place.Rooms&&!editInvite&&inviteField.Length>0&&roomProblem.Contains("0/52"),
+                "first Escape closes the editor and keeps incomplete text");
+            Back();yield return Drawn;
+            Verify(page==Place.Home&&inviteField==""&&invitePreview==null&&roomProblem==null,
+                "second Escape returns home and forgets the invite");
             yield return Press("Linh thú");
             yield return Press(skin==0?"Phố đèn lồng":"Toàn cầu");
             int companion=(pet+1)%4;
@@ -263,7 +337,7 @@ namespace MemeDuel
             Verify(roomDeck==other,"remember manual stock pick");
             yield return Press("Chọn "+db.decks[stock].name);
             yield return Press(FullArtLabel);
-            profile.skin=skin;profile.familiar=pet;Apply();SaveProfile();
+            profile.skin=skin;profile.familiar=pet;toastEnd=0;Apply();SaveProfile();
             int normal=db.PlayIndex("meo"),full=db.PlayIndex("verified-meo");
             Verify(db.PlayDeck(normal).name==db.PlayDeck(full).name,"ambiguous display name");
             string host=RoomDeckLabels(true,normal,full),guest=RoomDeckLabels(false,normal,full);
@@ -378,12 +452,21 @@ namespace MemeDuel
                     !TryCopyInvite("demo",v=>{},()=>throw new IOException()),"copy failures");
                 yield return Press("Hiện mã");
                 Verify(showCode,"show code");
+                Back();yield return Drawn;
+                Verify(!showCode&&overlay==Overlay.None&&roomInvite!=null,"first Escape hides host code");
+                Back();yield return Drawn;
+                Verify(overlay==Overlay.LeaveRoom,"second Escape asks before closing the host");
+                yield return Press("Quay lại");
+                Verify(!showCode&&overlay==Overlay.None&&roomInvite!=null,"returning to lobby keeps code hidden");
+                yield return Press("Hiện mã");
                 OnApplicationFocus(false);
                 Verify(!showCode,"hide code on focus loss");
                 yield return Drawn;
                 yield return Press("Hiện mã");
                 yield return Press("SAO CHÉP LỜI MỜI");
                 Verify(!showCode&&auditRoomClipboard==roomInvite,"copy and hide");
+                Verify(HasToast&&ToastTop>818&&ToastTop+53<900,"copy feedback stays below the lobby and version");
+                Snap("copy-confirmation");
                 auditRoomClipboard=null;toastEnd=0;
                 double original=invitationUntil;
                 invitationUntil=Time.realtimeSinceStartupAsDouble+37;
@@ -404,16 +487,10 @@ namespace MemeDuel
                 yield return NetworkWait(()=>File.Exists(note)&&new FileInfo(note).Length>=60,"receive invite",90);
                 inviteField=ReadInvite(note);
                 yield return Drawn;
-                // A ticket lost before the host registers it leaves the guest
-                // retrying, but the first real state still has resumed=false.
-                // Recreate only the pending UI state before polling that packet.
                 holdRoomInbox=!external;
                 try {
                     yield return Press("VÀO PHÒNG");
-                    if(!external){
-                        Verify(lan!=null&&!NetworkMatch&&frames.Count==0,"first packet still held");
-                        recovering=true;rejoinUntil=Time.realtimeSinceStartup+45;
-                    }
+                    if(!external)yield return CheckFirstRoomRecovery();
                 }finally{holdRoomInbox=false;}
             }
             yield return NetworkWait(()=>NetworkMatch,"seats");
