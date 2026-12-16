@@ -216,6 +216,34 @@ namespace MemeDuel
             OpenFraming(local);framer.BuiltIn(false);SaveFraming();yield return Drawn;
             PickTraining(lesson);
             Verify(prints.Matched(local)&&practiceMatches[lesson]==beforeCopy,"reset restores source match");
+            // Keep the personalized face in the match and the unmodified
+            // evidence in the reference panel, even when opened via X1.
+            int first=db.Id("X1"),piece=db.Id("X2");
+            Verify(prints.Get(piece)==prints.Reference(piece),"unchanged print shares one texture");
+            OpenFraming(piece);framer.Import(prints.BuiltIn(piece,false));
+            framer.Zoom(2f,Vector2.zero);framer.Mark();SaveFraming();
+            yield return Drawn;
+            Verify(prints.PrivateArt(piece)&&prints.Matched(first)&&!prints.Matched(piece),"private X2 only");
+            var liveFace=prints.Get(piece);
+            var bundled=prints.Reference(piece);
+            Verify(liveFace!=bundled&&prints.Get(piece)==liveFace&&prints.Reference(piece)==bundled,
+                "two bounded cache entries, separate reference");
+            libraryRoom.InspectExample(first);yield return Drawn;
+            yield return Press("Gốc meme");Snap("reference-from-x1");
+            yield return Press("Mảnh X2");
+            Verify(libraryRoom.HasSource(piece)&&libraryRoom.Showing(first),"reference navigation preserves the edit target");
+            Snap("reference-x2");
+            yield return Press("Xem sáu lá và clip X1");
+            yield return WaitForOriginalPieces();Snap("private-clip-room");
+            yield return Press("Về gốc meme");
+            Verify(libraryRoom.HasSource(piece)&&prints.PrivateArt(piece),"return to X2 without changing it");
+            yield return Press("Về chi tiết lá");Back();yield return Drawn;
+            libraryRoom.InspectExample(piece);yield return Drawn;Snap("custom-x2");
+            Back();yield return Drawn;
+            OpenFraming(piece);framer.BuiltIn(false);SaveFraming();yield return Drawn;
+            Verify(prints.Matched(piece)&&prints.Reference(piece)==prints.Get(piece),"restored single face");
+            libraryRoom.InspectExample(piece);yield return Drawn;Snap("restored-x2");
+            Back();yield return Drawn;
             Home();yield return Drawn;yield return Drawn;
             Debug.Log("Framing PASS • drag, zoom anchor, undo, reload, reset, private WebP, invalid image, pending, preservation, flat tones, edge lock, missing source, v2");
         }

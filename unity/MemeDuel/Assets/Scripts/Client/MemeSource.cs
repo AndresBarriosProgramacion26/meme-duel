@@ -41,6 +41,7 @@ namespace MemeDuel
         internal string Page=>new Uri(LocalGuide).AbsoluteUri+"#"+Uri.EscapeDataString(code);
         static readonly string[] fragments={"X1","X2","X3","X4","X5","X6"};
         internal bool SealPiece=>Array.IndexOf(fragments,code)>=0;
+        internal static int FragmentId(Library db,int index)=>db.Id(fragments[index]);
         static bool? hasGuide;
 
         // Only the six printed designs are linked. This is a public reference
@@ -50,7 +51,7 @@ namespace MemeDuel
             bool personal=prints.PrivateArt(id);
             var tint=Verified&&!personal?Mint:Sun;
             var state=string.IsNullOrEmpty(ticket)?Label:Label+"    ·    "+ticket;
-            Text(R(x,y,w,38),personal?"Ảnh riêng  /  Chưa đối chiếu":state,17,tint,Face.Bold,TextAnchor.MiddleLeft,false,13);
+            Text(R(x,y,w,38),personal?"Đang xem bản đi kèm  /  Trong trận dùng ảnh riêng":state,17,tint,Face.Bold,TextAnchor.MiddleLeft,false,13);
             bool renamed=!string.IsNullOrEmpty(alias);
             Text(R(x,y+42,w,renamed?41:79),string.IsNullOrWhiteSpace(meme)?code:meme,29,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
             if(renamed)Text(R(x,y+85,w,35),"Tên cũ · "+alias,17,Pale,Face.Bold,TextAnchor.MiddleLeft,false,12);
@@ -67,19 +68,19 @@ namespace MemeDuel
             }
             else if(combined){
                 float top=edge-164;
-                Text(R(x,top,w,30),"CÙNG MỘT MEME    /    SÁU MẢNH PHONG ẤN",15,Mint,Face.Bold);
+                Text(R(x,top,w,30),"SÁU MẢNH PHONG ẤN    /    BẢN ĐI KÈM",15,Mint,Face.Bold);
                 for(int i=0;i<fragments.Length;i++){
                     var key=fragments[i];
                     float width=(w-5*9)/6;
                     var box=R(x+(width+9)*i,top+35,width,width+27);
                     bool chosen=key==code;
                     Border(box,chosen?Mint:Card,Hot(box)?Sun:chosen?Mint:Thin,6,2);
-                    prints.Artwork(R(box.x+3,box.y+3,width-6,width-6),db.Id(key));
+                    prints.ReferenceArt(R(box.x+3,box.y+3,width-6,width-6),db.Id(key));
                     Mid(R(box.x,box.y+width,width,26),key,14,chosen?Ink:Ivory);
                     if(!chosen&&Hit(box,"Mảnh "+key))return db.Id(key);
                 }
             }
-            Text(R(x,edge+7,w,32),personal?"Nguồn dưới đây chỉ áp dụng cho bản in đi kèm.":
+            Text(R(x,edge+7,w,32),personal?"Ảnh riêng của bạn chưa được đối chiếu.":
                 refs+" nguồn    /    "+(string.IsNullOrEmpty(domains)?code:domains),15,Pale,Face.Bold,TextAnchor.MiddleLeft,false,13);
             if(!hasGuide.HasValue)hasGuide=File.Exists(LocalGuide);
             if(Button(R(x,edge+47,w,45),"Mở sổ đối chiếu trong trình duyệt",null,hasGuide.Value,16,true))

@@ -275,7 +275,7 @@ namespace MemeDuel
                 Text(R(711,560,473,34),"X1 – X6    /    ĐỦ SÁU MẢNH",17,Sun,Face.Bold);
                 Text(R(711,591,475,47),"Vũ Công Người Brazil",29,Ivory,Face.Smash);
                 Text(R(711,643,505,32),profile.reduced?"Đang giảm chuyển động. Clip X1 sẽ không phát.":
-                    stage.ClipUnavailable?"Clip X1 không khả dụng. Dùng sáu lá gốc.":
+                    stage.ClipUnavailable?"Clip X1 không khả dụng. Dùng sáu lá trong kho.":
                     stage.Selection==null?"Thắng ngay khi đủ sáu mảnh trên tay và ngửa trên sân.":"Đã chọn clip X1 trên máy cho lần chơi này.",
                     16,Pale,Face.Bold,TextAnchor.MiddleLeft,false,13);
                 var call=R(1233,592,284,57);

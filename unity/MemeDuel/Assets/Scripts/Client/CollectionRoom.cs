@@ -943,11 +943,11 @@ namespace MemeDuel
 
         void Artwork(Rect r, int id) => prints.Artwork(r,id);
 
-        void Print(Rect rect, int id)
+        void Print(Rect rect, int id, bool reference = false)
         {
             if (Event.current.type != EventType.Repaint) return;
             Box(R(rect.x + 4, rect.y + 7, rect.width, rect.height), C(0x010616, .72f), rect.width * .055f);
-            Picture(rect, prints.Get(id), null, rect.width * .055f);
+            Picture(rect, reference ? prints.Reference(id) : prints.Get(id), null, rect.width * .055f);
         }
 
         // A translated CJK subtitle stays in one piece. In the narrow grid,
@@ -1396,11 +1396,11 @@ namespace MemeDuel
             int displayed = sourceVisible ? sourceSelection : selected;
             var c = db.cards[displayed];
             var face = R(221, 65, 436, 436 * Ratio);
-            Print(face, flipped ? -1 : displayed);
+            Print(face, flipped ? -1 : displayed, sourceVisible);
             if (Hit(face, "Lật lá")) flipped = !flipped;
             bool customized = prints.Customized(displayed);
             bool pending = prints.Pending(displayed);
-            string state = prints.NeedsRepair(displayed) ? "Cần lưu lại" : customized ? (prints.IsPrivate(displayed) ? "Ảnh riêng" : "Đã căn") : pending ? "Chờ ảnh từ bạn" :
+            string state = sourceVisible ? "Bản đi kèm" : prints.NeedsRepair(displayed) ? "Cần lưu lại" : customized ? (prints.IsPrivate(displayed) ? "Ảnh riêng" : "Đã căn") : pending ? "Chờ ảnh từ bạn" :
                 prints.Expanded(displayed) ? "Ảnh đã mở rộng" : "Ảnh gốc";
             Text(R(205, 772, 177, 26), state + "  ·  " + c.original.code, 16,
                 customized ? Mint : pending ? Sun : Sky, Face.Bold, TextAnchor.MiddleLeft, false, 12);

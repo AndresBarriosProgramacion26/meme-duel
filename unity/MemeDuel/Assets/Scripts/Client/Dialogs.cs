@@ -187,7 +187,7 @@ namespace MemeDuel
             int id=seeSource?detailPiece:inspectId;
             var card=db.cards[id];
             Sheet(R(253,46,1094,808),seeSource?"GỐC MEME":"CHI TIẾT LÁ BÀI");
-            Picture(R(290,151,414,667),prints.Get(id),null,17);
+            Picture(R(290,151,414,667),seeSource?prints.Reference(id):prints.Get(id),null,17);
             float x=741;
             if(seeSource){
                 detailPiece=db.Evidence(id).Draw(x,154,538,577,db,prints,id);

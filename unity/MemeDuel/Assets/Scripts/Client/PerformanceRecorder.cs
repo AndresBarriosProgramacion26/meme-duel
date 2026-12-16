@@ -43,14 +43,14 @@ namespace MemeDuel
             internal ulong frameStamp;
         }
 
-        internal PerformanceRecorder(Prints prints,int cards,double firstHomeMs,long homeUtc)
+        internal PerformanceRecorder(Prints prints,double firstHomeMs,long homeUtc)
         {
             this.prints=prints;
             this.firstHomeMs=firstHomeMs;
             firstHomeFrame=Time.frameCount;
             Windows.Cpu(out _,out _,out long creation);
             processHomeMs=creation>0&&creation<homeUtc?(homeUtc-creation)/10000.0:Missing;
-            stamps=new int[cards+1];
+            stamps=new int[prints.PrintSlots];
             priorCached=prints.PerformanceCache(stamps,1,out _);
             priorTiles=prints.PerformanceThumbnails(out priorUploads);
             allocationCounter=CanCountAllocations();

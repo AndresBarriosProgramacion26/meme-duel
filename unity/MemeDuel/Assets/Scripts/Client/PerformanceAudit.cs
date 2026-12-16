@@ -45,7 +45,7 @@ namespace MemeDuel
             Verify(page==Place.Home&&G.Scale>0&&overlay==Overlay.None,"first Home repaint");
             Verify(Time.captureFramerate==0&&reel.clips.Length>12,"real-time replay benchmark");
 
-            var log=new PerformanceRecorder(prints,db.Playable,homeMs,firstUtc);
+            var log=new PerformanceRecorder(prints,homeMs,firstUtc);
             try{
                 yield return TimedIdle(log,"home_warm",2);
                 yield return TimedIdle(log,"home_idle",7);

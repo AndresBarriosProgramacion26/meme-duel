@@ -28,6 +28,8 @@ Máy chủ Rust xử lý [điều kiện thắng](PHONG-AN.md). Unity chỉ di�
 | 2,80–8,14 | Nếu có MP4 cục bộ, phát đoạn đã đánh dấu hoặc tối đa 5,34 giây đầu. Khung dọc và ngang giữ đủ nội dung. Nếu thiếu tệp, mặt X1 vẫn ở giữa năm mảnh kia. |
 | 8,00–9,65 | Đòn kết thúc ở nhịp 8,00 rồi hiện bên thắng. Khi chưa đánh dấu, giây 5,20 của một clip đủ dài khớp với cú đánh. |
 
+Nếu đã chỉnh ảnh một mảnh, màn căn clip và cảnh trong trận dùng chính ảnh đang chơi. Muốn xem lại đủ sáu ảnh đi kèm, vào **Kho bài → Gốc meme** rồi bấm mã từng mảnh. Thao tác này giữ nguyên các ảnh và khung cắt của bạn.
+
 ### Âm thanh trên máy bạn
 
 Mỗi tệp mở mới bắt đầu ở chế độ tắt tiếng. Khi bạn bật và áp dụng, game nhớ lựa chọn cùng mốc đã duyệt trong phiên này. Mở lại bằng **Căn lại clip X1** sẽ giữ lựa chọn đó. Nạp một MP4 khác, hủy bản nháp hoặc đổi về sáu lá đều không làm thay đổi tệp gốc. Tệp đặt sẵn và `X1.json` không tự bật tiếng.

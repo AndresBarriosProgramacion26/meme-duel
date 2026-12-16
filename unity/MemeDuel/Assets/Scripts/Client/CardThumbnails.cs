@@ -56,6 +56,16 @@ namespace MemeDuel
             else
                 GUI.DrawTextureWithTexCoords(r,Get(id),ArtWindow,true);
         }
+        // The source strip identifies the shipped meme, including when a
+        // different fragment is selected or the user supplied a local photo.
+        internal void ReferenceArt(Rect r,int id)
+        {
+            if(Event.current.type!=EventType.Repaint||id<0)return;
+            if(r.width*G.Scale<=224&&thumbnails.TryGet(library,id,out var tile,false))
+                GUI.DrawTexture(r,tile,ScaleMode.StretchToFill,true);
+            else
+                GUI.DrawTextureWithTexCoords(r,Reference(id),ArtWindow,true);
+        }
         internal bool TryThumbnail(int id,float pixels,out Texture2D tile,bool prepare=false)
         {
             tile=null;

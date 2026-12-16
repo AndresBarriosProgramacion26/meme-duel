@@ -96,23 +96,26 @@ namespace MemeDuel
                 rotation.Draw(rotation.Fit(Inset(canvas,3),tex),tex,null,9);
                 if(!busy&&v.Stable&&Hit(canvas,"Phát hoặc dừng",true))v.Toggle();
             }else{
+                bool privateArt=false;
                 for(int i=0;i<6;i++){
+                    int id=MemeSource.FragmentId(db,i);
                     float u=i-2.5f;
                     var rect=R(533+134*u-83,224+u*u*10,166,267);
                     var save=GUI.matrix;
                     G.Rotate(7*u,rect.center);
                     Box(Inset(rect,-3),Ink,13);
-                    Picture(rect,prints.Get(db.Id("X"+(i+1))),null,10);
+                    Picture(rect,prints.Get(id),null,10);
+                    privateArt|=prints.PrivateArt(id);
                     GUI.matrix=save;
                 }
-                Mid(R(103,558,865,56),busy?"Đang mở clip…":"Sáu mảnh gốc của Kẻ Nhảy Múa",29,Ivory,Face.Smash);
-                Mid(R(99,609,873,38),"Chọn MP4 để xem và căn nhịp cú đánh.",19,Pale);
+                Mid(R(103,558,865,56),busy?"Đang mở clip…":"Sáu mảnh của Kẻ Nhảy Múa",29,Ivory,Face.Smash);
+                Mid(R(99,609,873,38),privateArt?"Có ảnh riêng. Vào Gốc meme để xem bản đi kèm.":"Chọn MP4 để xem và căn nhịp cú đánh.",19,privateArt?Sun:Pale);
             }
             if(loaded)ClipRuler(v,busy);
             else{
                 Border(R(49,707,968,144),Panel,Thin,12);
                 Text(R(81,727,900,43),"Cảnh Phá Phong Ấn",25,Sun,Face.Smash);
-                Para(R(81,777,872,61),"Sáu lá tụ lại trước. Khi có clip, đoạn phim xuất hiện ở giữa, rồi đến đòn kết thúc ở giây thứ 8. Bạn có thể thử cảnh này với sáu lá gốc.",17,Pale,Face.Bold);
+                Para(R(81,777,872,61),"Sáu lá tụ lại trước. Khi có clip, đoạn phim xuất hiện ở giữa, rồi đến đòn kết thúc ở giây thứ 8. Bạn có thể thử ngay với sáu lá trong kho.",17,Pale,Face.Bold);
             }
             Border(R(1040,142,510,710),Panel,Thin,14);
             Racing(1075,185,15,Sun);

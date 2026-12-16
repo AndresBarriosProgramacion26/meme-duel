@@ -227,11 +227,19 @@ namespace MemeDuel
         public bool LightBackground(int id)=>light.Contains(id);
         public bool Pending(int id)=>id>=0&&pending.Contains(id)&&!Customized(id);
         public bool Expanded(int id)=>id>=0&&expanded.Contains(id);
-        public Texture2D Get(int id)
+        // Keep the reference print separate only when the player actually
+        // changed that face. Both versions share the same eviction budget.
+        // -1 is the common back. The second range holds bundled originals.
+        internal int PrintSlots=>library.cards.Length*2+1;
+        public Texture2D Get(int id)=>ReadPrint(id,false);
+        public Texture2D Reference(int id)=>ReadPrint(id,Customized(id));
+        Texture2D ReadPrint(int id,bool reference)
         {
             if(id<0)id=-1;
-            touched[id]=Time.frameCount;
-            if(cache.TryGetValue(id,out var tex))return tex;
+            int slot=reference?id+library.cards.Length:id;
+            touched[slot]=Time.frameCount;
+            if(cache.TryGetValue(slot,out var tex))return tex;
+            bool personalize=!reference&&Customized(id);
             var tag=id<0?"back":library.cards[id].original.code;
             var file=Path.Combine(Application.streamingAssetsPath,"Print",tag+".jpg");
             var bytes=File.Exists(file)?File.ReadAllBytes(file):null;
@@ -239,14 +247,14 @@ namespace MemeDuel
                 name=tag,wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear,anisoLevel=4
             };
             try{
-                if(bytes==null || !tex.LoadImage(bytes,!Customized(id)))
+                if(bytes==null || !tex.LoadImage(bytes,!personalize))
                     throw new FileNotFoundException("Thiếu mặt bài "+tag+". Hãy chạy scripts/arena/build.ps1.");
             }catch{
                 UnityEngine.Object.Destroy(tex);
                 throw;
             }
-            if(Customized(id))tex=Personalize(id,tex);
-            cache[id]=tex;
+            if(personalize)tex=Personalize(id,tex);
+            cache[slot]=tex;
             return tex;
         }
         public void Trim()
