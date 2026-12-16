@@ -10,7 +10,7 @@ const settings = ['unity', 'cpu', 'gpu', 'driver', 'width', 'height', 'antiAlias
     'vsync', 'targetFps', 'frameTimingEnabled', 'development', 'pages', 'forwardCards'];
 const scan = ['library_read', 'library_next', 'library_reread', 'library_previous', 'library_return'];
 const columns = [
-    ['start', 'Đến sảnh'], ['open', 'Mở kho'], ['next', 'Tiến'], ['previous', 'Lùi'],
+    ['start', 'Đến sảnh'], ['warmP95', 'Sảnh p95'], ['warmMax', 'Sảnh chậm nhất'], ['open', 'Mở kho'], ['next', 'Tiến'], ['previous', 'Lùi'],
     ['read', 'Đọc tới'], ['reread', 'Đọc lùi'], ['over20', '>20 ms'], ['over33', '>33,33 ms'],
     ['textureMiB', 'MiB'], ['loads', 'Nạp mặt'], ['archive', 'Mở cảnh'], ['gpuCoverage', 'GPU có mẫu (%)'],
 ];
@@ -22,6 +22,8 @@ function nonnegative(x) {
 
 function summary(record) {
     assert.equal(record.schema, 1);
+    assert(Number.isInteger(record.pages) && record.pages > 1, 'Số trang không hợp lệ');
+    for (const key of settings) assert(record[key] != null && record[key] !== '', 'Thiếu cấu hình ' + key);
     assert(record.forwardCards > 0 && record.forwardCards === record.returnCards, 'Thiếu lá khi đi hết kho');
     const phases = new Map(record.phases.map(p => [p.name, p]));
     assert.equal(phases.size, record.phases.length, 'Trùng giai đoạn đo');
@@ -39,9 +41,16 @@ function summary(record) {
     for (const name of ['library_next', 'library_previous'])
         assert.equal(phase(name).frames, record.pages - 1, 'Số lần lật không khớp với số trang');
     const sum = key => scan.reduce((a, name) => a + nonnegative(phase(name)[key]), 0);
-    const gpu = scan.reduce((a, name) => a + nonnegative(metric(name, 'gpu_ms')?.samples ?? 0), 0);
+    const gpu = scan.reduce((a, name) => {
+        const row = phase(name);
+        assert(row.over33Ms <= row.over20Ms && row.over20Ms <= row.frames, 'Số khung chậm không hợp lệ');
+        const samples = nonnegative(metric(name, 'gpu_ms')?.samples ?? 0);
+        assert(samples <= row.frames, 'Thừa mẫu GPU');
+        return a + samples;
+    }, 0);
     return {
         start: nonnegative(record.processToHomeMs),
+        warmP95: duration('home_warm'), warmMax: nonnegative(metric('home_warm', 'frame_ms').max),
         open: duration('library_open'), next: duration('library_next'), previous: duration('library_previous'),
         read: duration('library_read'), reread: duration('library_reread'),
         over20: sum('over20Ms'), over33: sum('over33Ms'),
@@ -77,7 +86,7 @@ function main(args) {
     if (json) return console.log(JSON.stringify(result));
     const cfg = result.config;
     console.log(`${cfg.forwardCards} lá · ${cfg.pages} trang · ${cfg.width} × ${cfg.height} · ${cfg.gpu} · ${cfg.unity}`);
-    console.log('Thời gian tính theo ms. Tiến, lùi và hai cột đọc là p95 của từng lượt.\n');
+    console.log('Thời gian tính theo ms. Sảnh đo 2 giây đầu. Tiến, lùi và hai cột đọc là p95 của từng lượt.\n');
     const print = items => console.log('| ' + items.join(' | ') + ' |');
     print(['Lượt', ...columns.map(([,name]) => name)]);
     print(['---', ...columns.map(() => '---:')]);

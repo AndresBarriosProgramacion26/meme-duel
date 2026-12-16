@@ -55,12 +55,18 @@ function Install-DuelTool($Item) {
     }
     if ($file -match '\.exe$') { $exe = $file }
     else {
-        $folder = Join-Path $duelPkg ($Item.sha256 + "-$PID")
+        # MinGW and some Rust toolchains add a tar that cannot list ZIPs.
+        # Use Windows' libarchive for both ZIP and tar.gz regardless of PATH.
+        $archiveTool = Join-Path ([Environment]::SystemDirectory) 'tar.exe'
+        if (!(Test-Path -LiteralPath $archiveTool -PathType Leaf)) {
+            $archiveTool = (Get-Command tar.exe -CommandType Application -ErrorAction Stop).Source
+        }
+        $folder = Join-Path $duelPkg ($Item.sha256 + '-' + [guid]::NewGuid().ToString('N'))
         [void][IO.Directory]::CreateDirectory($folder)
         # Only extract the single program from the verified release. Keep licenses in its archive.
-        $entry = @(tar.exe -tf $file | Where-Object { $_ -match "^(?:[\w.-]+/)*$name\.exe$" -and $_ -notmatch '\.\.' })
+        $entry = @(& $archiveTool -tf $file | Where-Object { $_ -match "^(?:[\w.-]+/)*$name\.exe$" -and $_ -notmatch '\.\.' })
         if ($LASTEXITCODE -ne 0 -or $entry.Count -ne 1) {throw "Unexpected archive for $name"}
-        tar.exe -xf $file -C $folder -- $entry[0]
+        & $archiveTool -xf $file -C $folder -- $entry[0]
         if ($LASTEXITCODE -ne 0) {throw "Extraction failed for $name"}
         $exe = Join-Path $folder $entry[0]
     }
