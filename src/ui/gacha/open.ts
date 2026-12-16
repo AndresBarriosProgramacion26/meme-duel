@@ -50,16 +50,14 @@ function sparks(layer: HTMLElement, at: HTMLElement, colors: string[], n: number
 const GOLD = [themeColor('text'), themeColor('warning'), themeColor('warning'), themeColor('text')];
 const RAINBOW = [themeColor('danger'), themeColor('warning'), themeColor('success'), themeColor('info'), themeColor('opponent'), themeColor('text')];
 
-export function renderBack(r: Rarity): HTMLElement {
+export function renderBack(_rarity?: Rarity): HTMLElement {
   const el = document.createElement('div');
-  el.className = `cb cb--${r === 'UR' || r === 'SR' ? r : 'N'}`;
+  el.className = 'cb';
   return el;
 }
 
 /**
- * Hoạt ảnh mở pack đầy đủ, theo 3 tầng báo hiệu của Master Duel (RESEARCH.md mục 3):
- * hào quang gói (vàng = SR, cầu vồng = UR, có thể "nâng cấp" giữa chừng) → xé gói → lá bay ra úp,
- * lưng lá báo bậc → lật từng lá (UR rung rồi lật chậm, có tia sáng; lá có finish xoay thêm 1 vòng).
+ * Vỏ gói báo hiệu chung. Mỗi lá chỉ có mặt trước và độ hiếm sau khi người chơi lật.
  * Trả về khi người chơi bấm "Xong" hoặc "Mở tiếp" (giá trị: 'again' | 'done').
  */
 export function playOpening(pack: PackDef, featured: GachaCard | undefined, pulls: Pull[], canAgain: () => boolean): Promise<'again' | 'done'> {
@@ -121,30 +119,25 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
       deal();
     }
 
-    // ── 3. Lá bay ra úp, lưng lá báo bậc ──
+    // ── 3. Mọi lá úp dùng chung một lưng và cùng nhãn đọc màn hình ──
     const cells: HTMLElement[] = [];
     function deal() {
       gp.remove();
       const grid = document.createElement('div');
       grid.className = 'go-grid';
       stage.append(grid);
-      pulls.forEach((p, i) => {
+      pulls.forEach((_, i) => {
         const cell = document.createElement('div');
-        cell.className = `gf gf--${p.card.rarity}`;
+        cell.className = 'gf';
         cell.tabIndex = 0;
         cell.setAttribute('role', 'button');
-        cell.setAttribute('aria-label', `Lá ${i + 1}, lưng ${p.card.rarity === 'UR' ? 'xanh tím' : p.card.rarity === 'SR' ? 'vàng' : 'thường'}. Bấm để lật`);
+        cell.setAttribute('aria-label', `Lá úp ${i + 1}. Bấm để lật`);
         const inner = document.createElement('div');
         inner.className = 'gf-in';
-        const back = renderBack(p.card.rarity);
+        const back = renderBack();
         back.classList.add('gf-back');
-        const front = document.createElement('div');
-        front.className = 'gf-front';
-        front.append(renderFinishCard(p.card, p.finish, 'md'));
-        inner.append(back, front);
+        inner.append(back);
         cell.append(inner);
-        if (p.isNew) cell.insertAdjacentHTML('beforeend', '<b class="gf-new">MỚI</b>');
-        if (p.card.rarity === 'UR') cell.insertAdjacentHTML('afterbegin', '<i class="gf-burst"></i>');
         cell.addEventListener('click', () => flip(i));
         cell.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(i); } });
         grid.append(cell);
@@ -159,7 +152,7 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
         playOnDocument(c, [{ transform: `translate(${measuredLength(dx)}, ${measuredLength(dy)}) scale(.3) rotate(${(i - 3.5) * 8}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
           { duration: skipped ? 0 : motionTime('event'), delay: skipped ? 0 : i * motionTime('press'), easing: motionEase('enter'), fill: 'backwards' });
       });
-      setFoot(`<p class="go-hint">Lưng vàng = SR · xanh tím = UR. Bấm từng lá để lật.</p><button class="btn btn--primary" data-act="all">Lật tất cả</button>`);
+      setFoot(`<p class="go-hint">Bấm từng lá để lật và xem độ hiếm.</p><button class="btn btn--primary" data-act="all">Lật tất cả</button>`);
       if (skipped) flipAll(true);
     }
 
@@ -170,21 +163,18 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
       flipped.add(i);
       const c = cells[i]!;
       const p = pulls[i]!;
-      if (p.card.rarity === 'UR' && !fast && !reduce()) {
-        c.classList.add('is-charging');
-        await wait(motionTime('event'));
-        c.classList.remove('is-charging');
-        flash(0.85, motionTime('event'));
-        playOnDocument(c.querySelector('.gf-burst')!,
-          [{ opacity: 0, transform: 'translate(-50%,-50%) scale(.2) rotate(0)' }, { opacity: 1, offset: .3 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.2) rotate(40deg)' }],
-          { duration: motionTime('event'), easing: motionEase('enter') });
-      }
+      const front = document.createElement('div');
+      front.className = 'gf-front';
+      front.append(renderFinishCard(p.card, p.finish, 'md'));
+      c.querySelector('.gf-in')!.append(front);
+      if (p.isNew) c.insertAdjacentHTML('beforeend', '<b class="gf-new">MỚI</b>');
       c.classList.add('is-flipped');
       fitCards(c);
       c.setAttribute('aria-label', `${p.card.name}, ${p.card.rarity}`);
-      if (p.finish !== 'base' && !fast && !reduce()) setTimeout(() => c.classList.add('is-spin'), p.card.rarity === 'UR' ? 2 * motionTime('event') : motionTime('event'));
-      if (!fast && RANK[p.card.rarity] >= 2) setTimeout(() => sparks(root, c, p.card.rarity === 'UR' ? RAINBOW : GOLD, p.card.rarity === 'UR' ? 36 : 20), p.card.rarity === 'UR' ? motionTime('event') : motionTime('enter'));
-      if (p.card.rarity === 'UR' && !fast) { await wait(motionTime('event')); await spotlight(p); }
+      if (p.card.rarity === 'UR' && !fast) {
+        await wait(motionTime('event'));
+        if (!skipped && root.open) await spotlight(p);
+      }
       if (flipped.size === pulls.length) done();
     }
 
@@ -200,7 +190,6 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
         root.append(ov);
         fitCards(ov);
         enableTilt(ov);
-        sparks(ov, ov.querySelector('.go-spot-card')!, RAINBOW, 50, 320);
         const close = () => {
           clearTimeout(t);
           playOnDocument(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: motionTime('exit'), fill: 'forwards' }).finished.then(() => { ov.remove(); res(); });
@@ -214,7 +203,7 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
         if (flipped.has(i)) continue;
         // UR vẫn diễn đủ khi bấm "Lật tất cả" — đó là khoảnh khắc đáng xem
         const ur = pulls[i]!.card.rarity === 'UR';
-        const f = flip(i, fast && !ur);
+        const f = flip(i, fast);
         if (ur && !fast) await f;
         else if (!fast) await wait(motionTime('feedback'));
       }

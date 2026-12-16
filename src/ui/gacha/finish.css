@@ -1,10 +1,10 @@
-/* Finish của lá (lớp phủ trên component .mc của ui-design). Tất cả là CSS; JS chỉ cập nhật biến:
-   --px/--py: vị trí con trỏ trên lá 0–100 (%) · --rx/--ry: góc nghiêng (độ) · --hyp: khoảng cách tới tâm 0–1.
-   Ý tưởng lớp glare + holo color-dodge tham khảo kỹ thuật công khai của pokemon-cards-css (không chép code). */
-
+/* Hai lớp viền ngoài. Giữ nguyên tranh, chữ và kích thước lá khi nghiêng. */
 .gc {
-  --px: 50; --py: 50; --rx: 0; --ry: 0; --hyp: 0;
-  --round: 3.1% / 2.13%; /* = 0.65em bo góc của .mc, tính theo % để không phụ thuộc font-size */
+  --rx: 0; --ry: 0;
+  --silver: var(--md-color-card-frame-box2-3);
+  --blue: var(--md-color-card-frame-frame-7);
+  --gold: var(--md-color-card-star-background-2);
+  --bronze: var(--md-color-card-frame-frame-2);
   position: relative;
   display: inline-block;
   flex: none;
@@ -21,122 +21,68 @@
 .gc.is-active .gc-in { transition: transform var(--md-time-press) var(--md-ease-linear); }
 .gc .mc { display: block; }
 
-.gc-fx, .gc-glare {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--md-radius-none);
-  pointer-events: none;
-}
-/* Glare: đốm sáng theo con trỏ, mọi finish trừ base đều có */
-.gc-glare {
-  background: radial-gradient(farthest-corner circle at calc(var(--px) * 1%) calc(var(--py) * 1%),
-    var(--md-color-text) 0%, transparent 22%, var(--md-color-scrim) 90%);
-  mix-blend-mode: overlay;
-  opacity: 0;
-  transition: opacity var(--md-time-reveal);
-}
-.gc.is-active .gc-glare { opacity: calc(.35 + var(--hyp) * .5); }
-.gc--base .gc-glare { display: none; }
-.gc--base .gc-fx { display: none; }
-
-/* ── Bóng (Glossy): vệt sáng chéo chạy theo góc nhìn ── */
-.gc--glossy .gc-fx {
-  background:
-    linear-gradient(115deg, transparent 32%, var(--md-color-text) 44%, transparent 50%, var(--md-color-text) 55%, transparent 66%),
-    linear-gradient(180deg, var(--md-color-text), transparent 40%);
-  background-size: 260% 260%, 100% 100%;
-  background-position: calc(var(--px) * 1%) calc(var(--py) * 1%), 0 0;
-  mix-blend-mode: overlay;
-}
-.gc--glossy .gc-glare { opacity: .3; }
-
-/* ── Hoàng Gia (Royal): holo cầu vồng lăng kính trên ảnh + khung bạc ── */
-.gc--royal .gc-fx {
-  background:
-    repeating-linear-gradient(110deg,
-      var(--md-color-accent) 0%, var(--md-color-accent) 4%, var(--md-color-accent) 8%, var(--md-color-accent) 12%,
-      var(--md-color-accent) 16%, var(--md-color-accent) 20%, var(--md-color-accent) 24%),
-    repeating-linear-gradient(-45deg, transparent 0 calc(var(--md-space-4) * 0.75), var(--md-color-text) calc(var(--md-space-4) * 0.75) var(--md-space-4));
-  background-size: 400% 400%, 100% 100%;
-  background-position: calc(var(--px) * 1%) calc(var(--py) * 1%), 0 0;
-  mix-blend-mode: color-dodge;
-  filter: brightness(.75) contrast(1.6) saturate(1.3);
-  opacity: calc(.4 + var(--hyp) * .45);
-  /* mạnh ở nửa trên (ảnh), nhạt dần ở ô chữ để còn đọc được */
-  -webkit-mask-image: linear-gradient(to bottom, var(--md-color-page) 0 62%, var(--md-color-scrim) 70% 100%);
-          mask-image: linear-gradient(to bottom, var(--md-color-page) 0 62%, var(--md-color-scrim) 70% 100%);
-}
-.gc--royal .gc-glare {
-  background:
-    radial-gradient(circle at calc(var(--px) * 1%) calc(var(--py) * 1%), var(--md-color-text), transparent 30%),
-    radial-gradient(circle at 18% 22%, var(--md-color-text) 0 var(--md-stroke-divider), transparent var(--md-stroke-focus)) 0 0 / 23% 17%,
-    radial-gradient(circle at 62% 70%, var(--md-color-text) 0 var(--md-stroke-divider), transparent var(--md-stroke-focus)) 0 0 / 31% 23%;
-  mix-blend-mode: overlay;
-  opacity: calc(.25 + var(--hyp) * .5);
-}
-.gc--royal .mc { background: linear-gradient(135deg, var(--md-color-text), var(--md-color-subtle) 40%, var(--md-color-text) 55%, var(--md-color-outline)); }
-
-/* ── Vàng Kim (Gold): khung dát vàng, ánh kim chạy theo góc nghiêng ── */
-.gc--gold .gc-fx {
-  padding: 5.5%;
-  background:
-    linear-gradient(calc(var(--rx) * 4deg + 120deg), var(--md-color-raised) 0%, var(--md-color-warning) 22%, var(--md-color-outline) 40%, var(--md-color-text) 52%, var(--md-color-outline) 66%, var(--md-color-warning) 82%, var(--md-color-raised) 100%);
-  background-size: 200% 200%;
-  background-position: calc(var(--px) * 1%) calc(var(--py) * 1%);
-  -webkit-mask: linear-gradient(var(--md-color-page) 0 0) content-box, linear-gradient(var(--md-color-page) 0 0);
-  -webkit-mask-composite: xor;
-          mask: linear-gradient(var(--md-color-page) 0 0) content-box exclude, linear-gradient(var(--md-color-page) 0 0);
-  box-shadow: var(--md-shadow-none);
-}
-.gc--gold .mc { filter: sepia(.18) saturate(1.15); }
-.gc--gold .gc-glare {
-  background: linear-gradient(calc(var(--rx) * 3deg + 110deg), transparent 35%, var(--md-color-warning) 48%, var(--md-color-text) 50%, var(--md-color-warning) 52%, transparent 65%) 0 0 / 250% 250%;
-  background-position: calc(var(--px) * 1%) calc(var(--py) * 1%);
-  mix-blend-mode: overlay;
-  opacity: .8;
-}
-
-/* ── Khung Meme (khung đặc biệt, chỉ UR): viền cầu vồng quay + kim tuyến + holo nhẹ toàn lá ── */
-.gc--meme .gc-in::before {
+/* Viền nằm sau mặt in, phần sát lá biểu thị độ hiếm, phần ngoài biểu thị finish. */
+.gc .mc::before {
+  --band: calc(var(--md-stroke-divider) * 0);
+  --trim: clamp(var(--md-stroke-divider), var(--u), var(--md-stroke-focus));
+  --spread: calc(var(--band) + var(--trim));
   content: '';
   position: absolute;
-  inset: -4%;
-  border-radius: var(--md-radius-pill) var(--md-radius-none) var(--md-radius-pill);
-  background: conic-gradient(from calc(var(--rx) * 6deg + var(--spin, 0deg)), var(--md-color-danger), var(--md-color-warning), var(--md-color-accent-pressed), var(--md-color-accent), var(--md-color-outline), var(--md-color-danger));
-  filter: blur(var(--md-stroke-divider)) saturate(1.3);
-  transform: translateZ(calc(-1 * var(--md-stroke-divider)));
-  animation: gc-spin var(--md-time-event) var(--md-ease-linear) infinite;
+  z-index: calc(var(--md-layer-base) - 1);
+  inset: calc(-1 * var(--spread));
+  padding: var(--trim, var(--md-space-0));
+  border-radius: calc(var(--md-radius-card-frame-border-radius) + var(--spread));
+  background: var(--grade, none) content-box, var(--foil, var(--md-color-page)) border-box;
+  pointer-events: none;
 }
-.gc--meme .gc-fx {
-  background:
-    radial-gradient(circle at 20% 30%, var(--md-color-text) 0 var(--md-stroke-divider), transparent var(--md-stroke-focus)),
-    radial-gradient(circle at 70% 15%, var(--md-color-text) 0 var(--md-stroke-icon-small), transparent calc(var(--md-space-4) * 0.625)),
-    radial-gradient(circle at 45% 70%, var(--md-color-text) 0 var(--md-stroke-divider), transparent var(--md-stroke-focus)),
-    radial-gradient(circle at 85% 60%, var(--md-color-text) 0 var(--md-stroke-divider), transparent var(--md-stroke-focus)),
-    repeating-linear-gradient(120deg, var(--md-color-accent) 0%, var(--md-color-accent) 6%, var(--md-color-accent) 12%);
-  background-size: 37% 29%, 41% 31%, 33% 27%, 47% 37%, 300% 300%;
-  background-position:
-    calc(var(--px) * .3%) calc(var(--py) * .3%), calc(var(--px) * -.4%) 0, 0 calc(var(--py) * .5%), calc(var(--px) * .2%) calc(var(--py) * -.2%),
-    calc(var(--px) * 1%) calc(var(--py) * 1%);
-  mix-blend-mode: color-dodge;
-  opacity: calc(.45 + var(--hyp) * .4);
+.gc--base .mc::before { --trim: calc(var(--md-stroke-divider) * 0); }
+.gc--base:is([data-rarity="N"], [data-rarity="R"]) .mc::before { content: none; }
+.gc[data-rarity="SR"] .mc::before {
+  --band: clamp(var(--md-stroke-icon-small), var(--u), var(--md-space-4));
+  --grade: repeating-linear-gradient(125deg, transparent 0 var(--md-space-4), var(--blue) var(--md-space-4) calc(var(--md-space-4) + var(--md-stroke-divider))) content-box,
+    linear-gradient(145deg, var(--silver), var(--blue) 24%, var(--md-color-text) 43%, var(--md-color-info) 66%, var(--blue) 82%, var(--silver));
 }
-/* Lá có finish tự lấp lánh nhẹ khi đứng yên (không cần rê chuột); rê chuột thì JS điều khiển. */
-@property --px { syntax: '<number>'; inherits: true; initial-value: 50; }
-@property --py { syntax: '<number>'; inherits: true; initial-value: 50; }
-@property --hyp { syntax: '<number>'; inherits: true; initial-value: 0; }
-.gc:not(.gc--base):not(.is-active) { animation: gc-idle var(--md-time-event) var(--md-ease-enter) infinite; }
-@keyframes gc-idle {
-  0%, 100% { --px: 22; --py: 30; --hyp: .35; }
-  50% { --px: 78; --py: 70; --hyp: .6; }
+.gc[data-rarity="UR"] .mc::before {
+  --band: clamp(var(--md-stroke-focus), calc(1.3 * var(--u)), var(--md-space-4));
+  --grade: conic-gradient(from 24deg, var(--gold), var(--md-color-text), var(--bronze), var(--gold) 27%,
+    var(--md-color-opponent), var(--gold) 43%, var(--md-color-card-scale-color), var(--bronze), var(--gold) 69%,
+    var(--md-color-accent), var(--md-color-text), var(--gold) 87%, var(--bronze), var(--gold));
 }
+.gc--glossy { --foil: linear-gradient(145deg, var(--md-color-text), var(--md-color-info), var(--md-color-text)); }
+.gc--royal { --foil: repeating-linear-gradient(135deg, var(--blue), var(--md-color-opponent), var(--md-color-text), var(--blue) var(--md-space-12)); }
+.gc--gold { --foil: linear-gradient(calc(128deg + var(--rx) * 4deg), var(--bronze), var(--gold), var(--md-color-text), var(--gold), var(--bronze)); }
+.gc--meme { --foil: repeating-conic-gradient(var(--md-color-danger), var(--gold), var(--md-color-accent), var(--md-color-opponent), var(--md-color-danger) 90deg); }
+.gc:is(.gc--royal, .gc--gold, .gc--meme) .mc::before { --trim: clamp(var(--md-stroke-focus), calc(1.2 * var(--u)), var(--md-space-4)); }
+
+/* Một nhịp ở góc trống khi lật hoặc xem lớn. Không bật đồng loạt trong kho. */
+@media (prefers-reduced-motion: no-preference) {
+  .gf.is-flipped .gc[data-rarity="UR"] .mc::after,
+  .gc[data-rarity="UR"] .mc--lg::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    translate: -50% -50%;
+    width: clamp(var(--md-space-8), calc(5 * var(--u)), var(--md-space-16));
+    aspect-ratio: 1;
+    background: radial-gradient(var(--md-color-card-scale-color) 18%, var(--gold));
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    pointer-events: none;
+    opacity: 0;
+    animation: gc-star var(--md-time-event) var(--md-ease-enter) var(--md-time-feedback);
+  }
+}
+@keyframes gc-star {
+  0%, 100% { scale: .35; opacity: 0; }
+  42% { scale: 1; opacity: 1; }
+}
+
 @property --spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes gc-spin { to { --spin: 360deg; } }
 
 /* Nhãn độ hiếm + finish (góc trên phải, ngoài lá) */
 .gc-badge {
   position: absolute;
-  top: calc(-1 * calc(var(--md-space-4) * 1.5));
+  top: calc(-1 * var(--md-space-12));
   right: calc(-1 * calc(var(--md-space-4) * 1.5));
   z-index: var(--md-layer-board);
   padding: var(--md-space-0) var(--md-space-4);
@@ -150,10 +96,10 @@
 }
 .gc-badge--N { background: var(--md-color-muted); }
 .gc-badge--R { background: var(--md-color-info); }
-.gc-badge--SR { background: linear-gradient(180deg, var(--md-color-warning), var(--md-color-warning)); }
-.gc-badge--UR { background: linear-gradient(90deg, var(--md-color-danger), var(--md-color-opponent), var(--md-color-accent)); color: var(--md-color-on-accent); }
+.gc-badge--SR { background: linear-gradient(145deg, var(--md-color-text), var(--md-color-info)); }
+.gc-badge--UR { background: linear-gradient(110deg, var(--md-color-warning), var(--md-color-card-star-background-2), var(--md-color-accent)); }
 
 @media (prefers-reduced-motion: reduce) {
   .gc-in { transition: none; transform: none !important; }
-  .gc--meme .gc-in::before, .gc { animation: none !important; }
+  .gc--gold { --foil: linear-gradient(128deg, var(--bronze), var(--gold), var(--md-color-text), var(--gold), var(--bronze)); }
 }

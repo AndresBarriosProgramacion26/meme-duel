@@ -401,11 +401,11 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
       <span class="ga-note" style="margin:0">Rê chuột / kéo ngón tay trên lá để nghiêng.</span></div>
       <div class="ga-show"></div>`;
     const DESC: Record<G.Finish, string> = {
-      base: 'Lá phẳng, mặc định.',
-      glossy: 'Vệt sáng chéo và đốm phản chiếu chạy theo góc nhìn.',
-      royal: 'Holo cầu vồng lăng kính trên ảnh, khung bạc. Chỉ SR/UR.',
-      gold: 'Khung dát vàng, ánh kim đổi hướng khi nghiêng. Chỉ SR/UR.',
-      meme: 'Khung đặc biệt: viền cầu vồng quay, kim tuyến. Chỉ UR, ~0,4%.',
+      base: 'Giữ viền theo độ hiếm của lá.',
+      glossy: 'Thêm một đường viền ánh ngọc trai.',
+      royal: 'Viền lăng kính xanh tím, chỉ có ở SR và UR.',
+      gold: 'Viền dát vàng đổi sắc khi nghiêng, chỉ có ở SR và UR.',
+      meme: 'Viền cầu vồng nhiều màu, chỉ có ở UR với tỉ lệ khoảng 0,4%.',
     };
     for (const x of G.FINISHES) {
       const fig = document.createElement('figure');

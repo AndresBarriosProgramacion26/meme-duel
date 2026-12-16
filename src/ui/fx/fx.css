@@ -77,11 +77,6 @@
 .fx-gate b::before { content: ''; position: absolute; left: calc(var(--s) * -0.07); top: calc(var(--s) * -0.05); border: var(--md-stroke-focus) solid transparent; border-top: 0; border-bottom: var(--md-stroke-focus) solid var(--md-color-outline); transition: border-color var(--md-time-exit), filter var(--md-time-exit); }
 .fx-gate b.is-on::before { border-bottom-color: var(--md-color-danger); filter: var(--md-shadow-fx-glow); }
 
-/* Kích hoạt: dải sáng quét qua lá */
-.fx-shine { width: var(--w); height: var(--h); overflow: hidden; border-radius: var(--md-radius-pill); }
-.fx-shine::after { content: ''; position: absolute; inset: -20% auto -20% -60%; width: 45%; background: linear-gradient(100deg, transparent, var(--md-color-text), transparent); transform: skewX(-15deg); animation: fx-shine var(--t, var(--md-time-event)) var(--md-ease-enter) forwards; }
-@keyframes fx-shine { to { left: 120%; } }
-.fx-glow { width: var(--w); height: var(--h); border-radius: var(--md-radius-pill); box-shadow: var(--md-shadow-raised); }
 
 /* Chain */
 .fx-chain { width: var(--s); height: var(--s); border-radius: var(--md-radius-pill); display: grid; place-items: center;
@@ -142,6 +137,10 @@
   background: repeating-conic-gradient(from 0deg, var(--c, var(--md-color-surface)) 0 5deg, transparent 5deg 14deg);
   -webkit-mask: radial-gradient(circle, var(--md-color-page) 8%, transparent 62%); mask: radial-gradient(circle, var(--md-color-page) 8%, transparent 62%);
   opacity: 0.85; }
+.fx-rays-s.fx-rays-edge {
+  -webkit-mask: radial-gradient(circle closest-side, transparent 68%, var(--md-color-page) 74%, transparent);
+          mask: radial-gradient(circle closest-side, transparent 68%, var(--md-color-page) 74%, transparent);
+}
 .fx-halo { width: var(--s); height: var(--s); border-radius: var(--md-radius-pill); background: radial-gradient(circle, var(--md-color-text), var(--c) 30%, transparent 65%); }
 .fx-hero-card { --w: var(--hw) !important; }
 .fx-hero-cap { top: calc(var(--hh) * 0.64) !important; font-size: var(--md-font-size-body); padding: var(--md-space-0) var(--md-space-8); background: linear-gradient(90deg, transparent, var(--md-color-scrim) 18%, var(--md-color-scrim) 82%, transparent); }
