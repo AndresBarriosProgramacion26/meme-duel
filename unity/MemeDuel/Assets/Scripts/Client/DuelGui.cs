@@ -12,6 +12,9 @@ namespace MemeDuel
         static readonly Dictionary<int,GUIStyle> styles=new Dictionary<int,GUIStyle>();
         static readonly Dictionary<string,Texture2D> tiles=new Dictionary<string,Texture2D>();
         static Font[] fonts;
+        static readonly Font[] scripts=new Font[6];
+        static readonly string[] regions={"","","JP","KR","SC","TC"};
+        public static Action<string,string,Rect,GUIStyle> Drawn;
         static Matrix4x4 save;
         public static Vector2 Mouse {get;private set;}
         public static float Scale {get;private set;}
@@ -56,12 +59,14 @@ namespace MemeDuel
             }
             return tex;
         }
-        public static GUIStyle TextStyle(int size,Face f,TextAnchor align,bool wrap)
+        public static GUIStyle TextStyle(int size,Face f,TextAnchor align,bool wrap,int script=0)
         {
-            int key=(size<<9)+((int)f<<5)+((int)align<<1)+(wrap?1:0);
+            int key=(script<<20)+(size<<9)+((int)f<<5)+((int)align<<1)+(wrap?1:0);
             if(!styles.TryGetValue(key,out var style)){
+                if(script>0&&!scripts[script])scripts[script]=Font("MemeDuelSans"+regions[script]);
+                Font selected=script>0&&scripts[script]?scripts[script]:fonts[(int)f];
                 style=new GUIStyle(GUI.skin.label){
-                    font=fonts[(int)f],fontSize=size,fontStyle=FontStyle.Normal,
+                    font=selected,fontSize=size,fontStyle=script>0&&f!=Face.Plain?FontStyle.Bold:FontStyle.Normal,
                     wordWrap=wrap,clipping=TextClipping.Clip,richText=false,
                     alignment=align,padding=new RectOffset(),margin=new RectOffset(),
                     contentOffset=Vector2.zero
@@ -74,22 +79,28 @@ namespace MemeDuel
         static readonly GUIContent copy=new GUIContent();
         public static float Width(string text,int px,Face face=Face.Plain)
         {
-            copy.text=text;
-            return TextStyle(px,face,TextAnchor.MiddleLeft,false).CalcSize(copy).x;
+            copy.text=DuelLanguage.Display(text);
+            return TextStyle(px,face,TextAnchor.MiddleLeft,false,DuelLanguage.Script(copy.text)).CalcSize(copy).x;
         }
         public static void Text(Rect r,string text,int size,Color color,Face font=Face.Plain,
-                                TextAnchor anchor=TextAnchor.MiddleLeft,bool wrap=false,int minSize=0)
+                                TextAnchor anchor=TextAnchor.MiddleLeft,bool wrap=false,int minSize=0,bool verbatim=false)
         {
             if(string.IsNullOrEmpty(text)||Event.current.type!=EventType.Repaint)return;
+            string source=text;
+            if(!verbatim)text=DuelLanguage.Display(text);
+            int script=DuelLanguage.Script(text);
             copy.text=text;
-            var style=TextStyle(size,font,anchor,wrap);
+            if(!DuelLanguage.Native&&text!=source&&!verbatim)
+                minSize=Math.Min(minSize>0?minSize:size,Mathf.Clamp(size*2/3,11,16));
+            var style=TextStyle(size,font,anchor,wrap,script);
             if(minSize>0){
                 while(size>minSize&&(wrap?style.CalcHeight(copy,r.width)>r.height-2:
                       style.CalcSize(copy).x>r.width-3))
-                    style=TextStyle(--size,font,anchor,wrap);
+                    style=TextStyle(--size,font,anchor,wrap,script);
             }
             GUI.color=color;
             GUI.Label(r,copy,style);
+            Drawn?.Invoke(source,text,r,style);
             GUI.color=Color.white;
         }
         // Narrow summaries have an adjacent detail action. Keep complete lines
@@ -97,7 +108,8 @@ namespace MemeDuel
         public static void SummaryText(Rect r,string text,int px,Color color)
         {
             if(Event.current.type!=EventType.Repaint||string.IsNullOrEmpty(text))return;
-            var style=TextStyle(px,Face.Plain,TextAnchor.MiddleLeft,true);
+            text=DuelLanguage.Display(text);
+            var style=TextStyle(px,Face.Plain,TextAnchor.MiddleLeft,true,DuelLanguage.Script(text));
             copy.text=text;
             if(style.CalcHeight(copy,r.width)>r.height-2){
                 int lo=0,hi=text.Length;
@@ -111,7 +123,7 @@ namespace MemeDuel
                 if(lo>0&&char.IsHighSurrogate(text[lo-1]))lo--;
                 text=text.Substring(0,lo).TrimEnd()+"…";
             }
-            Text(r,text,px,color,Face.Plain,TextAnchor.MiddleLeft,true);
+            Text(r,text,px,color,Face.Plain,TextAnchor.MiddleLeft,true,0,true);
         }
         public static void Mid(Rect r,string text,int px,Color c,Face f=Face.Bold,int min=0)=>Text(r,text,px,c,f,TextAnchor.MiddleCenter,false,min);
         public static void Right(Rect r,string text,int px,Color c,Face f=Face.Bold,int min=0)=>Text(r,text,px,c,f,TextAnchor.MiddleRight,false,min);

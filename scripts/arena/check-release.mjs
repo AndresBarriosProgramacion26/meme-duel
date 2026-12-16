@@ -86,7 +86,7 @@ if(step==='stage'){
     'Bo-bai.html','Choi-ngay.html','Can-bo-sung-anh.csv','Can-bo-sung-anh.html','Danh-sach-anh.csv',
     'Doi-chieu-meme.html','Gom-anh.html','Nguon-anh.html','Phong-ban.html','Thu-muc-anh.zip',
     'LUAT.md','CHOI-NGAY.md','GOI-Y-CHUONG.md',
-    ...['Apache-2.0.txt','barlowcondensed-OFL.txt','bevietnampro-OFL.txt','GFDL-1.2.txt','LICENSE.txt'].map(f=>'Licenses/'+f),
+    ...['Apache-2.0.txt','barlowcondensed-OFL.txt','bevietnampro-OFL.txt','CJK-OFL.txt','GFDL-1.2.txt','LICENSE.txt'].map(f=>'Licenses/'+f),
     ...['BarlowCondensed-BlackItalic.ttf','barlowcondensed-OFL.txt','BeVietnamPro-ExtraBold.ttf',
       'BeVietnamPro-Medium.ttf','bevietnampro-OFL.txt','mark.png','meme-duel.svg'].map(f=>'cards/'+f),
     ...['clip','core','image','lan'].map(k=>'MemeDuel_Data/Plugins/x86_64/meme_duel_'+k+'.dll'),

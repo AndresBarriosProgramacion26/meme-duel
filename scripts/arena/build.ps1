@@ -93,6 +93,8 @@ try {
     }
     node scripts/arena/foil/pack.mjs --unity
     Assert-DuelSuccess 'Foil masks'
+    node scripts/arena/languages.mjs --unity
+    Assert-DuelSuccess 'Game languages'
     Copy-DuelFile (Join-Path $root 'arena\data\practice-archive.json') (Join-Path $art 'practice-archive.json')
     Copy-DuelFile (Join-Path $root 'arena\data\practice.json') (Join-Path $art 'practice.json')
     Copy-DuelFile (Join-Path $root 'arena\data\album-lines.json') (Join-Path $art 'album-lines.json')

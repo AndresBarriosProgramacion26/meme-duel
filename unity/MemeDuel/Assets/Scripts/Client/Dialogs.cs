@@ -92,6 +92,7 @@ namespace MemeDuel
                     }else if(Button(R(548,684,503,65),"LƯU VÀ VỀ SẢNH",Sun,true,20,true)){if(SaveGame())Home();}
                     break;
                 case Overlay.Options: Options();break;
+                case Overlay.Language: Languages();break;
                 case Overlay.Help: Help();break;
                 case Overlay.Inspect: Detail();break;
                 case Overlay.Pile: Pile();break;
@@ -115,12 +116,13 @@ namespace MemeDuel
         void Options()
         {
             Sheet(R(385,67,830,765),"TÙY CHỌN");
+            LanguageButton(R(847,89,276,43));
             Text(R(431,176,235,49),"Âm nhạc",18,Ivory,Face.Bold);
             Text(R(431,242,235,49),"Hiệu ứng âm thanh",18,Ivory,Face.Bold);
             Volume(176,ref profile.music);Volume(242,ref profile.effects);
             bool toggled=false;
             toggled|=Toggle(308,"Âm thanh","Nghe","Tắt tiếng",ref profile.muted);
-            toggled|=Toggle(374,"Triệu hồi 2D","Đầy đủ","Nhanh",ref profile.shortEffects);
+            toggled|=Toggle(374,"Triệu hồi 2D","Đầy đủ","Rút gọn",ref profile.shortEffects);
             toggled|=Toggle(440,"Chuyển động","Đầy đủ","Giảm",ref profile.reduced);
             toggled|=Toggle(506,"Gợi ý trên bàn","Tắt","Bật",ref profile.coach);
             Text(R(430,575,259,46),"Nửa sân của bạn",18,Ivory,Face.Bold);

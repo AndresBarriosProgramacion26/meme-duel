@@ -54,7 +54,7 @@ namespace MemeDuel
             if(got&&(profile.answered&(1<<tokenPick))!=0){
                 bool second=(profile.choiceFlags&(1<<tokenPick))!=0;
                 Mid(R(985,526,435,36),second?ep.b:ep.a,17,Sun,Face.Bold,14);
-                var echo=ep.echo[second?1:0].Split('|');
+                var echo=DuelLanguage.Exact(ep.echo[second?1:0]).Split('|');
                 Text(R(997,566,419,83),echo[0]+"   “"+echo[1]+"”",17,Pale,Face.Plain,TextAnchor.UpperCenter,true,13);
             }else{
                 Text(R(1007,541,399,85),got?ep.title:"Thắng tập “"+ep.title+"” để mở.",19,

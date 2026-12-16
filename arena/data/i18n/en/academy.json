@@ -1,0 +1,607 @@
+{
+  "lessons": [
+    {
+      "key": "duo",
+      "start": 0,
+      "level": 0,
+      "title": "Your first card",
+      "intro": "Each player starts with 8,000 Life Points (LP). Win by bringing your rival to 0 LP. Pick a card from your hand below, then a zone in your monster row.",
+      "question": "How many LP do you have right after summoning Swole Doge with 1,900 ATK on turn one?",
+      "choices": [
+        "1,900 LP",
+        "8,000 LP",
+        "6,100 LP"
+      ],
+      "feedback": [
+        "1,900 is Swole Doge’s attack power (ATK). Check your own LP beside your companion.",
+        "Right. Summoning Swole Doge costs no LP. You still have all 8,000.",
+        "You subtracted Swole Doge’s ATK from your LP. This summon costs no LP."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "Q15",
+          "goal": "Summon Swole Doge in your second monster zone from the left.",
+          "hint": "Select Swole Doge. Choose Normal Summon on the right and click zone 2. An upright monster is in Attack Position.",
+          "result": "Swole Doge has 1,900 ATK. You used your Normal Summon for this turn. Both players still have 8,000 LP."
+        },
+        {
+          "verb": "special",
+          "code": "Q16",
+          "goal": "Special Summon Cheems in your fourth monster zone from the left.",
+          "hint": "Pick Cheems, choose Special Summon • Attack on the right, then click zone 4. Swole Doge shares its theme but has a different code.",
+          "result": "Cheems has 800 ATK. You now have two monsters after just one Normal Summon."
+        }
+      ],
+      "summary": "Each turn, you can usually Normal Summon or Set one monster. Cheems has its own condition for a Special Summon."
+    },
+    {
+      "key": "chapter1",
+      "start": 0,
+      "level": 0,
+      "title": "One summon, two cats",
+      "intro": "You go first. Each player gets five cards and draws one at the start of their turn. Bring out two cats, combine them into a stronger monster and protect it.",
+      "question": "Why can’t Hoàng Thượng attack on turn one?",
+      "choices": [
+        "It has a shield",
+        "Your rival has no monsters",
+        "There is no Battle Phase on turn one"
+      ],
+      "feedback": [
+        "A shield protects a monster from destruction once. It can still attack.",
+        "Once you can enter the Battle Phase, an empty enemy monster row lets you attack directly.",
+        "Right. You can draw, summon and play Spells on turn one. The Battle Phase is available from turn two."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Normal Summon Mèo “Hả?” (MM-01) in the center to bring out a friend.",
+          "hint": "Pick Mèo “Hả?” at the end of your hand. Choose Normal Summon and click zone 3. It brings out your first eligible partner.",
+          "result": "You drew a card. Mèo Xoay Vòng Vòng came out sideways in Defense Position, skipping its usual die roll."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Open the Extra Deck and use both cats to summon Hoàng Thượng (MM-E1) in the center.",
+          "hint": "Click Open Extra Deck, pick Hoàng Thượng and choose Synchro • Attack. Click the cats in zones 1 and 3 in either order, then zone 3.",
+          "result": "A Level 2 Tuner and a Level 4 monster make Level 6. Hoàng Thượng lands with 2,300 ATK."
+        },
+        {
+          "verb": "cast",
+          "code": "MM-15",
+          "goal": "Protect Hoàng Thượng with the Spell Hộp Các-tông (MM-15).",
+          "hint": "Pick Hộp Các-tông in your hand, choose Activate Spell, then select Hoàng Thượng in the center to give it a shield.",
+          "result": "Hoàng Thượng reaches 2,600 ATK. Its shield prevents destruction once. You can still lose LP in battle."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "End your opening turn with the shield in place.",
+          "hint": "Choose End Turn. You can’t battle on turn one, so leave your shielded monster ready for your rival.",
+          "result": "Your rival starts turn two. You have a shielded Hoàng Thượng on the field and four cards in hand."
+        }
+      ],
+      "summary": "A Synchro Summon needs exactly one Tuner and at least one other monster. Use face-up monsters whose Levels add up to the target’s Level."
+    },
+    {
+      "key": "chapter1",
+      "start": 18,
+      "level": 0,
+      "title": "Clear a path",
+      "intro": "On turn three, two of your three cats can attack. Your rival has just one monster with 800 ATK. Clear the way for a direct hit.",
+      "question": "Your 2,200 ATK monster beats an 800 ATK monster in Attack Position. How many LP does your rival lose?",
+      "choices": [
+        "1,400 LP",
+        "2,200 LP",
+        "800 LP"
+      ],
+      "feedback": [
+        "Right. Both are in Attack Position. Subtract 800 from 2,200 to get 1,400 damage.",
+        "A direct hit would deal 2,200 damage. Here, you must subtract the other monster’s 800 ATK.",
+        "800 is the other monster’s ATK. Your rival loses the difference in ATK."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Start the Battle Phase on turn three.",
+          "hint": "Choose Enter Battle Phase on the right. The center Hoàng Thượng can’t attack this turn. Your other two cats can.",
+          "result": "You’re in the Battle Phase. Your rival has Left on Read in the left shared zone."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-10",
+          "goal": "Use Mèo Ngồi Lên Laptop (MM-10) to defeat Left on Read.",
+          "hint": "Select Mèo Ngồi Lên Laptop in zone 4. Choose Attack and click Left on Read in the left shared zone. Save your 3,200 ATK cat.",
+          "result": "2,200 ATK beats 800 ATK. Left on Read is destroyed. Your rival drops from 8,000 to 6,600 LP."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E1",
+          "goal": "Attack directly with Hoàng Thượng in the right shared zone.",
+          "hint": "Pick Hoàng Thượng in the right shared zone. Choose Attack Directly, then click your rival’s companion. No monsters block the way.",
+          "result": "The full 3,200 ATK goes through. Your rival has 3,400 LP left."
+        },
+        {
+          "verb": "encore",
+          "code": "",
+          "goal": "Leave battle to check your options before ending the turn.",
+          "hint": "Choose Main Phase 2. Both available attackers have struck, so you can prepare for the next turn.",
+          "result": "You’re in Main Phase 2. You can still play eligible cards, but you can’t return to battle this turn."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Keep all three cats on the field and pass the turn.",
+          "hint": "Choose End Turn. You’ve used your Normal Summon and can keep the other two cards in your hand.",
+          "result": "Your rival starts turn four. You have 7,700 LP to their 3,400."
+        }
+      ],
+      "summary": "When both monsters are in Attack Position, compare their ATK. Once the enemy field is clear of monsters, use a fresh attacker for a direct hit."
+    },
+    {
+      "key": "reflect",
+      "start": 7,
+      "level": 0,
+      "title": "A Trap from your hand",
+      "intro": "Your rival attacks you directly with 2,400 ATK. Check your monster row and read the Surprise effect on Uno Reverse.",
+      "question": "What lets you play Uno Reverse from your hand when your rival attacks on their turn?",
+      "choices": [
+        "You have exactly six cards in hand",
+        "You control no monsters",
+        "You still have 8,000 LP"
+      ],
+      "feedback": [
+        "Hand size doesn’t matter here. Check your monster row when the attack begins.",
+        "Right. With no monsters on your field, Surprise lets you use this Trap from your hand against the attack.",
+        "You can still use it after losing LP. What matters is whether you control a monster."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "hand",
+          "code": "LK-02",
+          "goal": "Block the attack with Uno Reverse (LK-02) from your hand.",
+          "hint": "Pick Uno Reverse and choose Respond from Hand. It’s your rival’s turn and you control no monsters.",
+          "result": "The attack is blocked. Your rival loses 1,200 LP, half the attacker’s ATK. You keep all 8,000 LP."
+        }
+      ],
+      "summary": "After you Set a Trap, wait until a later turn to use it. Surprise can let you respond from hand. Uno Reverse reflects up to 1,200 damage."
+    },
+    {
+      "key": "final",
+      "start": 37,
+      "level": 0,
+      "title": "One hit to win",
+      "intro": "Your rival has 2,900 LP and no monsters. Your hand is empty, but you still have attackers on the field. Find a hit that can win the duel.",
+      "question": "You land a direct attack with 3,200 ATK. How many of your rival’s 2,900 LP remain?",
+      "choices": [
+        "300 LP",
+        "−300 LP",
+        "0 LP"
+      ],
+      "feedback": [
+        "300 is the excess attack power. Your rival doesn’t keep that amount.",
+        "You can only take away as many LP as your rival has left. The counter stops at zero.",
+        "Right. Your hit takes the last 2,900 LP and wins the duel."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "attack",
+          "code": "LC1",
+          "goal": "Win with the monster in the left shared zone, I Had Fun Once. It Was Awful. (LC1)",
+          "hint": "Choose LC1 in the left shared zone. Click Attack Directly, then click your rival’s companion. 3,200 ATK covers the last 2,900 LP.",
+          "result": "Your rival drops to 0 LP. The monster you already had on the field won the duel with your hand empty."
+        }
+      ],
+      "summary": "Before ending your turn, compare your rival’s LP with the ATK of monsters that can still attack. You can win with an empty hand."
+    },
+    {
+      "key": "meo",
+      "start": 0,
+      "level": 1,
+      "title": "Call the cats back",
+      "intro": "You have the same two cats in a different order. Find them by name, summon Hoàng Thượng, then use a monster in your Graveyard to bring out another cat.",
+      "question": "Why does Mèo Chất Lỏng have 1,500 ATK alongside Hoàng Thượng?",
+      "choices": [
+        "It gains two bonuses of 300 ATK",
+        "Every Special Summon adds 600 ATK",
+        "It gains the ATK of the banished monster"
+      ],
+      "feedback": [
+        "Right. Hoàng Thượng gives your other face-up monsters 300 ATK, plus 300 more if they share its theme.",
+        "A Special Summon brings it onto the field. Two effects of Hoàng Thượng raise its ATK from 900 to 1,500.",
+        "Banishing a monster pays the summon cost. Mèo Chất Lỏng doesn’t copy the banished monster’s ATK."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Find Mèo “Hả?” (MM-01) and Normal Summon it in the center for two materials.",
+          "hint": "This time Mèo “Hả?” is the third card. Normal Summon it in zone 3 to bring out the first eligible monster in your hand.",
+          "result": "Mèo Xoay Vòng Vòng takes zone 1 in Defense Position. Both cats are face up and ready as Synchro materials."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Summon Hoàng Thượng in the center and keep the zone to its right free.",
+          "hint": "Click Open Extra Deck, pick Hoàng Thượng and choose Synchro • Attack. Click the Level 2 and Level 4 cats, then zone 3.",
+          "result": "Hoàng Thượng is on the field. Both materials are now in your Graveyard, ready for Mèo Chất Lỏng."
+        },
+        {
+          "verb": "special",
+          "code": "MM-09",
+          "goal": "Special Summon Mèo Chất Lỏng (MM-09) in zone 4 by banishing Mèo Xoay Vòng Vòng.",
+          "hint": "Pick Mèo Chất Lỏng, then Special Summon • Attack and zone 4. The game banishes Mèo Xoay Vòng Vòng from your Graveyard for you.",
+          "result": "Mèo Xoay Vòng Vòng is banished. Hoàng Thượng boosts Mèo Chất Lỏng from 900 to 1,500 ATK."
+        }
+      ],
+      "summary": "Check your Graveyard after combining monsters. A material you just used may help you Special Summon a teammate from your hand."
+    },
+    {
+      "key": "xyz",
+      "start": 4,
+      "level": 1,
+      "title": "Under an Xyz Monster",
+      "intro": "Your rival has two monsters and you have none. Try an Xyz Summon by stacking face-up monsters. Xyz Monsters have a Rank instead of a Level.",
+      "question": "Which materials does Đồ Án Nhóm Một Người Gánh require?",
+      "choices": [
+        "Any two monsters whose Levels add up to 3",
+        "Two face-up Level 3 monsters",
+        "One Level 6 monster"
+      ],
+      "feedback": [
+        "Adding Levels is for a Synchro Summon. Each material here must be Level 3.",
+        "Right. Stack two Level 3 monsters to summon this Rank 3 Xyz Monster.",
+        "You need two monsters, each at Level 3. A single Level 6 monster meets neither condition."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "special",
+          "code": "PT26",
+          "goal": "Special Summon Sì Trét (PT26) in zone 2 before using your Normal Summon.",
+          "hint": "Pick Sì Trét, choose Special Summon • Attack and click zone 2. This works because only your rival controls monsters.",
+          "result": "Sì Trét has 800 ATK. It stops your rival’s strongest monster from attacking next turn. You still have a Normal Summon."
+        },
+        {
+          "verb": "summon",
+          "code": "PT20",
+          "goal": "Normal Summon Kiến Thức Kì Quái Này Đã Được Tiếp Thu (PT20) in zone 4.",
+          "hint": "Select PT20 from your hand. Choose Normal Summon, then zone 4. It’s Level 3, just like Sì Trét.",
+          "result": "You drew one card. Both Level 3 monsters are face up, so you can stack them."
+        },
+        {
+          "verb": "fuse",
+          "code": "CE1-SV-E1",
+          "goal": "Xyz Summon Đồ Án Nhóm Một Người Gánh (CE1-SV-E1) in the center.",
+          "hint": "Click Open Extra Deck. Pick Đồ Án Nhóm Một Người Gánh and choose Xyz • Attack. Click Sì Trét and PT20, then zone 3.",
+          "result": "Your Xyz Monster has 2,950 ATK. It gets 500 for standing alone and 500 because your rival has more monsters."
+        }
+      ],
+      "summary": "Materials stay under an Xyz Monster. Once per turn during your Main Phase, it can detach one material to gain 500 ATK until the turn ends."
+    },
+    {
+      "key": "link",
+      "start": 0,
+      "level": 1,
+      "title": "Link to a shared zone",
+      "intro": "Two shared zones sit between the halves of the field. Each player can hold one. Place a Link Monster so its arrows point toward your other zones.",
+      "question": "Why does Boy and Girl Texting have to go in a shared zone here?",
+      "choices": [
+        "Your five main monster zones are full",
+        "All Extra Deck monsters need a shared zone",
+        "No Link arrow points to your main zones yet"
+      ],
+      "feedback": [
+        "Some main zones are empty. A Link arrow must point to one before you can Link Summon there.",
+        "Fusion, Synchro and Xyz Monsters can enter a main zone. Link Monsters have special placement rules.",
+        "Right. None of your Link arrows point to a main zone, so start with a shared zone."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "AH-04",
+          "goal": "Normal Summon Hỏi chấm (AH-04) in zone 2 to get two face-up monsters.",
+          "hint": "Choose Hỏi chấm, then Normal Summon in zone 2. Its pairing effect brings a partner from your hand into Defense Position.",
+          "result": "Cười Mỉm Và Im Lặng takes zone 1. These two monsters have different Levels, which is fine for this Link Summon."
+        },
+        {
+          "verb": "fuse",
+          "code": "AH-E2",
+          "goal": "Link Summon Boy and Girl Texting (AH-E2) in the left shared zone.",
+          "hint": "Click Open Extra Deck, then Boy and Girl Texting and Link • Attack. Click both monsters, then the left shared zone.",
+          "result": "Your Link-2 monster has 1,650 ATK. Its arrows point diagonally down to zones 1 and 3 on your side."
+        }
+      ],
+      "summary": "Link Monsters stay in Attack Position. Their arrows open main zones for other Link Summons and give face-up allies they point to 300 ATK."
+    },
+    {
+      "key": "ritual",
+      "start": 0,
+      "level": 1,
+      "title": "Magikarp’s Ritual",
+      "intro": "You need the right Ritual Spell and a Ritual Monster in hand. Use Tiến Hoá to turn a Magikarp with 0 ATK into a monster with 2,800 ATK.",
+      "question": "Which monster does Tiến Hoá require as a Tribute for Magikarp Hóa Gyarados?",
+      "choices": [
+        "Magikarp Dùng Splash!",
+        "Any Level 7 monster",
+        "Any two monsters with a total Level of 7"
+      ],
+      "feedback": [
+        "Right. Tiến Hoá names Magikarp. You can Tribute it from your hand or your field.",
+        "Your target is Level 7, but Tiến Hoá specifically requires Magikarp as the Tribute.",
+        "Matching the Level total won’t do it. Check which monster the Ritual conditions name."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "PK4",
+          "goal": "Bring Magikarp Dùng Splash! (PK4) into monster zone 2.",
+          "hint": "Pick Magikarp Dùng Splash! and choose Normal Summon in zone 2. You’ll Tribute it from the field.",
+          "result": "Magikarp has 0 ATK. What counts here is its name. It’s exactly the monster this Ritual requires."
+        },
+        {
+          "verb": "ritual",
+          "code": "PK5",
+          "goal": "Use Tiến Hoá to Ritual Summon Magikarp Hóa Gyarados (PK5) in the center.",
+          "hint": "Pick Magikarp Hóa Gyarados, then Ritual • Attack. Select Tiến Hoá (PK13) in hand, click Magikarp in zone 2, then zone 3.",
+          "result": "Gyarados has 2,800 ATK. Your rival’s back row is empty, so its arrival costs them 300 LP."
+        }
+      ],
+      "summary": "Tiến Hoá can also Tribute Magikarp straight from your hand to save your Normal Summon. If the Spell is negated, you keep your material."
+    },
+    {
+      "key": "fusion",
+      "start": 3,
+      "level": 1,
+      "title": "A four-monster Fusion",
+      "intro": "You have four face-up monsters, including one in Defense Position. Read the conditions on Italian Brainrot in the Extra Deck before combining them.",
+      "question": "Can you use the monster in Defense Position for this direct Fusion Summon?",
+      "choices": [
+        "No, it must attack first",
+        "Yes, it’s face up and meets the conditions",
+        "Yes, even if it’s face down"
+      ],
+      "feedback": [
+        "A monster doesn’t have to attack first. What matters is that it’s face up on the field.",
+        "Right. Defense Position works. You need four face-up monsters and at least one must share the Fusion Monster’s theme.",
+        "A face-down monster won’t work for this direct Fusion. You need four face-up monsters."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "fuse",
+          "code": "BR-E4",
+          "goal": "Fuse all four monsters on your field into Italian Brainrot (BR-E4) in the center.",
+          "hint": "Click Open Extra Deck, pick Italian Brainrot, then Fusion • Attack. Click the monsters in zones 1, 2, 4 and 5 in any order, then zone 3.",
+          "result": "Italian Brainrot has 3,500 ATK. It summons Boneca Ambalabu from your Deck in Defense Position in zone 1."
+        }
+      ],
+      "summary": "A direct Fusion uses face-up monsters on your field. A Fusion Spell also lets you use monsters in hand. Both methods require all listed materials."
+    },
+    {
+      "key": "pendulum",
+      "start": 0,
+      "level": 2,
+      "title": "Two Scales, one wave",
+      "intro": "Some monsters can act as Scales at either end of your back row. With two Scales in place you can begin a series of Pendulum Summons.",
+      "question": "Which Levels can you Pendulum Summon with Scales 1 and 8?",
+      "choices": [
+        "Levels 1 through 8",
+        "Only Levels 1 and 8",
+        "Levels 2 through 7"
+      ],
+      "feedback": [
+        "The endpoints don’t count. Both Level 1 and Level 8 are outside the range.",
+        "The two Scale values set the limits. Choose Levels between them.",
+        "Right. Higher than 1 and lower than 8 means Levels 2 through 7."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "scale",
+          "code": "DD3",
+          "goal": "Place Tôi Là Ai? Tôi Đang Ở Đâu? (DD3) as your left Scale.",
+          "hint": "Pick DD3 from your hand, choose Place Scale and click back-row zone 1. Check the Scale value separately from the monster’s Level.",
+          "result": "Scale 1 is on the left. You need another Scale on the right to set the range."
+        },
+        {
+          "verb": "scale",
+          "code": "DD4",
+          "goal": "Place Đi Ngang Bán Xì Dầu (DD4) at the right end of your back row.",
+          "hint": "Pick DD4, choose Place Scale and click back-row zone 5. This Level 1 monster has a Scale of 8.",
+          "result": "Scales 1 and 8 are set. You can summon Level 2 through Level 7 monsters in this series."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD5",
+          "goal": "Pendulum Summon the leftmost Nằm Thẳng (DD5) in Attack Position in zone 2.",
+          "hint": "Pick the leftmost copy of Nằm Thẳng, choose Pendulum • Attack and click zone 2. Its Level 3 falls between the two Scales.",
+          "result": "Nằm Thẳng has a shield but 0 ATK. The shield prevents destruction once. You can still take battle damage."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD21",
+          "goal": "Summon Người Làm Công (DD21) in zone 4 in the same series.",
+          "hint": "Pick Người Làm Công, choose Pendulum • Attack and click zone 4. Level 4 is in range too.",
+          "result": "Người Làm Công enters with 1,500 ATK. You’ve summoned twice in one series and still have your Normal Summon."
+        }
+      ],
+      "summary": "Summon one monster at a time. Choose Stop Pendulum Summoning when done. In a duel, consider Defense Position for Nằm Thẳng with its 2,100 DEF."
+    },
+    {
+      "key": "chain",
+      "start": 17,
+      "level": 2,
+      "title": "The third Chain Link",
+      "intro": "You’re summoning Tralalero Tralala. Your rival plays Philomena Cunk Hỏi. If it resolves, you lose 600 LP and they draw a card. You can respond.",
+      "question": "If both players stop after Chain Link 3, which card resolves first?",
+      "choices": [
+        "The card at Chain Link 3",
+        "The card that started the Chain",
+        "The card with the highest cost"
+      ],
+      "feedback": [
+        "Right. Resolve the Chain from the last card back to the first. Link 3 resolves before Link 2.",
+        "The first card must wait for the responses. A response can negate the card just before it.",
+        "Cost can affect whether you can play a card. A card’s place in the Chain determines when it resolves."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "trigger",
+          "code": "BR-17",
+          "goal": "Respond to Philomena Cunk Hỏi with Tay Chụm Kiểu Ý (BR-17).",
+          "hint": "Select the face-down Trap in back-row zone 3 and choose Respond from Field. It can negate the card your rival just played.",
+          "result": "Tay Chụm Kiểu Ý is Chain Link 3. Your rival can still respond, so the outcome of the two Traps is undecided."
+        }
+      ],
+      "summary": "Read the Chain from newest to oldest. A card can join the Chain and still have its effect negated before it resolves."
+    },
+    {
+      "key": "trieu-dinh",
+      "start": 0,
+      "level": 2,
+      "title": "New materials, same cat",
+      "intro": "You’re playing the Triều Đình Deck. Hoàng Thượng is still Level 6, but your usual pair from Mèo Meme is missing. Try a different pair.",
+      "question": "Which of your two monsters, Usagi or Mèo Thỉnh Kinh, is the Tuner?",
+      "choices": [
+        "Usagi",
+        "Mèo Thỉnh Kinh",
+        "Both are Tuners"
+      ],
+      "feedback": [
+        "Usagi brings a partner along. Mèo Thỉnh Kinh is the one with the Tuner label.",
+        "Right. Mèo Thỉnh Kinh is a Level 3 Tuner. Level 3 Usagi brings the total to 6.",
+        "A Synchro Summon needs exactly one Tuner. They have the same Level, but only Mèo Thỉnh Kinh is a Tuner."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "CW4",
+          "goal": "Normal Summon Usagi (CW4) in the center to bring out Mèo Thỉnh Kinh.",
+          "hint": "Choose Usagi, then Normal Summon in zone 3. Mèo Thỉnh Kinh is the first eligible partner in your hand.",
+          "result": "Usagi brings Mèo Thỉnh Kinh to zone 1 in Defense Position. You also gain another Normal Summon this turn."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Use both Level 3 monsters to Synchro Summon Hoàng Thượng in the center.",
+          "hint": "Click Open Extra Deck, pick Hoàng Thượng and choose Synchro • Attack. Click Mèo Thỉnh Kinh and Usagi on the field, then zone 3.",
+          "result": "Level 6 Hoàng Thượng enters with 2,300 ATK. This time two Level 3 monsters took the place of Levels 2 and 4."
+        }
+      ],
+      "summary": "Check both the Tuner label and the Level total. Two monsters of the same Level can be Synchro materials if they meet the listed conditions."
+    },
+    {
+      "key": "chapter8",
+      "start": 30,
+      "level": 2,
+      "title": "Three hits, two targets",
+      "intro": "Your rival has 6,800 LP. Cứu has a shield and 1,100 ATK. Piece X6 has only 500 ATK. Pick targets for all three attacks so even the smallest cat can help.",
+      "question": "What happens when Chonky Cat with 3,050 ATK hits Cứu with 1,100 ATK and a shield?",
+      "choices": [
+        "The shield protects the monster and the LP",
+        "Cứu is destroyed and your rival loses 1,950 LP",
+        "Cứu stays, shield gone. Your rival loses 1,950 LP."
+      ],
+      "feedback": [
+        "A shield saves the monster from destruction once. Your rival still takes the difference in ATK as damage.",
+        "The LP calculation is right. The shield breaks to keep Cứu on the field this time.",
+        "Right. The difference is 1,950 ATK. The shield breaks and Cứu stays on the field, so another monster can attack it."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "turn",
+          "code": "MM-09",
+          "goal": "Switch Mèo Chất Lỏng (MM-09) from Defense to Attack Position.",
+          "hint": "Select the sideways Mèo Chất Lỏng in zone 4 and choose Switch to Attack. Even 900 ATK is enough to beat X6.",
+          "result": "Mèo Chất Lỏng stands upright with 900 ATK. You can save the two stronger cats for the shielded monster."
+        },
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Enter the Battle Phase with all three cats in Attack Position.",
+          "hint": "Choose Enter Battle Phase. Send your two strongest cats at Cứu in zone 2 and save Mèo Chất Lỏng for X6.",
+          "result": "The Battle Phase begins. Plan one hit to break the shield and another to defeat Cứu."
+        },
+        {
+          "verb": "attack",
+          "code": "CE1-MM-E1",
+          "goal": "Have Chonky Cat (CE1-MM-E1) break the shield on Cứu.",
+          "hint": "Pick Chonky Cat in the left shared zone, choose Attack and click Cứu in enemy zone 2. Shields don’t prevent battle damage.",
+          "result": "Your rival loses 1,950 LP and has 4,850 left. Cứu stays on the field without its shield."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E4",
+          "goal": "Use Mèo To Đùng (MM-E4) to defeat the unshielded Cứu.",
+          "hint": "Pick Mèo To Đùng in the center, choose Attack and click Cứu in enemy zone 2. Subtract 1,100 from 2,750 to find the damage.",
+          "result": "Cứu is destroyed. Your rival loses another 1,650 LP and has 3,200 left."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-09",
+          "goal": "Send Mèo Chất Lỏng against X6 in enemy zone 4.",
+          "hint": "Select Mèo Chất Lỏng in zone 4, choose Attack and click X6 with 500 ATK. A piece in the Graveyard won’t count toward the set.",
+          "result": "X6 goes to the Graveyard. Your rival loses 400 LP and has 2,800 left. Your three attacks dealt 4,000 in all."
+        }
+      ],
+      "summary": "Two different monsters can attack the same target if it survives the first hit. Even a small attacker can take out a key piece."
+    },
+    {
+      "key": "seal",
+      "start": 0,
+      "level": 2,
+      "title": "Six pieces of the Seal",
+      "intro": "The Seal offers another way to win. Look for codes X1 through X6 in your hand and on your field. Each piece can find another in your Deck when summoned.",
+      "question": "Which set of cards wins by completing the Seal?",
+      "choices": [
+        "Four codes in hand and the other two face up",
+        "Six cards in hand with only five different codes",
+        "Five codes in hand and the last one face down"
+      ],
+      "feedback": [
+        "Right. Your hand and your face-up monsters together cover all six different codes.",
+        "Each code counts once. Holding a duplicate means you’re still missing a different piece.",
+        "A face-down piece doesn’t count yet. You need it in your hand or face up on your field."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "X4",
+          "goal": "Normal Summon Chân Phải của Vũ Công Người Brazil (X4) in zone 2.",
+          "hint": "Pick the right leg, X4, and choose Normal Summon in zone 2. It still counts when it moves from your hand to the field face up.",
+          "result": "X4 adds X2 from the Deck to your hand. Including X4 on the field, you now have five different codes."
+        },
+        {
+          "verb": "cast",
+          "code": "TG-16",
+          "goal": "Play Lương về (TG-16) to get another Normal Summon.",
+          "hint": "Select Lương về in your hand and choose Activate Spell. You already used your first Normal Summon on X4.",
+          "result": "You drew one card and gained another Normal Summon. You still need X6 to complete the Seal."
+        },
+        {
+          "verb": "summon",
+          "code": "X3",
+          "goal": "Normal Summon Tay Trái của Vũ Công Người Brazil (X3) in zone 4.",
+          "hint": "Pick the left arm, X3, and choose Normal Summon in zone 4. This piece can find another one in the Deck.",
+          "result": "X3 finds X6. You have X3 and X4 face up, with X1, X2, X5 and X6 in hand. All six codes are yours. You win!"
+        }
+      ],
+      "summary": "Collect six different codes in your hand and face up on your field. You just won on turn one with both players still at 8,000 LP."
+    }
+  ]
+}

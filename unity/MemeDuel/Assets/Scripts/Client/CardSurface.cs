@@ -80,6 +80,38 @@ namespace MemeDuel
             return flip;
         }
         readonly CardStage stage=new CardStage();
+        RenderTexture translation;
+        Texture translatedFace;
+        int translatedCode=-1;
+        Texture PrintInLanguage(int id)
+        {
+            Texture print=Get(id);
+            if(DuelLanguage.Native)return print;
+            if(translation&&translation.IsCreated()&&translatedFace==print&&translatedCode==DuelLanguage.Current)return translation;
+            if(!translation)translation=new RenderTexture(FaceW,FaceH,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){
+                name="Meme Duel • typeset face",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp
+            };
+            var old=RenderTexture.active;
+            var saved=GUI.matrix;
+            var srgb=GL.sRGBWrite;
+            GL.PushMatrix();
+            try{
+                GL.sRGBWrite=QualitySettings.activeColorSpace==ColorSpace.Linear;
+                Graphics.Blit(print,translation);
+                RenderTexture.active=translation;
+                GL.LoadPixelMatrix(0,FaceW,FaceH,0);
+                GUI.matrix=Matrix4x4.identity;
+                DrawCardLanguage(new Rect(0,0,FaceW,FaceH),id);
+                translatedCode=DuelLanguage.Current;
+                translatedFace=print;
+            }finally{
+                GUI.matrix=saved;
+                GL.PopMatrix();
+                GL.sRGBWrite=srgb;
+                RenderTexture.active=old;
+            }
+            return translation;
+        }
         public bool InspectFace(Rect rect,int id,bool canFlip)
         {
             if(inspected!=id){ReleaseInspection();inspected=id;}
@@ -87,7 +119,7 @@ namespace MemeDuel
             bool flip=WatchFace(rect,canFlip);
             if(Event.current.type!=EventType.Repaint)return flip;
             int grade=Stock(id);
-            Texture image=Get(id);
+            Texture image=PrintInLanguage(id);
             Texture mask=grade>1?Subject(id):null;
             if(!stage.Draw(rect,image,mask,grade,view,phase))
                 DrawFace(rect,id,rect.width*.052f);
@@ -144,6 +176,7 @@ namespace MemeDuel
         {
             stage.Dispose();
             FreeSubjects();
+            if(translation){translation.Release();Object.Destroy(translation);}
             if(coating)Object.Destroy(coating);
             foreach(var map in foilMaps)if(map){map.Release();Object.Destroy(map);}
         }

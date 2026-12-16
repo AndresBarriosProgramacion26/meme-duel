@@ -17,6 +17,7 @@ namespace MemeDuel
         public Deck custom;
         // An absent flag means a profile saved before the reviewed decks existed.
         public bool preferVerified;
+        public string language="vi";
         public string verifiedHome,verifiedAway;
         public string[] learned=Array.Empty<string>();
         public int completed,shake,badge,answered;
@@ -34,7 +35,7 @@ namespace MemeDuel
         public Tape tape;
     }
     internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, ClipRoom, Arena, Academy, Guided }
-    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender }
+    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender, Language }
     [DefaultExecutionOrder(-500)]
     internal sealed partial class DuelClient:MonoBehaviour
     {
@@ -86,6 +87,9 @@ namespace MemeDuel
                 }
                 db=Engine.Load();
                 profile=ReadProfile();
+                DuelLanguage.Register(db);
+                if(!DuelLanguage.Select(profile.language))DuelLanguage.Select("vi");
+                profile.language=DuelLanguage.Code;
                 pickHome=ReviewedPick(profile.verifiedHome,0);
                 pickAway=ReviewedPick(profile.verifiedAway,1);
                 profile.home=Mathf.Clamp(profile.home,0,db.decks.Length-1);
@@ -282,6 +286,7 @@ namespace MemeDuel
         {
             if(overlay==Overlay.Materials)EndDragPayment();
             if(overlay==Overlay.ConfirmQuit&&interruptQuit){RestoreMenu();return;}
+            if(overlay==Overlay.Language){LeaveLanguages();return;}
             if(overlay==Overlay.Options)SaveProfile();
             if(overlay==Overlay.Inspect&&seeSource){seeSource=false;return;}
             if(overlay==Overlay.Inspect&&fromPile){fromPile=false;overlay=Overlay.Pile;return;}

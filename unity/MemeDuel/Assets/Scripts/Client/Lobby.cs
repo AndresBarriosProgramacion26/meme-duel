@@ -76,6 +76,7 @@ namespace MemeDuel
             if(Button(R(x+237,666,223,53),"Linh thú",null,true,18)){wardrobeFromSetup=false;Change(Place.Mascots);}
             if(Button(R(x,735,223,53),"Danh sách tập"))Change(Place.Chapters);
             if(Button(R(x+237,735,223,53),"Xem triệu hồi"))Change(Place.Archive);
+            LanguageButton(R(1057,28,253,44));
             if(Button(R(1324,28,122,44),"Tùy chọn",null,true,15))Pop(Overlay.Options);
             if(Button(R(1460,28,108,44),"Thoát",null,true,15))Pop(Overlay.ConfirmQuit);
             if(freePending){

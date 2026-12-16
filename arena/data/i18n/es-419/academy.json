@@ -1,0 +1,607 @@
+{
+  "lessons": [
+    {
+      "key": "duo",
+      "start": 0,
+      "level": 0,
+      "title": "Tu primera carta",
+      "intro": "Cada jugador inicia con 8000 puntos de vida (LP). Ganas si dejas a tu rival con 0 LP. Elige una carta de la mano de abajo y luego una zona de monstruos.",
+      "question": "Invocas a Swole Doge con 1900 ATK en el primer turno. ¿Cuántos LP te quedan?",
+      "choices": [
+        "1900 LP",
+        "8000 LP",
+        "6100 LP"
+      ],
+      "feedback": [
+        "1900 es el poder de ataque (ATK) de Swole Doge. Tus LP se ven junto a tu compañero.",
+        "¡Exacto! Invocar a Swole Doge no cuesta LP. Conservas los 8000.",
+        "Restaste el ATK de Swole Doge a tus LP. Esta invocación no consume LP."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "Q15",
+          "goal": "Invoca a Swole Doge en la segunda zona de monstruos desde la izquierda.",
+          "hint": "Elige a Swole Doge, pulsa «Invocación Normal» a la derecha y haz clic en la zona 2. En vertical está en Posición de Ataque.",
+          "result": "Swole Doge tiene 1900 ATK. Ya usaste tu Invocación Normal del turno. Ambos siguen con 8000 LP."
+        },
+        {
+          "verb": "special",
+          "code": "Q16",
+          "goal": "Invoca a Cheems de Modo Especial en la cuarta zona desde la izquierda.",
+          "hint": "Elige a Cheems, pulsa «Invocación Especial • Ataque» y marca la zona 4. Swole Doge es del mismo arquetipo con otro código.",
+          "result": "Cheems tiene 800 ATK. Ya tienes dos monstruos con una sola Invocación Normal."
+        }
+      ],
+      "summary": "Por lo general, en tu turno puedes invocar de Modo Normal o colocar un monstruo boca abajo. Cheems cumple su propia condición de Invocación Especial."
+    },
+    {
+      "key": "chapter1",
+      "start": 0,
+      "level": 0,
+      "title": "Dos gatos de una sola vez",
+      "intro": "Vas primero. Cada jugador recibe cinco cartas y roba una al iniciar su turno. Reúne dos gatos, combínalos para invocar un monstruo más fuerte y protégelo.",
+      "question": "¿Por qué Hoàng Thượng no puede atacar en el primer turno?",
+      "choices": [
+        "Tiene un escudo",
+        "Tu rival no tiene monstruos",
+        "El primer turno no tiene Fase de Batalla"
+      ],
+      "feedback": [
+        "El escudo evita que lo destruyan una vez. Puede atacar con escudo.",
+        "Cuando puedas entrar en la Fase de Batalla, si tu rival no tiene monstruos podrás atacar directamente.",
+        "¡Exacto! Puedes robar, invocar y activar Mágicas desde el primer turno. La Fase de Batalla empieza a partir del segundo."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Invoca a Mèo “Hả?” (MM-01) de Modo Normal en el centro para llamar a otro gato.",
+          "hint": "Elige a Mèo “Hả?” al final de tu mano. Pulsa «Invocación Normal» y la zona 3. Trae al primer aliado de tu mano que cumpla la condición.",
+          "result": "Robaste una carta. Mèo Xoay Vòng Vòng entró en horizontal, en Defensa, sin la tirada de dado habitual."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Usa ambos gatos para invocar a Hoàng Thượng (MM-E1) del Deck Extra en el centro.",
+          "hint": "Pulsa «Abrir Deck Extra», elige a Hoàng Thượng y «Sincronía • Ataque». Marca los gatos en 1 y 3 en cualquier orden y luego la zona 3.",
+          "result": "Un Cantante de Nivel 2 más un monstruo de Nivel 4 suman 6. Hoàng Thượng entra con 2300 ATK."
+        },
+        {
+          "verb": "cast",
+          "code": "MM-15",
+          "goal": "Protege a Hoàng Thượng con la Mágica Hộp Các-tông (MM-15).",
+          "hint": "Elige Hộp Các-tông en tu mano, pulsa «Activar Mágica» y selecciona a Hoàng Thượng en el centro para darle un escudo.",
+          "result": "Hoàng Thượng sube a 2600 ATK. El escudo evita una destrucción. Aún puedes perder LP en batalla."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Termina tu primer turno con el escudo puesto.",
+          "hint": "Pulsa «Terminar turno». En el primer turno no se puede atacar. Deja a tu monstruo protegido para recibir al rival.",
+          "result": "Empieza el segundo turno. Tu rival juega ahora. Tienes a Hoàng Thượng con escudo y cuatro cartas en la mano."
+        }
+      ],
+      "summary": "Para invocar por Sincronía necesitas un solo Cantante y al menos otro monstruo. Los Niveles de los materiales boca arriba deben sumar el Nivel del objetivo."
+    },
+    {
+      "key": "chapter1",
+      "start": 18,
+      "level": 0,
+      "title": "Abre paso al ataque directo",
+      "intro": "Es el tercer turno. Dos de tus tres gatos pueden atacar. Tu rival solo tiene un monstruo con 800 ATK. Derrótalo para poder atacar directamente.",
+      "question": "Vences con 2200 ATK a un monstruo con 800 ATK en Posición de Ataque. ¿Cuántos LP pierde tu rival?",
+      "choices": [
+        "1400 LP",
+        "2200 LP",
+        "800 LP"
+      ],
+      "feedback": [
+        "¡Exacto! Ambos están en Ataque. Resta 800 a 2200 y obtendrás 1400 de daño.",
+        "Un ataque directo haría 2200 de daño. Aquí tienes que restar los 800 ATK del otro monstruo.",
+        "800 es el ATK del otro monstruo. Tu rival pierde la diferencia entre los dos valores de ATK."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Entra en la Fase de Batalla del tercer turno.",
+          "hint": "Pulsa «Ir a la Fase de Batalla» a la derecha. El Hoàng Thượng del centro no puede atacar este turno. Tus otros dos gatos sí.",
+          "result": "Ya estás en la Fase de Batalla. Tu rival tiene a Left on Read en la zona compartida izquierda."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-10",
+          "goal": "Derrota a Left on Read con Mèo Ngồi Lên Laptop (MM-10).",
+          "hint": "Elige a Mèo Ngồi Lên Laptop en la zona 4, pulsa «Atacar» y marca a Left on Read en la compartida izquierda. Reserva al gato de 3200 ATK.",
+          "result": "2200 ATK superan los 800 ATK y destruyes a Left on Read. Tu rival pasa de 8000 a 6600 LP."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E1",
+          "goal": "Ataca directamente con Hoàng Thượng en la zona compartida derecha.",
+          "hint": "Elige a Hoàng Thượng en la compartida derecha. Pulsa «Ataque directo» y haz clic en el compañero rival. Ya no quedan defensores.",
+          "result": "Los 3200 ATK se convierten en daño. A tu rival le quedan 3400 LP."
+        },
+        {
+          "verb": "encore",
+          "code": "",
+          "goal": "Sal de la batalla para revisar tus opciones antes de terminar el turno.",
+          "hint": "Pulsa «Fase Principal 2». Ya atacaron los dos gatos disponibles. Puedes prepararte para el siguiente turno.",
+          "result": "Estás en la Fase Principal 2. Aún puedes jugar cartas válidas, pero no volver a la batalla este turno."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Deja a los tres gatos en el Campo y pasa el turno.",
+          "hint": "Pulsa «Terminar turno». Ya usaste tu Invocación Normal. Puedes guardar las dos cartas que tienes en la mano.",
+          "result": "Tu rival inicia el cuarto turno. Tienes 7700 LP y tu rival, 3400."
+        }
+      ],
+      "summary": "Si ambos monstruos están en Ataque, compara su ATK. Cuando ya no queden monstruos rivales, ataca directamente con uno que aún no haya atacado."
+    },
+    {
+      "key": "reflect",
+      "start": 7,
+      "level": 0,
+      "title": "Una Trampa desde la mano",
+      "intro": "Tu rival te ataca directamente con 2400 ATK. Revisa tu fila de monstruos y lee el efecto Sorpresa de Uno Reverse.",
+      "question": "¿Qué te permite jugar Uno Reverse desde tu mano cuando tu rival ataca durante su turno?",
+      "choices": [
+        "Tienes justo seis cartas en la mano",
+        "No controlas monstruos",
+        "Aún tienes 8000 LP"
+      ],
+      "feedback": [
+        "Aquí no importa cuántas cartas tengas en la mano. Revisa tu fila de monstruos al recibir el ataque.",
+        "¡Exacto! Si no controlas monstruos, Sorpresa te permite responder al ataque con esta Trampa desde tu mano.",
+        "Puedes usarla aunque hayas perdido LP. Lo que importa es si controlas algún monstruo."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "hand",
+          "code": "LK-02",
+          "goal": "Bloquea el ataque con Uno Reverse (LK-02) desde tu mano.",
+          "hint": "Elige Uno Reverse y pulsa «Responder desde la mano». Es el turno de tu rival y no controlas monstruos.",
+          "result": "Bloqueaste el ataque. Tu rival pierde 1200 LP, la mitad del ATK del atacante. Conservas tus 8000 LP."
+        }
+      ],
+      "summary": "Una Trampa colocada espera hasta otro turno. Revisa cuándo Sorpresa te deja responder desde la mano. Uno Reverse devuelve hasta 1200 de daño."
+    },
+    {
+      "key": "final",
+      "start": 37,
+      "level": 0,
+      "title": "Un golpe para ganar",
+      "intro": "Tu rival tiene 2900 LP y ningún monstruo. Tu mano está vacía, pero aún tienes monstruos que pueden atacar. Busca el golpe que gane el duelo.",
+      "question": "Tu ataque directo con 3200 ATK da en el blanco. De los 2900 LP de tu rival, ¿cuántos quedan?",
+      "choices": [
+        "300 LP",
+        "−300 LP",
+        "0 LP"
+      ],
+      "feedback": [
+        "300 es el exceso de ATK. Tu rival no se queda con esa cantidad.",
+        "Solo puedes quitarle los LP que le quedan. El contador se detiene en cero.",
+        "¡Exacto! El golpe quita los últimos 2900 LP y ganas el duelo."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "attack",
+          "code": "LC1",
+          "goal": "Gana con I Had Fun Once. It Was Awful. (LC1) en la zona compartida izquierda.",
+          "hint": "Elige a LC1 en la compartida izquierda. Pulsa «Ataque directo» y haz clic en el compañero rival. 3200 ATK bastan para quitar 2900 LP.",
+          "result": "Tu rival llega a 0 LP. Ganaste con la mano vacía gracias al monstruo que ya tenías en el Campo."
+        }
+      ],
+      "summary": "Antes de terminar tu turno, compara los LP de tu rival con el ATK de tus monstruos que aún pueden atacar. Puedes ganar con la mano vacía."
+    },
+    {
+      "key": "meo",
+      "start": 0,
+      "level": 1,
+      "title": "Reúne a los gatos otra vez",
+      "intro": "Tienes a los mismos dos gatos en otro orden. Búscalos por nombre, invoca a Hoàng Thượng y aprovecha un monstruo del Cementerio para traer a otro gato.",
+      "question": "¿Por qué Mèo Chất Lỏng tiene 1500 ATK junto a Hoàng Thượng?",
+      "choices": [
+        "Gana dos veces 300 ATK",
+        "Cada Invocación Especial suma 600 ATK",
+        "Gana el ATK del monstruo desterrado"
+      ],
+      "feedback": [
+        "¡Exacto! Hoàng Thượng da 300 ATK a tus otros monstruos boca arriba y otros 300 si comparten su arquetipo.",
+        "La Invocación Especial lo lleva al Campo. Dos efectos de Hoàng Thượng suben su ATK de 900 a 1500.",
+        "Desterrar paga la invocación. Mèo Chất Lỏng no copia el ATK del monstruo desterrado."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Busca a Mèo “Hả?” (MM-01) e invócalo en el centro para reunir dos materiales.",
+          "hint": "Mèo “Hả?” es la tercera carta. Pulsa «Invocación Normal» y la zona 3. Traerá al primer aliado de tu mano que cumpla la condición.",
+          "result": "Mèo Xoay Vòng Vòng ocupa la zona 1 en Defensa. Ambos gatos están boca arriba y sirven para Sincronía."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Invoca a Hoàng Thượng en el centro y deja libre la zona a su derecha.",
+          "hint": "Pulsa «Abrir Deck Extra», elige a Hoàng Thượng y «Sincronía • Ataque». Marca los gatos de Nivel 2 y 4 y después la zona 3.",
+          "result": "Hoàng Thượng ya está en el Campo. Sus dos materiales están en el Cementerio, listos para Mèo Chất Lỏng."
+        },
+        {
+          "verb": "special",
+          "code": "MM-09",
+          "goal": "Destierra a Mèo Xoay Vòng Vòng para invocar a Mèo Chất Lỏng (MM-09) en la zona 4.",
+          "hint": "Elige a Mèo Chất Lỏng, «Invocación Especial • Ataque» y la zona 4. El juego destierra a Mèo Xoay Vòng Vòng del Cementerio por ti.",
+          "result": "Mèo Xoay Vòng Vòng queda desterrado. Hoàng Thượng sube el ATK de Mèo Chất Lỏng de 900 a 1500."
+        }
+      ],
+      "summary": "Revisa el Cementerio después de combinar monstruos. Un material que acabas de usar puede ayudarte a invocar de Modo Especial a un aliado de tu mano."
+    },
+    {
+      "key": "xyz",
+      "start": 4,
+      "level": 1,
+      "title": "Bajo un Monstruo Xyz",
+      "intro": "Tu rival tiene dos monstruos y tú ninguno. Para una Invocación Xyz, superpón monstruos boca arriba. Los Monstruos Xyz tienen Rango en vez de Nivel.",
+      "question": "¿Qué materiales necesita Đồ Án Nhóm Một Người Gánh?",
+      "choices": [
+        "Dos monstruos cuyos Niveles sumen 3",
+        "Dos monstruos de Nivel 3 boca arriba",
+        "Un monstruo de Nivel 6"
+      ],
+      "feedback": [
+        "Los Niveles se suman para Sincronía. Aquí cada material debe ser de Nivel 3.",
+        "¡Exacto! Superpón dos monstruos de Nivel 3 para invocar a este Monstruo Xyz de Rango 3.",
+        "Un solo monstruo de Nivel 6 no cumple con la cantidad ni el Nivel. Necesitas dos de Nivel 3."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "special",
+          "code": "PT26",
+          "goal": "Invoca a Sì Trét (PT26) en la zona 2 antes de usar tu Invocación Normal.",
+          "hint": "Elige a Sì Trét, pulsa «Invocación Especial • Ataque» y selecciona la zona 2. Puedes hacerlo porque solo tu rival controla monstruos.",
+          "result": "Sì Trét tiene 800 ATK e impide que el monstruo rival más fuerte ataque el próximo turno. Conservas tu Invocación Normal."
+        },
+        {
+          "verb": "summon",
+          "code": "PT20",
+          "goal": "Invoca a Kiến Thức Kì Quái Này Đã Được Tiếp Thu (PT20) en la zona 4.",
+          "hint": "Elige a PT20 en tu mano. Pulsa «Invocación Normal» y luego la zona 4. Es de Nivel 3, igual que Sì Trét.",
+          "result": "Robaste una carta. Ambos monstruos de Nivel 3 están boca arriba. Ya puedes superponerlos."
+        },
+        {
+          "verb": "fuse",
+          "code": "CE1-SV-E1",
+          "goal": "Invoca por Xyz a Đồ Án Nhóm Một Người Gánh (CE1-SV-E1) en el centro.",
+          "hint": "Pulsa «Abrir Deck Extra», elige a Đồ Án Nhóm Một Người Gánh y «Xyz • Ataque». Marca a Sì Trét y PT20, y luego la zona 3.",
+          "result": "Tu Monstruo Xyz tiene 2950 ATK. Gana 500 por estar solo y otros 500 porque tu rival tiene más monstruos."
+        }
+      ],
+      "summary": "Los materiales quedan bajo tu Monstruo Xyz. Una vez por turno en tu Fase Principal, puedes desacoplar uno para ganar 500 ATK hasta el final del turno."
+    },
+    {
+      "key": "link",
+      "start": 0,
+      "level": 1,
+      "title": "Enlace y zonas compartidas",
+      "intro": "Hay dos zonas compartidas en medio del Campo. Cada jugador puede ocupar una. Orienta las flechas de tu Monstruo de Enlace hacia tus otras zonas.",
+      "question": "¿Por qué Boy and Girl Texting tiene que ocupar una zona compartida en este caso?",
+      "choices": [
+        "Tus cinco zonas principales están llenas",
+        "Todo el Deck Extra requiere una zona compartida",
+        "Ninguna flecha apunta a tus zonas principales"
+      ],
+      "feedback": [
+        "Quedan zonas principales libres. Para invocar aquí por Enlace, una de tus flechas debe apuntar a esa zona.",
+        "Fusión, Sincronía y Xyz admiten zonas principales. Los Monstruos de Enlace tienen sus propias reglas de ubicación.",
+        "¡Exacto! Como ninguna de tus flechas apunta a una zona principal, empieza por una compartida."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "AH-04",
+          "goal": "Invoca a Hỏi chấm (AH-04) en la zona 2 para reunir dos monstruos boca arriba.",
+          "hint": "Elige a Hỏi chấm, pulsa «Invocación Normal» y la zona 2. Su efecto trae desde la mano a un aliado en Posición de Defensa.",
+          "result": "Cười Mỉm Và Im Lặng ocupa la zona 1. Los dos tienen Niveles distintos, pero sirven para este Enlace."
+        },
+        {
+          "verb": "fuse",
+          "code": "AH-E2",
+          "goal": "Invoca por Enlace a Boy and Girl Texting (AH-E2) en la zona compartida izquierda.",
+          "hint": "Pulsa «Abrir Deck Extra», elige a Boy and Girl Texting y «Enlace • Ataque». Marca ambos monstruos y luego la compartida izquierda.",
+          "result": "Tu monstruo de Enlace 2 tiene 1650 ATK. Sus flechas apuntan en diagonal hacia tus zonas 1 y 3."
+        }
+      ],
+      "summary": "Los Monstruos de Enlace se quedan en Ataque. Sus flechas abren zonas para otros Enlaces y dan 300 ATK a los aliados boca arriba a los que apuntan."
+    },
+    {
+      "key": "ritual",
+      "start": 0,
+      "level": 1,
+      "title": "El Ritual de Magikarp",
+      "intro": "Necesitas la Mágica y el Monstruo de Ritual correctos en tu mano. Usa Tiến Hoá para que Magikarp evolucione y pase de 0 a 2800 ATK.",
+      "question": "¿Qué monstruo debes sacrificar con Tiến Hoá para invocar a Magikarp Hóa Gyarados?",
+      "choices": [
+        "Magikarp Dùng Splash!",
+        "Cualquier monstruo de Nivel 7",
+        "Dos monstruos cuyos Niveles sumen 7"
+      ],
+      "feedback": [
+        "¡Exacto! Tiến Hoá pide a Magikarp. Puedes sacrificarlo desde tu mano o tu Campo.",
+        "El monstruo que vas a invocar es de Nivel 7, pero Tiến Hoá pide sacrificar específicamente a Magikarp.",
+        "La suma de Niveles no basta. Fíjate en el nombre que piden las condiciones del Ritual."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "PK4",
+          "goal": "Lleva a Magikarp Dùng Splash! (PK4) a la zona de monstruos 2.",
+          "hint": "Elige a Magikarp Dùng Splash! y pulsa «Invocación Normal» en la zona 2. Esta vez lo sacrificarás desde el Campo.",
+          "result": "Magikarp tiene 0 ATK. Aquí lo que cuenta es su nombre. Es justo el monstruo que pide este Ritual."
+        },
+        {
+          "verb": "ritual",
+          "code": "PK5",
+          "goal": "Usa Tiến Hoá para invocar por Ritual a Magikarp Hóa Gyarados (PK5) en el centro.",
+          "hint": "Elige a Magikarp Hóa Gyarados y «Ritual • Ataque». Marca Tiến Hoá (PK13) en la mano, a Magikarp en la zona 2 y después la zona 3.",
+          "result": "Gyarados tiene 2800 ATK. Como la fila trasera rival está vacía, su llegada le cuesta 300 LP a tu rival."
+        }
+      ],
+      "summary": "Tiến Hoá también puede sacrificar a Magikarp desde tu mano para ahorrar tu Invocación Normal. Si se niega la Mágica, conservas el material."
+    },
+    {
+      "key": "fusion",
+      "start": 3,
+      "level": 1,
+      "title": "Fusión de cuatro monstruos",
+      "intro": "Tienes cuatro monstruos boca arriba, uno de ellos en Defensa. Lee los requisitos de Italian Brainrot en el Deck Extra antes de combinarlos.",
+      "question": "¿Puedes usar al monstruo en Defensa para esta Fusión directa?",
+      "choices": [
+        "No, tiene que atacar primero",
+        "Sí, está boca arriba y cumple los requisitos",
+        "Sí, incluso si está boca abajo"
+      ],
+      "feedback": [
+        "No tiene que atacar antes. Lo importante es que esté boca arriba en el Campo.",
+        "¡Exacto! Puede estar en Defensa. De los cuatro monstruos boca arriba, al menos uno debe ser del arquetipo del Monstruo de Fusión.",
+        "Un monstruo boca abajo no sirve para esta Fusión directa. Necesitas cuatro boca arriba."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "fuse",
+          "code": "BR-E4",
+          "goal": "Fusiona tus cuatro monstruos para invocar a Italian Brainrot (BR-E4) en el centro.",
+          "hint": "Pulsa «Abrir Deck Extra», Italian Brainrot y «Fusión • Ataque». Elige los monstruos de 1, 2, 4 y 5 en cualquier orden y luego la zona 3.",
+          "result": "Italian Brainrot tiene 3500 ATK. Invoca a Boneca Ambalabu del Deck en Posición de Defensa en la zona 1."
+        }
+      ],
+      "summary": "La Fusión directa usa monstruos boca arriba en tu Campo. Una Mágica de Fusión admite también los de tu mano. Siempre necesitas los materiales indicados."
+    },
+    {
+      "key": "pendulum",
+      "start": 0,
+      "level": 2,
+      "title": "Dos Escalas, una serie",
+      "intro": "Algunos monstruos funcionan como Escalas en los extremos de tu fila trasera. Con las dos Escalas puedes empezar una serie de Invocaciones por Péndulo.",
+      "question": "¿Qué Niveles puedes invocar por Péndulo con las Escalas 1 y 8?",
+      "choices": [
+        "Del Nivel 1 al 8",
+        "Solo los Niveles 1 y 8",
+        "Del Nivel 2 al 7"
+      ],
+      "feedback": [
+        "Los extremos no cuentan. Los Niveles 1 y 8 quedan fuera del intervalo.",
+        "Las Escalas marcan los límites. Elige Niveles que estén entre ambos valores.",
+        "¡Exacto! Los Niveles mayores que 1 y menores que 8 van del 2 al 7."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "scale",
+          "code": "DD3",
+          "goal": "Usa Tôi Là Ai? Tôi Đang Ở Đâu? (DD3) como Escala izquierda.",
+          "hint": "Elige DD3, pulsa «Colocar Escala» y marca la zona 1 de la fila trasera. La Escala y el Nivel del monstruo son valores distintos.",
+          "result": "Ya tienes la Escala 1 a la izquierda. Falta otra a la derecha para fijar el intervalo."
+        },
+        {
+          "verb": "scale",
+          "code": "DD4",
+          "goal": "Pon Đi Ngang Bán Xì Dầu (DD4) al extremo derecho de la fila trasera.",
+          "hint": "Elige DD4, pulsa «Colocar Escala» y marca la zona 5 de la fila trasera. Este monstruo de Nivel 1 tiene Escala 8.",
+          "result": "Las Escalas 1 y 8 están listas. En esta serie puedes invocar monstruos de Nivel 2 a 7."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD5",
+          "goal": "Invoca por Péndulo al primer Nằm Thẳng (DD5) de tu mano en Ataque en la zona 2.",
+          "hint": "Elige la copia de Nằm Thẳng más a la izquierda. Pulsa «Péndulo • Ataque» y la zona 2. Su Nivel 3 está entre las dos Escalas.",
+          "result": "Nằm Thẳng tiene escudo y 0 ATK. El escudo evita que lo destruyan una vez. Aún puedes recibir daño de batalla."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD21",
+          "goal": "En la misma serie, invoca a Người Làm Công (DD21) en la zona 4.",
+          "hint": "Elige a Người Làm Công, pulsa «Péndulo • Ataque» y luego la zona 4. El Nivel 4 también está dentro del intervalo.",
+          "result": "Người Làm Công entra con 1500 ATK. Invocaste a dos en la misma serie y aún tienes tu Invocación Normal."
+        }
+      ],
+      "summary": "Invoca de uno en uno. Al acabar, pulsa «Terminar Inv. por Péndulo». En un duelo, considera jugar a Nằm Thẳng en Defensa por sus 2100 DEF."
+    },
+    {
+      "key": "chain",
+      "start": 17,
+      "level": 2,
+      "title": "El tercer eslabón",
+      "intro": "Invocas a Tralalero Tralala. Tu rival responde con Philomena Cunk Hỏi. Si se resuelve, pierdes 600 LP y tu rival roba una carta. Puedes responder.",
+      "question": "Si ambos se detienen tras el tercer eslabón de la Cadena, ¿qué carta se resuelve primero?",
+      "choices": [
+        "La del tercer eslabón",
+        "La que inició la Cadena",
+        "La de mayor costo"
+      ],
+      "feedback": [
+        "¡Exacto! La Cadena se resuelve de la última carta a la primera. El tercer eslabón se resuelve antes que el segundo.",
+        "La primera carta debe esperar a las respuestas. Una respuesta puede negar la carta que la precede.",
+        "El costo puede decidir si puedes jugar la carta. Su lugar en la Cadena determina cuándo se resuelve."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "trigger",
+          "code": "BR-17",
+          "goal": "Responde a Philomena Cunk Hỏi con Tay Chụm Kiểu Ý (BR-17).",
+          "hint": "Elige la Trampa boca abajo de la zona 3 en la fila trasera. Pulsa «Responder desde el Campo». Puede negar la última carta rival.",
+          "result": "Tay Chụm Kiểu Ý es el tercer eslabón. Tu rival aún puede responder. El resultado de las dos Trampas sigue en juego."
+        }
+      ],
+      "summary": "Lee la Cadena desde la carta más reciente hasta la primera. Aunque una carta entre en la Cadena, se puede negar su efecto antes de que se resuelva."
+    },
+    {
+      "key": "trieu-dinh",
+      "start": 0,
+      "level": 2,
+      "title": "Mismo gato, otros materiales",
+      "intro": "Juegas con el Deck Triều Đình. Hoàng Thượng sigue siendo de Nivel 6, pero no tienes en mano a la pareja habitual de Mèo Meme. Prueba otra.",
+      "question": "Entre Usagi y Mèo Thỉnh Kinh, ¿quién es el Cantante?",
+      "choices": [
+        "Usagi",
+        "Mèo Thỉnh Kinh",
+        "Ambos son Cantantes"
+      ],
+      "feedback": [
+        "Usagi trae a un aliado. La etiqueta Cantante está en Mèo Thỉnh Kinh.",
+        "¡Exacto! Mèo Thỉnh Kinh es Cantante de Nivel 3. Con Usagi de Nivel 3 suman 6.",
+        "Sincronía exige un solo Cantante. Tienen el mismo Nivel, pero solo Mèo Thỉnh Kinh es Cantante."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "CW4",
+          "goal": "Invoca a Usagi (CW4) en el centro para traer a Mèo Thỉnh Kinh.",
+          "hint": "Elige a Usagi, pulsa «Invocación Normal» y luego la zona 3. Mèo Thỉnh Kinh es el primer aliado válido en tu mano.",
+          "result": "Usagi trae a Mèo Thỉnh Kinh en Defensa a la zona 1. También ganas otra Invocación Normal este turno."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Usa los dos monstruos de Nivel 3 para invocar a Hoàng Thượng por Sincronía en el centro.",
+          "hint": "Pulsa «Abrir Deck Extra», elige a Hoàng Thượng y «Sincronía • Ataque». Marca a Mèo Thỉnh Kinh y Usagi en el Campo y luego la zona 3.",
+          "result": "Hoàng Thượng entra con Nivel 6 y 2300 ATK. Esta vez combinaste dos de Nivel 3 en lugar de los Niveles 2 y 4."
+        }
+      ],
+      "summary": "Revisa la etiqueta Cantante y la suma de Niveles. Dos monstruos del mismo Nivel pueden ser materiales de Sincronía si cumplen los requisitos."
+    },
+    {
+      "key": "chapter8",
+      "start": 30,
+      "level": 2,
+      "title": "Tres golpes, dos objetivos",
+      "intro": "Tu rival tiene 6800 LP. Cứu tiene un escudo y 1100 ATK. La pieza X6 solo tiene 500 ATK. Elige los blancos para que hasta el gato más pequeño ayude.",
+      "question": "¿Qué ocurre si Chonky Cat con 3050 ATK ataca a Cứu con 1100 ATK y un escudo?",
+      "choices": [
+        "El escudo protege al monstruo y los LP",
+        "Cứu es destruido y tu rival pierde 1950 LP",
+        "Cứu queda en juego sin escudo. Tu rival pierde 1950 LP"
+      ],
+      "feedback": [
+        "El escudo evita una destrucción. Tu rival aún recibe la diferencia de ATK como daño.",
+        "Calculaste bien los LP. El escudo se rompe y mantiene a Cứu en el Campo esta vez.",
+        "¡Exacto! La diferencia es 1950. El escudo se rompe, pero Cứu se queda. Otro monstruo puede volver a atacarlo."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "turn",
+          "code": "MM-09",
+          "goal": "Pasa a Mèo Chất Lỏng (MM-09) de Defensa a Ataque.",
+          "hint": "Elige a Mèo Chất Lỏng en horizontal en la zona 4 y pulsa «Cambiar a ataque». Sus 900 ATK bastan para vencer a X6.",
+          "result": "Mèo Chất Lỏng queda en vertical con 900 ATK. Reserva a los dos gatos más fuertes para el monstruo con escudo."
+        },
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Entra en la Fase de Batalla con los tres gatos en Posición de Ataque.",
+          "hint": "Pulsa «Ir a la Fase de Batalla». Envía a los dos más fuertes contra Cứu en la zona 2 y reserva a Mèo Chất Lỏng para X6.",
+          "result": "Empieza la batalla. Cuenta con un golpe para romper el escudo y otro para vencer a Cứu."
+        },
+        {
+          "verb": "attack",
+          "code": "CE1-MM-E1",
+          "goal": "Rompe el escudo de Cứu con Chonky Cat (CE1-MM-E1).",
+          "hint": "Elige a Chonky Cat en la compartida izquierda. Pulsa «Atacar» y marca a Cứu en la zona 2 rival. El escudo no evita el daño.",
+          "result": "Tu rival pierde 1950 LP y le quedan 4850. Cứu sigue en el Campo sin escudo."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E4",
+          "goal": "Usa a Mèo To Đùng (MM-E4) para vencer a Cứu ahora que no tiene escudo.",
+          "hint": "Elige a Mèo To Đùng en el centro. Pulsa «Atacar» y marca a Cứu en la zona 2 rival. Resta 1100 a 2750 para calcular el daño.",
+          "result": "Destruyes a Cứu. Tu rival pierde otros 1650 LP y le quedan 3200."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-09",
+          "goal": "Ataca a X6 en la zona 4 rival con Mèo Chất Lỏng.",
+          "hint": "Elige a Mèo Chất Lỏng en la zona 4, pulsa «Atacar» y marca a X6 con 500 ATK. Una pieza en el Cementerio no cuenta para el Sello.",
+          "result": "X6 va al Cementerio. Tu rival pierde 400 LP y le quedan 2800. Tus tres ataques hicieron 4000 de daño en total."
+        }
+      ],
+      "summary": "Dos monstruos distintos pueden atacar al mismo objetivo si sobrevive al primer golpe. Hasta un atacante pequeño puede eliminar una pieza clave."
+    },
+    {
+      "key": "seal",
+      "start": 0,
+      "level": 2,
+      "title": "Las seis piezas del Sello",
+      "intro": "Completar el Sello es otra forma de ganar. Busca los códigos X1 a X6 en tu mano y tu Campo. Cada pieza puede buscar otra en tu Deck al ser invocada.",
+      "question": "¿Con qué combinación ganas al completar el Sello?",
+      "choices": [
+        "Cuatro códigos en mano y los otros dos boca arriba",
+        "Seis cartas en mano con solo cinco códigos distintos",
+        "Cinco códigos en mano y el último boca abajo"
+      ],
+      "feedback": [
+        "¡Exacto! Entre tu mano y los monstruos boca arriba en tu Campo tienes los seis códigos distintos.",
+        "Cada código cuenta una sola vez. Si tienes uno repetido entre los seis, aún falta una pieza distinta.",
+        "Una pieza boca abajo todavía no cuenta. Debe estar en tu mano o boca arriba en tu Campo."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "X4",
+          "goal": "Invoca a Chân Phải của Vũ Công Người Brazil (X4) en la zona 2.",
+          "hint": "Elige la pierna derecha, X4. Pulsa «Invocación Normal» y la zona 2. La pieza sigue contando al pasar de tu mano al Campo boca arriba.",
+          "result": "X4 añade X2 a tu mano desde el Deck. Con X4 en el Campo reúnes cinco códigos distintos."
+        },
+        {
+          "verb": "cast",
+          "code": "TG-16",
+          "goal": "Juega Lương về (TG-16) para ganar otra Invocación Normal.",
+          "hint": "Elige Lương về en tu mano y pulsa «Activar Mágica». Ya usaste tu primera Invocación Normal con X4.",
+          "result": "Robaste una carta y ganaste otra Invocación Normal. Aún falta X6 para completar el Sello."
+        },
+        {
+          "verb": "summon",
+          "code": "X3",
+          "goal": "Invoca a Tay Trái của Vũ Công Người Brazil (X3) en la zona 4.",
+          "hint": "Elige el brazo izquierdo, X3. Pulsa «Invocación Normal» y la zona 4. Esta pieza también puede buscar otra en el Deck.",
+          "result": "X3 encuentra a X6. Tienes a X3 y X4 boca arriba y a X1, X2, X5 y X6 en mano. ¡Seis códigos distintos y victoria!"
+        }
+      ],
+      "summary": "Completa los seis códigos distintos entre tu mano y los monstruos boca arriba de tu Campo. Ganaste en el primer turno con ambos jugadores aún en 8000 LP."
+    }
+  ]
+}
