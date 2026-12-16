@@ -65,6 +65,22 @@ try {
         await assert.rejects(review(file({...fresh,source:{...fresh.source,example}})),/HTTPS/);
     }
     fresh.source.example='https://knowyourmeme.com/memes/huh-cat';
+    // A held code stays identifiable to the reviewer even when neither the
+    // submitted title nor the example matches its archived meme.
+    for (const code of ['BR-12','BR-13','N4','N22']) {
+        const {base}=await runStudio(bytes,{op:'preview',code});
+        const edit={...packet,code,trial:null,draft:fromCard(base),
+            source:{...packet.source,effect:'Giới hạn một lần mỗi lượt.'}};
+        const rename={...edit,draft:{...edit.draft,name:fresh.draft.name},source:fresh.source};
+        for (const entry of [edit,rename]) {
+            const result=await review(file(entry));
+            const hits=result.notices.filter(line=>line.includes('tạm rút'));
+            assert.equal(hits.length,1,code);
+            assert(hits[0].includes(code+' · '+base.name),hits[0]);
+            assert.equal(result.proposedName,entry.draft.name);
+            assert.equal(result.approved,undefined);
+        }
+    }
     const held=/BR-13 · Cá Rô Cầm Dép Lào.*tạm rút/;
     for (const intent of ['new','edit']) {
         const exact={...fresh,intent,trial:null,draft:{...fresh.draft,name:'Cá Rô Cầm Dép Lào'}};

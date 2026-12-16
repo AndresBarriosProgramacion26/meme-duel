@@ -50,7 +50,13 @@ export function indexEvidence(entries) {
             const name=item.key && title===item.key && !unchanged;
             const label=item.key && meme===item.key;
             const image=art && item.hashes.includes(art.sha256);
-            if (!name && !label && !image) continue;
+            // Editing the archived record (or using it as a template) can
+            // leave no title or photo match. Attribute the hold to its code.
+            if (!name && !label && !image) {
+                if (code===item.code) notes.push('Lá gốc '+item.code+' · '+item.name+
+                    ' đang tạm rút. Gửi đề xuất không tự đưa lá này trở lại bộ chơi.');
+                continue;
+            }
             const what=image ? (name || label ? 'Tên và tệp ảnh' : 'Tệp ảnh') : name ? 'Tên lá' : 'Tên meme';
             notes.push(what+' khớp với '+item.code+' · '+item.name+
                 '. Lá này đang tạm rút. Hãy dẫn một bản chế đã được cộng đồng sử dụng để nhóm xem xét.');

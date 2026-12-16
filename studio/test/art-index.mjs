@@ -25,12 +25,14 @@ for (const {code,art,name,held} of cards) {
         continue;
     }
     assert.equal(row.sha256,null);
-    assert.deepEqual(notes({intent:'edit',code,draft:{name}}),[]);
     const match=packet=>{
         const hits=notes({code:'MM-01',...packet});
         assert.equal(hits.length,1,code);
         assert(hits[0].includes(code+' · '+name) && hits[0].includes('tạm rút'),hits[0]);
     };
+    match({intent:'edit',code,draft:{name}});
+    match({intent:'edit',code,draft:{name:name+' 2'}});
+    match({intent:'new',code,draft:{name:name+' 2'}});
     const plain=heldNames[code].toUpperCase().replaceAll(' ','  ');
     for (const intent of ['new','edit']) {
         for (const title of [name,name.normalize('NFD'),plain]) match({intent,draft:{name:title}});
@@ -42,6 +44,7 @@ for (const {code,art,name,held} of cards) {
     for (const [input,sha256] of [[art+'.webp',printed],['_candidates/'+file,original]]) {
         assert.equal(hash(readFileSync(new URL('../../public/cards/'+input,import.meta.url))),sha256);
         match({intent:'edit',art:{sha256}});
+        match({intent:'edit',code,draft:{name},art:{sha256}});
         match({intent:'new',draft:{name},source:{meme:plain},art:{sha256}});
     }
 }
