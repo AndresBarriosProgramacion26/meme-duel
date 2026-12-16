@@ -1,4 +1,4 @@
-import { test, expect } from 'vitest';
+import { afterAll, describe, expect, test } from 'vitest';
 import { applyAction } from '../../src/engine/apply';
 import { defOf } from '../../src/engine/effects/filter';
 import { legalActions } from '../../src/engine/legal';
@@ -90,6 +90,10 @@ interface Coverage {
   wrappedDetach: number;
 }
 
+function emptyCoverage(): Coverage {
+  return { moves: 0, longest: 0, finished: 0, profiles: new Set(), events: {}, wrappedXyz: 0, wrappedDetach: 0 };
+}
+
 function checkStep(before: GameState, s: GameState, events: GameEvent[], stats: Coverage): void {
   const heal = events.filter(e => e.type === 'lpGained').reduce((sum, e) => sum + (e.amount ?? 0), 0);
   const lp = (state: GameState) => state.players[0].lp + state.players[1].lp;
@@ -105,7 +109,11 @@ function checkStep(before: GameState, s: GameState, events: GameEvent[], stats: 
     stats.events[e.type] = (stats.events[e.type] ?? 0) + 1;
     if (e.card === undefined || !s.cards[e.card] || !defOf(s, e.card).tags.includes('wrapped')) continue;
     if (e.type === 'xyzSummoned') stats.wrappedXyz++;
-    if (e.type === 'detached') stats.wrappedDetach++;
+    if (e.type === 'detached') {
+      invariant(e.host !== undefined && before.cards[e.host]?.overlay.includes(e.card)
+        && !s.cards[e.host]?.overlay.includes(e.card), 'Nguyên liệu Wrapped chưa được tháo đúng khỏi quái Xyz');
+      stats.wrappedDetach++;
+    }
   }
 }
 
@@ -148,36 +156,66 @@ function play(seed: number, { tags, actionRng, ...setup }: ReturnType<typeof pla
   }
 }
 
-test.skipIf(!env.PLAYTEST)('playtest bot ngẫu nhiên theo seed', async () => {
-  const { playtestProfiles, playtestSetup } = await import('../fixtures/playtest-decks');
+// Cả catalog và bộ mẫu công khai đều đã ẩn Wrapped. Chạy thêm một ván riêng
+// bằng định nghĩa gốc để giữ phép thử Xyz mà không thay đổi dãy seed công khai.
+test.skipIf(!env.PLAYTEST)('Wrapped triệu hồi Xyz và tháo nguyên liệu trong một ván đầy đủ', async () => {
+  const { CARD_DB_ALL } = await import('../../src/game/decks');
+  const wrapped = Object.values(CARD_DB_ALL).filter(c => c.tags.includes('wrapped'));
+  const deck = {
+    main: wrapped.filter(c => !isExtraDeckMonster(c)).flatMap(c => [c.id, c.id]),
+    extra: wrapped.filter(isExtraDeckMonster).map(c => c.id),
+  };
+  const db = Object.fromEntries(wrapped.map(c => [c.id, c]));
+  const seed = 120_002;
+  const stats = emptyCoverage();
+  play(seed, { tags: ['wrapped', 'wrapped'], decks: [deck, deck], db, firstPlayer: 0, actionRng: seed }, stats);
+  console.log('PLAYTEST_WRAPPED_RESULT ' + JSON.stringify({
+    seed, moves: stats.moves, wrappedXyz: stats.wrappedXyz, wrappedDetach: stats.wrappedDetach,
+  }));
+  expect(stats.finished).toBe(1);
+  expect(stats.wrappedXyz).toBeGreaterThan(0);
+  expect(stats.wrappedDetach).toBeGreaterThan(0);
+});
+
+describe.skipIf(!env.PLAYTEST)('playtest bot ngẫu nhiên theo seed', () => {
   const first = Number(env.PLAYTEST_SEED ?? defaultSeed);
   const games = Number(env.PLAYTEST_GAMES ?? defaultGames);
   invariant(Number.isSafeInteger(games) && games > 0 && Number.isSafeInteger(first) && Number.isSafeInteger(first + games),
     'PLAYTEST_SEED và PLAYTEST_GAMES phải là số nguyên hợp lệ');
-  const stats: Coverage = { moves: 0, longest: 0, finished: 0, profiles: new Set(), events: {}, wrappedXyz: 0, wrappedDetach: 0 };
-  const failures = new Map<string, { count: number; trace: string; stack?: string }>();
-  for (let seed = first; seed < first + games; seed++) {
-    try {
-      play(seed, playtestSetup(seed), stats);
-    } catch (e) {
-      if (!(e instanceof Error) || !(e.cause instanceof Error)) throw e;
-      const key = e.cause.message.replace(/\b\d+\b/g, '#');
-      const previous = failures.get(key);
-      if (previous) previous.count++;
-      else failures.set(key, { count: 1, trace: e.message, stack: e.cause.stack });
+  const stats = emptyCoverage();
+  // Giữ giới hạn 15 phút cho từng lô theo docs/rules/BUGS.md.
+  // Độ phủ được kiểm một lần trên toàn bộ dãy, kể cả lô cuối chưa đủ 400 ván.
+  const batchSize = 400;
+  for (let start = first; start < first + games; start += batchSize) {
+    const end = Math.min(start + batchSize, first + games);
+    test(`seed ${start}–${end - 1}`, async () => {
+      const { playtestSetup } = await import('../fixtures/playtest-decks');
+      const failures = new Map<string, { count: number; trace: string; stack?: string }>();
+      for (let seed = start; seed < end; seed++) {
+        try {
+          play(seed, playtestSetup(seed), stats);
+        } catch (e) {
+          if (!(e instanceof Error) || !(e.cause instanceof Error)) throw e;
+          const key = e.cause.message.replace(/\b\d+\b/g, '#');
+          const previous = failures.get(key);
+          if (previous) previous.count++;
+          else failures.set(key, { count: 1, trace: e.message, stack: e.cause.stack });
+        }
+      }
+      if (failures.size) throw new Error([...failures].map(([msg, f]) => `${f.count} ván: ${msg}\n${f.trace}\n${f.stack}`).join('\n\n'));
+    }, 900_000);
+  }
+  afterAll(async () => {
+    const { playtestProfiles } = await import('../fixtures/playtest-decks');
+    const uncovered = playtestProfiles.map(p => p.tag).filter(tag => !stats.profiles.has(tag));
+    console.log('PLAYTEST_RESULT ' + JSON.stringify({
+      first, games, finished: stats.finished, moves: stats.moves, longest: stats.longest, profiles: stats.profiles.size, uncovered,
+      summons: Object.fromEntries(summonEvents.map(event => [event, stats.events[event] ?? 0])),
+    }));
+    expect(stats.finished).toBe(games);
+    if (games >= defaultGames) {
+      expect(uncovered).toEqual([]);
+      for (const event of summonEvents) expect(stats.events[event], event).toBeGreaterThan(0);
     }
-  }
-  const uncovered = playtestProfiles.map(p => p.tag).filter(tag => !stats.profiles.has(tag));
-  console.log('PLAYTEST_RESULT ' + JSON.stringify({
-    first, games, finished: stats.finished, moves: stats.moves, longest: stats.longest, profiles: stats.profiles.size, uncovered,
-    summons: Object.fromEntries(summonEvents.map(event => [event, stats.events[event] ?? 0])),
-    wrappedXyz: stats.wrappedXyz, wrappedDetach: stats.wrappedDetach,
-  }));
-  if (failures.size) throw new Error([...failures].map(([msg, f]) => `${f.count} ván: ${msg}\n${f.trace}\n${f.stack}`).join('\n\n'));
-  if (games >= defaultGames) {
-    expect(uncovered).toEqual([]);
-    for (const event of summonEvents) expect(stats.events[event], event).toBeGreaterThan(0);
-    expect(stats.wrappedXyz).toBeGreaterThan(0);
-    expect(stats.wrappedDetach).toBeGreaterThan(0);
-  }
-}, 900_000);
+  });
+});
