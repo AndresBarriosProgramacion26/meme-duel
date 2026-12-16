@@ -270,6 +270,7 @@ namespace MemeDuel
             victims.Sort((a,b)=>touched[a].CompareTo(touched[b]));
             foreach(int id in victims){
                 if(cache.Count<(gallery?9:56))break;
+                FreeSubject(id);
                 UnityEngine.Object.Destroy(cache[id]);
                 cache.Remove(id);
                 touched.Remove(id);

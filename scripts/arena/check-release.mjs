@@ -6,6 +6,7 @@ import {mkdirSync,readFileSync,lstatSync,readdirSync,realpathSync,writeFileSync}
 import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {checkBuildPaths} from './build-paths.mjs';
+import {subjectBytes} from './foil/pack.mjs';
 
 const root=realpathSync(fileURLToPath(new URL('../../',import.meta.url)));
 const assets=join(root,'unity/MemeDuel/Assets');
@@ -70,8 +71,10 @@ if(step==='stage'){
     names.delete(name);
   }
   assert.equal(names.size,0,'Thiếu tệp '+[...names.keys()].slice(0,5).join(', '));
+  assert(subjectBytes.equals(readFileSync(join(assets,'Resources/GameArt/subjects.bytes'))),'Mặt nạ chưa khớp với ảnh công khai.');
   // A movie put in Resources would be packed into sharedassets by Unity.
   for(const name of collect(join(assets,'Resources'),true).keys()){
+    if(name==='GameArt/subjects.bytes')continue;
     assert(/^(?:GameArt\/[A-Za-z0-9-]+\.(?:png|ttf|txt|json)|Season\.json|(?:Headliner|Familiars|Illustrations|Studio)\/[A-Za-z0-9-]+\.(?:shader|cginc|fbx|bytes))$/.test(name),'Tệp thừa trong Resources '+name);
   }
   writeFileSync(proof,JSON.stringify(media),{flag:'wx'});

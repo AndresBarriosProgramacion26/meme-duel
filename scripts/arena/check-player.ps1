@@ -1,14 +1,14 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','drag','academy','album','recovery','room','performance','firstopen','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','drag','rarity','foils','academy','album','recovery','room','performance','firstopen','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
     [string] $ExternalInviteFile,
     [switch] $FullArt,
     [ValidateRange(1,65535)][int] $Port,
-    [ValidateSet('demo','chapter','effects','sample','lab','impact','festival')][string] $Take='demo',
+    [ValidateSet('demo','chapter','effects','sample','lab','impact','festival','foils')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
     [ValidateSet('','play','late','early','edge','absent')][string] $ExpectFilm='',
     [ValidateSet('24','30','60','30000/1001','24000/1001','25','50','120','variable','variable-b')][string] $ClipRate='30',
@@ -200,9 +200,15 @@ $bad=@()
 $logs=@($log)
 if ($duo) { $logs+=Join-Path $guestFolder "player.log" }
 if ((Test-Path -LiteralPath $log)){
-    $bad=@(Select-String -LiteralPath $logs -Pattern 'Exception|Shader error|(^|\s)Error:|Assertion failed|Could not load|MissingMethod|Audit .*hero|Meme Duel.*Rust|LAN PASS|LAN round' -Encoding UTF8)
+    $bad=@(Select-String -LiteralPath $logs -Pattern 'Exception|Shader error|Ignoring invalid matrix|(^|\s)Error:|Assertion failed|Could not load|MissingMethod|Audit .*hero|Meme Duel.*Rust|LAN PASS|LAN round' -Encoding UTF8)
     $bad | Select-Object -First 15 | ForEach-Object { Write-Output $_.Line }
 }
 if ($job.ExitCode -ne 0 -or !(Test-Path -LiteralPath $done)) {throw "QA failed ($($job.ExitCode)). Inspect $log"}
-if ($bad | Where-Object {$_.Line -match 'Exception|Shader error|Assertion failed|Could not load|MissingMethod|(^|\s)Error:'}) {throw "Check errors in $log"}
+if ($Scenario -eq 'foils') {
+    $still=Get-FileHash -LiteralPath (Join-Path $folder 'no-motion-a.png'),(Join-Path $folder 'no-motion-b.png')
+    $active=Get-FileHash -LiteralPath (Join-Path $folder 'idle-a.png'),(Join-Path $folder 'idle-b.png')
+    if($still[0].Hash -ne $still[1].Hash){throw 'Idle shimmer must stop in reduced motion mode.'}
+    if($active[0].Hash -eq $active[1].Hash){throw 'Idle foil is static.'}
+}
+if ($bad | Where-Object {$_.Line -match 'Exception|Shader error|Ignoring invalid matrix|Assertion failed|Could not load|MissingMethod|(^|\s)Error:'}) {throw "Check errors in $log"}
 Get-Content -LiteralPath $done

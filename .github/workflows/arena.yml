@@ -61,6 +61,7 @@ jobs:
       - run: node scripts/arena/titles.mjs --check
       - run: node scripts/arena/export.mjs --check
       - run: node scripts/arena/sources.mjs --inputs-only
+      - run: node scripts/arena/foil/pack.mjs
       - run: node scripts/arena/web-frames.mjs
       - run: node --test scripts/arena/review.test.mjs scripts/arena/performance.test.mjs scripts/arena/balance-book.test.mjs scripts/arena/balance-replay.test.mjs
       - run: node scripts/arena/balance-book.mjs

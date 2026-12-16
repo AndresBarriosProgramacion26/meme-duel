@@ -1,5 +1,7 @@
 # Meme Duel · Nhìn khung nhận ra lá hiếm
 
+> Ghi chú thiết kế ban đầu. [Thiết kế hiện tại](REFRAME-SOI-BAI.md) bổ sung nhũ trên tranh và thao tác nghiêng thẻ.
+
 ## “Bậc cao” có thể chỉ ba thứ
 
 - **Card rarity** gắn với mã lá. Cùng là quái cấp 1, X2 bậc SR còn X6 bậc N.

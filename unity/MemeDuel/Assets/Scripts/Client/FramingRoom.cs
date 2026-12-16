@@ -255,13 +255,19 @@ namespace MemeDuel
         }
         void FinishDrag()
         {
-            CancelCarry();
+            CancelCarry();prints?.ReleaseInspection();
             if(movingImage||movingZoom)framer?.Mark();
             movingImage=movingZoom=dragCue=false;
         }
         void OnApplicationFocus(bool focused)
         {
-            if(!focused){ConcealRoomCodes();FinishDrag();clipDraft?.Pause();stage?.MixClip(0);}
+            if(!focused){
+                ConcealRoomCodes();
+                // Only an external focus change in an unattended QA window is
+                // unrelated to its scripted pointer. The real game cancels.
+                if(!isAudit||!G.Probe.HasValue)FinishDrag();
+                clipDraft?.Pause();stage?.MixClip(0);
+            }
         }
         void LeaveFraming()
         {

@@ -298,6 +298,7 @@ namespace MemeDuel
             if(user==null)frames.Remove(id);else frames[id]=next[id];
             unavailableCrops.Remove(id);
             ArtRevision++;
+            FreeSubject(id);
             if(cache.TryGetValue(id,out var current)){cache.Remove(id);Object.Destroy(current);}
             touched.Remove(id);
         }

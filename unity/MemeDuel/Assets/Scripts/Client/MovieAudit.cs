@@ -244,7 +244,8 @@ namespace MemeDuel
             audioBus.BeginCapture(movieRate);
             stage.PrintsOnly=true; // Never include private local files in a demo export.
             recording=true;
-            if(take=="impact"||take=="festival")yield return ImpactMovie(take=="festival");
+            if(take=="foils")yield return FoilReel(true);
+            else if(take=="impact"||take=="festival")yield return ImpactMovie(take=="festival");
             else if(take=="effects"){
                 foreach(int i in clipOrder){
                     if(i==13)profile.familiar=3;
