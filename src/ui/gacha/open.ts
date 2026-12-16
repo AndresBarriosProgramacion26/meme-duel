@@ -158,8 +158,11 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
 
     // ── 4. Lật ──
     const flipped = new Set<number>();
+    let previews = Promise.resolve();
+    let dismissPreview: (() => void) | undefined;
+    let summarized = false;
     async function flip(i: number, fast = false) {
-      if (flipped.has(i)) return;
+      if (flipped.has(i) || !root.open) return;
       flipped.add(i);
       const c = cells[i]!;
       const p = pulls[i]!;
@@ -171,18 +174,28 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
       c.classList.add('is-flipped');
       fitCards(c);
       c.setAttribute('aria-label', `${p.card.name}, ${p.card.rarity}`);
+      // Hai lá có thể lật cùng lúc. Chỉ phóng to từng lá theo thứ tự bấm.
+      const last = flipped.size === pulls.length;
       if (p.card.rarity === 'UR' && !fast) {
-        await wait(motionTime('event'));
-        if (!skipped && root.open) await spotlight(p);
-      }
-      if (flipped.size === pulls.length) done();
+        const ready = wait(motionTime('event'));
+        previews = previews.then(() => ready).then(() => {
+          if (!skipped && root.open) return spotlight(p);
+        });
+        await previews;
+      } else if (last && !fast) await previews;
+      if (last) done();
     }
 
     /** UR: phóng to lá ra giữa màn, nền tia sáng, chạm để cất. Khoảnh khắc "ra hàng" của mỗi lần mở. */
     function spotlight(p: Pull): Promise<void> {
       return new Promise((res) => {
+        const previous = document.activeElement as HTMLElement | null;
+        const behind = [root.querySelector<HTMLElement>('.go-head')!, stage, foot];
         const ov = document.createElement('div');
         ov.className = 'go-spot';
+        ov.tabIndex = 0;
+        ov.setAttribute('role', 'button');
+        ov.setAttribute('aria-label', `${p.card.name}, UR. Bấm để tiếp tục`);
         ov.innerHTML = `<i class="go-rays"></i><div class="go-spot-card"></div>
           <div class="go-spot-cap"><b class="gc-badge gc-badge--UR">UR</b> <b class="meme-title">${esc(p.card.name)}</b>${p.finish !== 'base' ? ` <span>· ${esc(FINISH_LABEL[p.finish])}</span>` : ''}${p.isNew ? ' <span class="go-spot-new">MỚI</span>' : ''}</div>
           <p class="go-hint">Chạm để tiếp tục</p>`;
@@ -190,12 +203,30 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
         root.append(ov);
         fitCards(ov);
         enableTilt(ov);
-        const close = () => {
+        for (const el of behind) el.inert = true;
+        ov.focus({ preventScroll: true });
+        let closing = false;
+        const remove = () => {
+          if (dismissPreview !== remove) return;
+          dismissPreview = undefined;
           clearTimeout(t);
-          playOnDocument(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: motionTime('exit'), fill: 'forwards' }).finished.then(() => { ov.remove(); res(); });
+          ov.remove();
+          for (const el of behind) el.inert = false;
+          if (!skipped && previous?.isConnected) previous.focus({ preventScroll: true });
+          res();
         };
-        const t = setTimeout(close, skipped ? 0 : 4500);
+        dismissPreview = remove;
+        const close = () => {
+          if (closing) return;
+          closing = true;
+          clearTimeout(t);
+          playOnDocument(ov, [{ opacity: 1 }, { opacity: 0 }], { duration: motionTime('exit'), fill: 'forwards' }).finished.then(remove, remove);
+        };
+        const t = setTimeout(close, 4500);
         ov.addEventListener('click', close, { once: true });
+        ov.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); close(); }
+        });
       });
     }
     async function flipAll(fast = false) {
@@ -211,15 +242,21 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
 
     // ── 5. Tổng kết ──
     function done() {
+      if (summarized || !root.open) return;
+      summarized = true;
       const n = pulls.filter((p) => p.isNew).length;
       setFoot(`<p class="go-hint">${n} lá mới · ${pulls.filter((p) => p.finish !== 'base').length} lá có finish</p>
         <button class="btn" data-act="done">Xong</button>${canAgain() ? '<button class="btn btn--primary" data-act="again">Mở tiếp</button>' : ''}`);
+      root.querySelector<HTMLButtonElement>('[data-act="skip"]')!.disabled = true;
+      foot.querySelector<HTMLButtonElement>('[data-act="done"]')!.focus({ preventScroll: true });
     }
     function setFoot(html: string) { foot.innerHTML = html; }
 
     function skip() {
       skipped = true;
+      dismissPreview?.();
       if (!torn) void tear();
+      else if (flipped.size === pulls.length) done();
       else if (cells.length) void flipAll(true);
     }
 
@@ -238,7 +275,7 @@ export function playOpening(pack: PackDef, featured: GachaCard | undefined, pull
     });
     root.addEventListener('cancel', (event) => {
       event.preventDefault();
-      if (flipped.size === pulls.length) finish('done');
+      if (summarized) finish('done');
       else skip();
     });
   });

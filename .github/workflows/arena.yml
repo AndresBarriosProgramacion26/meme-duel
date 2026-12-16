@@ -98,3 +98,4 @@ jobs:
           npx vite build --config vite.pages.config.ts
           node scripts/arena/check-pages.mjs
           node scripts/arena/check-held-web.mjs dist-pages
+          node design/gacha/check-opening.mjs
