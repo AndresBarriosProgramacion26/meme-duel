@@ -1,6 +1,10 @@
 # Contributing to Meme Duel
 
-[Tiếng Việt](CONTRIBUTING.md) · English · [Get started](README.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md)
+<!-- languages -->
+[Tiếng Việt](CONTRIBUTING.md) · **English** · [日本語](docs/i18n/ja/CONTRIBUTING.md) · [한국어](docs/i18n/ko/CONTRIBUTING.md) · [简体中文](docs/i18n/zh-Hans/CONTRIBUTING.md) · [繁體中文](docs/i18n/zh-Hant/CONTRIBUTING.md) · [Español (Latinoamérica)](docs/i18n/es-419/CONTRIBUTING.md) · [Português (Brasil)](docs/i18n/pt-BR/CONTRIBUTING.md) · [Français](docs/i18n/fr/CONTRIBUTING.md) · [Deutsch](docs/i18n/de/CONTRIBUTING.md) · [Italiano](docs/i18n/it/CONTRIBUTING.md)
+<!-- /languages -->
+
+[Get started](README.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md)
 
 A suggestion can be one line of dialogue, a counterexample to a rule or an entirely new card. You can [open a proposal](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md) in English or Vietnamese. Use the code printed on a card so others can identify it across translations.
 
@@ -35,7 +39,7 @@ Example of a testable proposal
 
 ## Development
 
-Start Windows work from `rust/arena`. The older web prototype on `main` has independent rules. Check the PR base and keep each change independently testable and reversible.
+Create a branch from the latest `main` and target `main` in your pull request. The web prototype has independent rules. Keep each change independently testable and reversible.
 
 | Area | Start here |
 |---|---|
@@ -70,6 +74,8 @@ Include Unity `.meta` files. Regenerate derived files from their sources. Keep e
 ## Check your change
 
 [Choose the relevant checks](docs/rust/QA.md). For collection changes, compare an immediate first open with one after the menu settles. For LAN changes, test as host and guest, interrupt the connection and state whether the two players used separate physical devices.
+
+For translations, keep the Vietnamese button labels next to their explanations and preserve the commands in the English guide. Run `node scripts/arena/community-docs.mjs` to check links. Add `--write` to update the language switchers after adding a translation.
 
 ## Reports and review
 
