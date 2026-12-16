@@ -132,6 +132,8 @@
   text-transform: uppercase;
   letter-spacing: var(--md-track-card-attr-letter-spacing);
 }
+.mc-attr { grid-template-columns: minmax(0, 1fr); }
+.mc-attr b { transform: scale(var(--badge-scale, 1)); white-space: nowrap; }
 .mc-attr--spell { --attr: var(--md-color-card-attr-attr-2); }
 .mc-attr--trap { --attr: var(--md-color-card-attr-attr-3); }
 

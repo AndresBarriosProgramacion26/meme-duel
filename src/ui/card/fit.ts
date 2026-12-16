@@ -2,6 +2,9 @@ import { CARD_W, EFF_STEPS, SPEC } from './spec';
 
 export const MIN_SCALE_X = 0.68;
 
+// Mặt phóng to phải vừa chữ ngay khi mở, kể cả lúc 929 lá trong
+// kho còn đang chờ đo lại sau khi đổi tiếng.
+const details = new Map<HTMLElement, number>();
 const pending = new Map<HTMLElement, number>();
 const fitted = new WeakMap<HTMLElement, { width: number; generation: number }>();
 const waiters: (() => void)[] = [];
@@ -12,7 +15,8 @@ const FULL_CARD = '.mc:not(.mc--back, .mc--sm)';
 const BATCH_SIZE = 8;
 
 export function scheduleCardFit(el: HTMLElement): void {
-  if (!pending.has(el)) pending.set(el, 0);
+  const queue = el.classList?.contains('mc--lg') ? details : pending;
+  if (!queue.has(el)) queue.set(el, 0);
   frame ||= requestAnimationFrame(flush);
 }
 
@@ -22,10 +26,16 @@ export function fitCards(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>(FULL_CARD).forEach(scheduleCardFit);
 }
 
+/** Đổi tiếng có thể đổi cả số dòng khi bề rộng lá vẫn như cũ. */
+export function refitTranslations(): void {
+  generation++;
+  fitCards();
+}
+
 export async function whenCardsFit(root: ParentNode = document): Promise<void> {
   await document.fonts.ready;
   fitCards(root);
-  if (pending.size) await new Promise<void>((resolve) => waiters.push(resolve));
+  if (details.size || pending.size) await new Promise<void>((resolve) => waiters.push(resolve));
 }
 
 if (typeof document !== 'undefined' && document.fonts) {
@@ -151,27 +161,34 @@ function fitCopy(copies: Copy[]): void {
   }
 }
 
-function flush(): void {
-  frame = 0;
-  const ready: { el: HTMLElement; width: number }[] = [];
-  for (const [el, tries] of pending) {
+type Ready = { el: HTMLElement; width: number };
+
+function collect(queue: Map<HTMLElement, number>, ready: Ready[]): void {
+  for (const [el, tries] of queue) {
     if (!el.isConnected || !el.offsetWidth) {
-      if (tries >= 30) pending.delete(el);
-      else pending.set(el, tries + 1);
+      if (tries >= 30 || el.closest('.cat-card[hidden]')) queue.delete(el);
+      else queue.set(el, tries + 1);
       continue;
     }
-    pending.delete(el);
+    queue.delete(el);
     const width = cssNumber(el, 'width');
     const previous = fitted.get(el);
     if (previous?.generation === generation && previous.width === width) continue;
     ready.push({ el, width });
     if (ready.length === BATCH_SIZE) break;
   }
+}
+
+function flush(): void {
+  frame = 0;
+  const ready: Ready[] = [];
+  collect(details, ready);
+  if (ready.length < BATCH_SIZE) collect(pending, ready);
   const layouts = ready.map(({ el, width }) => prepare(el, width / CARD_W));
   fitLines(layouts.flatMap((layout) => layout.lines));
   fitCopy(layouts.flatMap((layout) => layout.copy));
   for (const { el, width } of ready) fitted.set(el, { width, generation });
 
-  if (pending.size) frame = requestAnimationFrame(flush);
+  if (details.size || pending.size) frame = requestAnimationFrame(flush);
   else waiters.splice(0).forEach((resolve) => resolve());
 }

@@ -1,6 +1,9 @@
 // Khung "Tạo phòng / Vào phòng" cho trang chơi + thanh trạng thái kết nối trong trận.
 // Kết nối xong thì trả NetGame qua onReady; màn trận (của trang chơi) chỉ dùng game.match như mọi Match khác.
 import { h } from './shared';
+import { bindText } from '../src/i18n/dom';
+import { word } from '../src/i18n/locale';
+import { phrase } from '../src/i18n/phrases';
 import './screens.css';
 import './net-lobby.css';
 import type { CardDef } from '../src/cards/schema';
@@ -115,15 +118,18 @@ export function netStatusBar(game: NetGame): HTMLElement {
   const el = h(`<div class="net-status" role="status" aria-live="polite"><i></i><span></span><button class="btn btn--sm btn--ghost">Đầu hàng</button></div>`);
   const text = el.querySelector('span')!;
   const resign = el.querySelector('button')!;
-  resign.onclick = () => { if (confirm('Đầu hàng ván này?')) game.resign(); };
+  resign.onclick = () => { if (confirm(word('Đầu hàng ván này?'))) game.resign(); };
   const draw = (s: NetStatus) => {
     el.dataset.phase = s.phase;
     resign.hidden = s.phase !== 'playing' || game.match.viewOf(game.me).view.winner !== null;
     const vs = `vs ${game.opponent.name}`;
-    if (s.phase === 'playing') text.textContent = `${vs} · Đã kết nối${s.rtt === null ? '' : ` · ${s.rtt} ms`}`;
-    else if (s.phase === 'ended') text.textContent = `${vs} · ${s.message ?? 'Ván đã kết thúc.'} ${s.winner === game.me ? 'Bạn thắng!' : 'Bạn thua.'}`;
-    else if (game.match.viewOf(game.me).view.winner !== null) text.textContent = `${vs} · Ván đã xong. ${s.message ?? ''}`;
-    else text.textContent = `${vs} · ${s.message ?? 'Mất kết nối.'} Ván dừng tại đây (chưa hỗ trợ kết nối lại).`;
+    const finished = game.match.viewOf(game.me).view.winner !== null;
+    bindText(text, () => {
+      if (s.phase === 'playing') return `${vs} · ${word('Đã kết nối')}${s.rtt === null ? '' : ` · ${s.rtt} ms`}`;
+      if (s.phase === 'ended') return `${vs} · ${phrase(s.message ?? 'Ván đã kết thúc.')} ${word(s.winner === game.me ? 'Bạn thắng!' : 'Bạn thua.')}`;
+      if (finished) return `${vs} · ${word('Ván đã xong.')} ${word(s.message ?? '')}`;
+      return `${vs} · ${word(s.message ?? 'Mất kết nối.')} ${word('Ván dừng tại đây (chưa hỗ trợ kết nối lại).')}`;
+    });
   };
   draw(game.status());
   game.onStatus(draw);

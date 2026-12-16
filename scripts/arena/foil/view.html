@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Soi thẻ · Meme Duel</title>
+<style>
+@font-face{font-family:Print;src:url('data:font/ttf;base64,@@FACE@@')}
+@font-face{font-family:Body;src:url('data:font/ttf;base64,@@BODY@@')}
+*{box-sizing:border-box}
+:root{background:#070a1c;--base:#070a1c;--muted:#bdc7e8;--line:#253057;--mint:#59f6cb}
+body{margin:0;background:radial-gradient(100% 61% at 48% 41%,#141f4b 0%,#0b102d 56%,var(--base) 97%) fixed;color:#fcfaff;font:15px/1.55 Body,system-ui,sans-serif}
+main{max-width:1890px;margin:auto;padding:0 clamp(15px,4vw,72px) 20px}
+header,.top,footer,.choices,nav,.controls,.switch,.label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{min-height:74px;gap:20px;justify-content:space-between;border-bottom:1px solid var(--line)}
+header img{width:130px;height:50px;object-fit:contain}
+header small{letter-spacing:.09em;text-transform:uppercase;font-size:.76rem;color:var(--muted)}
+.top,footer{justify-content:space-between;gap:18px;padding:clamp(16px,2.3vh,34px) 0}
+h1{font:normal clamp(28px,3vw,50px)/1.14 Print,sans-serif;letter-spacing:-.03em;margin:0 0 7px}
+p{margin:0;color:var(--muted)}
+nav,.controls{gap:8px}
+nav{padding:5px;border-radius:13px;background:#060a21;border:1px solid var(--line)}
+button{font:inherit;font-size:.92rem;color:#e5ebff;min-height:42px;min-width:45px;padding:8px 16px;border-radius:8px;border:1px solid #334171;background:#111839;cursor:pointer}
+button:hover{border-color:#adbaf1}
+button:focus-visible,.handle:focus-visible,.handle:focus-within{outline:3px solid #ffdc50;outline-offset:4px}
+button[aria-pressed=true]{background:var(--mint);color:var(--base);border-color:var(--mint)}
+nav button{background:none;border-color:transparent;font-family:Print;font-size:1rem}
+#stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-content:center;position:relative;gap:clamp(8px,1vw,24px);padding-top:4px;isolation:isolate}
+#stage[data-single]{grid-template-columns:minmax(0,1fr)}
+.slot{min-width:0;text-align:center;position:relative}
+.handle{margin:auto;width:min(93%,max(212px,calc((100svh - 392px) / 1.60909)));aspect-ratio:660/1062;display:block;position:relative;touch-action:none;cursor:grab;border-radius:5% / 3.1%;user-select:none;-webkit-user-select:none}
+.handle.mc-held{cursor:grabbing}
+#stage[data-single] .handle{width:min(91%,max(284px,calc((100svh - 384px) / 1.60909)),565px)}
+.handle img{display:block;object-fit:fill;width:100%;height:100%;border-radius:inherit;pointer-events:none}
+#stage.live .handle img{visibility:hidden}
+.label{justify-content:center;gap:9px;margin:20px auto 4px;font-size:1rem}
+.label strong{font:normal 1.5rem Print,sans-serif;color:var(--grade)}
+.slot small{display:block;color:var(--muted);font-size:.85rem}
+canvas{position:absolute;inset:-5% 0 auto;width:100%;height:110%;pointer-events:none;z-index:3;filter:drop-shadow(4px 11px 11px #02020b9e)}
+footer{margin-top:20px;border-top:1px solid var(--line)}
+footer p{max-width:47ch;font-size:.88rem}
+.controls button{display:flex;align-items:center;gap:8px}
+.controls button::before{content:"";width:.52rem;height:.52rem;border-radius:100%;background:#8c9ac3}
+.controls button[aria-pressed=true]{background:#102947;color:#c1ffed;border-color:#236558}
+.controls button[aria-pressed=true]::before{background:var(--mint)}
+button:disabled{opacity:.58;cursor:default}
+[hidden]{display:none!important}
+#info{padding:12px 0;color:#ffe572}
+#stage[data-single] canvas{left:50%;width:min(100%,700px);transform:translateX(-50%)}
+@media(max-width:1050px){.handle{width:min(93%,365px)}#stage:not([data-single]){grid-template-columns:repeat(2,minmax(0,1fr));row-gap:26px}.top{align-items:flex-start}header{min-height:60px}header img{width:105px}}
+@media(max-width:620px){main{padding-inline:14px}header small{letter-spacing:.02em}.top p{font-size:.87rem}nav{width:100%;gap:4px}nav button{min-width:37px;flex:auto;padding-inline:7px}nav button:first-child{font-size:.87rem}.label{margin-top:12px;gap:5px;font-size:.85rem}.label strong{font-size:1.18rem}.slot small{font-size:.74rem}.controls{width:100%;display:grid;grid-template-columns:1fr 1fr}.controls button{padding:7px 9px;font-size:.83rem;justify-content:center}footer{gap:13px;margin-top:13px;padding:13px 0}.top{padding:13px 0;gap:13px}#stage[data-single] .handle{width:min(88%,max(224px,calc((100svh - 422px)/1.60909)))}}
+@media(min-width:1051px) and (max-height:810px){header{min-height:60px}header img{width:116px;height:45px}.top{padding:13px 0}footer{padding:12px 0;margin-top:14px}.label{margin-top:15px}.handle{width:min(93%,max(208px,calc((100svh - 349px)/1.60909)))}}
+@media(max-width:620px){h1{font-size:25px}header{min-height:50px}.top{padding-block:10px;gap:10px}.label{margin-top:9px}.slot small{line-height:1.35}footer{margin-top:10px;padding-top:10px}.top p{font-size:.83rem}}
+@media(max-width:380px){header small{display:none}.label{flex-direction:column;gap:0}.controls button{font-size:.72rem;padding-inline:4px}}
+</style></head>
+<body><main>
+<header><img alt="Meme Duel" src="data:image/svg+xml;base64,@@LOGO@@"><small>Kho bài &nbsp; / &nbsp; Độ hiếm</small></header>
+<section class="top"><div><h1>Soi mặt thẻ</h1><p>Kéo để soi thẻ. Thả tay để trở về giữa.</p></div>
+<nav aria-label="Chọn bậc"><button data-grade="-1">So bốn bậc</button><button data-grade="0">N</button><button data-grade="1">R</button><button data-grade="2">SR</button><button data-grade="3">UR</button></nav></section>
+<div id="stage"><canvas aria-hidden="true"></canvas></div>
+<footer><div class="controls">
+<button id="same" aria-pressed="false">Cùng một tranh</button>
+<button id="foil" aria-pressed="true">Lớp nhũ</button>
+<button id="subject" aria-pressed="true">Ánh trên quái</button>
+<button id="motion" aria-pressed="true">Tự lấp lánh</button>
+</div><p id="description" role="status">Chọn bậc để soi từng lá. Khi dùng bàn phím, nhấn Tab đến thẻ rồi giữ một phím mũi tên.</p></footer>
+<div id="info" hidden role="alert"></div>
+</main>
+<script type="text/plain" id="font-license">@@FONT_LICENSE@@</script>
+<script type="module">
+const examples=@@CARDS@@;
+const inkShader=@@FRAGMENT@@;
+@@TILT@@
+@@PLAYER@@
+</script>
+</body></html>

@@ -75,6 +75,8 @@ export interface RenderOpts extends CardState {
   mode?: CardMode;
   /** sm = trên sân, md = tay bài / kho bài, lg = xem chi tiết (tên cũ của `mode`, vẫn dùng được). */
   size?: CardSize;
+  /** Nghiêng thẻ khi đang xem lớn. Các vùng ra bài và sửa ảnh tự xử lý con trỏ. */
+  inspect?: boolean;
   /** Xem trước một bản đang chỉnh. null dùng cách hiển thị mặc định của lá. */
   artAdjustment?: Readonly<ArtSettings> | null;
 }

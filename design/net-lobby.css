@@ -1,8 +1,8 @@
-.net-lobby { display: grid; gap: var(--md-space-12); max-width: calc(var(--md-space-64) * 8.75); margin: var(--md-space-24) auto; padding: var(--md-space-16); }
+.net-lobby { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--md-space-12); inline-size: min(100%, calc(var(--md-space-64) * 8.75)); min-inline-size: 0; overflow-wrap: anywhere; margin: var(--md-space-24) auto; padding: var(--md-space-16); }
 .net-lobby h2 { margin: 0; color: var(--accent, var(--md-color-accent)); }
 .net-row { display: flex; flex-wrap: wrap; gap: var(--md-space-8); align-items: end; }
-.net-row label { display: grid; gap: var(--md-space-4); flex: 1; min-width: calc(var(--md-space-16) * 8.75); }
-.net-row .join { flex: 1; min-width: var(--md-grid-control-min); }
+.net-row label { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--md-space-4); flex: 1 1 calc(var(--md-space-16) * 8.75); min-inline-size: 0; }
+.net-row .join { flex: 1 1 var(--md-grid-control-min); }
 .net-custom ul { max-height: 50vh; overflow: auto; padding-left: var(--md-space-16); }
 .net-custom .net-row { justify-content: flex-end; }
 .net-status { display: inline-flex; align-items: center; gap: var(--md-space-8); padding: var(--md-space-4) var(--md-space-8); border-radius: var(--md-radius-pill);

@@ -294,7 +294,7 @@ function showDetail(c: CardView | null, s?: Slot): void {
   info.querySelector('h4')!.textContent = c.name;
   info.querySelector('.detail-text')!.textContent = c.text ?? c.flavor ?? '';
   if (c.pendulumText) info.querySelector('.detail-pend span')!.textContent = c.pendulumText;
-  d.replaceChildren(renderCard(c, { size: 'lg', atk: s?.atk, materials: s?.materials }), info);
+  d.replaceChildren(renderCard(c, { size: 'lg', inspect: true, atk: s?.atk, materials: s?.materials }), info);
 }
 
 function slotAt(loc: string): Slot | null {

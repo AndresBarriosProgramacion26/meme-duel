@@ -29,8 +29,14 @@
 
 /* Cửa hàng */
 .ga-packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--md-space-16) * 11.875), 1fr)); gap: var(--md-space-16); }
-.ga-pack { display: grid; justify-items: center; gap: var(--md-space-8); padding: var(--md-space-16) var(--md-space-8) var(--md-space-12); text-align: center; }
+.ga-pack { display: grid; grid-template-rows: auto 1fr auto auto; justify-items: center; gap: var(--md-space-8); padding: var(--md-space-16) var(--md-space-8) var(--md-space-12); text-align: center; }
 .ga-pack .gp { --pw: calc(var(--md-space-16) * 9.375); transition: transform var(--md-time-enter); }
+.ga-pack .gp-body {
+  padding: var(--md-space-8) var(--md-space-4) var(--md-space-16);
+  grid-template-columns: minmax(0, 1fr);
+}
+.ga-pack .gp-logo { font: var(--md-font-title); }
+.ga-pack .gp-name { max-inline-size: 100%; overflow-wrap: anywhere; font: var(--md-font-label); padding-inline: var(--md-space-4); }
 .ga-pack:hover .gp { transform: translateY(calc(-1 * var(--md-space-4))) rotate(-1.5deg); }
 .ga-pack p { margin: 0; font-size: var(--md-font-size-caption); color: var(--md-color-muted); min-height: var(--md-hit-min); }
 .ga-pack .btns { display: flex; gap: var(--md-space-4); flex-wrap: wrap; justify-content: center; }
@@ -62,7 +68,19 @@
 .ga-detail .side { display: grid; gap: var(--md-space-8); font-size: var(--md-font-size-label); }
 .ga-detail .fin { display: flex; flex-wrap: wrap; gap: var(--md-space-4); }
 .ga-detail .row { display: flex; flex-wrap: wrap; gap: var(--md-space-4); align-items: center; }
-.ga-detail .x { position: absolute; top: calc(var(--md-space-4) * 2.5); right: calc(var(--md-space-4) * 2.5); }
+.ga-detail .x {
+  position: sticky;
+  top: 0;
+  z-index: var(--md-layer-hud);
+  margin-inline-start: auto;
+  inline-size: fit-content;
+  block-size: 0;
+}
+.ga-detail .x button { background-color: var(--md-color-surface); }
+.ga-detail .meme-title { padding-inline-end: calc(var(--md-hit-min) + var(--md-space-8)); overflow-wrap: anywhere; }
+.ga-filters > span { flex-wrap: wrap; }
+.ga-filters :is(button, label) { overflow-wrap: normal; }
+.ga-rates { overflow-wrap: anywhere; }
 
 /* Chế tạo */
 .ga-craft { display: grid; grid-template-columns: minmax(calc(var(--md-space-64) * 4.0625), var(--md-card-full)) 1fr; gap: var(--md-space-16); align-items: start; }
@@ -99,9 +117,16 @@
   .ga {
     padding-block: var(--md-space-24) var(--md-space-64); }
   .ga-bar { padding: var(--md-space-8) var(--md-space-12); }
-  .ga-bar h1 { font-size: var(--md-font-size-page); }
-  .ga-packs { grid-template-columns: repeat(2, 1fr); gap: var(--md-space-8); }
-  .ga-pack .gp { --pw: calc(var(--md-space-16) * 7.5); }
+  .ga-bar h1 { font: var(--md-font-title); }
+  .ga-coin { padding-inline: var(--md-space-4); font: var(--md-font-label); }
+  .ga-tabs { gap: var(--md-space-4); }
+  .ga-tabs button { flex: auto; padding-inline: var(--md-space-4); font: var(--md-font-caption); }
+  .ga-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--md-space-8); }
+  .ga-pack .gp { --pw: min(calc(var(--md-space-16) * 7.5), calc(50vw - 2 * var(--md-space-16))); }
+  .ga-pack .gp-logo { font: var(--md-font-label); }
+  .ga-pack .gp-name { font: var(--md-font-caption); padding-block: 0; }
+  .ga-detail .x { block-size: auto; margin-block-end: var(--md-space-8); }
+  .ga-detail .meme-title { padding-inline-end: 0; }
   .ga-grid { --card-md: var(--md-card-catalog-compact); gap: var(--md-space-12) var(--md-space-4); }
   .ga-detail .wrap { grid-template-columns: 1fr; justify-items: center; }
   .ga-craft { grid-template-columns: 1fr; }

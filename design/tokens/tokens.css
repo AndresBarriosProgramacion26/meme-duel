@@ -146,6 +146,15 @@
   --md-color-divider: #334655;
   --md-color-outline: #77928f;
   --md-color-accent: #70f0ca;
+  --md-color-foil-ice: #56aaff;
+  --md-color-foil-spark: #e6ffff;
+  --md-color-foil-sun: #fff6cc;
+  --md-color-foil-halo: #ff7b75, #ffdf57, #91f575, #43f3dc, #63b5ff, #9970ff, #ff77f2, #ff7b75;
+  --md-color-foil-dust: radial-gradient(circle, #fff 0 7%, #fff7b65c 18%, transparent 38%);
+  --md-color-foil-caption: #142044;
+  --md-color-foil-name: #ffb927, #fffacf 38%, #ffd560 55%, #ffb01c 74%, #fff4ae;
+  --md-shadow-foil-card: 0 2px 0 1px #192041, 0 4px 0 1px #c6c0b2, 0 6px 0 1px #0c1230, 3px 12px 23px -5px #0008;
+  --md-shadow-foil-star: 0 0 3px 1px #ffe58f50;
   --md-color-accent-hover: #9cf8db;
   --md-color-accent-pressed: #50d6af;
   --md-color-on-accent: #061e18;

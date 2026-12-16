@@ -1,24 +1,25 @@
 import { mountNav } from './shared';
 import './screens.css';
 import { renderCard } from '../src/ui/card';
-import { byId } from './data/sample-cards';
-import { attachImages } from './data/card-images';
+import { parseCatalog } from './data/catalog-md';
+import { publishedImage } from '../src/cards/published-art';
+import baseSet from '../docs/card-list-v1.md?raw';
 
 mountNav();
 
 const fan = document.getElementById('fan')!;
-const ids = ['ai-hoi-trap', 'thi', 'quay-xe', 'khong-ai-hoi', 'thi-cuoi'];
-function drawFan(): void {
-  fan.replaceChildren();
-  ids.forEach((id, i) => {
-    const el = renderCard(byId(id), { size: 'lg' });
-    const a = (i - (ids.length - 1) / 2) * 11;
-    el.style.transform = `translateX(-50%) rotate(${a}deg)`;
-    fan.append(el);
-  });
-}
-drawFan();
-attachImages(ids.map(byId), drawFan);
+// Dùng cùng ấn bản và hiệu ứng đã dịch với Kho bài. Các mẫu để thử
+// khuôn in có thể có ID, tranh và lời hiệu ứng khác bản thực tế.
+const { cards } = parseCatalog([{ file: 'docs/card-list-v1.md', md: baseSet }]);
+const ids = ['AH-11', 'Q15', 'LK-01', 'AH-E4', 'Q16'];
+ids.forEach((code, i) => {
+  const card = cards.find(c => c.code === code);
+  if (!card) return;
+  const el = renderCard({ ...card, image: publishedImage(card.id, import.meta.env.BASE_URL) }, { size: 'lg' });
+  const angle = (i - (ids.length - 1) / 2) * 11;
+  el.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+  fan.append(el);
+});
 
 const $ = (id: string) => document.getElementById(id)!;
 // Phòng thật nằm ở trang chơi (kết nối PeerJS không sống qua chuyển trang), nên trang chủ chỉ chuyển sang đó.
