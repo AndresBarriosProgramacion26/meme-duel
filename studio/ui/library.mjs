@@ -45,6 +45,10 @@ function filter() {
     page=0;
     const raw = by('query').value.trim();
     const query = normalize(raw).split(/\s+/);
+    // Equipment US18 mentions the set in its source notes. Search by the
+    // meme name to include that print, by the set title for the six pieces.
+    const phrase = query.join(' ');
+    const seal = phrase==='ke nhay mua' || phrase==='vu cong nguoi brazil';
     const exact = raw.toUpperCase();
     const byCode = cards.some(c=>c.code===exact);
     const kind = by('kindFilter').value;
@@ -53,7 +57,8 @@ function filter() {
         if (byCode && c.code!==exact) return false;
         if (src==='held' ? !c.held : c.held && (src || c.code!==exact)) return false;
         if (kind && kind!==(c.extra?'extra':c.kind)) return false;
-        if (!visible.get(c.code).some(line=>query.every(q=>line.includes(q)))) return false;
+        if (seal ? !/^X[1-6]$/.test(c.code) :
+            !visible.get(c.code).some(line=>query.every(q=>line.includes(q)))) return false;
         const e=c.evidence;
         if (src==='locked') return c.locked;
         if (src==='held') return c.held;

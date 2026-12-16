@@ -149,6 +149,12 @@ try {
     await findCodes('Ricardo Milos',['US18',...seals]);
     await findCodes('Kẻ Nhảy Múa',seals);
     await findCodes('ke nhay mua',seals);
+    await findCodes('Vũ Công Người Brazil',seals);
+    await findCodes(' vu   cong nguoi  brazil ',seals);
+    await q('#kindFilter').selectOption('spell');
+    await findCodes('Vũ Công Người Brazil',[]);
+    await findCodes('Ricardo Milos',['US18']);
+    await q('#kindFilter').selectOption('');
     const oldNames=JSON.parse(readFileSync(join(root,'arena/data/print-aliases.json'),'utf8'));
     for (const code of seals) {
         const name=oldNames[code];
