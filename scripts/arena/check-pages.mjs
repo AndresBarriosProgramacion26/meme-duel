@@ -2,11 +2,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { sha, webPictures } from './pages-art.mjs';
+import { sha, webPictures, webCoatings } from './pages-art.mjs';
 
 const root=resolve(import.meta.dirname,'../..');
 const site=resolve(process.argv[2] || join(root,'dist-pages'));
 const pictures=webPictures(root);
+const expectedCoatings=webCoatings(root);
+const actualCoatings=new Set();
 const board=join(root,'design/v3/art');
 const scene=new Set(readdirSync(board).filter(f=>f.endsWith('.webp')).map(f=>sha(readFileSync(join(board,f)))));
 const found=new Map();
@@ -23,6 +25,12 @@ function walk(folder, prefix='') {
     assert(item.isFile(),name);
     count++;
     size+=lstatSync(full).size;
+    if (name.startsWith('foil/')) {
+      const verified=expectedCoatings.get(name);
+      assert(verified && readFileSync(full).equals(verified),name+' · dữ liệu nhũ chưa khớp');
+      actualCoatings.add(name);
+      continue;
+    }
     if (name.startsWith('cards/')) {
       assert(pictures.has(name),'Ảnh ngoài danh sách xuất bản · '+name);
       found.set(name,sha(readFileSync(full)));
@@ -48,4 +56,5 @@ function walk(folder, prefix='') {
 walk(site);
 assert(pages>0);
 assert.deepEqual(found,pictures);
-console.log('Pages ·',pages,'trang ·',found.size,'ảnh bài đúng SHA-256 ·',count,'tệp ·',size,'byte');
+assert.deepEqual(actualCoatings,new Set(expectedCoatings.keys()));
+console.log('Pages ·',pages,'trang ·',found.size,'ảnh bài đúng SHA-256 ·',actualCoatings.size,'vùng nhũ ·',count,'tệp ·',size,'byte');
