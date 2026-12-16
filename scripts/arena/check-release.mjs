@@ -82,6 +82,7 @@ if(step==='stage'){
 } else {
   const required=new Set([
     'MemeDuel.exe','UnityPlayer.dll','UnityCrashHandler64.exe','D3D12/D3D12Core.dll',
+    'MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll','MonoBleedingEdge/EmbedRuntime/MonoPosixHelper.dll',
     'Bo-bai.html','Choi-ngay.html','Can-bo-sung-anh.csv','Can-bo-sung-anh.html','Danh-sach-anh.csv',
     'Doi-chieu-meme.html','Gom-anh.html','Nguon-anh.html','Phong-ban.html','Thu-muc-anh.zip',
     'LUAT.md','CHOI-NGAY.md','GOI-Y-CHUONG.md',
@@ -89,7 +90,7 @@ if(step==='stage'){
     ...['BarlowCondensed-BlackItalic.ttf','barlowcondensed-OFL.txt','BeVietnamPro-ExtraBold.ttf',
       'BeVietnamPro-Medium.ttf','bevietnampro-OFL.txt','mark.png','meme-duel.svg'].map(f=>'cards/'+f),
     ...['clip','core','image','lan'].map(k=>'MemeDuel_Data/Plugins/x86_64/meme_duel_'+k+'.dll'),
-    'MemeDuel_Data/Managed/Assembly-CSharp.dll',
+    'MemeDuel_Data/Managed/Assembly-CSharp.dll','MemeDuel_Data/Managed/mscorlib.dll',
     'MemeDuel_Data/Resources/unity default resources','MemeDuel_Data/Resources/unity_builtin_extra',
     ...['app.info','boot.config','globalgamemanagers','level0','RuntimeInitializeOnLoads.json','ScriptingAssemblies.json',
         'globalgamemanagers.assets','resources.assets','sharedassets0.assets'].map(k=>'MemeDuel_Data/'+k)
@@ -97,7 +98,6 @@ if(step==='stage'){
   const runtime=[
     /^MemeDuel_Data\/Managed\/[A-Za-z0-9_.-]+\.dll$/,
     /^MemeDuel_Data\/(?:globalgamemanagers|resources|sharedassets0)\.assets\.resS$/,
-    /^MonoBleedingEdge\/EmbedRuntime\/(?:mono-2\.0-bdwgc|MonoPosixHelper)\.dll$/,
     /^MonoBleedingEdge\/etc\/mono\/(?:config|browscap\.ini|mconfig\/config\.xml|(?:2\.0|4\.0|4\.5)\/(?:DefaultWsdlHelpGenerator\.aspx|machine\.config|settings\.map|web\.config|Browsers\/Compat\.browser))$/
   ];
   const media=new Map(Object.entries(read(proof)));
@@ -121,6 +121,9 @@ if(step==='stage'){
   }
   assert.equal(media.size,0,'Thiếu ảnh trong game '+[...media.keys()].slice(0,5));
   assert.equal(required.size,0,'Thiếu tệp phát hành '+[...required]);
+  const {names}=read(paths.get('MemeDuel_Data/ScriptingAssemblies.json'));
+  assert(Array.isArray(names)&&names.length>0,'Thiếu danh sách thư viện của Unity.');
+  for(const name of names)assert(paths.has('MemeDuel_Data/Managed/'+name),'Thiếu thư viện Unity '+name);
   writeFileSync(output,JSON.stringify(records),{flag:'wx'});
   console.log('Đủ',records.length,'tệp phát hành. Đã kiểm từng ảnh và thư viện Rust.');
 }
