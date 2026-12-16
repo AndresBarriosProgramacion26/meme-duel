@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · **Português (Brasil)** · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[Testar o protótipo web](https://jamesteven404.github.io/meme-duel/home.html) · [Como contribuir](CONTRIBUTING.md) · [Regras em vietnamita](../../../docs/rust/LUAT.md) · [Plano de desenvolvimento](../../../docs/rust/LO-TRINH.md) · [Testes](../../../docs/rust/QA.md)
+[Testar o protótipo web](https://jamesteven404.github.io/meme-duel/home.html) · [Como contribuir](CONTRIBUTING.md) · [Regras em vietnamita](../../../docs/rust/LUAT.md) · [Plano de desenvolvimento](../../../docs/rust/LO-TRINH.md) · [Testes](../../../docs/rust/QA.md) · [Mapa do projeto](../../../docs/BAN-DO.md)
 
 Invoque Mèo “Hả?” para trazer Mèo Xoay Vòng Vòng ao campo. Use os dois para invocar Hoàng Thượng e aumentar o ataque do resto da equipe. Meme Duel é um jogo de cartas criado pela comunidade, com interface em vietnamita e memes da internet do mundo todo.
 
 ## Experimente o jogo
+
+**É sua primeira partida?** No menu principal, selecione **HƯỚNG DẪN CHƠI** (Como jogar). O tutorial em vietnamita está disponível apenas na versão para Windows. As [15 aulas com 39 passos práticos](../../../docs/rust/HUONG-DAN-CHOI.md) abrangem os três níveis Cơ bản (fundamentos), Phối hợp (combos) e Nâng cao (técnicas avançadas). Se errar, tente de novo. Pressione `H` para mostrar ou ocultar as dicas e `Esc` para voltar à lista de aulas. O jogo lembra em qual passo você parou.
 
 A branch `main` inclui **929 cartas jogáveis**, 35 baralhos iniciais, [mais quatro baralhos com imagens verificadas disponíveis no próprio computador](../../../docs/rust/BON-BO.md), três níveis de dificuldade da IA e oito episódios do modo história. Cada carta da coleção tem um replay que mostra uma jogada válida, inclusive as que ainda aguardam uma imagem. O índice de consulta preserva os códigos de quatro cartas retiradas de jogo, totalizando 933 registros.
 

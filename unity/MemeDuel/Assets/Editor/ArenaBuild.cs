@@ -82,7 +82,7 @@ namespace MemeDuel
                 string id = index+1 < args.Length ? args[index+1] : "";
                 if (lab || timings || !System.Text.RegularExpressions.Regex.IsMatch(id, @"\ARelease-[a-f0-9]{32}\z"))
                     throw new System.ArgumentException("Invalid release directory");
-                name = id;
+                name = Path.Combine("Releases", id, "Windows");
             }
             var folder = Path.GetFullPath("../../arena/out/" + name);
             if (index >= 0 && Directory.Exists(folder))

@@ -4,7 +4,7 @@
 **Tiếng Việt** · [English](README.en.md) · [日本語](docs/i18n/ja/README.md) · [한국어](docs/i18n/ko/README.md) · [简体中文](docs/i18n/zh-Hans/README.md) · [繁體中文](docs/i18n/zh-Hant/README.md) · [Español (Latinoamérica)](docs/i18n/es-419/README.md) · [Português (Brasil)](docs/i18n/pt-BR/README.md) · [Français](docs/i18n/fr/README.md) · [Deutsch](docs/i18n/de/README.md) · [Italiano](docs/i18n/it/README.md)
 <!-- /languages -->
 
-[Chơi thử bản web](https://jamesteven404.github.io/meme-duel/home.html) · [Chơi ngay](docs/rust/CHOI-NGAY.md) · [Cách đóng góp](CONTRIBUTING.md) · [Luật v2](docs/rust/LUAT.md) · [Lộ trình](docs/rust/LO-TRINH.md)
+[Chơi thử bản web](https://jamesteven404.github.io/meme-duel/home.html) · [Chơi ngay](docs/rust/CHOI-NGAY.md) · [Cách đóng góp](CONTRIBUTING.md) · [Luật v2](docs/rust/LUAT.md) · [Lộ trình](docs/rust/LO-TRINH.md) · [Bản đồ dự án](docs/BAN-DO.md)
 
 **Đấu bằng meme.** Gọi Mèo “Hả?” để kéo Mèo Xoay Vòng Vòng ra sân, dùng cả hai để gọi Hoàng Thượng rồi xem các mèo còn lại được tăng công. Meme Duel là một game thẻ bài cộng đồng về văn hoá Internet toàn cầu, với giao diện tiếng Việt.
 
@@ -12,6 +12,7 @@
 
 | Bạn muốn | Bắt đầu từ đây |
 |---|---|
+| Lần đầu chơi trên Windows | Ở sảnh, chọn **HƯỚNG DẪN CHƠI**. [15 bài với 39 bước thực hành](docs/rust/HUONG-DAN-CHOI.md) được chia thành 3 cấp **Cơ bản**, **Phối hợp** và **Nâng cao**. Chọn sai thì thử lại ngay. Nhấn `H` để bật hoặc tắt gợi ý, `Esc` để về danh sách bài. Game nhớ bước bạn đang tập. |
 | Chơi với máy trên Windows | [Dựng bản chơi](#dựng-bản-windows). Vào **Chơi cốt truyện** và dùng `H` để xem lời gợi ý đầu tiên. |
 | Đọc hiệu ứng | **Kho bài → Phóng to → Xem trên sân** phát một ví dụ hợp lệ của từng lá. **Lá phối hợp** tìm các lá có liên hệ. |
 | Tập một bộ | **Đấu tự do → Học cách đánh**. Mỗi bộ có bài tập mở màn và bản lưu riêng. Bạn có thể đánh tiếp với máy. |

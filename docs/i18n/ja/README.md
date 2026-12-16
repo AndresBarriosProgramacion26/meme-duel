@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · **日本語** · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[Web 版を試す](https://jamesteven404.github.io/meme-duel/home.html) · [貢献ガイド](CONTRIBUTING.md) · [ルール（ベトナム語）](../../../docs/rust/LUAT.md) · [ロードマップ](../../../docs/rust/LO-TRINH.md) · [テスト手順](../../../docs/rust/QA.md)
+[Web 版を試す](https://jamesteven404.github.io/meme-duel/home.html) · [貢献ガイド](CONTRIBUTING.md) · [ルール（ベトナム語）](../../../docs/rust/LUAT.md) · [ロードマップ](../../../docs/rust/LO-TRINH.md) · [テスト手順](../../../docs/rust/QA.md) · [プロジェクト案内](../../../docs/BAN-DO.md)
 
 Mèo “Hả?” を召喚すると、Mèo Xoay Vòng Vòng がフィールドに登場！ この2体を素材に Hoàng Thượng を召喚して、ほかのネコたちの攻撃力を上げましょう。Meme Duel は、世界各地のネットミームを題材にしたコミュニティ制作のカードゲームです。ゲーム内の表示言語はベトナム語です。
 
 ## 遊んでみる
+
+**初めて遊ぶ方へ** メインメニューで **HƯỚNG DẪN CHƠI**（遊び方）を選びます。チュートリアルは Windows 版限定で、説明はベトナム語です。[全15レッスン、計39ステップ](../../../docs/rust/HUONG-DAN-CHOI.md)で、Cơ bản（基本）、Phối hợp（コンボ）、Nâng cao（応用）の3段階に分けて練習できます。間違えても、その場でやり直せます。`H` キーでヒントの表示を切り替え、`Esc` キーでレッスン一覧に戻ります。途中でやめても、練習中のステップから再開できます。
 
 `main` ブランチでは、**929枚のカード**、35種類の構築済みデッキ、[収録画像をすべて照合済みの追加デッキ4種](../../../docs/rust/BON-BO.md)、3段階の AI 難易度、全8話のストーリーを楽しめます。カード一覧では、画像の準備中のカードも含め、各カードの使い方をルールに沿ったリプレイで確認できます。資料集には使用を一時停止した4枚のカードコードも残してあり、登録件数は計933件です。
 

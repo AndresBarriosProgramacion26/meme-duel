@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · **简体中文** · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[试玩网页原型](https://jamesteven404.github.io/meme-duel/home.html) · [参与贡献](CONTRIBUTING.md) · [游戏规则（越南语）](../../../docs/rust/LUAT.md) · [开发路线图](../../../docs/rust/LO-TRINH.md) · [测试指南](../../../docs/rust/QA.md)
+[试玩网页原型](https://jamesteven404.github.io/meme-duel/home.html) · [参与贡献](CONTRIBUTING.md) · [游戏规则（越南语）](../../../docs/rust/LUAT.md) · [开发路线图](../../../docs/rust/LO-TRINH.md) · [测试指南](../../../docs/rust/QA.md) · [项目结构](../../../docs/BAN-DO.md)
 
 召唤 Mèo “Hả?”，把 Mèo Xoay Vòng Vòng 带上场，再用这两只猫作素材召唤 Hoàng Thượng，就能提升其他猫咪的攻击力。Meme Duel 是一款由社区共同开发的卡牌游戏，收录了来自世界各地的网络梗。游戏界面使用越南语。
 
 ## 开始试玩
+
+**第一次玩？** 在主菜单选择 **HƯỚNG DẪN CHƠI**（玩法教学）。教程仅限 Windows 版，使用越南语讲解。[15 节课，共 39 个练习步骤](../../../docs/rust/HUONG-DAN-CHOI.md)，分为 Cơ bản（基础）、Phối hợp（连招）和 Nâng cao（进阶）三个级别。选错了可以立即重试。按 `H` 显示或隐藏提示，按 `Esc` 返回课程列表。游戏会记住当前步骤，方便下次继续练习。
 
 `main` 分支提供 **929 张可用卡牌**、35 套预组卡组和[另外 4 套已逐张核对配图的卡组](../../../docs/rust/BON-BO.md)，另有 3 档 AI 难度和 8 集剧情。卡库为每张卡提供一段符合规则的实战演示，包括仍在等待配图的卡牌。资料库还保留了 4 张暂停使用的卡牌编号，共有 933 条记录。
 

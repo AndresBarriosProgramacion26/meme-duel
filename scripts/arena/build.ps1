@@ -95,6 +95,7 @@ try {
     Copy-DuelFile (Join-Path $root 'arena\data\practice.json') (Join-Path $art 'practice.json')
     Copy-DuelFile (Join-Path $root 'arena\data\album-lines.json') (Join-Path $art 'album-lines.json')
     Copy-DuelFile (Join-Path $root 'arena\data\search.txt') (Join-Path $art 'search.txt')
+    Copy-DuelFile (Join-Path $root 'arena\data\academy.json') (Join-Path $art 'academy.json')
     Copy-DuelFile (Join-Path $root 'arena\data\tutorials.json') (Join-Path $art 'tutorials.json')
     Copy-DuelFile (Join-Path $root 'arena\data\showcase.json') (Join-Path $art 'showcase.json')
     foreach ($item in (Get-ChildItem -File -Path 'arena\assets\*.png','arena\assets\fonts\*.ttf')) {
@@ -128,13 +129,16 @@ try {
     if (!$env:HOMEPATH) {$env:HOMEPATH=$env:USERPROFILE.Substring(2)}
     if (!$env:ProgramW6432) {$env:ProgramW6432=$env:ProgramFiles}
     if (!$env:PUBLIC) {$env:PUBLIC=Join-Path $env:SystemDrive 'Users\Public'}
-    $log=Join-Path $out "$LogName.log"
+    $logs=Join-Path $out 'Logs'
+    [void][IO.Directory]::CreateDirectory($logs)
+    $log=Join-Path $logs "$LogName.log"
     $method=if ($RoomLab) {'MemeDuel.ArenaBuild.BuildRoomLab'} elseif ($Timings) {'MemeDuel.ArenaBuild.BuildTimings'} else {'MemeDuel.ArenaBuild.BuildWindows'}
     $flags=@('-batchmode','-quit','-nographics','-projectPath',('"{0}"' -f $project),'-logFile',('"{0}"' -f $log),'-executeMethod',$method)
     $playerArgs=@('--player')
     if ($ReleaseZip) {
         $package='Release-'+[Guid]::NewGuid().ToString('N')
-        if (Test-Path -LiteralPath (Join-Path $out $package)) {throw 'Release directory already exists.'}
+        $build=Join-Path (Join-Path $out 'Releases') $package
+        if (Test-Path -LiteralPath $build) {throw 'Release directory already exists.'}
         node studio/art-index.mjs --check-art
         Assert-DuelSuccess 'Printed art'
         node scripts/arena/sources.mjs --check
@@ -150,7 +154,7 @@ try {
         Select-String -LiteralPath $log -Pattern 'error CS|error [A-Z]|BuildFailed|compilation errors|Shader error|Exception:|No valid Unity|Build completed|failed building' | Select-Object -Last 20
         throw "Unity exited with $($proc.ExitCode). See $log"
     }
-    $win=if ($ReleaseZip) {Join-Path $out $package} elseif ($RoomLab) {Join-Path $out 'RoomLab'} elseif ($Timings) {Join-Path $out 'Timings'} else {Join-Path $out 'Windows'}
+    $win=if ($ReleaseZip) {Join-Path $build 'Windows'} elseif ($RoomLab) {Join-Path $out 'RoomLab'} elseif ($Timings) {Join-Path $out 'Timings'} else {Join-Path $out 'Windows'}
     if (!(Test-Path -LiteralPath (Join-Path $win 'MemeDuel.exe'))) {throw 'No Windows player.'}
     if ($Timings -or $RoomLab) {Write-Output (Join-Path $win 'MemeDuel.exe');return}
     $legal=Join-Path $win 'Licenses'

@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · **Italiano**
 <!-- /languages -->
 
-[Prova il prototipo web](https://jamesteven404.github.io/meme-duel/home.html) · [Come contribuire](CONTRIBUTING.md) · [Regole in vietnamita](../../../docs/rust/LUAT.md) · [Piano di sviluppo](../../../docs/rust/LO-TRINH.md) · [Verifiche](../../../docs/rust/QA.md)
+[Prova il prototipo web](https://jamesteven404.github.io/meme-duel/home.html) · [Come contribuire](CONTRIBUTING.md) · [Regole in vietnamita](../../../docs/rust/LUAT.md) · [Piano di sviluppo](../../../docs/rust/LO-TRINH.md) · [Verifiche](../../../docs/rust/QA.md) · [Mappa del progetto](../../../docs/BAN-DO.md)
 
 Evoca Mèo “Hả?” per portare in campo Mèo Xoay Vòng Vòng. Usa entrambi per evocare Hoàng Thượng e aumentare l'attacco del resto della squadra. Meme Duel è un gioco di carte creato dalla comunità, con interfaccia in vietnamita e meme da tutto il mondo.
 
 ## Prova il gioco
+
+**È la tua prima partita?** Nel menu principale, scegli **HƯỚNG DẪN CHƠI** (Come giocare). Il tutorial in vietnamita è disponibile solo nella versione per Windows. Le [15 lezioni in 39 passaggi](../../../docs/rust/HUONG-DAN-CHOI.md) ti guidano attraverso i tre livelli Cơ bản (basi), Phối hợp (combo) e Nâng cao (tecniche avanzate). Se sbagli, puoi riprovare subito. Premi `H` per mostrare o nascondere i suggerimenti ed `Esc` per tornare all’elenco delle lezioni. Il gioco memorizza il passaggio in corso.
 
 Il ramo `main` include **929 carte giocabili**, 35 mazzi iniziali, [altri quattro mazzi con illustrazioni verificate disponibili in locale](../../../docs/rust/BON-BO.md), tre livelli di difficoltà dell'IA e otto episodi della modalità storia. Per ogni carta della collezione, anche per quelle ancora in attesa di un'immagine, è disponibile un replay che mostra una giocata valida. L'indice di consultazione conserva anche i codici di quattro carte ritirate dal gioco, per un totale di 933 voci.
 

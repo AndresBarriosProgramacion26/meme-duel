@@ -173,15 +173,15 @@
 .prompt--choice .pt-picks { --card-sm: clamp(calc(var(--md-space-16) * 4.6875), 8vw, var(--md-card-catalog-compact)); gap: var(--md-space-8); }
 .stage .mc { contain: layout style; }
 
-@media (orientation: portrait) { @container style(--md-grid-columns: 4) {
-  .play-page .topnav { display: none; }
-  .play-page .stage, .play-page .setup { top: 0; }
-  .play-page .setup { place-items: safe center; }
+@container style(--md-grid-columns: 4) {
+  .play-page .plate--opp .plate-name { justify-content: safe flex-end; }
+}
+/* Điện thoại và máy tính bảng dọc đều cần bảng đọc lá nằm giữa LP đối thủ và sân. */
+@media (orientation: portrait) { @container not style(--md-grid-columns: 12) {
   .play-page .board { top: 50%; }
-  .play-page .stage > * { --slot: calc(4.35 * var(--du)); }
   .play-page .detail {
     --card-lg: clamp(var(--md-space-48), 11cqh, var(--md-card-hand));
-    left: var(--md-space-8); right: var(--md-space-8); top: calc(var(--md-space-16) * 3.625); bottom: auto; width: auto;
+    left: var(--md-space-8); right: var(--md-space-8); top: var(--md-card-hand); bottom: auto; width: auto;
     height: clamp(var(--md-card-catalog-compact), 19cqh, calc(var(--md-space-16) * 10.3125)); max-height: none; padding: var(--md-space-8) var(--md-space-8);
     grid-template-columns: var(--card-lg) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
     align-items: center; gap: var(--md-space-12);
@@ -190,16 +190,24 @@
   .play-page .detail h4 { font-size: var(--md-font-size-body); }
   .play-page .detail .detail-meta { margin: var(--md-space-4) 0; }
   .play-page .detail .detail-text { font-size: var(--md-font-size-label); line-height: var(--md-font-line-body); }
+} }
+@media (orientation: portrait) { @container style(--md-grid-columns: 4) {
+  .play-page .topnav { display: none; }
+  .play-page .stage, .play-page .setup { top: 0; }
+  .play-page .setup { place-items: safe center; }
+  .play-page .stage > * { --slot: calc(4.35 * var(--du)); }
+  /* Chừa đủ chỗ cho bảng LP bên trái và một khoảng cách giữa hai nhóm. */
   .play-page .phase-dial {
-    top: auto; bottom: max(var(--md-card-catalog-compact), 16cqh); right: var(--md-space-8); width: auto; max-width: 74%;
-    display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--md-space-4);
+    top: auto; bottom: max(var(--md-card-catalog-compact), 16cqh); right: var(--md-space-8);
+    width: calc(2 * var(--md-grid-pair-min) + var(--md-space-4));
+    max-width: calc(100% - var(--md-grid-margin) - var(--md-grid-pair-min) - var(--md-space-12));
+    grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center;
   }
-  .play-page .phase-dial .phase-btn { order: 2; width: var(--md-grid-pair-min); min-height: var(--md-space-48); padding: var(--md-space-4) var(--md-space-4); gap: var(--md-space-0); }
-  .play-page .phase-dial .phase-btn b { font-size: var(--md-font-size-label); }
-  .play-page .phase-btn .phase-turn { font-size: var(--md-font-size-label); }
-  .play-page .phase-btn .phase-sec { font-size: var(--md-font-size-label); }
-  .play-page .phase-dial .end-btn, .phase-dial > .pbtn { min-height: var(--md-hit-min); }
-  .play-page .plate--me { bottom: max(var(--md-card-catalog-compact), 16cqh); max-width: 26%; }
+  .play-page .phase-dial:has(.pbtn:not([hidden])) { bottom: 11cqh; }
+  .play-page .phase-dial .phase-btn { grid-area: 1 / 2; min-height: var(--md-space-48); padding: var(--md-space-4); gap: 0; }
+  .play-page .phase-dial :is(.phase-turn, .phase-sec, .end-btn, .pbtn) { font: var(--md-font-caption); }
+  .play-page .phase-dial :is(.end-btn, .pbtn) { min-width: 0; min-height: var(--md-hit-min); padding: var(--md-space-4); }
+  .play-page .plate--me { bottom: max(var(--md-card-catalog-compact), 16cqh); max-width: var(--md-grid-pair-min); }
   .play-page .plate--me .avatar { display: none; }
   .play-page .action-menu button { min-width: var(--md-card-catalog-compact); padding: var(--md-space-8) var(--md-space-8); }
   .prompt--choice .pt-picks { --card-sm: clamp(var(--md-card-catalog-compact), 26vw, var(--md-grid-pair-min)); }
@@ -207,7 +215,32 @@
   .prompt-actions .pbtn { min-width: 0; }
   .play-page .chain { top: 29%; }
 } }
+/* Trên điện thoại nằm ngang, nhường chỗ cho sân trong trận. Vẫn có thanh điều hướng khi chọn bộ. */
+@media (orientation: landscape) and (min-aspect-ratio: 3/2) { @container not style(--md-grid-columns: 12) {
+  .play-page:has(.setup[hidden]) .topnav { display: none; }
+} }
+@media (orientation: landscape) { @container style(--md-grid-columns: 4) {
+  .play-page .detail { max-width: 16vw; max-height: calc(100cqh - var(--md-card-hand) - var(--md-hit-min) - var(--md-space-12)); }
+  .play-page .detail h4 { font: var(--md-font-label); }
+  .play-page .plate { width: auto; max-width: 22%; }
+  .play-page .plate--opp { right: var(--md-space-8); }
+  .play-page .plate--me { left: var(--md-space-8); }
+  .play-page .plate .avatar { display: none; }
+} }
 @media (orientation: landscape) { @container not style(--md-grid-columns: 12) {
-  .play-page .detail { --panel-w: min(19vw, calc(var(--md-space-16) * 9.625)); --card-lg: min(13vw, 17vh); top: var(--md-hit-min); bottom: var(--md-space-48); padding: var(--md-space-4); gap: var(--md-space-4); }
-  .play-page .phase-dial { width: calc(var(--md-space-16) * 6.625); right: calc(var(--md-space-4) * 1.5); }
+  .play-page .detail {
+    --panel-w: min(19vw, calc(var(--md-space-16) * 9.625)); --card-lg: min(13vw, 17vh);
+    top: calc(var(--md-hit-min) + 1.2 * var(--du) + var(--md-space-4)); bottom: var(--md-space-48);
+    padding: var(--md-space-4); gap: var(--md-space-4);
+  }
+  .play-page .plate-meta { display: none; }
+  /* Giữ nút chuyển pha dưới LP đối thủ kể cả khi có thêm cả Link và Pendulum. */
+  .play-page .phase-dial {
+    width: var(--md-card-catalog-compact); right: var(--md-space-4);
+    top: var(--md-card-hand); bottom: var(--md-space-4); transform: none;
+    margin-block: auto; height: fit-content; max-height: calc(100% - var(--md-card-hand) - var(--md-space-4)); overflow-y: auto;
+  }
+  .play-page .phase-dial .phase-btn { min-height: var(--md-space-48); padding: var(--md-space-4); gap: 0; }
+  .play-page .phase-dial :is(.phase-turn, .phase-sec, .end-btn, .pbtn) { font: var(--md-font-caption); }
+  .play-page .phase-dial :is(.end-btn, .pbtn) { padding: var(--md-space-4); }
 } }

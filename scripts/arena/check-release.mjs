@@ -2,7 +2,7 @@
 // imports it, then compare all bytes that will be visible to the player.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {readFileSync,lstatSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,lstatSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
 import {join,relative} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {checkBuildPaths} from './build-paths.mjs';
@@ -15,9 +15,15 @@ const data=(name)=>read(join(root,'arena/data',name+'.json'));
 const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex');
 const [step,pkg,...extra]=process.argv.slice(2);
 assert(!extra.length && ['stage','player'].includes(step) && /^Release-[a-f0-9]{32}$/.test(pkg),'Tên bản dựng không hợp lệ.');
-const proof=join(out,pkg+'.media.json');
-const target=join(out,pkg);
-const output=join(out,pkg+'.manifest.json');
+const releases=join(out,'Releases');
+const build=join(releases,pkg);
+if(step==='stage')mkdirSync(releases,{recursive:true});
+assert(!relative(releases,realpathSync(releases))&&lstatSync(releases).isDirectory(),'Thư mục bản dựng không hợp lệ.');
+if(step==='stage')mkdirSync(build);
+assert(!relative(build,realpathSync(build))&&lstatSync(build).isDirectory(),'Thư mục bản dựng không hợp lệ.');
+const proof=join(build,'media.json');
+const target=join(build,'Windows');
+const output=join(build,'manifest.json');
 const stream='MemeDuel_Data/StreamingAssets/';
 
 function collect(dir,withMeta=false){
