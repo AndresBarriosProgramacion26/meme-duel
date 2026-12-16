@@ -40,7 +40,7 @@ namespace MemeDuel
         readonly string[] themes, roles;
         readonly Dictionary<string,string> exact = new Dictionary<string,string>();
         readonly List<(string words, string token)> aliases = new List<(string, string)>();
-        readonly int[] counts, priority;
+        readonly int[] counts, priority, sortRank;
         readonly List<int> results = new List<int>();
         readonly List<int> main = new List<int>(), extra = new List<int>();
         readonly List<Deck> slots = new List<Deck>(), undo = new List<Deck>();
@@ -94,17 +94,23 @@ namespace MemeDuel
             codes = new string[n];
             index = new string[n];
             priority = new int[n];
+            sortRank = new int[n];
             counts = new int[n];
-            var groups = new SortedSet<string>(StringComparer.CurrentCulture);
-            var jobs = new SortedSet<string>(StringComparer.CurrentCulture);
+            var groups = new HashSet<string>(StringComparer.CurrentCulture);
+            var jobs = new HashSet<string>(StringComparer.CurrentCulture);
             for (int i = 0; i < n; i++)
             {
                 Entry c = db.cards[i];
                 names[i] = Fold(c.Name);
                 codes[i] = Fold(c.original.code).Replace(" ", "");
-                index[i] = names[i] + " " + codes[i] + " " + Fold(string.Join(" ",
-                    c.original.code, db.Evidence(i).meme, c.family_name, c.GroupNames, c.theme, c.role, c.title, c.text, c.recipe,
-                    c.Kind, c.style, TypeLabel(c), c.tuner ? "tuner" : "", c.scale > 0 ? "pendulum con lắc" : ""));
+                string alias = db.Evidence(i).alias;
+                if (!string.IsNullOrEmpty(alias))
+                {
+                    // "Tay trái" also matches the word for hand in X5's rules.
+                    // A full old title, with or without "của", names one print.
+                    string key = Fold(alias);
+                    exact[key] = exact[key.Replace(" cua ", " ")] = "@id:" + codes[i];
+                }
                 groups.Add(c.theme);
                 jobs.Add(c.role);
             }
@@ -112,10 +118,29 @@ namespace MemeDuel
             roles = Options(jobs);
             foreach (var name in groups) exact[Fold(name)] = "@theme:" + name;
             foreach (var name in jobs) exact[Fold(name)] = "@role:" + name;
-            foreach (var row in Resources.Load<TextAsset>("GameArt/search").text.Split('\n'))
+            var words = Resources.Load<TextAsset>("GameArt/search");
+            string search = words.text;
+            Resources.UnloadAsset(words);
+            foreach (var row in search.Split('\n'))
             {
                 string[] columns = row.Trim().Split('|');
                 for (int i=1; i<columns.Length; i++) aliases.Add((" " + Fold(columns[i]) + " ", " @" + columns[0] + " "));
+            }
+        }
+
+        int indexedCards;
+        void PrepareSearch(int limit)
+        {
+            // Search text includes the entire rule and recipe. A plain opening
+            // needs only names, codes and the starting deck. Index the rest
+            // in short batches, completing it immediately on a real search.
+            while (indexedCards < Math.Min(limit, index.Length))
+            {
+                int i = indexedCards++;
+                Entry c = db.cards[i];
+                index[i] = names[i] + " " + codes[i] + " " + Fold(string.Join(" ",
+                    c.original.code, db.Evidence(i).meme, db.Evidence(i).alias, c.family_name, c.GroupNames, c.theme, c.role, c.title, c.text, c.recipe,
+                    c.Kind, c.style, TypeLabel(c), c.tuner ? "tuner" : "", c.scale > 0 ? "pendulum con lắc" : ""));
             }
         }
 
@@ -123,6 +148,7 @@ namespace MemeDuel
         {
             var list = new List<string> { "Tất cả" };
             list.AddRange(source);
+            list.Sort(1, list.Count - 1, StringComparer.CurrentCulture);
             return list.ToArray();
         }
 
@@ -134,6 +160,17 @@ namespace MemeDuel
             bool space = false;
             foreach (char ch in text.Normalize(NormalizationForm.FormD))
             {
+                // Most characters in a decomposed Vietnamese title are ASCII.
+                if (ch < 128)
+                {
+                    bool upper = ch >= 'A' && ch <= 'Z';
+                    if (!upper && (ch < 'a' || ch > 'z') && (ch < '0' || ch > '9'))
+                    { space = b.Length > 0; continue; }
+                    if (space) b.Append(' ');
+                    space = false;
+                    b.Append(upper ? (char)(ch + 32) : ch);
+                    continue;
+                }
                 if (CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.NonSpacingMark) continue;
                 if (!char.IsLetterOrDigit(ch)) { space = b.Length > 0; continue; }
                 if (space) b.Append(' ');
@@ -330,6 +367,7 @@ namespace MemeDuel
         string[] Keywords(string phrase)
         {
             if (phrase.Length==0) return Array.Empty<string>();
+            if (phrase=="ke nhay mua" || phrase=="vu cong nguoi brazil") return new[] { "@seal" };
             // "Thắng" is a name. "Thang" alone is the scale filter.
             if (phrase=="thang" && query.Trim().Normalize().ToLowerInvariant()=="thắng")
                 return new[] { "@thangName" };
@@ -353,6 +391,7 @@ namespace MemeDuel
                 case "@main": return !c.extra;
                 case "@tuner": return c.tuner;
                 case "@pendulum": return c.scale>0 && (number<0||number==c.scale);
+                case "@seal": return db.Evidence(id).SealPiece;
                 case "@monster": case "@spell": case "@trap": return token.Substring(1)==c.kind;
                 case "@speed": return number<0 || c.speed==number;
                 case "@scale": return c.scale>0 && (number<0||c.scale==number);
@@ -400,9 +439,10 @@ namespace MemeDuel
 
         void Filter(bool keep = false)
         {
-            string phrase = Fold(Regex.Replace(query, @"(?<=\d)[.,](?=\d{3}(?!\d))", ""));
+            string phrase = query.Length == 0 ? "" : Fold(Regex.Replace(query, @"(?<=\d)[.,](?=\d{3}(?!\d))", ""));
             string code = phrase.Replace(" ", "");
             var tokens = Keywords(phrase);
+            if (tokens.Length != 0) PrepareSearch(index.Length);
             results.Clear();
             int Rank(int id)
             {
@@ -421,13 +461,12 @@ namespace MemeDuel
             }
             int Compare(int a, int b)
             {
-                int rank = Rank(a).CompareTo(Rank(b));
+                int rank = sortRank[a].CompareTo(sortRank[b]);
                 if (rank != 0) return rank;
                 switch (order)
                 {
                     case 0:
-                        if (!isEditor && code.Length == 0) rank = Shelf(a).CompareTo(Shelf(b));
-                        if (rank == 0) rank = priority[a].CompareTo(priority[b]);
+                        rank = priority[a].CompareTo(priority[b]);
                         break;
                     case 2: rank = string.CompareOrdinal(codes[a], codes[b]); break;
                     case 3: rank = db.cards[b].atk.CompareTo(db.cards[a].atk); break;
@@ -436,7 +475,16 @@ namespace MemeDuel
                 if (rank == 0) rank = string.CompareOrdinal(names[a], names[b]);
                 return rank == 0 ? a.CompareTo(b) : rank;
             }
-            for (int i = 0; i < db.cards.Length; i++) if (Matches(i, tokens)) results.Add(i);
+            // Reading the local art state or searching a title once per card keeps
+            // sorting independent of disk state and the number of comparisons.
+            bool byShelf = order == 0 && !isEditor && code.Length == 0;
+            bool byPiece = order == 0 && tokens.Length == 1 && tokens[0] == "@seal";
+            for (int i = 0; i < db.cards.Length; i++)
+            {
+                if (!Matches(i, tokens)) continue;
+                sortRank[i] = byShelf ? Shelf(i) : byPiece ? codes[i][1] : Rank(i);
+                results.Add(i);
+            }
             results.Sort(Compare);
             int at = keep ? results.IndexOf(selected) : -1;
             page = Math.Max(0, at) / Capacity;
@@ -1195,6 +1243,7 @@ namespace MemeDuel
             }
             lastPaint = frame;
             if (frame - settled < 2) return;
+            PrepareSearch(indexedCards + 24);
             int end = Math.Min(results.Count, start + Capacity);
             if (prepareFirst && !prints.Preparing)
             {

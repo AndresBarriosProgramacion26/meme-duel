@@ -30,6 +30,7 @@ namespace MemeDuel
             var asset=Resources.Load<TextAsset>("GameArt/album-lines");
             if(!asset)return;
             var bundle=JsonUtility.FromJson<Bundle>(asset.text);
+            Resources.UnloadAsset(asset);
             if(bundle?.version!=db.version||bundle.lines==null)return;
             foreach(var row in bundle.lines){
                 if(row==null||row.moves==null||row.step<0||row.step>=row.moves.Length||row.moves.Length>3000||

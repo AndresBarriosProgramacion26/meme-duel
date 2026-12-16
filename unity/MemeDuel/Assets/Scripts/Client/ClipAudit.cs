@@ -5,6 +5,10 @@ using UnityEngine;
 
 namespace MemeDuel
 {
+    internal sealed partial class DuelStage
+    {
+        internal bool ClipPinned=>footage?.Matched==true;
+    }
     internal sealed partial class DuelClient
     {
         // Sample the center of each block drawn into the synthetic clock.
@@ -105,13 +109,32 @@ namespace MemeDuel
             for(int i=0;i<450&&page!=Place.Arena;i++)yield return Drawn;
             Verify(page==Place.Arena&&fromClipRoom&&clipDraft==null&&stage.Selection!=null
                 &&Math.Abs(stage.Selection.Cue()-actual*1000)<1&&isReview&&reel.clips[archivePick].key=="seal","test original battle");
+            string playback=Option("-duelClipSpeed")??"1";
+            float wanted=playback=="0.75"?.75f:playback=="1.5"?1.5f:playback=="2"?2:1;
+            for(int click=0;click<4&&rate!=wanted;click++)NextRate();
+            Verify(rate==wanted,"requested replay rate");
+            Debug.Log("X1 requested speed • "+playback);
+            bool pausedBefore=false;
             bool revealed=false,simulateStall=Option("-duelHitch")=="1",crossed=false;
             for(int i=0;i<1100;i++){
                 if(stage.SealFilmFrames>0&&!revealed&&stage.OutroTime>=7.15f){Snap("clip-used");revealed=true;}
-                if(simulateStall&&revealed&&!crossed&&stage.OutroTime>=7.935f){
+                if(revealed&&!stamped&&stage.OutroTime<7.99994f)
+                    Verify(!stage.ClipPinned,"contact was pinned before impact");
+                if(!simulateStall&&revealed&&!pausedBefore&&stage.OutroTime>=7.933f&&stage.OutroTime<7.99994f){
+                    float pauseAt=stage.OutroTime;
+                    replayFrozen=true;
+                    for(int k=0;k<3;k++){
+                        yield return Drawn;
+                        Verify(stage.OutroTime==pauseAt&&!stage.ClipPinned,"pause before contact");
+                    }
+                    replayFrozen=false;
+                    pausedBefore=true;
+                    Debug.Log("X1 held before hit • "+pauseAt);
+                }
+                if(simulateStall&&revealed&&!crossed&&stage.OutroTime>=7.89f){
                     float prior=stage.OutroTime;
                     Verify(prior<8,"enter injected hitch before contact");
-                    // Run exactly one 85 ms update at 2x, then paint it before
+                    // Advance one 170 ms stage step, then paint it before
                     // allowing Update to advance the replay again.
                     replayFrozen=true;
                     stage.Tick(.17f);
@@ -121,7 +144,8 @@ namespace MemeDuel
                     crossed=true;
                     Debug.Log("Seal crossing • "+prior+" + 0.17 • "+stage.OutroTime);
                 }
-                if(revealed&&!stamped&&stage.OutroTime>=7.984f&&stage.OutroTime<8.017f){
+                if(revealed&&!stamped&&stage.OutroTime==8){
+                    Verify(stage.ClipPinned,"selected sample at contact");
                     Snap("clip-hit");
                     // Stage shake also offsets the video by up to 77 px at contact.
                     var area=stage.SealFilmArea;
@@ -131,13 +155,17 @@ namespace MemeDuel
                     int code=ClockCode(area.center.x,area.center.y,area.width);
                     Debug.Log("X1 rendered stamp "+code+" at "+stage.OutroTime+" • expected "+draftCode);
                     Verify(code==draftCode&&code>0,"same pixels at contact");
+                    replayFrozen=true;
+                    yield return Drawn;
+                    Verify(stage.OutroTime==8&&stage.ClipPinned,"paused on selected impact");
+                    replayFrozen=false;
                     stamped=true;
                 }
                 if(revealed&&!playingReplay&&!stage.Busy&&!waitingForSeal)break;
                 yield return Drawn;
             }
             Debug.Log("Clip seal hit "+stage.SealSourceHit+" at "+stage.SealClosestHit+" • "+stage.SealSourceFrame+" / "+chosen+" • "+stage.SealFilmFrames+" frames");
-            Verify(!simulateStall||crossed,"hitch case reached");
+            Verify(simulateStall?crossed:pausedBefore,"crossing case reached");
             Verify(stamped&&revealed&&stage.AtRest&&stage.SealSourceFrame==chosen&&Math.Abs(stage.SealSourceHit-actual)<.51/hz,"clock sync in a real match replay");
             ExitReview();yield return WaitForFrame("reopen",actual);
             var retained=stage.Selection;
@@ -168,7 +196,31 @@ namespace MemeDuel
                 stream.WriteByte((byte)(last^255));
             }
             Verify(!old.Unchanged(),"reject a different film at the same name");
-            Debug.Log("Clip PASS • "+clicks+" clicks • local replay, stale marker, cancel and exit");
+            // Exercise the stale selection through both entry points. Never
+            // change the player's own file, even for this failure case.
+            stage.PrintsOnly=false;
+            stage.Selection=old;
+            yield return Press("Xem Phá Phong Ấn");
+            for(int i=0;i<1000&&!(stage.SealShown&&stage.OutroTime>1.4f);i++)yield return Drawn;
+            Verify(stage.ClipUnavailable&&stage.Selection==old&&stage.SealShown&&!stage.SealHasFilm&&stage.VisibleSeals==0x3f,
+                "stale selection must show all six original prints");
+            Snap("clip-stale-cards");
+            ExitReview();
+            yield return Drawn;
+            Verify(page==Place.Archive&&stage.ClipUnavailable,"show unavailable in archive");
+            Snap("clip-stale-archive");
+            yield return Press("Căn lại clip X1");
+            for(int i=0;i<360&&clipDraft.Probing;i++)yield return Drawn;
+            Verify(stage.ClipUnavailable&&stage.Selection==old&&clipDraft.Source==null&&!string.IsNullOrEmpty(clipDraft.Error),
+                "warn and retain cue after replacement");
+            Snap("clip-stale");
+            File.Copy(file,swapped,true);
+            yield return Press("Thử lại clip đã chọn");
+            yield return WaitForFrame("same file restored",.5);
+            Verify(!stage.ClipUnavailable&&stage.Selection==old,"same bytes recover marker");
+            yield return Press("Chỉ dùng sáu lá");
+            Back();yield return Drawn;
+            Debug.Log("Clip PASS • "+clicks+" clicks • local replay, stale marker, restore, cancel and exit");
         }
     }
 }

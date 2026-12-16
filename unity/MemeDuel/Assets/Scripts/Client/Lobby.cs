@@ -18,8 +18,41 @@ namespace MemeDuel
         };
         static readonly string[] HeroNames={"Mướp Atlas","Bit Nova","Yuzu Zen","Quạc Nitro"};
         static readonly string[] CueNames={"Mừng ra bài","Cổ vũ","Tấn công","Mất LP","Hồi LP","Lật bẫy","Thắng","Thua","Chào"};
+        // IMGUI adds glyphs on first measurement. Use short runs while the
+        // player is reading the menu, not a whole font atlas in one frame.
+        int labelBatch, labelOffset;
+        const string Digits = "0123456789";
+        const string Codes = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" + Digits + "-";
+        const string Titles = Codes + "abcdefghijklmnopqrstuvwxyz Đđàáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệ" +
+            "ìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ…·/×";
+        static readonly (Face face, int px, string glyphs)[] MenuLabels = {
+            (Face.Bold, 16, Titles),
+            (Face.Bold, 14, Titles),
+            (Face.Bold, 12, Codes),
+            (Face.Bold, 13, "BỘ ĐANG XEM ×" + Digits),
+            (Face.Bold, 17, Titles),
+            (Face.Bold, 15, Titles),
+            (Face.Plain, 15, Titles),
+            (Face.Plain, 17, Titles),
+            (Face.Smash, 37, "KHO BÀI"),
+            (Face.Smash, 20, "SỬA BỘ"),
+            (Face.Smash, 19, Titles),
+            (Face.Bold, 18, Titles + "LÁ"),
+        };
+        void PrepareLabels()
+        {
+            if (Event.current.type != EventType.Repaint || Time.frameCount < 6 ||
+                labelBatch == MenuLabels.Length || libraryRoom != null) return;
+            var label = MenuLabels[labelBatch];
+            int count = Math.Min(8, label.glyphs.Length - labelOffset);
+            Width(label.glyphs.Substring(labelOffset, count), label.px, label.face);
+            labelOffset += count;
+            if (labelOffset == label.glyphs.Length) { labelBatch++; labelOffset = 0; }
+        }
+
         void Landing()
         {
+            PrepareLabels();
             Picture(R(0,0,1600,900),Tile(profile.skin==0?"global-menu":"menu"));
             if(profile.skin!=0)Box(R(0,0,626,900),C(0x07132b,.56f));
             float x=88;
@@ -241,7 +274,8 @@ namespace MemeDuel
                 ArchiveArt(feature.x,feature.y,"X1",Sun);
                 Text(R(711,560,473,34),"X1 – X6    /    ĐỦ SÁU MẢNH",17,Sun,Face.Bold);
                 Text(R(711,591,475,47),"Vũ Công Người Brazil",29,Ivory,Face.Smash);
-                Text(R(711,643,505,32),profile.reduced?"Giảm chuyển động đang bật. Cảnh sẽ được rút gọn.":
+                Text(R(711,643,505,32),profile.reduced?"Đang giảm chuyển động. Clip X1 sẽ không phát.":
+                    stage.ClipUnavailable?"Clip X1 không khả dụng. Dùng sáu lá gốc.":
                     stage.Selection==null?"Thắng ngay khi đủ sáu mảnh trên tay và ngửa trên sân.":"Đã chọn clip X1 trên máy cho lần chơi này.",
                     16,Pale,Face.Bold,TextAnchor.MiddleLeft,false,13);
                 var call=R(1233,592,284,57);

@@ -15,7 +15,7 @@ namespace MemeDuel
             // Returning from the six-piece replay keeps the original card and any deck draft.
             if(page==Place.Library)clipFromLibrary=true;
             Change(Place.ClipRoom);
-            clipDraft=new ClipPreview(transform);
+            clipDraft=new ClipPreview(transform,stage.CheckSelectedClip);
             if(!stage.PrintsOnly)clipDraft.Load(approved:stage.Selection);
         }
         void CloseClipRoom()
@@ -84,9 +84,10 @@ namespace MemeDuel
             if(v==null||v!=clipDraft)return;
             bool busy=picking||v.Probing;
             bool loaded=v.Ready,playing=v.Playing;
-            string state=stage.Selection!=null?"Đang dùng clip ở "+ClockLabel(stage.Selection.Cue()/1000.0):
+            string state=stage.ClipUnavailable?"Clip không khả dụng · Dùng sáu lá":
+                stage.Selection!=null?"Đã chọn mốc "+ClockLabel(stage.Selection.Cue()/1000.0):
                 stage.PrintsOnly?"Đang dùng sáu lá":"Chỉ trên máy này";
-            Right(R(780,43,433,45),state,17,Mint);
+            Right(R(780,43,433,45),state,17,stage.ClipUnavailable?Sun:Mint);
             var canvas=R(49,142,968,545);
             Border(canvas,C(0x060d24),Thin,13);
             var tex=v.Picture;
@@ -142,7 +143,8 @@ namespace MemeDuel
                 Para(R(1074,537,443,60),"Bỏ qua bước chọn clip để xem cả sáu mảnh trong một ván đã đấu.",17,Pale);
             }
             if(stage.Selection!=null&&!loaded&&!busy){
-                if(Button(R(1074,615,440,58),"Mở lại clip đang dùng",Sun,true,19,true))v.Load(approved:stage.Selection);
+                string reopen=stage.ClipUnavailable?"Thử lại clip đã chọn":"Mở lại clip đang dùng";
+                if(Button(R(1074,615,440,58),reopen,Sun,true,19,true))v.Load(approved:stage.Selection);
             }else if(loaded){
                 if(Button(R(1074,615,440,58),playing?"Dừng để chọn cú đánh":profile.reduced?"Áp dụng clip":"Áp dụng và xem",Sun,!busy&&(playing||v.Usable),21,!playing)){
                     if(playing)v.Pause();else UseClip();

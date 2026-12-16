@@ -11,7 +11,7 @@ namespace MemeDuel
 #pragma warning disable CS0649
     [Serializable] internal sealed class MemeSource
     {
-        public string code,status,art,meme,note,ticket,need,domains;
+        public string code,status,art,meme,note,ticket,need,domains,alias;
         public int refs;
         public bool Verified=>status=="confirmed"&&art=="match";
         public string Label=>status=="held"?"Tạm rút":status=="unresolved"?"Chưa nhận diện":
@@ -51,7 +51,9 @@ namespace MemeDuel
             var tint=Verified&&!personal?Mint:Sun;
             var state=string.IsNullOrEmpty(ticket)?Label:Label+"    ·    "+ticket;
             Text(R(x,y,w,38),personal?"Ảnh riêng  /  Chưa đối chiếu":state,17,tint,Face.Bold,TextAnchor.MiddleLeft,false,13);
-            Text(R(x,y+42,w,79),string.IsNullOrWhiteSpace(meme)?code:meme,29,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
+            bool renamed=!string.IsNullOrEmpty(alias);
+            Text(R(x,y+42,w,renamed?41:79),string.IsNullOrWhiteSpace(meme)?code:meme,29,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
+            if(renamed)Text(R(x,y+85,w,35),"Tên cũ · "+alias,17,Pale,Face.Bold,TextAnchor.MiddleLeft,false,12);
             bool task=!string.IsNullOrEmpty(need);
             float edge=y+h-98;
             float area=edge-(y+132);

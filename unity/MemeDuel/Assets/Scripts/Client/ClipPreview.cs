@@ -11,6 +11,7 @@ namespace MemeDuel
     internal sealed class ClipPreview : IDisposable
     {
         readonly Transform owner;
+        readonly Action<SealSource,bool> report;
         GameObject host;
         VideoPlayer video;
         ClipSound track;
@@ -52,7 +53,7 @@ namespace MemeDuel
         public string Error{get;private set;}
         public SealSource Source{get;private set;}
         public string Format{get;private set;}
-        public ClipPreview(Transform parent){owner=parent;}
+        public ClipPreview(Transform parent,Action<SealSource,bool> report){owner=parent;this.report=report;}
 
         public async void Load(string file=null,SealSource approved=null)
         {
@@ -68,7 +69,10 @@ namespace MemeDuel
                     file!=null?SealSource.Read(file):SealSource.FromGame(root,true));
                 if(request!=serial||disposed||!owner)return;
                 if(source==null){
-                    if(approved!=null)Error="Clip đã đổi hoặc bị di chuyển. Hãy chọn lại tệp.";
+                    if(approved!=null){
+                        report(approved,false);
+                        Error="Clip đã đổi hoặc không mở được. Hãy khôi phục tệp gốc rồi thử lại hoặc chọn MP4 khác.";
+                    }
                     else if(file!=null)Error="Hãy chọn MP4 có trên máy, tối đa 64 MiB.";
                     Probing=false;
                     return;
@@ -134,6 +138,7 @@ namespace MemeDuel
             video.Pause();
             video.sendFrameReadyEvents=false;
             landed=Times!=null;
+            if(Probing)report(Source,true);
             scrubbing=waiting=Probing=false;
         }
         public void Tick(float gain)
@@ -282,6 +287,7 @@ namespace MemeDuel
                 // The selected sample is now immutable, even if the room
                 // stays open because motion is reduced or a menu appeared.
                 if(selected.Sample!=null)still=null;
+                Source=selected;
                 return selected;
             }
             Fail("Tệp đã đổi từ lúc mở. Hãy chọn và xem lại trước khi dùng.");
@@ -291,6 +297,7 @@ namespace MemeDuel
         void Fail(string message="Máy chưa đọc được clip này. Hãy thử tệp MP4 H.264 khác.")
         {
             ++serial;
+            report(Source,false);
             Error=message;
             Probing=false;
             CloseVideo();

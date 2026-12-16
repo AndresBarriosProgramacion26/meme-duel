@@ -353,6 +353,19 @@ namespace MemeDuel
             Find("Bẫy phản công", 41); Find("Mèo “Hả?”", 1); Find("Đồng đội", 127); Find("N4", 0); Find("N22", 0);
             Find("Công 2.300", 9); Find("ATK 2,300", 9); Find("Thắng", 6);
             Find("Ricardo Milos", 7);
+            Find("tay trai ke nhay mua", 1);
+            if(selected!=db.Id("X3"))throw new Exception("Left arm matches a leg via the word hand");
+            Find("Vũ Công Người Brazil", 6);
+            Find("Kẻ Nhảy Múa", 6); Find("ke nhay mua", 6);
+            for(int piece=1;piece<=6;piece++){
+                int id=db.Id("X"+piece);
+                if(results[piece-1]!=id)throw new Exception("Incomplete legacy print search X"+piece);
+            }
+            for(int piece=1;piece<=6;piece++){
+                int id=db.Id("X"+piece);
+                Find(db.Evidence(id).alias,1);
+                if(selected!=id)throw new Exception("Wrong legacy piece X"+piece);
+            }
             Find("Confused Nick Young", 1);
             Find("MM-01", 1); Find("mm01", 1);
             if(selected!=db.Id("MM-01"))throw new Exception("Compact search mismatch");

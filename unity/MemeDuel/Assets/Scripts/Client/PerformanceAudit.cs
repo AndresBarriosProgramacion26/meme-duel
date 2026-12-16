@@ -6,6 +6,34 @@ namespace MemeDuel
 {
     internal sealed partial class DuelClient
     {
+        // Separate process for an immediate first click. Running this in
+        // PerformanceTest would prime fonts, file handles and search caches.
+        IEnumerator FirstOpenTest()
+        {
+            G.Inspected=null;
+            yield return Drawn;
+            Verify(page==Place.Home&&G.Scale>0&&libraryRoom==null,"cold home");
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            OpenLibrary(false);
+            yield return Drawn;
+            double opened=clock.Elapsed.TotalMilliseconds;
+            Verify(page==Place.Library&&libraryRoom.PerformanceCheck(0,new bool[db.cards.Length])==18,"first shelf visible");
+            libraryRoom.CheckFirstShelf();
+            clock.Restart();
+            libraryRoom.SearchOnFirstFrame();
+            yield return Drawn;
+            double search=clock.Elapsed.TotalMilliseconds;
+            Debug.Log(FormattableString.Invariant($"First binder • open {opened:0.0} ms • instant search {search:0.0} ms"));
+            Snap("first-alias");
+            libraryRoom.CheckQueries();
+            Back();yield return Drawn;
+            Verify(page==Place.Home,"return after first search");
+            OpenLibrary(false);
+            yield return Drawn;
+            libraryRoom.CheckFirstShelf();
+            Verify(libraryRoom.PerformancePages==(db.Playable+17)/18,"return to default collection");
+        }
+
         // Dispatched before the screenshot suite's 14-frame delay. The first
         // timestamp precedes construction of the recorder and all large buffers.
         IEnumerator PerformanceTest()
@@ -134,6 +162,15 @@ namespace MemeDuel
 
     internal sealed partial class CollectionRoom
     {
+        internal void SearchOnFirstFrame()
+        {
+            if(indexedCards>=index.Length)throw new InvalidOperationException("Expected a cold index");
+            query="Kẻ Nhảy Múa";
+            Filter();
+            if(results.Count!=6||indexedCards!=index.Length)throw new InvalidOperationException("First alias search "+results.Count);
+            for(int i=1;i<=6;i++)if(!results.Contains(db.Id("X"+i)))throw new InvalidOperationException("Missing piece X"+i);
+        }
+
         internal int PerformancePages=>(results.Count+Capacity-1)/Capacity;
         internal void PerformanceTurn(int index)=>SetPage(index);
         internal int PerformanceCheck(int index,bool[] seen)

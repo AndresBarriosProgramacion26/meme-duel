@@ -13,6 +13,7 @@ namespace MemeDuel
     {
         public const float Earliest=2.8f;
         readonly Transform owner;
+        readonly Action<SealSource,bool> report;
         GameObject host;
         VideoPlayer player;
         ClipSound track;
@@ -45,7 +46,7 @@ namespace MemeDuel
         double halfStep;
         public bool Matched=>showContact&&(contact||exact);
 
-        public SealVideo(Transform owner){this.owner=owner;}
+        public SealVideo(Transform owner,Action<SealSource,bool> report){this.owner=owner;this.report=report;}
         public float SceneStart{get;private set;}=Earliest;
         public float Length=>(float)end;
         public double SourceTime=>Matched?contactAt:Ready?player.time:-1;
@@ -61,8 +62,9 @@ namespace MemeDuel
                 var file=await Task.Run(()=>choice==null?FromGame(root):choice.Unchanged()?choice:null);
                 // Await resumes on the Unity thread. A skip or scene change may
                 // have disposed the celebration while the file was being probed.
-                if(disposed||!owner||file==null||!file.Rotation.Valid)return;
-                cue=file.Cue();frames=file.Times;source=file;
+                if(disposed||!owner)return;
+                if(file==null||!file.Rotation.Valid){report(choice,false);return;}
+                source=file;cue=file.Cue();frames=file.Times;
                 host=new GameObject("X1");
                 host.SetActive(false);
                 host.transform.SetParent(owner,false);
@@ -74,7 +76,10 @@ namespace MemeDuel
                 player.frameReady+=FirstFrame;
                 host.SetActive(true);
                 player.Prepare();
-            }catch(Exception){Dispose();}
+            }catch(Exception){
+                if(!disposed&&owner)report(choice,false);
+                Dispose();
+            }
         }
 
         async void Prepared(VideoPlayer p)
@@ -82,7 +87,7 @@ namespace MemeDuel
             if(disposed||p!=player)return;
             try{
                 if(!Supported(p)){
-                    Dispose();return;
+                    Unavailable();return;
                 }
                 // For short lead-ins, hold the real X1 print until the video
                 // starts. For long lead-ins, decode from a later source frame.
@@ -122,7 +127,7 @@ namespace MemeDuel
                     p.Pause();
                     Seek(p,frames?.Inside(requested,p.length)??Math.Min(p.length-.00001,requested+.35/p.frameRate));
                 }else Prime(p);
-            }catch(Exception){Dispose();}
+            }catch(Exception){Unavailable();}
         }
         void Prime(VideoPlayer p)
         {
@@ -160,10 +165,16 @@ namespace MemeDuel
                 p.Pause();
                 if(p.canSetSkipOnDrop)p.skipOnDrop=Time.captureFramerate==0||p.frameRate>Time.captureFramerate*1.01;
                 primed=true;
-            }catch(Exception){Dispose();}
+                report(source,true);
+            }catch(Exception){Unavailable();}
         }
         void Sought(VideoPlayer p){if(p==player)seeking=false;}
-        void Failed(VideoPlayer p,string error){if(p==player)Dispose();}
+        void Failed(VideoPlayer p,string error){if(p==player)Unavailable();}
+        void Unavailable()
+        {
+            if(!disposed&&owner)report(source,false);
+            Dispose();
+        }
 
         // The caller fits the native texture inside its rect without cropping.
         // Several IMGUI passes can request the same time in a single update.
@@ -207,15 +218,16 @@ namespace MemeDuel
                     float envelope=Mathf.Clamp01(Mathf.Min((t-.06f)/.12f,((float)end-t)/.14f));
                     track.Mix(running?gain*envelope:0);
                 }
-                // Keep the chosen sample at the hit. Resume the stream only
-                // when it has advanced past this frame, never rewind a punch.
+                // The stage explicitly presents the hit even after a missed beat.
+                // Do not pin a sample early when paused just before it.
+                // Wait for the stream to catch up before releasing the still.
                 double delta=offset+t-impactAt;
-                if((contact||exact)&&delta>=-halfStep-.00005&&(delta<Math.Max(halfStep,.5/player.frameRate)+.00005||seeking||player.time<=contactAt)){
+                if((contact||exact)&&delta>=-.00005&&(delta<Math.Max(halfStep,.5/player.frameRate)+.00005||seeking||player.time<=contactAt)){
                     showContact=true;
                     return exact?(Texture)exact:contact;
                 }
                 return live?player.texture:null;
-            }catch(Exception){Dispose();return null;}
+            }catch(Exception){Unavailable();return null;}
         }
 
         public void Dispose()

@@ -11,7 +11,18 @@ namespace MemeDuel
         static readonly int[] gems={0xffec54,0x39ffb7,0x42caff,0xff8753,0xff548d,0xffcd21};
         readonly int[] sealIds=new int[6];
         Material festival;
-        public SealSource Selection{get;set;}
+        SealSource selection;
+        public SealSource Selection
+        {
+            get=>selection;
+            set{selection=value;ClipUnavailable=false;}
+        }
+        public bool ClipUnavailable{get;private set;}
+        // A rejected draft or an old decoder must not invalidate a later choice.
+        internal void CheckSelectedClip(SealSource checkedClip,bool available)
+        {
+            if(checkedClip!=null&&checkedClip==selection)ClipUnavailable=!available;
+        }
         public bool PrintsOnly{get;set;}
         SealVideo footage;
         internal AudioSource ClipOutput=>footage?.Output;
@@ -33,7 +44,7 @@ namespace MemeDuel
             festival=new Material(Resources.Load<Shader>("Studio/Festival"));
             for(int i=0;i<marks.Length;i++)sealIds[i]=db.Id(marks[i]);
             if(!PrintsOnly){
-                footage=new SealVideo(root);
+                footage=new SealVideo(root,CheckSelectedClip);
                 footage.Prepare(Selection);
             }
             sound?.BeginSealScore();

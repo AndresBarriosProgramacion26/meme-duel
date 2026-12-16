@@ -12,6 +12,8 @@
 4. Bấm **Áp dụng và xem**. Game phát lại đúng ván đủ sáu mảnh. Sau khi trở lại, **Căn lại clip X1** mở đúng mốc đã chọn. Thoát khi chưa áp dụng sẽ giữ lựa chọn trước. **Chỉ dùng sáu lá** bỏ clip trong phiên hiện tại.
 5. Khi chơi ván thường, chọn **Tùy chọn → Triệu hồi 2D → Đầy đủ**. **Nhanh** bỏ cảnh dài trong ván. **Giảm chuyển động** bỏ cảnh cả trong phần xem lại.
 
+**Nếu tệp bị thay hoặc di chuyển**, lần mở hay phát kế tiếp sẽ báo clip không khả dụng. Game giữ nguyên mốc đã duyệt và diễn cảnh bằng sáu lá. Đặt lại đúng tệp cũ vào đường dẫn đã chọn, vào **Căn lại clip X1** rồi bấm **Thử lại clip đã chọn**. Tệp khác trùng tên sẽ cần được xem và đánh dấu riêng.
+
 Lựa chọn này có hiệu lực đến khi thoát game. Không cần sửa thư mục cài đặt. Đường dẫn, mốc và video không được ghi vào bộ bài, hồ sơ người chơi, bản ghi ván hay dữ liệu LAN. Trình phát Windows có thể ghi đường dẫn vào nhật ký cục bộ khi cảnh báo về định dạng. Hãy xem qua nhật ký trước khi gửi báo lỗi.
 
 ## Trong game
@@ -68,7 +70,8 @@ Chưa kiểm hết video phân mảnh, nhiều luồng hình, danh sách cắt g
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate 30
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate variable
 .\scripts\arena\check-player.ps1 -Scenario clip -ClipRate variable-b
-.\scripts\arena\check-player.ps1 -Scenario clip -ClipHitch -ClipRate variable-b -ClipRotation 90
+.\scripts\arena\check-player.ps1 -Scenario clip -ClipHitch -ClipRate variable-b -ClipRotation 90 -ClipSpeed 2
+.\scripts\arena\check-player.ps1 -Scenario clip -ClipRate 30 -ClipSpeed 0.75
 .\scripts\arena\check-player.ps1 -Scenario clipaudio
 .\scripts\arena\check-player.ps1 -Scenario clipaudio -ClipRate variable-b
 .\scripts\arena\check-player.ps1 -Scenario impact
@@ -77,5 +80,7 @@ Chưa kiểm hết video phân mảnh, nhiều luồng hình, danh sách cắt g
 Bài thử đầu sao chép bản chơi sang `arena/out/qa`. FFmpeg cung cấp hai mẫu dọc và ngang dài sáu giây cùng một thước thời gian dài mười giây ở 30 hình/giây. Kiểm cả tệp thiếu, tệp hỏng, mốc sớm, mốc muộn, thay nhầm MP4, mốc ngoài thời lượng và JSON hỏng. Đo số bước hình riêng, khung đầu và khung gần tiếng va chạm nhất. Mẫu đủ dài cần ít nhất 145 bước hình, mẫu có mốc 1,20 cần ít nhất 30 bước. Các lượt kiểm màn căn clip đọc số in trên ảnh, so hình được chọn với hình xuất hiện trên màn chơi tại nhịp đánh. Hai mẫu đổi tốc độ dùng 30, 12, 60 hình/giây. Mẫu `variable-b` còn lưu khung hình khác thứ tự trình chiếu. Mốc 8,216667 giây phải hiện số 493 và cho lùi về 492 rồi tới lại đúng 493. Bài thử cuối kiểm cả hai ghế, thắng từ tay mở đầu, nhặt lại mảnh, phản ứng, bỏ qua và kết thúc do LP.
 
 Bài `clipaudio` tạo hai tệp đồng hồ, một tệp câm và một tệp có âm thử AAC 48 kHz ở 440 Hz rồi 880 Hz. Trình kiểm đo tín hiệu tại kênh phát của bộ giải mã trước khi loại bỏ mẫu âm bằng [OnAudioFilterRead](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MonoBehaviour.OnAudioFilterRead.html). Kiểm mức 100%, 50%, 0%, tạm dừng, tua, áp dụng, hủy và phiên phát lại. Bài thử còn đóng bốn bộ giải mã và chờ tiến trình thoát. Với MP4 có tốc độ thay đổi, khi chọn khung tĩnh, game đọc đúng mẫu qua Media Foundation và chỉ tua bộ phát khi bấm **Phát**. Đoạn kiểm không thu micro hoặc âm thanh của hệ thống.
+
+Trong tám lượt kiểm bổ sung, mỗi tốc độ xem lại 0,75×, 1×, 1,5× và 2× đều có một lượt dừng sát đòn và một lượt nhảy qua nhịp. Các mẫu thử gồm nhịp cố định, nhịp thay đổi, ảnh xoay và khung B. Từng lượt đều đọc lại đúng số được in trong hình đã chọn vào giây 8,00, dừng ở khung đó rồi xác nhận tệp thay cùng tên quay về sáu lá và tệp cũ vẫn khôi phục được mốc. Đây là video đồng hồ dựng riêng cho bài kiểm.
 
 Với `-ClipHitch`, kịch bản cố ý nhảy qua nhịp 8,00 trong một bước dài 170 ms. Cảnh phải vẽ khung được chọn đúng một lần ở điểm va chạm trước khi đuổi kịp thời gian hiện tại. Đã kiểm sáu lượt kết hợp 90°, 180° và 270° với nhịp hình cố định và thay đổi. Từng lượt đều đọc lại được dấu khung 246 hoặc 493 của mẫu tương ứng. Đã thử cả mẫu ngang và dọc. Đoạn meme thật cần duyệt sau khi có bản gốc. Khi ghi tại tốc độ cố định, dùng [đồng hồ Game Time của Unity](https://docs.unity.com/en-us/engine/6000.0/manual/video/player/clock) để khung video đi cùng bước thời gian của bản ghi.

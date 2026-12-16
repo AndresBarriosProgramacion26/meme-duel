@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','album','recovery','room','performance','firstopen','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
@@ -13,6 +13,7 @@ param(
     [ValidateSet('','play','late','early','edge','absent')][string] $ExpectFilm='',
     [ValidateSet('24','30','60','30000/1001','24000/1001','25','50','120','variable','variable-b')][string] $ClipRate='30',
     [ValidateSet(0,90,180,270)][int] $ClipRotation=0,
+    [ValidateSet('0.75','1','1.5','2')][string] $ClipSpeed='1',
     [switch] $ClipHitch,
     [int] $Timeout=420
 )
@@ -60,6 +61,8 @@ if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 
     $probes=Join-Path $root 'arena\out\guide\cases.json'
     $flags+=@('-duelProbes',('"{0}"' -f $probes))
 }
+if ($Scenario -eq 'clip') { $flags+=@('-duelClipSpeed',$ClipSpeed) }
+elseif ($PSBoundParameters.ContainsKey('ClipSpeed')) { throw 'Use -ClipSpeed with the clip scenario.' }
 if ($ClipHitch) {
     if ($Scenario -ne 'clip') {throw 'Use -ClipHitch with the clip scenario.'}
     $flags+=@('-duelHitch','1')
