@@ -2,12 +2,14 @@
 
 Hai người dùng hai máy Windows trên **cùng mạng nội bộ riêng**, qua Wi-Fi hoặc dây mạng. Cả hai giải nén đầy đủ cùng một bản game và mở `MemeDuel.exe`. Chọn một người làm chủ phòng. Máy đó giữ ván đấu trong bộ nhớ nên hãy chơi với người bạn tin tưởng.
 
+**Khi nâng cấp lên v0.2.0, hãy cập nhật cả hai máy.** Bốn sân và tám linh thú dùng giao thức LAN 3. Bản v0.1.1 và các bản dùng giao thức 1 hoặc 2 sẽ báo khác phiên bản khi ghép phòng, kể cả khi cả hai người dùng linh thú cũ.
+
 Trong gói Windows, mở `Choi-ngay.html` cạnh game và bấm **Đấu LAN trên hai máy**. Bạn có thể đọc hướng dẫn, cách xử lý lỗi và các bước thử một ván ngay cả khi không có Internet.
 
 ## Chuẩn bị trên mỗi máy
 
-1. Từ sảnh, vào **Linh thú**. Bấm tên **Mướp**, **Bit**, **Yuzu** hoặc **Quạc** để xem thử. Bấm **CHỌN** kèm tên linh thú, chẳng hạn **CHỌN BIT**. Khi thấy **ĐANG ĐỒNG HÀNH** là đã chọn xong.
-2. Ở dòng **NỬA SÂN BẠN**, chọn **Toàn cầu** hoặc **Phố đèn lồng**. Bấm mũi tên góc trên bên trái để về sảnh.
+1. Từ sảnh, vào **Linh thú**. Thử bốn bạn ở **Ban đầu** hoặc chọn Turbo, Lân, Mực, Luna ở **Bộ sân**. Bấm **CHỌN** kèm tên để đổi riêng linh thú hoặc **Dùng trọn bộ** để lấy cả sân đi kèm. Bệ luôn theo sân của mỗi người.
+2. Ở dòng **NỬA SÂN BẠN**, chọn **Toàn cầu**, **Phố đèn lồng**, **Vịnh san hô** hoặc **Trạm quỹ đạo**. **Xem thử sân** cho phép thử nửa trên mà không ảnh hưởng đến lựa chọn của người kia. Bấm mũi tên góc trên bên trái để về sảnh.
 3. Vào **ĐẤU VỚI BẠN**. Chọn thẻ **35 bộ mẫu** hoặc **4 bộ đủ ảnh** ở bên trái. Khi dùng hồ sơ mới game đề xuất nhóm đã đủ ảnh. Dùng mũi tên hoặc cuộn để đổi trang. Bấm **Xem từng lá** để kiểm tra bộ bài. Kiểm tra linh thú và nửa sân trước khi kết nối. LAN chưa dùng bộ tự sửa.
 
 Ở đầu trang **Đấu với bạn**, đối chiếu tám ký tự sau chữ **BẢN** trên hai máy. Game kiểm thư viện luật và danh mục LAN trên từng máy trước khi cho mở phòng. Nếu báo lỗi hoặc hai mã khác nhau, hãy giải nén cùng một ZIP vào thư mục mới trên mỗi máy. Mã này giúp so nhanh danh mục và giao thức. Cùng mã vẫn có thể khác phần hình hoặc âm thanh.

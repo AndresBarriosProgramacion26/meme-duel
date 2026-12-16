@@ -272,6 +272,9 @@
   ],
   "album.power.triple": [
    "num"
+  ],
+  "event.unresolved": [
+   "raw"
   ]
  },
  "messages": {
@@ -1912,6 +1915,19 @@
    "{0} ATK. À l’attaque, lancez 3 pièces pour augmenter l’ATK.",
    "{0} ATK. Wirf beim Angriff 3 Münzen für mehr ATK.",
    "{0} ATK. Quando attacchi, lancia 3 monete per aumentare l’ATK."
+  ],
+  "event.unresolved": [
+   "Chưa xử lý • {0}",
+   "Not resolved • {0}",
+   "未処理 • {0}",
+   "처리되지 않음 • {0}",
+   "未处理 • {0}",
+   "未處理 • {0}",
+   "Sin resolver • {0}",
+   "Sem resolução • {0}",
+   "Non résolu • {0}",
+   "Nicht aufgelöst • {0}",
+   "Non risolto • {0}"
   ]
  }
 }

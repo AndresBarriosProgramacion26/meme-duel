@@ -1,20 +1,22 @@
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('smoke','all','click','movie','long','framing','tactics','practice','drag','languages','rarity','foils','academy','album','recovery','room','performance','firstopen','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
+    [ValidateSet('smoke','all','click','movie','long','framing','chain','tactics','practice','drag','companions','ornaments','fieldstress','controls','settings','reader','languages','rarity','foils','academy','album','recovery','room','performance','firstopen','lan','impact','festival','curated','clip','clipaudio')][string] $Scenario='smoke',
     [string] $Label,
     [int] $Width=1600, [int] $Height=900,
     [string] $Player,
+    [ValidateSet('d3d11','d3d12','auto')][string] $Graphics='d3d11',
     [string] $ExternalInviteFile,
     [switch] $FullArt,
     [ValidateRange(1,65535)][int] $Port,
-    [ValidateSet('demo','chapter','effects','sample','lab','impact','festival','foils')][string] $Take='demo',
+    [ValidateSet('demo','chapter','effects','sample','lab','impact','festival','foils','controls','chain','response','companions','ornaments')][string] $Take='demo',
     [ValidateRange(1,6)][int] $Rounds = 1,
     [ValidateSet('','play','late','early','edge','absent')][string] $ExpectFilm='',
     [ValidateSet('24','30','60','30000/1001','24000/1001','25','50','120','variable','variable-b')][string] $ClipRate='30',
     [ValidateSet(0,90,180,270)][int] $ClipRotation=0,
     [ValidateSet('0.75','1','1.5','2')][string] $ClipSpeed='1',
     [switch] $ClipHitch,
+    [ValidateSet('vi','en','ja','ko','zh-Hans','zh-Hant','es-419','pt-BR','fr','de','it')][string] $CompanionLanguage,
     [int] $Timeout=420
 )
 $ErrorActionPreference='Stop'
@@ -23,15 +25,26 @@ if ($Scenario -eq 'room' -and (!$Player -or !$Port)) {throw 'Specify the room te
 if (!$Player) { $Player=Join-Path $root 'arena\out\Windows\MemeDuel.exe' }
 if (!$Label) { $Label=Get-Date -Format 'yyyyMMdd-HHmmss' }
 if ($Label -notmatch '^[A-Za-z0-9_-]{1,60}$') {throw 'Invalid output folder'}
+if ($CompanionLanguage -and $Scenario -ne 'companions') {throw 'Use -CompanionLanguage with -Scenario companions.'}
 $folder=Join-Path $root "arena\out\qa\$Label"
 if (Test-Path -LiteralPath $folder) {throw "QA folder already exists. Choose a new -Label."}
 [void][IO.Directory]::CreateDirectory($folder)
+if ($CompanionLanguage) {
+    # Only seed the isolated audit folder. A translated caption must never
+    # become part of a move, a saved companion ID or the UI test's hit key.
+    $profileFolder=Join-Path $folder 'profile'
+    [void][IO.Directory]::CreateDirectory($profileFolder)
+    $profilePath=Join-Path $profileFolder 'player.json'
+    $seed=@{language=$CompanionLanguage;preferVerified=$true} | ConvertTo-Json -Compress
+    [IO.File]::WriteAllText($profilePath,$seed,[Text.UTF8Encoding]::new($false))
+}
 # Unity suspends rendering in a fully hidden player. Position only the child test surface
 # off the desktop. No keyboard, mouse, focus or system audio settings are changed.
 if (-not ('MemeDuelPlayerWindow' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'PlayerWindow.cs') }
 $log=Join-Path $folder 'player.log'
-$flags=@('-force-d3d11','-screen-fullscreen','0','-screen-width',$Width,'-screen-height',$Height,'-popupwindow',
+$flags=@('-screen-fullscreen','0','-screen-width',$Width,'-screen-height',$Height,'-popupwindow',
           '-logFile',('"{0}"' -f $log),'-duelQA',('"{0}"' -f $folder),'-scenario',$Scenario,'-rounds',$Rounds)
+if ($Graphics -ne 'auto') { $flags=@("-force-$Graphics")+$flags }
 if ($FullArt) {
     if ($Scenario -ne 'lan') {throw 'Use -FullArt with the LAN scenario.'}
     $flags+=@('-duelPicks','verified')
@@ -54,7 +67,7 @@ if ($ExpectFilm) {
 }
 if ($Scenario -eq 'room') { $flags+=@('-duelPort',$Port) }
 if ($Scenario -eq 'movie') { $flags+=@('-duelTake',$Take) }
-if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 'impact','festival','effects')) {
+if ($Scenario -in 'impact','festival' -or ($Scenario -eq 'movie' -and $Take -in 'impact','festival','effects','companions')) {
     $dll=Join-Path (Split-Path $Player -Parent) 'MemeDuel_Data\Plugins\x86_64\meme_duel_core.dll'
     & python -X utf8 -B (Join-Path $PSScriptRoot 'impact-cases.py') --dll $dll
     if ($LASTEXITCODE -ne 0) {throw 'Could not verify impact cases'}
@@ -107,7 +120,7 @@ if ($Scenario -in 'clip','clipaudio') {
         if ($LASTEXITCODE -ne 0) {throw 'Could not add calibration audio.'}
     }
 }
-if ($Scenario -eq 'tactics') {
+if ($Scenario -in 'tactics','chain' -or ($Scenario -eq 'movie' -and $Take -eq 'chain')) {
     $cases=Join-Path $PSScriptRoot 'fixtures'
     $flags+=@('-duelCases',('"{0}"' -f $cases))
 }
@@ -204,6 +217,12 @@ if ((Test-Path -LiteralPath $log)){
     $bad | Select-Object -First 15 | ForEach-Object { Write-Output $_.Line }
 }
 if ($job.ExitCode -ne 0 -or !(Test-Path -LiteralPath $done)) {throw "QA failed ($($job.ExitCode)). Inspect $log"}
+if ($CompanionLanguage) {
+    $saved=Get-Content -LiteralPath $profilePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($saved.language -cne $CompanionLanguage -or $saved.familiar -ne 6 -or $saved.skin -ne 3) {
+        throw 'The companion test fell back to another language or lost the mixed selection.'
+    }
+}
 if ($Scenario -eq 'foils') {
     $still=Get-FileHash -LiteralPath (Join-Path $folder 'no-motion-a.png'),(Join-Path $folder 'no-motion-b.png')
     $active=Get-FileHash -LiteralPath (Join-Path $folder 'idle-a.png'),(Join-Path $folder 'idle-b.png')

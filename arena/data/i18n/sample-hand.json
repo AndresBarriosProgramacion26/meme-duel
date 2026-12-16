@@ -1,0 +1,82 @@
+{
+ "locales": [
+  "vi",
+  "en",
+  "ja",
+  "ko",
+  "zh-Hans",
+  "zh-Hant",
+  "es-419",
+  "pt-BR",
+  "fr",
+  "de",
+  "it"
+ ],
+ "messages": {
+  "sample.draw": [
+   "Rút thử 5 lá",
+   "Test draw 5",
+   "5枚お試しドロー",
+   "5장 시험 드로우",
+   "试抽5张",
+   "試抽5張",
+   "Probar 5 cartas",
+   "Testar 5 cartas",
+   "Tester 5 cartes",
+   "5 Karten testen",
+   "Prova 5 carte"
+  ],
+  "sample.redraw": [
+   "Rút lại",
+   "Redraw",
+   "引き直す",
+   "다시 뽑기",
+   "重新抽取",
+   "重新抽牌",
+   "Volver a robar",
+   "Comprar de novo",
+   "Repiocher",
+   "Neu ziehen",
+   "Pesca di nuovo"
+  ],
+  "sample.search": [
+   "Tên, mã, hiệu ứng",
+   "Name, ID, effect",
+   "名前、番号、効果",
+   "이름, 번호, 효과",
+   "名称、编号、效果",
+   "名稱、編號、效果",
+   "Nombre, ID, efecto",
+   "Nome, ID, efeito",
+   "Nom, ID, effet",
+   "Name, ID, Effekt",
+   "Nome, ID, effetto"
+  ],
+  "sample.hint": [
+   "Đây là 5 lá trước lần rút đầu lượt. Rút lại không ảnh hưởng đến bộ hay ván đấu.",
+   "These are your 5 cards before your first draw. Redrawing leaves your deck and match unchanged.",
+   "最初のドロー前の手札5枚です。引き直してもデッキや対戦には影響しません。",
+   "첫 드로우 전의 패 5장입니다. 다시 뽑아도 덱이나 대결에는 영향이 없습니다.",
+   "这是首次抽卡前的5张起始手牌。重新抽取不会改变卡组或对局。",
+   "這是第一次抽牌前的5張起始手牌。重新抽牌不會影響牌組或對局。",
+   "Estas son tus 5 cartas antes del primer robo. Volver a robar no cambia tu Deck ni la partida.",
+   "Estas são as 5 cartas antes da primeira compra. Comprar de novo não altera seu Deck nem a partida.",
+   "Voici les 5 cartes de votre main avant la première pioche. Repiocher ne change ni votre Deck ni la partie.",
+   "Das sind deine 5 Handkarten vor dem ersten Ziehen. Erneutes Ziehen ändert weder dein Deck noch das Duell.",
+   "Queste sono le 5 carte in mano prima della prima pescata. Pescare di nuovo non modifica il Deck né la partita."
+  ],
+  "sample.failure": [
+   "Không thể rút thử từ bộ này.",
+   "Couldn’t draw a test hand from this deck.",
+   "このデッキではお試しドローができません。",
+   "이 덱으로는 시험 드로우를 할 수 없습니다.",
+   "无法从此卡组试抽。",
+   "無法從此牌組試抽。",
+   "No se pudo probar una mano con este Deck.",
+   "Não foi possível testar uma mão com este Deck.",
+   "Impossible de tester une main avec ce Deck.",
+   "Mit diesem Deck ist keine Testhand möglich.",
+   "Impossibile provare una mano con questo Deck."
+  ]
+ }
+}

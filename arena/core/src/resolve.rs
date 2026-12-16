@@ -34,6 +34,14 @@ fn without_hand_slot(mask: u64, index: usize) -> u64 {
     (mask & lower) | ((mask >> 1) & !lower)
 }
 
+impl Intent {
+    // Probe a copy: a graveyard index may move, but the public declaration must not.
+    fn target_valid(&self, game: &Game) -> bool {
+        let mut act = self.act;
+        game.refresh_target(self.actor, &mut act, self.piece, self.target)
+    }
+}
+
 impl Game {
     pub(super) fn commit(&mut self, mut act: Action) {
         let s = self.actor();
@@ -147,6 +155,9 @@ impl Game {
                 }
             }
             Verb::Trigger | Verb::Hand => {
+                // Activating a targeted set card can itself remove the target.
+                let was_valid = self.intent.as_ref().unwrap().target_valid(self);
+                let p = &mut self.p[s];
                 let hand = act.verb == Verb::Hand;
                 let pc = if hand {
                     p.hand.remove(i)
@@ -157,7 +168,7 @@ impl Game {
                 if pc.card().kind == Kind::Spell {
                     p.claim(pc.id, 0);
                 }
-                self.damage(s, pc.skill().activation_cost());
+                self.pay_activation(s, pc.skill());
                 self.put(
                     "trap",
                     s,
@@ -166,14 +177,19 @@ impl Game {
                     0,
                     format!("Đáp trả • {}", pc.card().name),
                 );
-                self.intent.as_mut().unwrap().replies.push(Reply {
+                let lost = was_valid && !self.intent.as_ref().unwrap().target_valid(self);
+                let intent = self.intent.as_mut().unwrap();
+                if lost {
+                    intent.lost_by = intent.replies.len() + 2;
+                }
+                intent.replies.push(Reply {
                     side: s,
                     piece: pc,
                     slot,
                 });
                 self.continue_chain();
             }
-            Verb::Pass => self.resolve_chain(),
+            Verb::Pass => self.resolve_chain(true),
             _ => {
                 let mut materials = Vec::new();
                 let mut offerings = Vec::new();
@@ -194,6 +210,7 @@ impl Game {
                             let mut u = Unit::new(pc, true);
                             u.hidden = true;
                             self.p[s].field[j] = Some(u);
+                            self.note_material_cost(s, &offerings);
                             self.put("setunit", s, act.to, None, 0, "Úp 1 quái ở thế thủ");
                             return;
                         }
@@ -202,10 +219,15 @@ impl Game {
                     Verb::Special => {
                         if act.a >= 0 {
                             let cost = p.grave.remove(act.a as usize);
-                            p.banished.push(cost)
+                            p.banished.push(cost);
+                            self.note(
+                                "cost",
+                                s,
+                                format!("Loại {} khỏi mộ để gọi đặc biệt.", cost.card().name),
+                            );
                         }
-                        let pc = p.hand.remove(i);
-                        p.claim(pc.id, 1);
+                        let pc = self.p[s].hand.remove(i);
+                        self.p[s].claim(pc.id, 1);
                         pc
                     }
                     Verb::Pendulum => {
@@ -235,7 +257,7 @@ impl Game {
                 };
                 if piece.card().kind == Kind::Spell {
                     self.p[s].claim(piece.id, 0);
-                    self.damage(s, piece.skill().activation_cost());
+                    self.pay_activation(s, piece.skill());
                     if piece.skill() == Skill::Filter {
                         let k = if act.verb == Verb::Cast && j > i {
                             j - 1
@@ -259,6 +281,7 @@ impl Game {
                     act,
                     piece,
                     target,
+                    lost_by: 0,
                     actor: s,
                     replies: Vec::new(),
                     materials,
@@ -333,7 +356,7 @@ impl Game {
     fn continue_chain(&mut self) {
         let i = self.intent.as_ref().unwrap();
         if self.over() || self.responses(i).is_empty() {
-            self.resolve_chain()
+            self.resolve_chain(false)
         } else if i.replies.is_empty() {
             let text = match i.window() {
                 Window::Attack => "Tuyên bố đánh",
@@ -351,27 +374,50 @@ impl Game {
         }
     }
 
-    fn resolve_chain(&mut self) {
-        let Intent {
-            mut act,
-            piece,
-            target,
-            actor: s,
-            replies,
-            materials,
-            offerings,
-            boost,
-        } = self.intent.take().unwrap();
-        let i = act.from as usize;
-        let j = act.to as usize;
+    fn note_cancel(&mut self, s: Seat, piece: Piece, outcome: &str) {
+        let reason = match outcome {
+            "lost" => "Mất mục tiêu",
+            "negated" => "Bị chặn",
+            "ended" => "Chưa xử lý",
+            _ => unreachable!("only unprocessed or stopped links emit cancel cues"),
+        };
+        self.put(
+            "cancel",
+            s,
+            -1,
+            Some(piece),
+            0,
+            format!("{reason} • {}", piece.card().name),
+        );
+    }
+
+    fn resolve_chain(&mut self, passed: bool) {
+        let mut intent = self.intent.take().unwrap();
+        // A lone action with no response window never appeared as a public chain.
+        // Snapshot before retargeting, including the final reply that closed it.
+        if passed || !intent.replies.is_empty() {
+            self.resolution
+                .extend(intent.public_links().map(|link| ResolvedLink {
+                    link,
+                    outcome: "ended",
+                    cause: 0,
+                }));
+        }
+        let s = intent.actor;
+        let i = intent.act.from as usize;
+        let j = intent.act.to as usize;
         let mut cancelled = false;
+        let mut lost_attack = false;
         let mut shrink = false;
-        for Reply {
-            side: r,
-            piece: trap,
-            slot,
-        } in replies.into_iter().rev()
-        {
+        let replies = std::mem::take(&mut intent.replies);
+        for (index, reply) in replies.into_iter().enumerate().rev() {
+            let Reply {
+                side: r,
+                piece: trap,
+                slot,
+            } = reply;
+            // The declaration is link 1. Repeated prints still occupy distinct links.
+            let number = index + 2;
             let sk = trap.skill();
             // A failed mandatory draw ends the duel immediately. Cards already
             // committed to this chain still need a zone, but no more effects fire.
@@ -380,18 +426,17 @@ impl Game {
                 continue;
             }
             if cancelled {
+                let item = &mut self.resolution[number - 1];
+                let outcome = "negated";
+                item.outcome = outcome;
+                item.cause = number + 1;
                 self.p[r].grave.push(trap);
-                self.put(
-                    "cancel",
-                    r,
-                    -1,
-                    Some(trap),
-                    0,
-                    format!("Bị chặn • {}", trap.card().name),
-                );
+                self.note_cancel(r, trap, outcome);
                 cancelled = false;
                 continue;
             }
+            self.resolution[number - 1].outcome = "applied";
+            let was_valid = intent.target_valid(self);
             if trap.card().kind == Kind::Spell {
                 let (side, target) = if sk.aim() == Aim::Friend {
                     (r, j)
@@ -400,7 +445,9 @@ impl Game {
                 };
                 self.spell(r, trap, Action::new(Verb::Open, r).to(side, target));
                 cancelled = self.p[s].field[i].is_none_or(|u| u.guard || u.hidden)
-                    || (act.to >= 0 && self.p[r].field[j].is_none());
+                    || (intent.act.to >= 0 && self.p[r].field[j].is_none());
+                // A quick spell can invalidate the attack without negating it.
+                lost_attack = cancelled;
             } else {
                 cancelled = !matches!(sk, Skill::Clap | Skill::Surprise | Skill::Shrink);
                 match sk {
@@ -432,10 +479,38 @@ impl Game {
                 }
             }
             self.after_support(r, trap, slot, -1);
+            if was_valid && !intent.target_valid(self) {
+                intent.lost_by = number;
+            }
         }
-        let invalid =
-            !cancelled && !self.over() && !self.refresh_target(s, &mut act, piece, target);
-        if cancelled || invalid || self.over() || self.p.iter().any(|p| p.lp <= 0) {
+        let Intent {
+            mut act,
+            piece,
+            target,
+            lost_by,
+            materials,
+            offerings,
+            boost,
+            ..
+        } = intent;
+        let over = self.over();
+        let fallen = self.p.iter().any(|p| p.lp <= 0);
+        let invalid = !cancelled && !over && !self.refresh_target(s, &mut act, piece, target);
+        let (outcome, cause) = if over {
+            ("ended", 0)
+        } else if lost_attack || invalid {
+            ("lost", lost_by)
+        } else if cancelled {
+            ("negated", 2)
+        } else if fallen {
+            ("ended", 0)
+        } else {
+            ("applied", 0)
+        };
+        if let Some(root) = self.resolution.first_mut() {
+            (root.outcome, root.cause) = (outcome, cause);
+        }
+        if cancelled || invalid || over || fallen {
             if act.verb != Verb::Attack {
                 self.p[s].grave.push(piece);
                 self.p[s].grave.extend(materials);
@@ -447,20 +522,10 @@ impl Game {
                 if let Some(u) = self.p[s].field[i].as_mut().filter(|u| u.piece == piece) {
                     u.attacks += 1
                 }
+            } else if matches!(act.verb, Verb::Summon | Verb::Fuse) {
+                self.note_material_cost(s, &offerings);
             }
-            let why = if invalid {
-                "Mất mục tiêu"
-            } else {
-                "Bị chặn"
-            };
-            self.put(
-                "cancel",
-                s,
-                -1,
-                Some(piece),
-                0,
-                format!("{why} • {}", piece.card().name),
-            );
+            self.note_cancel(s, piece, outcome);
             return;
         }
         match act.verb {
@@ -649,6 +714,14 @@ impl Game {
         }
     }
 
+    // Without a public arrival, show only the count of materials actually consumed.
+    fn note_material_cost(&mut self, s: Seat, paid: &[Offering]) {
+        let n = paid.len();
+        if n > 0 {
+            self.note("cost", s, format!("Đã dùng {n} nguyên liệu."));
+        }
+    }
+
     fn consume(&mut self, s: Seat, mask: u64, overlay: bool) -> (Vec<Piece>, i32, Vec<Offering>) {
         let mut spent = Vec::new();
         let mut materials = Vec::new();
@@ -792,12 +865,20 @@ impl Game {
     }
 
     fn damage(&mut self, s: Seat, n: i32) {
+        self.lose_lp(s, n, |value| format!("−{value} LP"))
+    }
+    fn pay_activation(&mut self, s: Seat, skill: Skill) {
+        self.lose_lp(s, skill.activation_cost(), |value| {
+            format!("Trả {value} LP")
+        })
+    }
+    fn lose_lp(&mut self, s: Seat, n: i32, label: impl FnOnce(i32) -> String) {
         let value = n.max(0).min(self.p[s].lp);
         if value == 0 {
             return;
         }
         self.p[s].lp -= value;
-        self.put("damage", s, -1, None, value, format!("−{value} LP"))
+        self.put("damage", s, -1, None, value, label(value))
     }
     fn heal(&mut self, s: Seat, n: i32) {
         let value = n.clamp(0, LIFE - self.p[s].lp);
@@ -1346,7 +1427,7 @@ impl Game {
         let (a, d) = self.stats(r, j);
         let gap = atk - if v.guard { d } else { a };
         if gap > 0 {
-            if !v.guard || u.skill() == Skill::Pierce || u.pierce {
+            if !v.guard || u.pierces() {
                 self.damage(r, gap);
                 if u.skill() == Skill::Leech {
                     self.heal(s, 600)

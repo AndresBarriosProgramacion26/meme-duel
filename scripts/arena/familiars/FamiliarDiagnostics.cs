@@ -23,6 +23,8 @@ namespace MemeDuel
         {
             Directory.CreateDirectory(Folder);
             FamiliarCheck.Run();
+            string floor=Option("-familiarFloor");
+            if(floor!=null)DuelFamiliar.VerifyFloor(Path.Combine(Folder,"Floor"),floor=="sweep");
             HeroCheck.Run();
             PetStudio.Cover();
             HeroShow.Sheet();

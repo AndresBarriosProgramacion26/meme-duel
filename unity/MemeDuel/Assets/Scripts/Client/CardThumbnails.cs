@@ -35,7 +35,7 @@ namespace MemeDuel
                 G.Mid(badge,source.ticket,Small(.099f),Swatch.Ink,Face.Bold,8);
             }
             G.Mid(Part(.07f,.36f,.86f,.29f),entry.code,Small(.19f),Swatch.Ivory,Face.Smash,10);
-            G.Mid(Part(.07f,.65f,.86f,.17f),"Chờ ảnh gốc",Small(.10f),Swatch.Pale,Face.Plain,8);
+            G.Text(Part(.08f,.625f,.84f,.29f),"Chờ ảnh gốc",Small(.10f),Swatch.Pale,Face.Plain,TextAnchor.MiddleCenter,true,8);
             if(ticketFrames==null)ticketFrames=new int[library.cards.Length];
             ticketFrames[id]=Time.frameCount;
         }

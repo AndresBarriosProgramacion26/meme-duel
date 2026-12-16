@@ -69,11 +69,13 @@ namespace MemeDuel
             {
                 public float[] pcm;
                 public double at, pitch;
+                public float pan;
 
                 public void Add(float[] block, int length, float gain)
                 {
                     if (pcm == null) return;
                     int end = pcm.Length / 2;
+                    float left=gain*(1-Mathf.Max(0,pan)),right=gain*(1+Mathf.Min(0,pan));
                     for (int i = 0; i < length; i += 2)
                     {
                         int index = (int)at;
@@ -81,8 +83,8 @@ namespace MemeDuel
                         float u = (float)(at - index);
                         int a = index * 2;
                         int b = index + 1 < end ? a + 2 : a;
-                        block[i] += gain * (pcm[a] + (pcm[b] - pcm[a]) * u);
-                        block[i+1] += gain * (pcm[a+1] + (pcm[b+1] - pcm[a+1]) * u);
+                        block[i] += left * (pcm[a] + (pcm[b] - pcm[a]) * u);
+                        block[i+1] += right * (pcm[a+1] + (pcm[b+1] - pcm[a+1]) * u);
                         at += pitch;
                     }
                 }
@@ -126,6 +128,7 @@ namespace MemeDuel
                     voices.Add(source, voice = new Cursor());
                 voice.pcm = pcm;
                 voice.pitch = pitch;
+                voice.pan=source.panStereo;
                 voice.at = 0;
             }
 

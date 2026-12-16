@@ -176,6 +176,9 @@ impl Unit {
             self.piece.skill()
         }
     }
+    fn pierces(self) -> bool {
+        self.skill() == Skill::Pierce || self.pierce
+    }
     fn route(self) -> Route {
         if self.muted || self.hidden {
             Route::Base
@@ -305,6 +308,8 @@ struct Intent {
     act: Action,
     piece: Piece,
     target: Option<Piece>,
+    // Last link observed to make this exact target (or attacking copy) invalid.
+    lost_by: usize,
     actor: Seat,
     replies: Vec<Reply>,
     materials: Vec<Piece>,
@@ -386,6 +391,7 @@ pub struct Game {
     winner: i32,
     reason: String,
     events: Vec<Cue>,
+    resolution: Vec<ResolvedLink>,
     tape: Replay,
     pendulum_open: bool,
 }
@@ -423,6 +429,7 @@ impl Game {
             winner: -2,
             reason: String::new(),
             events: vec![],
+            resolution: vec![],
             pendulum_open: false,
             tape,
         };
@@ -493,6 +500,7 @@ impl Game {
         }
         self.tape.moves.push(act);
         self.events.clear();
+        self.resolution.clear();
         self.commit(act);
         self.check();
         Ok(())
@@ -505,86 +513,94 @@ impl Game {
         self.play(act)
     }
     fn stats(&self, s: Seat, i: usize) -> (i32, i32) {
+        self.stats_with(s, i, |_, _, _| {})
+    }
+
+    // Rules queries use a no-op callback. Only a public view collects the contributions.
+    fn stats_with(&self, s: Seat, i: usize, mut record: impl FnMut(i32, i32, i32)) -> (i32, i32) {
         let p = &self.p[s];
         let Some(u) = p.field[i] else { return (0, 0) };
-        let (mut atk, mut def) = u.base();
-        atk += u.atk + u.boost + u.focus;
-        def += u.def;
-        let mut allies = 0;
-        let mut pact = false;
-        let mut guest = false;
         if u.hidden {
             return (0, 0);
         }
+        let card = u.piece.card();
+        let link = card.is_link();
+        let (mut atk, mut def) = u.base();
+        atk += u.atk + u.boost;
+        def += u.def;
+        // Accumulated changes (including a stat swap) no longer identify their sources.
+        record(-1, atk - card.atk, if link { 0 } else { def - card.def });
+        let mut add = |source: Piece, a: i32, d: i32| {
+            atk += a;
+            def += d;
+            record(source.id as i32, a, if link { 0 } else { d });
+        };
+        if u.focus != 0 {
+            add(u.piece, u.focus, 0);
+        }
+        let mut allies = 0;
+        let mut pact = false;
+        let mut guest = false;
         for (j, other) in p.units() {
             if j == i || other.hidden {
                 continue;
             }
             allies += 1;
             if other.skill() == Skill::Rally {
-                atk += 300
+                add(other.piece, 300, 0)
             }
-            if other.piece.card().related(u.piece.card()) {
+            if other.piece.card().related(card) {
                 pact = true;
-                guest |= other.piece.card().family != u.piece.card().family;
+                guest |= other.piece.card().family != card.family;
                 if other.route() == Route::Leader {
-                    atk += 300
+                    add(other.piece, 300, 0)
                 }
             }
             if other.piece.card().is_link()
                 && !other.muted
                 && Self::points(s, j, i, other.piece.card())
             {
-                atk += 300
+                add(other.piece, 300, 0)
             }
         }
-        if p.ground.is_some_and(|c| c.card().related(u.piece.card())) {
-            atk += 300
+        if let Some(ground) = p.ground.filter(|c| c.card().related(card)) {
+            add(ground, 300, 0)
         }
         for support in p.traps.iter().flatten().filter(|t| t.face) {
             let c = support.piece.card();
             if c.style == "equip" && support.bound == i as i32 {
-                atk += 350
+                add(support.piece, 350, 0)
             }
-            if c.style == "continuous" && c.related(u.piece.card()) {
-                def += 250
+            if c.style == "continuous" && c.related(card) {
+                add(support.piece, 0, 250)
             }
         }
         let back = p.traps.iter().flatten().count() as i32;
         match u.route() {
-            Route::Cross if guest => {
-                atk += 500;
-                def += 500
+            Route::Cross if guest => add(u.piece, 500, 500),
+            Route::Cover if back > 0 => add(u.piece, 0, 500),
+            Route::Backbeat => add(u.piece, 250 * back.min(3), 0),
+            Route::Rival if self.p[1 - s].units().count() > p.units().count() => {
+                add(u.piece, 500, 0)
             }
-            Route::Cover if back > 0 => def += 500,
-            Route::Backbeat => atk += 250 * back.min(3),
-            Route::Rival if self.p[1 - s].units().count() > p.units().count() => atk += 500,
-            Route::Kin if pact => atk += 300,
-            Route::Finish if self.p[1 - s].lp <= 3000 => atk += 400,
+            Route::Kin if pact => add(u.piece, 300, 0),
+            Route::Finish if self.p[1 - s].lp <= 3000 => add(u.piece, 400, 0),
             _ => {}
         }
         match u.skill() {
-            Skill::Squad => atk += allies * 300,
-            Skill::Comeback if p.lp < self.p[1 - s].lp => atk += 700,
-            Skill::Solo if allies == 0 => atk += 500,
-            Skill::Pact if pact => {
-                atk += 500;
-                def += 500
-            }
-            Skill::Trend => atk += p.hand.len().min(5) as i32 * 200,
+            Skill::Squad => add(u.piece, allies * 300, 0),
+            Skill::Comeback if p.lp < self.p[1 - s].lp => add(u.piece, 700, 0),
+            Skill::Solo if allies == 0 => add(u.piece, 500, 0),
+            Skill::Pact if pact => add(u.piece, 500, 500),
+            Skill::Trend => add(u.piece, p.hand.len().min(5) as i32 * 200, 0),
             Skill::Double if u.attacks == 1 && s == self.active && self.phase == Phase::Battle => {
-                atk -= 600
+                add(u.piece, -600, 0)
             }
             _ => {}
         }
-        (
-            atk.max(0),
-            if u.piece.card().is_link() {
-                0
-            } else {
-                def.max(0)
-            },
-        )
+        // Include the zero floor in the unassigned delta, never a Link DEF bonus.
+        record(-1, -atk.min(0), if link { 0 } else { -def.min(0) });
+        (atk.max(0), if link { 0 } else { def.max(0) })
     }
     fn strongest(&self, s: Seat) -> Option<usize> {
         self.p[s]

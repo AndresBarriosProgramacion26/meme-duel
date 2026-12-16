@@ -21,7 +21,7 @@ namespace MemeDuel
             public bool pile,moving,command;
             public float lean,lastMotion;
             public Vector2 start;
-            public int mode;
+            public int mode,commandIndex;
             public readonly List<List<int>> modes=new List<List<int>>();
         }
         Carry carry;
@@ -52,24 +52,26 @@ namespace MemeDuel
             var e=Event.current;
             if(e.type!=EventType.Ignore&&e.type!=EventType.Repaint)e.Use();
         }
-        bool HoldCard(Rect rect,Zone zone,int side,int index,int id,bool pile=false,bool command=false)
+        bool HoldCard(Rect rect,Zone zone,int side,int index,int id,bool pile=false,bool command=false,int method=-1)
         {
-            if(carry!=null||side!=0||id<0||Consumed||!Hot(rect)||CardEvent!=CardPointer.Press||
+            if(carry!=null||pendingDrop!=null||side!=0||id<0||Consumed||!Hot(rect)||CardEvent!=CardPointer.Press||
                 !human||stage.Busy||dealing||RoomInterrupted||showResult)return false;
+            if(page==Place.Arena&&choosingTarget)return false;
             if(page==Place.Guided){
                 bool reselect=studyPart==StudyPart.Method&&Source(Intended)==zone&&Intended.from==index;
                 if(!reselect&&(studyPart!=StudyPart.Card||!StudyWants(zone,side,index)))return false;
             }else if(page!=Place.Arena||(!canPlay&&!pile))return false;
-            var c=new Carry{source=rect,start=Mouse,zone=zone,index=index,id=id,pile=pile,command=command,board=Board,page=page};
+            if(method<0)method=moveGroup;
+            var c=new Carry{commandIndex=method,source=rect,start=Mouse,zone=zone,index=index,id=id,pile=pile,command=command,board=Board,page=page};
             if(page==Place.Guided)c.modes.Add(new List<int>{studyAction});
             else {
-                var groups=new Dictionary<(string,bool,int,int,bool),List<int>>();
+                var groups=new Dictionary<(string,bool,int,bool),List<int>>();
                 for(int i=0;i<Board.actions.Length;i++){
                     var m=Board.actions[i];
-                    if(!Matches(m,zone,index)||command&&!methods[moveGroup].choices.Contains(i))continue;
+                    if(!Matches(m,zone,index)||command&&!methods[method].choices.Contains(i))continue;
                     // Changing stance is a click. Only an actual movement can start a drag.
                     if(m.verb=="turn"||m.verb=="flip"||m.verb=="detach")continue;
-                    var k=(m.verb,m.guard,m.from,m.via,m.reserve);
+                    var k=ActionKind(m);
                     if(!groups.TryGetValue(k,out var g)){
                         g=new List<int>();groups.Add(k,g);c.modes.Add(g);
                     }
@@ -80,7 +82,10 @@ namespace MemeDuel
                     else if(i==picked)g[existing]=i;
                 }
                 if(c.modes.Count==0)return false;
-                c.modes.Sort((x,y)=>CarryPriority(x[0]).CompareTo(CarryPriority(y[0])));
+                c.modes.Sort((x,y)=>{
+                    int order=CarryPriority(x[0]).CompareTo(CarryPriority(y[0]));
+                    return order!=0?order:Board.actions[x[0]].from.CompareTo(Board.actions[y[0]].from);
+                });
                 if(picked>=0&&selectedZone==zone&&selectedIndex==index){
                     int pref=c.modes.FindIndex(v=>v.Contains(picked));
                     if(pref>=0)c.mode=pref;
@@ -106,14 +111,17 @@ namespace MemeDuel
         void CancelCarry(bool animate=false)
         {
             var c=carry;
-            carry=null;
+            carry=null;pendingDrop=null;stage?.ClearPreview();
             if(!animate) {returningId=-1;return;}
+            toastEnd=0;
             if(c==null||!c.moving||Board!=c.board||page!=c.page||overlay!=Overlay.None)return;
             if(c.pile){Pop(Overlay.Pile);return;}
             if(c.command)return;
             if(profile.reduced)return;
             returningId=c.id;returningSlot=c.zone==Zone.Hand?c.index:-1;
-            returningBoard=Board;returnStart=uiTime;returnFrom=FlyingCard(Mouse);returnToCard=c.source;
+            returningBoard=Board;returnStart=uiTime;returnFrom=FlyingCard(Mouse);
+            returnToCard=page==Place.Guided&&c.zone==Zone.Hand?
+                StudyHandRect(Board.sides[0].hand.Length,c.index,true):c.source;
         }
         void EndDragPayment(){payBoard=null;payDestination=-1;}
         bool SameDrop(int action,int other)
@@ -121,18 +129,11 @@ namespace MemeDuel
             var a=Board.actions[action];var b=Board.actions[other];
             return a.to==b.to&&a.side==b.side&&Aim(action)==Aim(other);
         }
-        void ChangeCarryMethod(int direction)
-        {
-            if(!Carrying||carry.modes.Count<2)return;
-            int size=carry.modes.Count;
-            carry.mode=(carry.mode+direction+size)%size;
-            audioBus.Cue("tap");
-        }
         bool CarryKeys()
         {
+            if(ChoiceKeys())return true;
             if(carry==null)return false;
             if(Input.GetKeyDown(KeyCode.Escape))CancelCarry(true);
-            else if(Input.GetKeyDown(KeyCode.R)||Input.GetKeyDown(KeyCode.Tab))ChangeCarryMethod(1);
             return true;
         }
         // Input coordinates have already been transformed to the 1600 x 900
@@ -140,6 +141,7 @@ namespace MemeDuel
         void TrackCarry()
         {
             if(returningId>=0&&(!Returning||CardEvent==CardPointer.Press))returningId=-1;
+            if(pendingDrop!=null){TrackChoice();return;}
             if(carry==null)return;
             var c=carry;var kind=CardEvent;
             if(c.board!=Board||c.page!=page||!human||stage.Busy||RoomInterrupted||
@@ -151,12 +153,11 @@ namespace MemeDuel
                 ConsumeCardEvent();CancelCarry(true);return;
             }
             if(kind==CardPointer.Next||kind==CardPointer.Previous){
-                if(c.moving)ChangeCarryMethod(kind==CardPointer.Next?1:-1);
                 ConsumeCardEvent();return;
             }
             if(kind!=CardPointer.Release&&kind!=CardPointer.Move)return;
             ConsumeCardEvent();
-            if(!c.moving&&(Mouse-c.start).sqrMagnitude>=81){
+            if(!c.moving&&(Mouse-c.start).sqrMagnitude>=DragThresholdSq){
                 c.moving=true;
                 if(c.pile)ClosePopup();
                 toastEnd=0;
@@ -172,7 +173,7 @@ namespace MemeDuel
                 audioBus.Cue("tap");
                 if(c.command){
                     if(page==Place.Guided)PickStudyMethod();
-                    else Do(picked);
+                    else ChooseAction(c.commandIndex);
                 }
                 else if(c.pile){ClosePopup();Select(c.zone,0,c.index);}
                 else if(page==Place.Guided)StudyTap(c.zone,0,c.index);
@@ -186,6 +187,15 @@ namespace MemeDuel
                 return;
             }
             carry=null;raisedIndex=-1;
+            if(!c.command&&(Placement(action)||LifeCost(action).Length>0)){
+                AskDrop(c,action);return;
+            }
+            ResolveDrop(c,action);
+        }
+        void ResolveDrop(Carry c,int action)
+        {
+            stage.ClearPreview();
+            if(c.board!=Board||c.page!=page||RoomInterrupted)return;
             if(page==Place.Guided){
                 studyExtra=false;studyMistake=null;
                 studyPlaced=true;
@@ -195,9 +205,9 @@ namespace MemeDuel
             if(!canPlay||c.board!=Board)return;
             var m=Board.actions[action];
             if(Aim(action)==Target.Grave){
-                Select(c.zone,0,c.index,action);OpenPile(m.side,Zone.Grave);return;
+                Select(c.zone,0,c.index,action);choosingTarget=true;OpenPile(m.side,Zone.Grave);return;
             }
-            if(m.material!=0||m.via>=0||m.a>=0||m.b>=0){
+            if(NeedsPayment(m)){
                 Select(c.zone,0,c.index,action);
                 if(picked!=action)return;
                 payBoard=Board;payDestination=action;
@@ -205,7 +215,7 @@ namespace MemeDuel
             }
             Do(action);
         }
-        Rect DropBounds(int i)
+        Station DropStation(int i)
         {
             var m=Board.actions[i];
             Station s;
@@ -215,32 +225,38 @@ namespace MemeDuel
                 case Target.Support:s=stage.Find(Zone.Back,m.side,m.to);break;
                 case Target.Ground:s=stage.Find(Zone.Ground,m.side);break;
                 case Target.Grave:s=stage.Find(Zone.Grave,m.side);break;
-                case Target.Hand:return HandLayout.Bounds(0,Board.sides[0].hand.Length,m.to,false);
+                default:s=m.verb=="discard"?stage.Find(Zone.Grave,0):null;break;
+            }
+            return s;
+        }
+        Rect DropBounds(int i)
+        {
+            var s=DropStation(i);
+            if(s!=null)return stage.SlotBounds(s);
+            switch(Aim(i)){
+                case Target.Hand:return HandLayout.Bounds(0,Board.sides[0].hand.Length,Board.actions[i].to,false);
                 case Target.Direct:
                     var p=stage.DefendedUI(1);
                     return R(p.x-101,p.y-89,202,175);
-                default:
-                    if(m.verb!="discard")return ActivateHere;
-                    s=stage.Find(Zone.Grave,0);break;
+                default:return ActivateHere;
             }
-            return s!=null?stage.Bounds(s):default;
         }
-        int DropAt(Vector2 pos)
+        int DropAt(Vector2 pos)=>DropAt(pos,carry);
+        int DropAt(Vector2 pos,Carry current)
         {
-            if(!Carrying||!Inside)return -1;
+            if(current==null||!current.moving||!Inside)return -1;
             int best=-1;
             float distance=float.PositiveInfinity;
-            // Prefer the chosen stance, then allow a natural target in a
-            // different row, e.g. drag a spell to the back row to Set it.
-            for(int pass=0;pass<carry.modes.Count;pass++){
-                var mode=carry.modes[(carry.mode+pass)%carry.modes.Count];
+            // Resolve the physical cell before picking any particular command.
+            // A generous catch area must never steal the centre of a neighbour.
+            for(int pass=0;pass<current.modes.Count;pass++){
+                var mode=current.modes[(current.mode+pass)%current.modes.Count];
                 foreach(int i in mode){
                     Rect r=DropBounds(i);
-                    if(r.width<1||!Inset(r,-5).Contains(pos))continue;
+                    if(r.width<1||!Inset(r,-4).Contains(pos))continue;
                     float d=(r.center-pos).sqrMagnitude;
-                    if(d<distance||d==distance&&i==picked){best=i;distance=d;}
+                    if(d<distance){best=i;distance=d;}
                 }
-                if(best>=0)break;
             }
             return best;
         }

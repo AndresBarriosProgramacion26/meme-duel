@@ -6,9 +6,11 @@
 
 [Tải game Windows 64 bit](https://github.com/JameSteven404/meme-duel/releases/latest) · [Chơi thử bản web](https://jamesteven404.github.io/meme-duel/home.html) · [Chơi ngay](docs/rust/CHOI-NGAY.md) · [Cách đóng góp](CONTRIBUTING.md) · [Luật v2](docs/rust/LUAT.md) · [Lộ trình](docs/rust/LO-TRINH.md) · [Bản đồ dự án](docs/BAN-DO.md)
 
-**Đấu bằng meme.** Gọi Mèo “Hả?” để kéo Mèo Xoay Vòng Vòng ra sân, dùng cả hai để gọi Hoàng Thượng rồi xem các mèo còn lại được tăng công. Meme Duel là một game thẻ bài cộng đồng về văn hoá Internet toàn cầu, với giao diện tiếng Việt.
+**Đấu bằng meme.** Gọi Mèo “Hả?” để kéo Mèo Xoay Vòng Vòng ra sân, dùng cả hai để gọi Hoàng Thượng rồi xem các mèo còn lại được tăng công. Meme Duel là một game thẻ bài cộng đồng về văn hoá Internet toàn cầu, với giao diện hỗ trợ 11 ngôn ngữ. Tiếng Việt là lựa chọn ban đầu.
 
 ## Chơi ngay trên Windows
+
+**Bản 0.2.0** có tám linh thú và bốn bệ 3D theo sân. Vào **Linh thú → Bộ sân** để dùng trọn bộ hoặc ghép riêng. Chọn **VI · Tiếng Việt** trong sảnh để đổi ngôn ngữ. Khi đấu LAN, cả hai người cần dùng cùng bản 0.2.0.
 
 Trong **Assets** của bản phát hành, tải gói **Meme-Duel-Windows-x64** có đuôi `.zip`. Nhấp phải tệp ZIP, chọn **Extract All / Giải nén tất cả** vào một thư mục mới và đợi cửa sổ giải nén đóng. Mở **MemeDuel.exe** từ thư mục có **UnityPlayer.dll** bên cạnh. [Cách xử lý nếu thiếu tệp](docs/rust/CHOI-NGAY.md#khi-windows-báo-thiếu-unityplayerdll). Game chạy trực tiếp, không cần cài Rust hay Unity. Trong sảnh, vào **Hướng dẫn chơi** để tập ra bài hoặc **Đấu tự do → 4 bộ đủ ảnh** để chơi với máy. Khi chơi LAN, hai máy cần dùng cùng bản.
 
@@ -21,7 +23,7 @@ Trong **Assets** của bản phát hành, tải gói **Meme-Duel-Windows-x64** c
 | Soi một lá | Vào **Kho bài → Phóng to** rồi giữ và kéo trên mặt thẻ. Bấm ngắn để lật. Nhũ đổi theo góc nghiêng. Bật **Giảm chuyển động** để dừng ánh tự chuyển. |
 | Đọc hiệu ứng | **Kho bài → Phóng to → Xem trên sân** phát một ví dụ hợp lệ của từng lá. **Lá phối hợp** tìm các lá có liên hệ. |
 | Tập một bộ | **Đấu tự do → Học cách đánh**. Mỗi bộ có bài tập mở màn và bản lưu riêng. Bạn có thể đánh tiếp với máy. |
-| Xem chuyển động | **Xem triệu hồi** có 19 đoạn từ ván thật. Màn triệu hồi dùng chính mặt bài hoặc tranh 2D. Bàn và [bốn linh thú](docs/rust/LINH-THU.md) là 3D. |
+| Xem chuyển động | **Xem triệu hồi** có 19 đoạn từ ván thật. Màn triệu hồi dùng chính mặt bài hoặc tranh 2D. Bàn cùng [tám linh thú và bốn bệ theo sân](docs/rust/LINH-THU.md) là 3D. |
 | Xem cảnh thắng sáu mảnh | **Xem triệu hồi → Xem Phá Phong Ấn**. Từ **Clip X1 của bạn**, bạn có thể [đánh dấu khung va chạm trong MP4 của mình](docs/rust/CLIP-X1.md). |
 | Đấu với bạn | [Tạo phòng hoặc vào phòng qua mạng riêng](docs/rust/LAN.md). Mỗi người chọn một bộ, một linh thú và nửa sân của mình. |
 | Đối chiếu ảnh meme | Mở **Doi-chieu-meme.html** cạnh game. Tra mã, tìm tên meme, xem bản in và xuất góp ý cho nhiều lá trong một tệp. [Cách đọc hồ sơ](docs/rust/NGUON-MEME.md). |

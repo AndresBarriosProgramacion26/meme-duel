@@ -4,13 +4,15 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · **Deutsch** · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[Webprototyp ausprobieren](https://jamesteven404.github.io/meme-duel/home.html) · [Mitmachen](CONTRIBUTING.md) · [Spielregeln auf Vietnamesisch](../../../docs/rust/LUAT.md) · [Entwicklungsplan](../../../docs/rust/LO-TRINH.md) · [Tests](../../../docs/rust/QA.md) · [Projektübersicht](../../../docs/BAN-DO.md)
+[Für Windows (64 Bit) herunterladen](https://github.com/JameSteven404/meme-duel/releases/latest) · [Webprototyp ausprobieren](https://jamesteven404.github.io/meme-duel/home.html) · [Mitmachen](CONTRIBUTING.md) · [Spielregeln auf Vietnamesisch](../../../docs/rust/LUAT.md) · [Entwicklungsplan](../../../docs/rust/LO-TRINH.md) · [Tests](../../../docs/rust/QA.md) · [Projektübersicht](../../../docs/BAN-DO.md)
 
-Beschwöre Mèo “Hả?”, um Mèo Xoay Vòng Vòng aufs Feld zu holen. Nutze dann beide Katzen, um Hoàng Thượng zu beschwören und die Angriffskraft deiner übrigen Monster zu erhöhen. Meme Duel ist ein Kartenspiel der Community rund um Internet-Memes aus aller Welt. Die Benutzeroberfläche ist auf Vietnamesisch.
+Beschwöre Mèo “Hả?”, um Mèo Xoay Vòng Vòng aufs Feld zu holen. Nutze dann beide Katzen, um Hoàng Thượng zu beschwören und die Angriffskraft deiner übrigen Monster zu erhöhen. Meme Duel ist ein Kartenspiel der Community rund um Internet-Memes aus aller Welt.
 
 ## Spiel ausprobieren
 
-**Deine erste Partie?** Wähle im Hauptmenü **HƯỚNG DẪN CHƠI** (Spielanleitung). Das Tutorial auf Vietnamesisch gibt es nur in der Windows-Version. Die [15 Lektionen mit 39 Übungsschritten](../../../docs/rust/HUONG-DAN-CHOI.md) führen dich in drei Stufen von Cơ bản (Grundlagen) über Phối hợp (Kombos) bis zu Nâng cao (fortgeschrittene Techniken). Bei einem Fehler kannst du den Schritt gleich wiederholen. Mit `H` blendest du Tipps ein oder aus, mit `Esc` kehrst du zur Lektionsliste zurück. Das Spiel merkt sich, bei welchem Schritt du aufgehört hast.
+Entpacke das gesamte ZIP-Archiv für Windows und starte **MemeDuel.exe** im entpackten Ordner. Wähle oben im Hauptmenü **VI · Tiếng Việt** und dann **Deutsch**. Das Spiel speichert deine Auswahl.
+
+**Deine erste Partie?** Öffne unter Windows im Hauptmenü **SPIELANLEITUNG**. Die [15 Lektionen mit 39 Übungsschritten](../../../docs/rust/HUONG-DAN-CHOI.md) führen dich durch die drei Stufen **Grundlagen**, **Kombos** und **Fortgeschritten**. Bei einem Fehler kannst du den Schritt gleich wiederholen. Mit `H` blendest du Tipps ein oder aus, mit `Esc` kehrst du zur Lektionsliste zurück. Das Spiel merkt sich, bei welchem Schritt du aufgehört hast.
 
 Im Branch `main` findest du **929 spielbare Karten**, 35 Starterdecks, [vier weitere Decks mit vollständig geprüften, lokal verfügbaren Kartenbildern](../../../docs/rust/BON-BO.md), drei KI-Schwierigkeitsstufen und acht Episoden im Storymodus. In der Sammlung kannst du dir für jede Karte einen regelkonformen Spielzug als Wiederholung ansehen. Das gilt auch für Karten, deren Bild noch fehlt. Das Verzeichnis enthält zusätzlich die Codes von vier vorläufig zurückgezogenen Karten und kommt damit auf insgesamt 933 Einträge.
 
@@ -20,7 +22,9 @@ So findest du dich in der Windows-Version zurecht.
 - Suche in **Kho bài** (Kartensammlung) nach dem ursprünglichen Namen eines Memes. Unter **Gốc meme** (Herkunft des Memes) siehst du, woran das Meme und das zugehörige Bild erkannt wurden.
 - **Đấu tự do → Học cách đánh** (Freies Duell → Spielen lernen) führt dich durch die ersten Züge mit einem Deck. Mit **Chơi cốt truyện** (Storymodus spielen) startest du die Geschichte. Drücke `H` für einen Tipp und bestätige den vorgeschlagenen Zug mit `Enter`.
 
-**Xem triệu hồi** (Beschwörungen ansehen) zeigt 19 Szenen aus tatsächlich gespielten Partien. Das Spielfeld und die vier Begleiter sind dreidimensional. Die Beschwörungen zeigen die jeweilige Karte oder ihr Bild in 2D.
+**Xem triệu hồi** (Beschwörungen ansehen) zeigt 19 Szenen aus tatsächlich gespielten Partien. Die Beschwörungen zeigen die jeweilige Karte oder ihr Bild in 2D.
+
+Unter [Begleiter](../../../docs/rust/LINH-THU.md) findest du acht 3D-Figuren. Die ersten vier stehen unter **Originale**, vier weitere unter **Feldsets**. Mit **Set anlegen** wählst du Begleiter und Spielfeld zusammen aus. Du kannst sie auch frei kombinieren. Welcher der vier Sockel auf jeder Hälfte des 3D-Spielfelds steht, hängt vom Design dieser Hälfte ab.
 
 Spiele lokal gegen die KI oder wähle [**Đấu với bạn** (Mit Freunden spielen)](../../../docs/rust/LAN.md) für ein Duell in einem privaten Netzwerk. Auf einem einzelnen PC wurden zwei Konfigurationen getestet, einmal mit zwei Windows-Clients und einmal mit einem Linux-Host unter WSL und einem Windows-Client. Der Test auf zwei getrennten physischen Rechnern steht noch aus. Den [TypeScript-Prototyp](../../../design/) startest du separat mit `npm ci` und anschließend `npx vite design`. Er hat eigene Regeln, Spielstände und Netzwerkfunktionen.
 

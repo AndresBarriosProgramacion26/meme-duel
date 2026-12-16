@@ -108,6 +108,12 @@ pub(crate) fn verify_guest(bytes: &[u8]) -> Result<Option<ResultAck>> {
         hidden: bool,
         #[serde(default)]
         exposed: bool,
+        #[serde(default)]
+        mods: Vec<serde::de::IgnoredAny>,
+        #[serde(default)]
+        spent: bool,
+        #[serde(default)]
+        pierce: bool,
     }
     let p: Packet = serde_json::from_str(event.packet.get()).map_err(|_| Fault::Protocol)?;
     let count = p.state.actions.len();
@@ -131,13 +137,15 @@ pub(crate) fn verify_guest(bytes: &[u8]) -> Result<Option<ResultAck>> {
             return Err(Fault::Protocol);
         }
         for slot in &side.units {
-            if slot.hidden
-                && (if seat == 1 {
-                    slot.id < 0
-                } else {
-                    slot.id != -1
-                })
-            {
+            if !slot.hidden {
+                continue;
+            }
+            let wrong_id = if seat == 1 {
+                slot.id < 0
+            } else {
+                slot.id != -1
+            };
+            if wrong_id || !slot.mods.is_empty() || slot.spent || slot.pierce {
                 return Err(Fault::Protocol);
             }
         }
@@ -241,6 +249,45 @@ fn confirmation_requires_the_current_final_result_once() {
         .unwrap());
 }
 
+#[cfg(test)]
+#[test]
+fn surrender_after_a_completed_chain_never_replays_its_resolution() {
+    let reel: Value = serde_json::from_str(include_str!("../../data/showcase.json")).unwrap();
+    let chain = reel["clips"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["key"] == "chain")
+        .unwrap();
+    let tape: meme_duel_core::Replay = serde_json::from_value(chain["tape"].clone()).unwrap();
+    let decks = tape.decks.each_ref().map(|d| d.id.clone());
+    let mut table = Duel::start(decks, tape.first as u8, [Style::default(); 2]).unwrap();
+    let rev = tape.moves.len() as u32;
+    let saved = serde_json::to_string(&tape).unwrap();
+    table.rev = rev;
+    table.current = ask(&mut table.room, json!({"op":"sync", "tape":saved})).unwrap();
+    for packet in &table.current.packets {
+        let prior: Value = serde_json::from_str(packet.get()).unwrap();
+        assert_eq!(prior["state"]["resolution"].as_array().unwrap().len(), 4);
+    }
+    table
+        .apply(0, Command::Surrender { round: 1, rev })
+        .unwrap();
+    assert_eq!(table.current.tape, saved);
+    for seat in 0..2 {
+        for resumed in [false, true] {
+            let event: Value =
+                serde_json::from_slice(&table.event(seat, resumed).unwrap()).unwrap();
+            let state = &event["packet"]["state"];
+            assert_eq!(state["rev"], rev);
+            assert_eq!(state["reason"], "Đầu hàng");
+            for key in ["actions", "chain", "resolution", "cues"] {
+                assert_eq!(state[key], json!([]));
+            }
+        }
+    }
+}
+
 impl Duel {
     pub(crate) fn start(decks: [String; 2], first: u8, styles: [Style; 2]) -> Result<Self> {
         Self::begin(decks, first, 1, styles)
@@ -317,7 +364,7 @@ impl Duel {
                 serde_json::from_str(packet.get()).map_err(|_| Fault::Internal)?;
             value["state"]["winner"] = json!(winner);
             value["state"]["reason"] = json!("Đầu hàng");
-            for name in ["actions", "chain", "cues"] {
+            for name in ["actions", "chain", "resolution", "cues"] {
                 value["state"][name] = json!([]);
             }
             value["hint"] = json!(-1);

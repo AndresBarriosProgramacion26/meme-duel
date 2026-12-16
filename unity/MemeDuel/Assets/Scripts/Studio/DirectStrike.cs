@@ -60,6 +60,7 @@ namespace MemeDuel
                     else sound?.Cue("directHit",DuelAudio.Score.Pressure(lifeFrom[Shot.dest],lifeTo[Shot.dest]));
                     if(pets[Shot.dest]&&pets[Shot.dest].isActiveAndEnabled)
                         sound?.Cue("companion",petKinds[Shot.dest]);
+                    platforms[Shot.dest].Tap();
                 }
             }
             var age=StrikeAge;

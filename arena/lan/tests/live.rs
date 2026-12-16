@@ -73,10 +73,10 @@ fn paired(home: &Client, away: &Client, round: u32, rev: u32, resumed: bool) -> 
         assert_eq!(event["round"], round);
         assert_eq!(event["first"], (round - 1) % 2);
         assert_eq!(event["resumed"], resumed);
-        assert_eq!(event["homeSkin"], 1);
-        assert_eq!(event["awaySkin"], 0);
-        assert_eq!(event["homeFamiliar"], 2);
-        assert_eq!(event["awayFamiliar"], 3);
+        assert_eq!(event["homeSkin"], 3);
+        assert_eq!(event["awaySkin"], 2);
+        assert_eq!(event["homeFamiliar"], 6);
+        assert_eq!(event["awayFamiliar"], 7);
         let packet = &event["packet"];
         let b = &packet["state"];
         assert_eq!(b["rev"], rev);
@@ -174,11 +174,11 @@ fn lifecycle_and_real_duel() {
             "port",
         ),
         (
-            json!({"op":"host","ip":"127.0.0.1","skin":2,"deck":"meo"}),
+            json!({"op":"host","ip":"127.0.0.1","skin":4,"deck":"meo"}),
             "request",
         ),
         (
-            json!({"op":"host","ip":"127.0.0.1","familiar":4,"deck":"meo"}),
+            json!({"op":"host","ip":"127.0.0.1","familiar":8,"deck":"meo"}),
             "request",
         ),
         (
@@ -196,7 +196,7 @@ fn lifecycle_and_real_duel() {
     }
     wait_idle();
     let home = Client::open(
-        json!({"op":"host","ip":"127.0.0.1","deck":"meo","skin":1,"familiar":2,"first":0}),
+        json!({"op":"host","ip":"127.0.0.1","deck":"meo","skin":3,"familiar":6,"first":0}),
     );
     let lobby = home.event("hosting");
     assert_eq!(lobby["code"].as_str().unwrap().len(), 64);
@@ -205,7 +205,12 @@ fn lifecycle_and_real_duel() {
     assert!((1..=600000).contains(&remaining));
     assert_eq!(lobby["seconds"], remaining.div_ceil(1000));
     assert!(!home.accepts(json!({"op":"sync"})));
-    let args = json!({"op":"join","invite":lobby["invite"],"deck":"ai-hoi","familiar":3});
+    let args = json!({"op":"join","invite":lobby["invite"],"deck":"ai-hoi","skin":2,"familiar":7});
+    for (field, limit) in [("skin", 4), ("familiar", 8)] {
+        let mut invalid = args.clone();
+        invalid[field] = json!(limit);
+        Client::open(invalid).err("request", true);
+    }
     {
         let duplicate =
             Client::open(json!({"op":"host","ip":"127.0.0.1","port":lobby["port"],"deck":"meo"}));

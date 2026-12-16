@@ -14,6 +14,9 @@ namespace MemeDuel
         public int home=6, away=0, familiar, skin, first=0, difficulty=1, unlocked, choiceFlags;
         public bool reduced, shortEffects, muted, coach=true;
         public float music=.38f,effects=.68f;
+        public int settingsVersion, windowWidth, fpsLimit, graphicsQuality=2, readerScale;
+        public bool fullscreen;
+        public float master=1f;
         public Deck custom;
         // An absent flag means a profile saved before the reviewed decks existed.
         public bool preferVerified;
@@ -28,14 +31,17 @@ namespace MemeDuel
     [Serializable] internal sealed class MatchFile
     {
         public int episode=-1,mine,rival,level,first,answer;
+        // One-based so v1 files (missing fields) still derive the previous look.
+        public int nearBoard,farBoard;
+        public bool KnownCompanions=>DuelFamiliar.Valid(mine)&&DuelFamiliar.Valid(rival);
         public string home,away,result,practice;
         public bool openingCompleted;
         public long closedUtc;
         public int outcome,turns;
         public Tape tape;
     }
-    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, ClipRoom, Arena, Academy, Guided }
-    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender, Language }
+    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, ClipRoom, Arena, Academy, Guided, Field }
+    internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender, Language, Status }
     [DefaultExecutionOrder(-500)]
     internal sealed partial class DuelClient:MonoBehaviour
     {
@@ -54,8 +60,10 @@ namespace MemeDuel
         Packet packet;
         Board Board=>packet?.state;
         readonly int[] companions=new int[2];
-        readonly List<string> history=new List<string>();
-        readonly List<int> historyTeam=new List<int>();
+        // One immutable entry per public event, including the public materials
+        // on a successful summon. Never infer the move from the current board.
+        readonly List<(string label,int side,int turn,int id,Offering[] paid,ResolvedLink[] resolution)> history=
+            new List<(string,int,int,int,Offering[],ResolvedLink[])>(160);
         string fatal,toast;
         float toastEnd,wait,uiTime,transition;
         int w,h,episode=-1,archivePick;
@@ -79,14 +87,9 @@ namespace MemeDuel
             Application.runInBackground=true;
             try{
                 InitAudit();
-                if(!isAudit&&!Application.isEditor&&!Screen.fullScreen&&Option("-screen-width")==null){
-                    var display=Screen.currentResolution;
-                    int limit=Math.Min(display.width-38,(display.height-110)*16/9);
-                    if(limit>600&&(Screen.width>limit||Screen.height>display.height-90))
-                        Screen.SetResolution(limit,limit*9/16,FullScreenMode.Windowed);
-                }
                 db=Engine.Load();
                 profile=ReadProfile();
+                InitializePlayerSettings();
                 DuelLanguage.Register(db);
                 if(!DuelLanguage.Select(profile.language))DuelLanguage.Select("vi");
                 profile.language=DuelLanguage.Code;
@@ -94,8 +97,8 @@ namespace MemeDuel
                 pickAway=ReviewedPick(profile.verifiedAway,1);
                 profile.home=Mathf.Clamp(profile.home,0,db.decks.Length-1);
                 profile.away=Mathf.Clamp(profile.away,0,db.decks.Length-1);
-                profile.familiar=Mathf.Clamp(profile.familiar,0,3);
-                profile.skin=Mathf.Clamp(profile.skin,0,1);
+                profile.familiar=DuelFamiliar.Safe(profile.familiar);
+                profile.skin=Mathf.Clamp(profile.skin,0,DuelStage.FieldCount-1);
                 profile.shake=Mathf.Clamp(profile.shake,0,2);
                 profile.first=Mathf.Clamp(profile.first,0,2);
                 profile.difficulty=profile.difficulty==0?3:Mathf.Clamp(profile.difficulty,1,3);
@@ -122,39 +125,53 @@ namespace MemeDuel
                 BeginAudit();
             }catch(Exception e){Fatal(e);}
         }
+        static int RivalPet(int mine,int seed=0)=>
+            (mine+1+Math.Max(0,seed)%(DuelFamiliar.Count-1))%DuelFamiliar.Count;
         void Apply()
         {
-            audioBus.SetVolume(profile.muted?0:profile.music,profile.muted?0:profile.effects);
-            companions[0]=profile.familiar;
-            companions[1]=match!=null&&page==Place.Arena?match.rival:(profile.familiar+1)%4;
-            float shake=profile.shake==0?1:profile.shake==1?.43f:0;
+            ApplyAudioSettings();
+            bool inMatch=page==Place.Arena&&match!=null;
+            companions[0]=inMatch?DuelFamiliar.Safe(match.mine):profile.familiar;
+            companions[1]=inMatch?DuelFamiliar.Safe(match.rival):RivalPet(profile.familiar);
+            float shake=profile.reduced?0:profile.shake==0?1:profile.shake==1?.43f:0;
             if(page==Place.Arena&&packet!=null&&(stage.reduced!=profile.reduced||stage.Shake!=shake)){
                 if(stage.Busy){stage.CancelScene();stage.State(Board);replayFrozen=false;}
                 if(profile.reduced&&dealing)EndDeal();
             }
             stage.Shake=shake;
-            // The profile controls one seat. Offline opponents keep the same field on
-            // resume because the companion choice is part of the saved match.
+            stage.SetPropDetail(profile.graphicsQuality);
             int myField=NetworkMatch?roomHomeSkin:profile.skin;
-            int farField=NetworkMatch?roomAwaySkin:page==Place.Arena&&match!=null?(match.rival&1):myField;
+            int farField=NetworkMatch?roomAwaySkin:inMatch?companions[1]%DuelStage.FieldCount:myField;
+            if(inMatch){
+                if(isReview){
+                    if((uint)(match.nearBoard-1)<DuelStage.FieldCount)myField=match.nearBoard-1;
+                    if((uint)(match.farBoard-1)<DuelStage.FieldCount)farField=match.farBoard-1;
+                }else{
+                    match.nearBoard=myField+1;
+                    match.farBoard=farField+1;
+                }
+            }
             stage.Dress(myField,companions[0],companions[1],profile.reduced,farField);
         }
         void Change(Place next)
         {
-            CancelCarry();EndDragPayment();
+            CancelCarry();EndDragPayment();StopFieldDrag();clearView=null;showFieldTip=false;
             EndDeal();
             if(page==Place.Arena&&next!=Place.Arena&&arenaNotice)toastEnd=0;
             if(page==Place.ClipRoom&&next!=Place.ClipRoom)CloseClipRoom();
-            if(next!=Place.Arena)fromClipRoom=false;
+            if(next!=Place.Arena){fromClipRoom=false;chainStudy=null;}
             if(next!=Place.Arena&&next!=Place.ClipRoom)clipFromLibrary=false;
             page=next;overlay=Overlay.None;returnTo=Overlay.None;transition=0;
             if(next==Place.Home)inShelf=false;
             if(next==Place.Home||next==Place.Chapters){freePending=Ongoing("table");storyPending=Ongoing("chapter");}
             GUIReset();
-            bool onField=next==Place.Arena||next==Place.Guided;
+            bool onField=next==Place.Arena||next==Place.Guided||next==Place.Field;
+            mateHeld=mateDragged=spinPet=false;
+            if(next==Place.Mascots)stage.studioIndex=profile.familiar;
+            if(next==Place.Lines)stage.studioIndex=0;
             stage.SetMode(onField,next==Place.Mascots||next==Place.Lines);
+            audioBus.EndProps();
             audioBus.SetBattle(onField);
-            if(next==Place.Mascots){stage.studioIndex=profile.familiar;stage.spin=0;}
         }
         void Home(){FinishMoveSave();StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
         bool arenaNotice,toastOnResult;
@@ -172,13 +189,15 @@ namespace MemeDuel
             try{
                 if(moveSave!=null&&moveSave.IsCompleted)FinishMoveSave();
                 if(w!=Screen.width||h!=Screen.height){FinishDrag();w=Screen.width;h=Screen.height;stage.Resize(w/(float)Math.Max(1,h));}
-                bool fixedStep=recording||isAudit&&(scenario=="foils"||scenario=="festival"||scenario=="impact"||scenario=="clip");
+                bool fixedStep=recording||isAudit&&(scenario=="chain"||scenario=="foils"||scenario=="ornaments"||scenario=="festival"||scenario=="impact"||scenario=="clip");
                 var dt=fixedStep?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
                 uiTime+=dt;transition+=dt;
                 prints.LightTick(uiTime,dt,profile.reduced);
                 if(Journal.Warning!=null&&toastEnd<=Time.unscaledTime){Tell(Journal.Warning,5);Journal.DismissWarning();}
                 if(lan!=null||frames.Count!=0)PollRoom();
+                TickPlayerSettings();
                 CheckKeys();
+                if(clearView!=null&&!WithoutPanels)Overview(false);
                 if(page==Place.ClipRoom){
                     clipDraft?.Tick(LocalClipVolume);
                     if(overlay!=Overlay.None){clipDraft?.Pause();dragCue=false;}
@@ -199,7 +218,7 @@ namespace MemeDuel
                         else if(!paused&&!stage.Busy&&(!isAudit||scenario!="long"&&scenario!="recovery"&&scenario!="room"))Advance(dt*tempo);
                     }else if(page==Place.Guided)TrackLife();
                     else if(page==Place.Lines)TalkTick(dt);
-                    else if(page==Place.Mascots&&spinPet&&!profile.reduced)stage.spin+=dt*51;
+                    else if(page==Place.Mascots&&spinPet&&!profile.reduced)stage.spin=Mathf.Repeat(stage.spin+dt*51,360);
                 }
                 audioBus.SetPlayback(page==Place.Arena&&(overlay!=Overlay.None||isReview&&replayFrozen),
                     page==Place.Arena&&isReview?rate:1,stage.OutroTime);
@@ -224,8 +243,22 @@ namespace MemeDuel
             }
             if(CarryKeys())return;
             if(Input.GetKeyDown(KeyCode.Escape)){Back();return;}
+            if(page==Place.Field){FieldKeys();return;}
+            if(Input.GetKeyDown(KeyCode.F1)){
+                if(overlay==Overlay.Help)ClosePopup();
+                else if((overlay==Overlay.Pause||overlay==Overlay.None)&&!RoomInterrupted&&
+                    (page==Place.Home||page==Place.Arena||page==Place.Guided||page==Place.Academy||page==Place.Setup))
+                    Pop(Overlay.Help);
+                return;
+            }
             if(overlay!=Overlay.None)return;
             if(page==Place.Academy||page==Place.Guided){StudyKeys();return;}
+            if(page==Place.Mascots){
+                if(Input.GetKeyDown(KeyCode.RightArrow))CycleMate(1);
+                if(Input.GetKeyDown(KeyCode.LeftArrow))CycleMate(-1);
+                if(Input.GetKeyDown(KeyCode.Space))CueMate(stage.studioIndex,Motions[petCue]);
+                return;
+            }
             if(page==Place.Framing){FrameKeys();return;}
             if(page==Place.ClipRoom){ClipKeys();return;}
             if(page==Place.Lines){
@@ -233,6 +266,7 @@ namespace MemeDuel
                 return;
             }
             if(page!=Place.Arena)return;
+            if(choosingTarget&&canPlay)return;
             if(Input.GetKeyDown(KeyCode.Space)){
                 if(dealing)EndDeal();
                 else if(isReview)ToggleReview();
@@ -246,7 +280,14 @@ namespace MemeDuel
                 if(Input.GetKeyDown(KeyCode.LeftArrow))Step(-1);
             }else if(canPlay){
                 if(Input.GetKeyDown(KeyCode.H))Hint();
-                if(Input.GetKeyDown(KeyCode.Return) && picked>=0)Do(picked);
+                if(Input.GetKeyDown(KeyCode.Return)&&picked>=0){
+                    if(!choosingTarget)ChooseAction(moveGroup);
+                    return;
+                }
+                if(methods.Count>1&&!choosingTarget){
+                    if(Input.GetKeyDown(KeyCode.RightArrow))SetMethod((moveGroup+1)%methods.Count);
+                    else if(Input.GetKeyDown(KeyCode.LeftArrow))SetMethod((moveGroup+methods.Count-1)%methods.Count);
+                }
                 for(int i=0;i<Math.Min(9,Board.sides[0].hand.Length);i++)
                     if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i)))Select(Zone.Hand,0,i);
             }
@@ -260,36 +301,42 @@ namespace MemeDuel
             else if(page==Place.Rooms&&RoomLocked)Pop(Overlay.LeaveRoom);
             else if(RoomInterrupted){if(lan==null)Home();else Pop(Overlay.LeaveRoom);}
             else if(page==Place.Arena){
-                if(dealing)EndDeal();
+                if(WithoutPanels)Overview(false);
+                else if(dealing)EndDeal();
                 else if(stage.Busy){stage.CancelScene();replayFrozen=false;}
                 else if(isReview)ExitReview();
+                else if(choosingTarget)StopTargeting();
                 else if(hasChoice)GUIReset();
                 else Pop(Overlay.Pause);
-            }else if(page==Place.Mascots&&wardrobeFromSetup){GoSetup(curatedMatch);}
+            }else if(page==Place.Field){if(stage.ViewingItem)EndLook();else LeaveField(false);}
+            else if(page==Place.Mascots&&(stage.CloseMate||stage.Outfit)){spinPet=mateHeld=false;stage.InspectMate(false);}
+            else if(page==Place.Mascots&&wardrobeFromSetup){GoSetup(curatedMatch);}
             else if(page==Place.Framing){LeaveFraming();}
             else if(page==Place.ClipRoom)Change(clipFromLibrary?Place.Library:Place.Archive);
             else if(page==Place.Library){EscapeLibrary();}
             else if(page==Place.Lines)Change(Place.Chapters);
             else Home();
         }
-        void ToggleScreen(){FinishDrag();Screen.fullScreen=!Screen.fullScreen;}
+        void ToggleScreen(){TogglePlayerFullscreen();}
         void Pop(Overlay next)
         {
-            if(overlay==Overlay.Pile&&next==Overlay.Inspect){overlay=next;return;}
+            if(next==Overlay.Options)OpenPlayerSettings();
             bool fromPause=overlay==Overlay.Pause;
-            bool fromChoice=(overlay==Overlay.Materials||overlay==Overlay.Chain||overlay==Overlay.Training||overlay==Overlay.Roster)&&next==Overlay.Inspect ||
-                overlay==Overlay.Training&&next==Overlay.ConfirmTraining;
+            bool fromChoice=overlay==Overlay.Training&&next==Overlay.ConfirmTraining;
             returnTo=fromPause||fromChoice?overlay:Overlay.None;
             overlay=next;
         }
         void ClosePopup()
         {
-            if(overlay==Overlay.Materials)EndDragPayment();
+            if(overlay==Overlay.Materials){EndDragPayment();paymentCommand=false;}
             if(overlay==Overlay.ConfirmQuit&&interruptQuit){RestoreMenu();return;}
             if(overlay==Overlay.Language){LeaveLanguages();return;}
-            if(overlay==Overlay.Options)SaveProfile();
+            if(overlay==Overlay.Options&&!ClosePlayerSettings())return;
+            if(overlay==Overlay.Log&&chainFocus>=0){chainFocus=-1;return;}
+            if(overlay==Overlay.Log&&logFocus>=0){logFocus=-1;return;}
             if(overlay==Overlay.Inspect&&seeSource){seeSource=false;return;}
-            if(overlay==Overlay.Inspect&&fromPile){fromPile=false;overlay=Overlay.Pile;return;}
+            // Card details can sit above a second panel opened from the pause menu.
+            if(overlay==Overlay.Inspect){overlay=inspectParent;inspectParent=Overlay.None;return;}
             overlay=returnTo;returnTo=Overlay.None;
         }
         void OnGUI()
@@ -301,13 +348,15 @@ namespace MemeDuel
             }
             if(!hasLoaded||Event.current.type==EventType.Layout)return;
             Begin();
+            if(Event.current.type==EventType.Repaint&&stage.IsDuel)stage.HighlightProp();
             var previous=page;
             try{
                 if(isAudit&&printIndex!=null){RarityProof();return;}
+                TrackFieldTap();
                 TrackCarry();
                 bool popup=overlay!=Overlay.None;
-                G.Block=popup||RoomInterrupted||Carrying;
-                if(Carrying)CarryBoard();
+                G.Block=popup||RoomInterrupted||Carrying||pendingDrop!=null;
+                if(Carrying||pendingDrop!=null)CarryBoard();
                 else switch(page){
                     case Place.Home:Landing();break;
                     case Place.Academy:StudyMenu();break;
@@ -315,6 +364,7 @@ namespace MemeDuel
                     case Place.Setup:SetupPanel();break;
                     case Place.Rooms:RoomLobby();break;
                     case Place.Mascots:Wardrobe();break;
+                    case Place.Field:FieldPicker();break;
                     case Place.Chapters:Chapters();break;
                     case Place.Lines:Talk();break;
                     case Place.Archive:Archive();break;
@@ -324,21 +374,30 @@ namespace MemeDuel
                     case Place.Framing:DrawFraming();break;
                 }
                 G.Block=false;
+                if(pendingDrop!=null&&overlay==Overlay.None)DropMenu();
                 DrawReturningCard();
                 if(previous==Place.Arena&&page==Place.Arena&&NetworkMatch&&!popup){
                     if(RoomInterrupted)BrokenLink();else NetworkBanner();
                 }
                 if(previous==page && popup && overlay!=Overlay.None)Popup();
                 bool covering=overlay==Overlay.Training||page==Place.Arena&&overlay==Overlay.None&&(dealing||stage.Spotlight||stage.FullOverlay||(showResult&&!toastOnResult));
-                if(!covering&&!RoomInterrupted&&!Carrying&&HasToast){
+                if(!covering&&!RoomInterrupted&&!Carrying&&pendingDrop==null&&HasToast){
+                    if(page==Place.Arena&&!showResult&&overlay==Overlay.None){
+                        Border(R(1006,75,242,48),Ink,Sky,8);
+                        Text(R(1014,77,226,44),toast,16,Ivory,Face.Bold,TextAnchor.MiddleCenter,true,11);
+                    }else{
                     float width=Mathf.Clamp(Width(toast,17,Face.Bold)+66,420,1290);
                     Border(R(800-width/2,ToastTop,width,53),Ink,Mint,12,2);
                     Mid(R(817-width/2,ToastTop,width-34,53),toast,17,Ivory,Face.Bold,12);
+                    }
                 }
                 if(recording)MovieCursor();
             }catch(ExitGUIException){throw;}
             catch(Exception e){Fatal(e);}
-            finally{G.End();}
+            finally{
+                if(Event.current.rawType==EventType.MouseUp)pressBoard=null;
+                G.End();
+            }
         }
     }
 }

@@ -81,6 +81,10 @@ try {
     Copy-DuelFile (Join-Path $target 'release\meme_duel_image.dll') (Join-Path $plugin 'meme_duel_image.dll')
     Copy-DuelFile (Join-Path $target 'release\meme_duel_clip.dll') (Join-Path $plugin 'meme_duel_clip.dll')
     Copy-DuelFile (Join-Path $target 'release\meme_duel_lan.dll') (Join-Path $plugin 'meme_duel_lan.dll')
+    node scripts/arena/check-scenery.mjs
+    Assert-DuelSuccess 'Interactive field meshes'
+    node scripts/arena/familiars/check-docks.mjs
+    Assert-DuelSuccess 'Field companion stands'
     node scripts/arena/review.mjs --unity
     Assert-DuelSuccess 'Meme identity'
     & $lab catalog $guide
@@ -100,6 +104,7 @@ try {
     Copy-DuelFile (Join-Path $root 'arena\data\album-lines.json') (Join-Path $art 'album-lines.json')
     Copy-DuelFile (Join-Path $root 'arena\data\search.txt') (Join-Path $art 'search.txt')
     Copy-DuelFile (Join-Path $root 'arena\data\academy.json') (Join-Path $art 'academy.json')
+    Copy-DuelFile (Join-Path $root 'arena\data\chain-study.json') (Join-Path $art 'chain-study.json')
     Copy-DuelFile (Join-Path $root 'arena\data\tutorials.json') (Join-Path $art 'tutorials.json')
     Copy-DuelFile (Join-Path $root 'arena\data\showcase.json') (Join-Path $art 'showcase.json')
     foreach ($item in (Get-ChildItem -File -Path 'arena\assets\*.png','arena\assets\fonts\*.ttf')) {

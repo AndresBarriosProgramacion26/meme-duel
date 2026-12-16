@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; media-src blob:">
+<title>Hiên đèn lồng · Mô hình 3D · Meme Duel</title>
+<link rel="icon" href="data:image/png;base64,@mark@">
+<style>/* STYLE */</style>
+</head>
+<body>
+<header><img src="data:image/png;base64,@logo@" alt="Meme Duel"><span>Sân đấu / 3D</span>
+<button id="sound" aria-pressed="true" type="button"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8m3-11q7 7 0 14"></path></svg><span>Âm thanh</span></button></header>
+<main>
+<nav id="themes" aria-label="Chọn sân đấu"></nav>
+<section>
+<div id="stage">
+  <canvas tabindex="0" aria-label="Mô hình 3D. Kéo để xoay, bấm để chạy hoạt ảnh. Dùng các phím mũi tên để xoay và phím cách để phát."></canvas>
+  <div id="message" role="status">Đang mở mô hình…</div>
+  <div class="camera" aria-label="Góc nhìn">
+    <button id="low">Góc thấp</button>
+    <button id="back">Mặt sau</button>
+    <button id="home" title="Góc mặc định (Home)" aria-label="Góc mặc định"><svg viewBox="0 0 24 24"><path d="M3.5 11A8.5 8.5 0 1 1 5 17M3 4v7h7"/></svg></button>
+  </div>
+  <div class="caption"><svg viewBox="0 0 24 24"><path d="M6 7L2 12l4 5m12-10 4 5-4 5M2 12h20"/></svg>Kéo để xoay · Cuộn để phóng to</div>
+</div>
+<aside>
+  <div class="meta"><span id="theme"></span><span id="number"></span></div>
+  <h1 id="title" aria-live="polite"></h1>
+  <div class="controls">
+    <button id="play"><svg viewBox="0 0 24 24"><path d="M6 3L20 12 6 21Z" fill="currentColor"/></svg>Chạy thử</button>
+    <button id="prev" aria-label="Món trước"><svg viewBox="0 0 24 24"><path d="M15 5L8 12l7 7"/></svg></button>
+    <button id="next" aria-label="Món sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="time"><label for="scrub">Từng khung hình</label><output id="frame" for="scrub">00 / 97</output></div>
+  <input id="scrub" type="range" min="0" max="97" value="0" step="1" aria-label="Chọn khung hình">
+  <div id="list" role="group" aria-label="Đồ trang trí của sân này"></div>
+  <a id="save" download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Lưu mô hình và chuyển động (.glb)</a>
+</aside></section>
+<footer><span>Chuyển động từ Unity · 60 khung hình/giây</span><span>Ánh sáng và bóng đổ do trình duyệt dựng.</span></footer>
+</main>
+<script type="application/json" id="data">/* MESHES */</script>
+<script>/* SCRIPT */</script>
+<script type="text/plain" id="be-vietnam-pro-license"><!-- OFL --></script>
+</body></html>

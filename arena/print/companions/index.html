@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src blob:">
+<link rel="icon" href="data:image/png;base64,@mark@">
+<title>Linh thú và bệ sân • Meme Duel</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <img alt="Meme Duel" src="data:image/png;base64,@logo@">
+  <h1>Phòng linh thú</h1>
+  <button id="sound" aria-pressed="true" title="Bật hoặc tắt tiếng hiệu ứng">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="mute" d="m17 9 5 6m0-6-5 6"/></svg>
+    <span>Đang bật tiếng</span>
+  </button>
+</header>
+<main>
+  <aside id="cast">
+    <h2>Linh thú <small>08</small></h2>
+    <div class="actors" id="mates" role="group" aria-label="Chọn linh thú"></div>
+    <a id="petfile" download>Tải linh thú · GLB <span>↓</span></a>
+  </aside>
+  <section id="display">
+    <div id="scene">
+      <div class="title"><span id="set"></span><strong id="name">Meme Duel</strong></div>
+      <div id="status" role="status">Đang chuẩn bị mô hình…</div>
+      <div id="camera">
+        <button id="reset" title="Về góc ban đầu" aria-label="Về góc ban đầu"><svg viewBox="0 0 24 24"><path d="M4.5 10a8 8 0 1 1 2.2 8m-3-14v6h6"/></svg></button>
+        <button id="angle" title="Chuyển góc nhìn trong trận" aria-pressed="false">Góc sân</button>
+        <button id="minus" aria-label="Thu nhỏ">−</button><button id="plus" aria-label="Phóng to">+</button>
+      </div>
+      <canvas id="stage" tabindex="0" aria-label="Kéo để xoay, lăn chuột để phóng to, bấm để chào">Cần WebGL 2 để xem mô hình.</canvas>
+      <p id="hint">Kéo để xoay <b>·</b> Cuộn hoặc chụm để thu phóng</p>
+    </div>
+    <div id="controls">
+      <div id="acts" role="group" aria-label="Hoạt ảnh">
+        <button data-act="0" aria-pressed="true">Chào</button>
+        <button data-act="1" aria-pressed="false">Đỡ đòn</button>
+        <button data-act="2" aria-pressed="false">Hạ gục</button>
+        <button data-act="3" aria-pressed="false">Thử bệ</button>
+      </div>
+      <div id="playback">
+        <button id="play" aria-label="Phát lại" title="Phím Space">
+          <svg viewBox="0 0 24 24"><path class="go" d="M6 3v18l15-9z"/><path class="stop" d="M8 5v14m8-14v14"/></svg>
+        </button>
+        <input aria-label="Xem từng khung hình" id="time" type="range" min="0" max="97" value="0">
+        <output id="frame" for="time">01 / 98</output>
+        <button id="speed" aria-label="Đổi tốc độ phát">1×</button>
+      </div>
+    </div>
+  </section>
+  <aside id="fields">
+    <h2>Bệ theo sân <small>04</small></h2>
+    <div id="stands" role="group" aria-label="Chọn bệ"></div>
+    <a id="basefile" download>Tải bệ · GLB <span>↓</span></a>
+    <div id="kit">
+      <h3 id="pair"></h3><p id="note"></p>
+      <button id="match">Dùng trọn bộ</button>
+    </div>
+  </aside>
+</main>
+<footer><span>Chọn bệ bất kỳ để phối với linh thú. Lựa chọn ở đây chỉ dùng để xem thử.</span><span>8 linh thú · 4 sân · 32 cách ghép</span></footer>
+<noscript>Bật JavaScript để xoay mô hình.</noscript>
+<template id="fonts"><!-- OFL --></template>
+<script type="application/json" id="data">/* MESHES */</script>
+<script>/* SCRIPT */</script>
+</body>
+</html>

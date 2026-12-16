@@ -54,7 +54,7 @@ namespace MemeDuel
             try{
                 var started=Engine.Start(db,home,away,seed,first,built);
                 match=new MatchFile {
-                    episode=episode,answer=chapter<0?0:answer,first=first,mine=profile.familiar,rival=(profile.familiar+1+(chapter<0?away:chapter)%3)%4,
+                    episode=episode,answer=chapter<0?0:answer,first=first,mine=profile.familiar,rival=RivalPet(profile.familiar,chapter<0?away:chapter),
                     level=ep!=null&&chapter<2?0:profile.difficulty,
                     home=built?.name??db.PlayDeck(home).name,away=db.PlayDeck(away).name
                 };
@@ -96,7 +96,7 @@ namespace MemeDuel
         }
         void LoadReplay(MatchFile saved)
         {
-            if(saved?.tape?.moves==null)throw new InvalidOperationException("Không tìm thấy ván gần nhất.");
+            if(saved?.tape?.moves==null||!saved.KnownCompanions)throw new InvalidOperationException("Không tìm thấy ván gần nhất.");
             // Validate the entire tape on entry so a truncated ending cannot strand the player.
             Engine.Review(saved.tape,saved.tape.moves.Length);
             var head=Engine.Review(saved.tape,0);
@@ -116,7 +116,7 @@ namespace MemeDuel
             var initial=Engine.Review(clip.tape,clip.step);
             archivePick=index;
             runAt=continuous?Array.IndexOf(clipOrder,index):-1;
-            match=new MatchFile{tape=clip.tape,mine=profile.familiar,rival=(profile.familiar+2)%4,
+            match=new MatchFile{tape=clip.tape,mine=profile.familiar,rival=RivalPet(profile.familiar,1),
                 home=clip.tape.decks[0].name,away=clip.tape.decks[1].name};
             endStep=clip.tape.moves.Length;
             clipStart=clip.step;episode=-1;
@@ -126,7 +126,8 @@ namespace MemeDuel
         }
         void ExitReview()
         {
-            var next=FromAlbum?Place.Library:Place.Archive;
+            var next=ChainStudyActive?chainStudyFrom:FromAlbum?Place.Library:Place.Archive;
+            chainStudy=null;
             playingReplay=false;isReview=false;runAt=exampleId=-1;
             stage.CancelScene();match=null;
             if(fromClipRoom)OpenClipRoom();else Change(next);
@@ -134,6 +135,11 @@ namespace MemeDuel
         void Step(int delta,bool keepGoing=false)
         {
             if(!isReview)return;
+            if(ChainStudyActive){
+                int choice=chainStudy.prefix.moves.Length;
+                if(delta>0&&Board.rev>=endStep)return;
+                if(delta<=0){endStep=choice;match.tape=chainStudy.prefix;}
+            }
             replayFrozen=false;
             if(!keepGoing)playingReplay=false;
             int mark=Mathf.Clamp(Board.rev+delta,clipStart,endStep);
@@ -146,20 +152,20 @@ namespace MemeDuel
             if(mark==Board.rev+1){Observe(after,match.tape.moves[Board.rev]);return;}
             stage.CancelScene();
             stage.ResetCompanions();
-            packet=after;stage.State(Board);GUIReset();
+            packet=after;lastShotTurn=-1;stage.State(Board);GUIReset();
             if(restart&&Board.rev==0)QueueSeal();
-            history.Clear();historyTeam.Clear();Record(Board);
+            history.Clear();logFocus=chainFocus=-1;Record(Board);
             wait=.35f;
         }
-        const int LinkEvent=-2;
-        void AddHistory(string label,int side)
+        const int LinkEvent=-2,TieEvent=-1,ChainEvent=-3;
+        void AddHistory(string label,int side,int turn=0,int id=-1,Offering[] paid=null,ResolvedLink[] resolution=null)
         {
-            history.Add(label);historyTeam.Add(side);
-            if(history.Count>160){history.RemoveAt(0);historyTeam.RemoveAt(0);}
+            if(history.Count==160){history.RemoveAt(0);if(logFocus>=0)logFocus--;if(chainFocus>=0)chainFocus--;}
+            history.Add((label,side,turn,id,paid,resolution));
         }
         void BeginHistory(Board first)
         {
-            history.Clear();historyTeam.Clear();
+            history.Clear();logFocus=chainFocus=-1;
             // A resumed first packet can already be several moves into a new round.
             if(NetworkMatch)NoteRoomGap(0,first);
             Record(first);
@@ -168,13 +174,22 @@ namespace MemeDuel
         {
             if(NetworkMatch&&RoomSurrender(state)&&(uint)state.winner<2)
                 AddHistory("Xin thua ván này.",1-state.winner);
-            foreach(var evt in state.cues){
+            // A final discard and the next draw share a Rust packet. Replay,
+            // resume and live play must all show the discard on the old turn.
+            int boundary=Array.FindIndex(state.cues,c=>c.kind=="turn");
+            for(int n=0;n<state.cues.Length;n++){
+                var evt=state.cues[n];
                 string label=evt.text;
                 if(string.IsNullOrWhiteSpace(label))
                     label=evt.kind=="attack"?db.Name(evt.id)+" tấn công":evt.id>=0?db.Name(evt.id):null;
                 if(string.IsNullOrEmpty(label))continue;
-                AddHistory(label,evt.side);
+                bool shown=(evt.kind=="extra"||evt.kind=="summon")&&(uint)evt.id<db.cards.Length;
+                int side=evt.kind=="finish"&&state.winner==-1?TieEvent:evt.side;
+                int turn=n<boundary&&state.turn>1?state.turn-1:state.turn;
+                AddHistory(label,side,turn,shown?evt.id:-1,shown?evt.paid:null);
             }
+            if(state.resolution?.Length>0)
+                AddHistory(state.resolution.Length>1?"Đã giải chuỗi":"Đã xử lý 1 mắt xích",ChainEvent,state.turn,resolution:state.resolution);
         }
         void Observe(Packet next,Move? command)
         {
@@ -182,7 +197,7 @@ namespace MemeDuel
             packet=next;raisedIndex=-1;
             bool focus=(isReview||!profile.shortEffects) && (lastShotTurn!=Board.turn||!Array.Exists(Board.cues,c=>c.entry=="pendulum"));
             stage.Play(prev,Board,command,focus,isReview);
-            if(stage.Spotlight)lastShotTurn=Board.turn;
+            if(stage.PlannedSpotlight)lastShotTurn=Board.turn;
             GUIReset();
             Record(Board);
             if(!isReview&&!NetworkMatch)SaveMove();
@@ -233,7 +248,7 @@ namespace MemeDuel
                     showResult=true;
                     if(!NetworkMatch&&!savedAtEnd)SaveGame();
                     for(int k=0;k<2;k++)stage.pets[k].React(Board.winner<0?"tap":Board.winner==k?"win":"lose");
-                    audioBus.Cue(Board.winner==0?"win":"lose");
+                    audioBus.Cue(DuelAudio.ResultCue(Board.winner));
                 }
             }else if(!NetworkMatch&&Board.actor==1)Observe(Engine.Bot(Board.rev,match.level),null);
         }

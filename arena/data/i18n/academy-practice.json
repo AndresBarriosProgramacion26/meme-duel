@@ -1,0 +1,87 @@
+{
+  "locales": [
+    "vi",
+    "en",
+    "ja",
+    "ko",
+    "zh-Hans",
+    "zh-Hant",
+    "es-419",
+    "pt-BR",
+    "fr",
+    "de",
+    "it"
+  ],
+  "messages": {
+    "study.enter": [
+      "VÀO BÀI HỌC",
+      "START LESSON",
+      "レッスン開始",
+      "수업 시작",
+      "开始课程",
+      "開始課程",
+      "INICIAR LECCIÓN",
+      "INICIAR LIÇÃO",
+      "COMMENCER LA LEÇON",
+      "LEKTION STARTEN",
+      "INIZIA LEZIONE"
+    ],
+    "study.dragSteps": [
+      "Bấm lá rồi chọn lệnh. Để kéo thả, giữ lá, kéo tới ô sáng rồi thả. Bấm lệnh hiện ra để xác nhận.",
+      "Click a card and choose a command. Or drag the card to the highlighted zone, release it and click the command to confirm.",
+      "カードをクリックしてコマンドを選びます。光るゾーンまでドラッグして離し、表示されたコマンドをクリックしても決定できます。",
+      "카드를 클릭해 명령을 고르세요. 또는 카드를 빛나는 칸에 끌어다 놓고 표시된 명령을 눌러 확정하세요.",
+      "点击卡牌后选择指令。也可以将卡牌拖到发光的区域，松开后点击出现的指令确认。",
+      "點選卡片後選擇指令。也可以將卡片拖曳到發光的區域，放開後點選出現的指令確認。",
+      "Haz clic en la carta y elige una acción. También puedes arrastrarla a la zona iluminada, soltarla y hacer clic en la acción para confirmar.",
+      "Clique na carta e escolha uma ação. Ou arraste a carta até a zona iluminada, solte e clique na ação para confirmar.",
+      "Cliquez sur la carte et choisissez une action. Ou faites-la glisser sur la zone éclairée, relâchez et cliquez sur l’action pour confirmer.",
+      "Klicke auf die Karte und wähle eine Aktion. Oder ziehe sie in die leuchtende Zone, lasse los und klicke zur Bestätigung auf die Aktion.",
+      "Clicca sulla carta e scegli un comando. Oppure trascinala nella zona illuminata, rilasciala e clicca sul comando per confermare."
+    ],
+    "study.useThisDeck": [
+      "Dùng bộ vừa học để tập mở màn. Sau các nước gợi ý, bạn có thể đấu tiếp với máy.",
+      "Practice the opening with the deck from this lesson. After the suggested moves, you can keep playing against the bot.",
+      "このレッスンのデッキで初動を練習しましょう。ヒントが終わってもCPUと対戦を続けられます。",
+      "방금 배운 덱으로 첫 수를 연습하세요. 추천 수가 끝나도 봇과 계속 대결할 수 있어요.",
+      "用本课的卡组练习开局。完成推荐操作后，可以继续与电脑对战。",
+      "用本課的牌組練習開局。完成建議的操作後，可以繼續與電腦對戰。",
+      "Practica la apertura con el mazo de esta lección. Después de las jugadas sugeridas, puedes seguir jugando contra el bot.",
+      "Treine a abertura com o deck desta lição. Depois das jogadas sugeridas, você pode continuar a partida contra o bot.",
+      "Entraînez-vous à l’ouverture avec le deck de cette leçon. Après les coups suggérés, vous pouvez continuer à jouer contre le bot.",
+      "Übe mit dem Deck dieser Lektion die Eröffnung. Nach den vorgeschlagenen Zügen kannst du gegen den Bot weiterspielen.",
+      "Allenati con il mazzo di questa lezione. Dopo le mosse suggerite puoi continuare a giocare contro il bot."
+    ],
+    "study.dragCard": [
+      "Kéo {0} vào ô sáng",
+      "Drag {0} to the highlighted zone",
+      "{0}を光るゾーンにドラッグ",
+      "{0} 카드를 빛나는 칸으로 끌어오세요",
+      "将{0}拖到发光的区域",
+      "將{0}拖曳到發光的區域",
+      "Arrastra a {0} a la zona iluminada",
+      "Arraste {0} até a zona iluminada",
+      "Faites glisser {0} sur la zone éclairée",
+      "Ziehe {0} in die leuchtende Zone",
+      "Trascina {0} nella zona illuminata"
+    ],
+    "study.dragRelease": [
+      "Giữ chuột trái để kéo lá. Thả chuột rồi bấm lệnh hiện ra.",
+      "Hold the left mouse button to drag. Release it, then click the command that appears.",
+      "左ボタンを押したまま移動し、離してから表示されたコマンドをクリック。",
+      "마우스 왼쪽 버튼을 누른 채 끌어오세요. 버튼을 놓고 표시된 명령을 클릭하세요.",
+      "按住鼠标左键拖动。松开后点击出现的指令。",
+      "按住滑鼠左鍵拖曳。放開後點選出現的指令。",
+      "Mantén pulsado el botón izquierdo para arrastrar. Suelta y haz clic en la acción.",
+      "Segure o botão esquerdo para arrastar. Solte e clique na ação que aparecer.",
+      "Maintenez le clic gauche pour glisser. Relâchez et cliquez sur l’action affichée.",
+      "Halte die linke Maustaste zum Ziehen gedrückt. Lass los und klicke auf die Aktion.",
+      "Tieni premuto il tasto sinistro per trascinare. Rilascia e clicca sul comando."
+    ]
+  },
+  "parameters": {
+    "study.dragCard": [
+      "raw"
+    ]
+  }
+}

@@ -37,7 +37,7 @@ namespace MemeDuel
         {
             if(!isAudit)return;
             Debug.Log("Audit • "+audit+" • "+scenario);
-            if(scenario=="movie"||scenario=="impact"||scenario=="festival"||scenario=="clip")Time.captureFramerate=30;
+            if(scenario=="companions"||scenario=="ornaments"||scenario=="movie"||scenario=="chain"||scenario=="impact"||scenario=="festival"||scenario=="clip")Time.captureFramerate=30;
             else if(scenario=="click")Time.captureFramerate=24;
             StartCoroutine(AuditGuard());
         }
@@ -79,12 +79,15 @@ namespace MemeDuel
             if(scenario=="firstopen"){yield return FirstOpenTest();yield break;}
             if(scenario=="performance"){yield return PerformanceTest();yield break;}
             for(int i=0;i<14;i++)yield return Drawn;
+            if(scenario=="reader"){yield return RulesTest();yield break;}
+            if(scenario=="settings"){yield return SettingsTest();yield break;}
             if(scenario=="lan"){yield return NetworkTest();yield break;}
             if(scenario=="clip"){yield return ClipTest();yield break;}
             if(scenario=="clipaudio"){yield return ClipAudioTest();yield break;}
             if(scenario=="curated"){yield return CuratedTest();yield break;}
             if(scenario=="recovery"){yield return RecoveryTest();yield break;}
             if(scenario=="framing"){yield return FramingTest();yield break;}
+            if(scenario=="chain"){yield return ChainTest();yield break;}
             if(scenario=="movie"){yield return Movie();yield break;}
             if(scenario=="impact"||scenario=="festival"){yield return ImpactTest();yield break;}
             if(scenario=="click"){yield return ClickTest();yield break;}
@@ -97,6 +100,10 @@ namespace MemeDuel
             }
             if(scenario=="album"){yield return AlbumTest();yield break;}
             if(scenario=="tactics"){yield return TacticsTest();yield break;}
+            if(scenario=="fieldstress"){yield return AuditSceneryCache();yield break;}
+            if(scenario=="companions"){yield return CompanionTest();yield break;}
+            if(scenario=="ornaments"){yield return InspectFields();yield break;}
+            if(scenario=="controls"){yield return InteractionTest();yield break;}
             if(scenario=="drag"){yield return DragTest();yield break;}
             if(scenario=="languages"){yield return LanguageTest();yield break;}
             if(scenario=="rarity"){yield return RarityTest();yield break;}
@@ -137,7 +144,7 @@ namespace MemeDuel
             profile.shortEffects=false;profile.reduced=false;
             int count=scenario=="all"?reel.clips.Length:2;
             for(int i=0;i<count;i++){
-                profile.familiar=i%4;
+                profile.familiar=i%DuelFamiliar.Count;
                 PlayClip(i);
                 bool gate=false,portrait=false,landed=false,handed=false,touch=false,wave=false,settling=false;
                 string code=null;float peak=0,max=0;int moved=0;

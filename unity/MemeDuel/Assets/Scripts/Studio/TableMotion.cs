@@ -96,6 +96,7 @@ namespace MemeDuel
         void MakeWave(Vector3 origin,float power,Station heart,Station except=null)
         {
             if(power<=0)return;
+            if(power>=.70f&&!reduced)WakePerimeter(origin);
             foreach(var s in slots){
                 if(!s.occupied||s==except)continue;
                 var scale=s.zone==Zone.Deck||s.zone==Zone.Extra||s.zone==Zone.Grave?.53f:1;

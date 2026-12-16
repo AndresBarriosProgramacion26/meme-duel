@@ -1,6 +1,6 @@
 # Kiểm tra ngôn ngữ trên bản phát triển
 
-Giao diện thử có 11 lựa chọn, mặc định tiếng Việt. Chọn **Ngôn ngữ** ở sảnh hoặc **Tạm dừng → Tùy chọn → Ngôn ngữ** trong ván. Bản Windows lưu lựa chọn trong hồ sơ. Bản web lưu trong trình duyệt. Gói Windows v0.1.1 trên GitHub vẫn dùng tiếng Việt.
+Bản Windows 0.2.0 có 11 lựa chọn, mặc định tiếng Việt. Chọn **VI · Tiếng Việt** ở sảnh hoặc mở **Tạm dừng → Tùy chọn** trong ván để đổi ngôn ngữ. Bản Windows lưu lựa chọn trong hồ sơ. Bản web lưu trong trình duyệt.
 
 ## Khi sửa lời trong game Windows
 

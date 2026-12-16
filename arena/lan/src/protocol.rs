@@ -79,7 +79,9 @@ pub(crate) struct Style {
 
 impl Style {
     pub fn check(self) -> Result<Self> {
-        if self.skin > 1 || self.familiar > 3 {
+        // Keep the wire IDs stable and in step with DuelStage.FieldCount and
+        // DuelStage.Names respectively. Any familiar can occupy any half.
+        if self.skin > 3 || self.familiar > 7 {
             return Err(Fault::Request);
         }
         Ok(self)
@@ -122,7 +124,9 @@ impl Version {
             // serde skips Catalog's internal lookups. The public card/action order matters.
             let bytes = serde_json::to_vec(catalog()).expect("catalog is JSON");
             Version {
-                protocol: 2,
+                // v3 expands the allowed field and familiar IDs. Reject older
+                // peers before exchanging styles, even with the same catalog.
+                protocol: 3,
                 build: env!("CARGO_PKG_VERSION").to_owned(),
                 ruleset: RULESET,
                 catalog: Blake2s256::digest(bytes).into(),
@@ -247,9 +251,13 @@ mod tests {
                 .unwrap()
         };
         assert!(fresh().check().is_ok());
-        let mut previous = fresh();
-        previous.protocol = 1;
-        assert_eq!(previous.check(), Err(Fault::Version));
+        assert_eq!(fresh().protocol, 3);
+        for protocol in [1, 2] {
+            let mut previous = fresh();
+            previous.protocol = protocol;
+            assert_eq!(previous.check(), Err(Fault::Version));
+            assert_ne!(previous.local_label(&library).unwrap(), label);
+        }
         for n in 0..4 {
             let mut v = fresh();
             match n {

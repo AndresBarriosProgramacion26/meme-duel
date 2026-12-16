@@ -15,7 +15,7 @@ namespace MemeDuel
         {
             PlayerSettings.companyName = "Meme Duel";
             PlayerSettings.productName = "Meme Duel";
-            PlayerSettings.bundleVersion = "0.1.0";
+            PlayerSettings.bundleVersion = "0.2.0";
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
@@ -97,6 +97,7 @@ namespace MemeDuel
                 extraScriptingDefines = lab ? new [] { "DUEL_ROOM_LAB" } : System.Array.Empty<string>(),
                 options = BuildOptions.None
             };
+            using var familiars = BakeFamiliars.ForBuild();
             var result = (index >= 0 ? BuildPackage(options) : BuildPipeline.BuildPlayer(options)).summary;
             if (result.result != BuildResult.Succeeded)
                 throw new System.Exception("Build failed with " + result.totalErrors + " error(s)");

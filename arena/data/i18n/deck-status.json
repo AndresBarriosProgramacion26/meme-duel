@@ -1,0 +1,81 @@
+{
+ "locales": [
+  "vi",
+  "en",
+  "ja",
+  "ko",
+  "zh-Hans",
+  "zh-Hant",
+  "es-419",
+  "pt-BR",
+  "fr",
+  "de",
+  "it"
+ ],
+ "messages": {
+  "deckStatus.fix": [
+   "Cần sửa",
+   "Needs edits",
+   "要変更",
+   "수정 필요",
+   "需调整",
+   "需調整",
+   "Revisar",
+   "Revisar",
+   "À corriger",
+   "Anpassen",
+   "Da correggere"
+  ],
+  "deckStatus.missing": [
+   "Thiếu {0} lá chính",
+   "Main Deck short by {0}",
+   "メインデッキがあと{0}枚必要です。",
+   "메인 덱에 {0}장 더 필요합니다.",
+   "主卡组还缺{0}张。",
+   "主牌組還缺{0}張。",
+   "Por añadir al Deck Principal · {0}",
+   "Para adicionar ao Deck Principal · {0}",
+   "À ajouter au Main Deck · {0}",
+   "Noch ins Main Deck · {0}",
+   "Da aggiungere al Main Deck · {0}"
+  ],
+  "deckStatus.limit": [
+   "Tối đa {0} bản",
+   "Limit of {0}",
+   "上限{0}枚",
+   "최대 {0}장",
+   "上限{0}张",
+   "上限{0}張",
+   "Máximo {0}",
+   "Máximo {0}",
+   "Maximum {0}",
+   "Maximal {0}",
+   "Massimo {0}"
+  ],
+  "deckStatus.count": [
+   "{0} chính   /   {1} phụ",
+   "Main {0}   /   Extra {1}",
+   "メイン{0} / EX{1}",
+   "메인 {0} / 엑스트라 {1}",
+   "主卡组{0} / 额外{1}",
+   "主牌組{0} / 額外{1}",
+   "Principal {0} / Extra {1}",
+   "Principal {0} / Extra {1}",
+   "Main {0} / Extra {1}",
+   "Main {0} / Extra {1}",
+   "Main {0} / Extra {1}"
+  ]
+ },
+ "parameters": {
+  "deckStatus.missing": [
+   "num"
+  ],
+  "deckStatus.limit": [
+   "num"
+  ],
+  "deckStatus.count": [
+   "num",
+   "num"
+  ]
+ }
+}

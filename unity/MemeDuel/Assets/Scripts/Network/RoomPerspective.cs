@@ -23,6 +23,7 @@ namespace MemeDuel
             if ((uint)seat > 1) throw new ArgumentOutOfRangeException(nameof(seat));
             var b = packet?.state ?? throw new ArgumentNullException(nameof(packet));
             if (b.sides?.Length != 2 || b.actions == null || b.cues == null || b.chain == null
+                || (b.chain.Length != 0 && b.resolution?.Length > 0)
                 || packet.source?.Length != b.actions.Length
                 || packet.via?.Length != b.actions.Length || (uint)b.actor > 1 || (uint)b.active > 1
                 || (b.actions.Length != 0 && (b.Over || b.actor != seat))
@@ -36,16 +37,43 @@ namespace MemeDuel
                 rev = b.rev, turn = b.turn, phase = b.phase, reason = b.reason, pendulum = b.pendulum,
                 active = map.Seat(b.active), actor = map.Seat(b.actor), winner = map.Seat(b.winner),
                 sides = new[] { map.Player(b.sides[seat]), map.Player(b.sides[1-seat]) },
-                actions = Copy(b.actions), chain = Copy(b.chain), cues = Copy(b.cues)
+                actions = Copy(b.actions), chain = Copy(b.chain), resolution = Copy(b.resolution), cues = Copy(b.cues)
             };
             for (int i = 0; i < view.actions.Length; i++) view.actions[i] = map.Action(view.actions[i], packet.source[i]);
-            for (int i = 0; i < view.chain.Length; i++) view.chain[i] = map.Link(view.chain[i]);
+            for (int i = 0; i < view.chain.Length; i++) view.chain[i] = map.Link(view.chain[i], i > 0);
+            // Both arrays use activation order. Cause is a one-based link number, never a seat or slot.
+            if (view.resolution != null)
+                for (int i = 0; i < view.resolution.Length; i++)
+                {
+                    ref var step = ref view.resolution[i];
+                    CheckOutcome(view.resolution, i + 1);
+                    step.link = map.Link(step.link, i > 0);
+                }
             for (int i = 0; i < view.cues.Length; i++) view.cues[i] = map.Event(view.cues[i]);
             return new Packet { state = view, hint = packet.hint, source = Copy(packet.source), via = Copy(packet.via) };
         }
 
         static T[] Copy<T>(T[] values) => values == null ? null : (T[])values.Clone();
         static InvalidDataException Bad() => new InvalidDataException("Gói phòng không khớp ghế hoặc phiên bản.");
+
+        static void CheckOutcome(ResolvedLink[] steps, int number)
+        {
+            var step = steps[number - 1];
+            switch (step.outcome)
+            {
+                case "applied": case "ended":
+                    if (step.cause != 0) throw Bad();
+                    break;
+                case "negated":
+                    if (step.cause != number + 1 || number >= steps.Length || steps[number].outcome != "applied") throw Bad();
+                    break;
+                case "lost":
+                    // Paying for a reply can remove the original target even if the reply is negated.
+                    if (number != 1 || (step.cause != 0 && (step.cause <= number || step.cause > steps.Length))) throw Bad();
+                    break;
+                default: throw Bad();
+            }
+        }
 
         // Reject a crossed private packet. Also check the authenticated envelope's seat before calling.
         static void CheckSide(Side p, bool mine)
@@ -55,8 +83,8 @@ namespace MemeDuel
             foreach (int id in p.hand) if (mine ? id < 0 : id != -1) throw Bad();
             foreach (int id in p.extra) if (mine ? id < 0 : id != -1) throw Bad();
             foreach (var u in p.units)
-                if (u.hidden && (mine ? u.id < 0 : u.id != -1 || u.atk != 0 || u.def != 0
-                    || !u.guard || u.muted || u.shield || u.used || u.frozen || u.overlay?.Length > 0)) throw Bad();
+                if (u.hidden && (u.mods?.Length > 0 || u.spent || u.pierce || (mine ? u.id < 0 : u.id != -1 || u.atk != 0 || u.def != 0
+                    || !u.guard || u.muted || u.shield || u.used || u.frozen || u.overlay?.Length > 0))) throw Bad();
             foreach (var s in p.supports)
                 if (s.hidden && (mine || s.exposed ? s.id < 0 : s.id != -1)) throw Bad();
         }
@@ -104,28 +132,31 @@ namespace MemeDuel
                 };
             }
 
-            int Spell(int id, int n)
+            int Spell(int id, int n, bool publicLink = false)
             {
-                if (!flip || n < 0) return n;
+                if (n < 0 || (!flip && !publicLink)) return n;
                 if (targets == null) throw new InvalidOperationException("Cần gọi RoomPerspective.Configure(db.cards).");
                 if ((uint)id >= targets.Length) throw Bad();
                 switch (targets[id])
                 {
-                    case "Friend": case "AllyCost": case "Foe": case "WeakFoe": case "Change": return Unit(n);
-                    case "Trap": return Back(n); // 5 denotes the field spell, not a shared monster slot.
-                    case "Discard": case "Small": case "Fallen": case "Support": return n;
+                    case "Friend": case "AllyCost": case "Foe": case "WeakFoe": case "Change":
+                        return n < 7 ? Unit(n) : throw Bad();
+                    case "Trap": return n <= 5 ? Back(n) : throw Bad(); // 5 is the field spell.
+                    case "Discard": return publicLink ? throw Bad() : n;
+                    // A target can already have left the graveyard at resolution.
+                    case "Small": case "Fallen": case "Support": return n;
                     default: throw Bad();
                 }
             }
 
-            int Destination(string verb, int id, int n)
+            int Destination(string verb, int id, int n, bool publicLink = false)
             {
                 switch (verb)
                 {
                     case "attack": case "summon": case "special": case "pendulum":
                     case "fuse": case "merge": case "ritual": return Unit(n);
                     case "set": case "scale": return Back(n);
-                    case "open": case "cast": return Spell(id, n);
+                    case "open": case "cast": return Spell(id, n, publicLink);
                     default: return n; // detach.to is an overlay index.
                 }
             }
@@ -149,13 +180,37 @@ namespace MemeDuel
                 return m;
             }
 
-            internal ChainLink Link(ChainLink link)
+            internal ChainLink Link(ChainLink link, bool reply)
             {
+                // Match Rust's public_source and LinkView on both seats, including the
+                // unrotated host. Never copy a hand, Extra Deck or discard index.
+                if ((uint)link.side > 1 || link.id < 0 || (targets != null && link.id >= targets.Length)
+                    || link.to < -1 || (link.to < 0 ? link.target != -1 : (uint)link.target > 1)
+                    || reply != (link.verb == "trigger" || link.verb == "hand")) throw Bad();
+                switch (link.verb)
+                {
+                    case "attack":
+                        if ((uint)link.from >= 7 || link.to >= 7) throw Bad();
+                        break;
+                    case "cast": case "open":
+                        if (link.verb == "open" ? (uint)link.from >= 5 : link.from != -1) throw Bad();
+                        break;
+                    case "merge": case "ritual":
+                        if (link.from < -1 || link.from >= 5 || (uint)link.to >= 7) throw Bad();
+                        break;
+                    case "summon": case "special": case "pendulum": case "fuse":
+                        if (link.from != -1 || (uint)link.to >= 7) throw Bad();
+                        break;
+                    case "trigger": case "hand":
+                        if (link.to != -1 || (link.verb == "hand" ? link.from != -1 : (uint)link.from >= 5)) throw Bad();
+                        break;
+                    default: throw Bad();
+                }
                 link.side = Seat(link.side);
                 link.target = Seat(link.target); // A seat, unlike Cue.target.
                 // Chain.from is public_source, e.g. the set enabling spell for Merge or Ritual.
                 link.from = link.verb == "attack" ? Unit(link.from) : Back(link.from);
-                link.to = Destination(link.verb, link.id, link.to);
+                link.to = Destination(link.verb, link.id, link.to, publicLink: true);
                 return link;
             }
 

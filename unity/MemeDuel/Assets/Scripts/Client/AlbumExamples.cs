@@ -73,7 +73,7 @@ namespace MemeDuel
                     throw new InvalidOperationException("Nước minh họa chưa khớp với lá đang chọn.");
                 exampleId=id;exampleStart=clipStart=step;endStep=tape.moves.Length;
                 archivePick=reel.clips.Length;runAt=-1;episode=-1;
-                match=new MatchFile{tape=tape,mine=profile.familiar,rival=(profile.familiar+2)%4,
+                match=new MatchFile{tape=tape,mine=profile.familiar,rival=RivalPet(profile.familiar,1),
                     home=tape.decks[0].name,away=tape.decks[1].name};
                 playingReplay=true;
                 OpenMatch(initial,true);
@@ -93,7 +93,7 @@ namespace MemeDuel
             stage.CancelScene();
             packet=initial;stage.ResetCompanions();stage.State(Board);
             clipStart=step;lastShotTurn=-1;
-            GUIReset();history.Clear();historyTeam.Clear();Record(Board);
+            GUIReset();history.Clear();logFocus=chainFocus=-1;Record(Board);
             replayFrozen=false;playingReplay=true;wait=1.1f;
         }
         void ExamplePanel()

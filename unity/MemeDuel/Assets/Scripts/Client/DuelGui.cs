@@ -82,22 +82,27 @@ namespace MemeDuel
             copy.text=DuelLanguage.Display(text);
             return TextStyle(px,face,TextAnchor.MiddleLeft,false,DuelLanguage.Script(copy.text)).CalcSize(copy).x;
         }
+        public static GUIStyle FitText(Rect r,GUIContent content,int size,Face font,TextAnchor anchor,bool wrap,int minSize)
+        {
+            int script=DuelLanguage.Script(content.text);
+            var style=TextStyle(size,font,anchor,wrap,script);
+            if(minSize>0){
+                while(size>minSize&&(wrap?style.CalcHeight(content,r.width)>r.height-2:
+                      style.CalcSize(content).x>r.width-3))
+                    style=TextStyle(--size,font,anchor,wrap,script);
+            }
+            return style;
+        }
         public static void Text(Rect r,string text,int size,Color color,Face font=Face.Plain,
                                 TextAnchor anchor=TextAnchor.MiddleLeft,bool wrap=false,int minSize=0,bool verbatim=false)
         {
             if(string.IsNullOrEmpty(text)||Event.current.type!=EventType.Repaint)return;
             string source=text;
             if(!verbatim)text=DuelLanguage.Display(text);
-            int script=DuelLanguage.Script(text);
             copy.text=text;
             if(!DuelLanguage.Native&&text!=source&&!verbatim)
                 minSize=Math.Min(minSize>0?minSize:size,Mathf.Clamp(size*2/3,11,16));
-            var style=TextStyle(size,font,anchor,wrap,script);
-            if(minSize>0){
-                while(size>minSize&&(wrap?style.CalcHeight(copy,r.width)>r.height-2:
-                      style.CalcSize(copy).x>r.width-3))
-                    style=TextStyle(--size,font,anchor,wrap,script);
-            }
+            var style=FitText(r,copy,size,font,anchor,wrap,minSize);
             GUI.color=color;
             GUI.Label(r,copy,style);
             Drawn?.Invoke(source,text,r,style);

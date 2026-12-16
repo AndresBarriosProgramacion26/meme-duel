@@ -6,7 +6,7 @@ Dùng IPv4 cụ thể thuộc 10/8, 172.16/12, 192.168/16 hoặc `127.0.0.1` khi
 
 ## Giao diện Unity
 
-Hai máy dùng giao thức LAN **phiên bản 2**. Khi nâng cấp hãy dựng lại cả thư viện Unity và `lan_peer`. Bản 1 sẽ nhận lỗi `version` lúc ghép phòng. Các hàm C và định dạng mã mời giữ nguyên.
+Meme Duel v0.2.0 dùng giao thức LAN **phiên bản 3** cho bốn sân và tám linh thú. Các máy dùng giao thức 1 hoặc 2 sẽ nhận lỗi `version` khi ghép phòng, kể cả khi hai bên chọn sân và linh thú cũ. Hãy dựng lại cả thư viện LAN cho Unity và `lan_peer`. Các hàm C và định dạng mã mời giữ nguyên.
 
 Tên thư viện là `meme_duel_lan`. Gọi theo Cdecl, dùng `uint` cho handle, `Encoding.UTF8.GetBytes(json + '\0')` cho đầu vào và `Marshal.PtrToStringUTF8` cho đầu ra. Mỗi chuỗi gửi vào dài tối đa 4.096 byte trước NUL. Chỉ gửi các trường của lệnh tương ứng.
 
@@ -25,7 +25,25 @@ Tên thư viện là `meme_duel_lan`. Gọi theo Cdecl, dùng `uint` cho handle,
 {"op":"host","ip":"192.168.1.5","port":0,"deck":"meo","first":0,"skin":1,"familiar":2}
 ```
 
-Bỏ `first` để bốc ngẫu nhiên. Giá trị 0 chọn chủ phòng, 1 chọn khách. Cổng 0 để hệ điều hành cấp, hoặc chọn 1024–65535. Mỗi bên chọn bộ mẫu qua ID, sân `skin` 0–1 và linh thú `familiar` 0–3. Hai lựa chọn hình ảnh mặc định 0 và giữ nguyên qua các ván.
+Bỏ `first` để bốc ngẫu nhiên. Giá trị 0 chọn chủ phòng, 1 chọn khách. Cổng 0 để hệ điều hành cấp, hoặc chọn 1024–65535. Mỗi bên chọn bộ mẫu qua ID, nửa sân `skin` từ 0 đến 3 và linh thú `familiar` từ 0 đến 7. Nửa sân và linh thú mặc định là 0, giữ nguyên khi nối lại hoặc tái đấu.
+
+| `skin` | Nửa sân |
+| --- | --- |
+| 0 | Toàn cầu |
+| 1 | Phố đèn lồng |
+| 2 | Vịnh san hô |
+| 3 | Trạm quỹ đạo |
+
+| `familiar` | Linh thú | `familiar` | Linh thú |
+| --- | --- | --- | --- |
+| 0 | Mướp | 4 | Turbo |
+| 1 | Bit | 5 | Lân |
+| 2 | Yuzu | 6 | Mực |
+| 3 | Quạc | 7 | Luna |
+
+Mỗi người có thể ghép bất kỳ linh thú nào với bất kỳ nửa sân nào. Bệ đứng theo sân. Ví dụ, chủ phòng có thể dùng Mực trên Trạm quỹ đạo (`skin=3`, `familiar=6`) và khách dùng Luna ở Vịnh san hô (`skin=2`, `familiar=7`). Thao tác chạm vào đồ trang trí chỉ phát hiệu ứng trên máy của người chạm.
+
+**Cả hai máy cần hỗ trợ các mã đã chọn.** Bản chỉ có hai sân sẽ từ chối sân 2–3. Bản chỉ có bốn linh thú sẽ từ chối linh thú 4–7. Hai bản vẫn có thể cùng dùng giao thức LAN 2.
 
 Chỉ máy chủ nhận `{kind:"hosting",seat:0,ip,port,code,invite}`. Lời mời dạng `IPv4:cổng/mã` có hiệu lực tối đa 10 phút và hết hiệu lực sau lần vào phòng thành công. Mã gồm 52 ký tự Crockford ngẫu nhiên, chia 13 nhóm bốn ký tự. Chấp nhận viết thường, khoảng trắng và gạch nối. Không đưa lời mời, mã, nội dung gói tin hoặc ảnh chụp còn mã vào nhật ký. Khách dùng một trong hai cách sau và thay phần giữ chỗ bằng mã riêng.
 

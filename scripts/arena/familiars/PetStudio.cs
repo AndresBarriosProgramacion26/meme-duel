@@ -13,19 +13,22 @@ namespace MemeDuel
     {
         const float HalfH=1.635f, Span=HalfH*5f;
         const int Width=2240, Height=896;
-        static string folder;
+        // Four columns match the stage shader. Keep the same pixels per model on each row.
+        const int Columns=4, Rows=DuelFamiliar.Count/Columns;
+        static string Output(string extension)=>Path.Combine(FamiliarDiagnostics.Folder,$"MemeDuel-{DuelFamiliar.Count}-linh-thu.{extension}");
         static Camera cam;
-        static readonly DuelFamiliar[] actors=new DuelFamiliar[4];
-        static readonly string[] titles={"MƯỚP","BIT","YUZU","QUẠC"};
+        static readonly DuelFamiliar[] actors=new DuelFamiliar[Columns];
+        static readonly TextMesh[] labels=new TextMesh[Columns];
+        static TextMesh page;
         static readonly float[] offset={.42f,3.2f,1.73f,3.9f};
         static readonly C[] accents={Rgb(0x54ffbd),Rgb(0xff5aa2),Rgb(0xffb73b),Rgb(0x51dfff)};
         static readonly List<Material> decor=new List<Material>();
+        static readonly List<Mesh> meshes=new List<Mesh>();
         static readonly BindingFlags Flags=BindingFlags.NonPublic|BindingFlags.Instance;
         static readonly Type Type=typeof(DuelFamiliar);
         static readonly FieldInfo Clock=Type.GetField("clock",Flags), Elapsed=Type.GetField("elapsed",Flags);
         static readonly MethodInfo Pose=Type.GetMethod("Pose",Flags);
         static RenderTexture surface;
-        static Texture2D frame;
         static C Rgb(int rgb)=>new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
         internal static Mesh Build(bool quad)
         {
@@ -57,6 +60,7 @@ namespace MemeDuel
         {
             var target=new GameObject(name);
             var mesh=target.AddComponent<MeshFilter>();mesh.sharedMesh=Build(quad);
+            meshes.Add(mesh.sharedMesh);
             var mat=new Material(Resources.Load<Shader>("Studio/Studio"));
             mat.SetColor("_Accent",tint);mat.SetFloat("_Mode",quad?0:1);
             var renderer=target.AddComponent<MeshRenderer>();renderer.sharedMaterial=mat;
@@ -81,8 +85,7 @@ namespace MemeDuel
         }
         static void Init()
         {
-            folder=FamiliarDiagnostics.Folder;
-            Directory.CreateDirectory(folder);
+            Directory.CreateDirectory(FamiliarDiagnostics.Folder);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             cam=new GameObject("Studio camera").AddComponent<Camera>();
             cam.orthographic=true;
@@ -92,25 +95,34 @@ namespace MemeDuel
             cam.transform.position=new V(0,.868f,0)-cam.transform.forward*8f;
             cam.allowHDR=false;cam.allowMSAA=true;
             surface=new RenderTexture(Width,Height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB){antiAliasing=4};
-            frame=new Texture2D(Width,Height,TextureFormat.RGB24,false);
             surface.Create();cam.targetTexture=surface;
             var backdrop=Decor("Studio cycle",true,C.white);
             backdrop.SetParent(cam.transform,false);backdrop.localPosition=V.forward*16;
             backdrop.localScale=new V(Span,HalfH*2,1);
-            for(int i=0;i<4;i++)
+            for(int i=0;i<Columns;i++)
             {
-                float x=(i-1.5f)*Span/4;
+                float x=((i+.5f)/Columns-.5f)*Span;
                 var pod=Decor("Plinth "+i,false,accents[i]);
                 pod.position=new V(x,-.065f,0);
                 pod.localScale=new V(1.695f,.065f,1.695f);
-                var pet=new GameObject(titles[i]).AddComponent<DuelFamiliar>();pet.transform.position=new V(x,0,0);
-                pet.Setup(i);pet.SetLookElevation(22f);
+                var pet=new GameObject("Companion "+i).AddComponent<DuelFamiliar>();pet.transform.position=new V(x,0,0);
+                pet.SetLookElevation(22f);
                 actors[i]=pet;
-                Write(titles[i],(i+.5f)/4,.0705f,.233f,accents[i]);
             }
             Write("MEME DUEL",.038f,.927f,.301f,C.white,"BarlowCondensed-BlackItalic",TextAnchor.MiddleLeft);
             Write("LINH THÚ",.188f,.925f,.214f,accents[0],"BeVietnamPro-BlackItalic",TextAnchor.MiddleLeft);
-            Write("MÔ HÌNH 3D",.962f,.924f,.124f,Rgb(0xb6c8ea),"BeVietnamPro-ExtraBold",TextAnchor.MiddleRight);
+            page=Write("MÔ HÌNH 3D",.962f,.924f,.124f,Rgb(0xb6c8ea),"BeVietnamPro-ExtraBold",TextAnchor.MiddleRight);
+        }
+        static void SelectRow(int row)
+        {
+            page.text=$"MÔ HÌNH 3D    {row+1:00} / {Rows:00}";
+            for(int i=0;i<Columns;i++)
+            {
+                int id=row*Columns+i;
+                actors[i].Setup(id);
+                if(labels[i])UnityEngine.Object.DestroyImmediate(labels[i].gameObject);
+                labels[i]=Write(DuelFamiliar.Names[id].ToUpperInvariant(),(i+.5f)/Columns,.0705f,.233f,accents[i]);
+            }
         }
         static void Prepare(int i,string cue,float age,float t,float rotation)
         {
@@ -121,62 +133,81 @@ namespace MemeDuel
             Elapsed.SetValue(pet,age);
             Pose.Invoke(pet,null);
         }
-        static void Export(string name,float t)
+        static void RenderRow(Texture2D result,int bottom,float t)
         {
             foreach(var mat in decor)mat.SetFloat("_Clock",t);
             cam.Render();
-            RenderTexture.active=surface;
-            frame.ReadPixels(new Rect(0,0,Width,Height),0,0);
-            frame.Apply();
-            RenderTexture.active=null;
-            if(name!=null)File.WriteAllBytes(Path.Combine(folder,name+".png"),frame.EncodeToPNG());
+            var previous=RenderTexture.active;
+            try{
+                RenderTexture.active=surface;
+                result.ReadPixels(new Rect(0,0,Width,Height),0,bottom,false);
+            }finally{RenderTexture.active=previous;}
         }
         static void Done()
         {
             foreach(var actor in actors) UnityEngine.Object.DestroyImmediate(actor.gameObject);
             cam.targetTexture=null;surface.Release();UnityEngine.Object.DestroyImmediate(surface);
-            UnityEngine.Object.DestroyImmediate(frame);
             foreach(var mat in decor)UnityEngine.Object.DestroyImmediate(mat);
             decor.Clear();
+            foreach(var mesh in meshes)UnityEngine.Object.DestroyImmediate(mesh);
+            meshes.Clear();
         }
         public static void Movie()
         {
             Init();
-            string output=Path.Combine(folder,"MemeDuel-4-linh-thu.mp4");
-            using(var stream=new FamiliarMovie(output,Width,Height))
+            var frame=new Texture2D(Width,Height,TextureFormat.RGB24,false);
+            try
             {
-                for(int n=0;n<300;n++)
+                using var stream=new FamiliarMovie(Output("mp4"),Width,Height);
+                for(int row=0;row<Rows;row++)
                 {
-                    float t=n/30f;
-                    for(int i=0;i<4;i++)
-                    {
-                        float s=t-.135f*i;
-                        float hover=Mathf.Sin(1.91f*t+.5f*i)*5;
-                        float yaw=(i-1.5f)*10-360*Mathf.SmoothStep(0,1,Mathf.Clamp01((s-1.78f)/3.48f))+hover;
-                        string cue="tap";float age=s+.12f;
-                        if (s>1.38f){cue="idle";age=s-.31f;}
-                        if (s>5.42f){cue="attack";age=s-5.42f;}
-                        if (s>6.03f){cue="damage";age=s-6.03f;}
-                        if (s>6.82f){cue="extra";age=s-6.82f;}
-                        if (s>8.03f){cue="win";age=s-8.03f;}
-                        if (age<0){cue="idle";age=1.31f;}
-                        Prepare(i,cue,age,t,yaw);
-                    }
-                    Export(null,t);
-                    stream.Write(frame);
+                    SelectRow(row);
+                    RecordRow(stream,frame);
                 }
             }
-            Done();
+            finally{UnityEngine.Object.DestroyImmediate(frame);Done();}
+        }
+        static void RecordRow(FamiliarMovie stream,Texture2D frame)
+        {
+            for(int n=0;n<300;n++)
+            {
+                float t=n/30f;
+                for(int i=0;i<Columns;i++)
+                {
+                    float s=t-.135f*i;
+                    float hover=Mathf.Sin(1.91f*t+.5f*i)*5;
+                    float yaw=(i-1.5f)*10-360*Mathf.SmoothStep(0,1,Mathf.Clamp01((s-1.78f)/3.48f))+hover;
+                    string cue="tap";float age=s+.12f;
+                    if (s>1.38f){cue="idle";age=s-.31f;}
+                    if (s>5.42f){cue="attack";age=s-5.42f;}
+                    if (s>6.03f){cue="damage";age=s-6.03f;}
+                    if (s>6.82f){cue="extra";age=s-6.82f;}
+                    if (s>8.03f){cue="win";age=s-8.03f;}
+                    if (age<0){cue="idle";age=1.31f;}
+                    Prepare(i,cue,age,t,yaw);
+                }
+                RenderRow(frame,0,t);
+                stream.Write(frame);
+            }
         }
         public static void Cover()
         {
             Init();
-            Prepare(0,"tap",.43f,0,-13f);
-            Prepare(1,"idle",1.4f,1.42f,8f);
-            Prepare(2,"idle",1.2f,1.4f,9f);
-            Prepare(3,"tap",.53f,1.6f,15f);
-            Export("MemeDuel-4-linh-thu",.52f);
-            Done();
+            var sheet=new Texture2D(Width,Height*Rows,TextureFormat.RGB24,false);
+            try
+            {
+                for(int row=0;row<Rows;row++)
+                {
+                    SelectRow(row);
+                    Prepare(0,"tap",.43f,0,-13f);
+                    Prepare(1,"idle",1.4f,1.42f,8f);
+                    Prepare(2,"idle",1.2f,1.4f,9f);
+                    Prepare(3,"tap",.53f,1.6f,15f);
+                    RenderRow(sheet,(Rows-1-row)*Height,.52f);
+                }
+                File.WriteAllBytes(Output("png"),sheet.EncodeToPNG());
+            }
+            finally{UnityEngine.Object.DestroyImmediate(sheet);Done();}
         }
     }
 }
