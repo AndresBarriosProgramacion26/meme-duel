@@ -106,13 +106,16 @@ namespace MemeDuel
             return Bind(obj,Surface,Paint(overlay?"Atmosphere":"Print",mode.ToString(),Color.white,mode));
         }
         static readonly MaterialPropertyBlock props=new MaterialPropertyBlock();
-        public static void Tint(Renderer r,Color color,Texture tex=null,int finish=0)
+        public static void Tint(Renderer r,Color color,Texture tex=null,int finish=0,int foil=0,Texture subject=null)
         {
             props.Clear();
             props.SetColor("_Color",color);
             if(tex!=null){
                 props.SetTexture("_MainTex",tex);
                 props.SetFloat("_Finish",finish);
+                props.SetFloat("_FoilTier",foil);
+                props.SetFloat("_HasSubject",subject?1f:0f);
+                if(subject)props.SetTexture("_Subject",subject);
             }
             r.SetPropertyBlock(props);
         }

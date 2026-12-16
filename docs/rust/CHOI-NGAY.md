@@ -1,6 +1,6 @@
 # Mở ván đầu tiên
 
-Giải nén toàn bộ thư mục vào một chỗ bạn có quyền ghi, chẳng hạn `D:\Game\Meme-Duel`. Mở **MemeDuel.exe** trên Windows 64 bit. Giữ nguyên các thư mục cạnh game. Bạn có thể mở **Choi-ngay.html** bằng trình duyệt để xem hình và cách chơi khi không có Internet.
+[Tải ZIP Windows 64 bit trong mục Assets](https://github.com/JameSteven404/meme-duel/releases/latest). Giải nén toàn bộ thư mục vào một chỗ bạn có quyền ghi, chẳng hạn `D:\Game\Meme-Duel`. Mở **MemeDuel.exe** trên Windows 64 bit. Giữ nguyên các thư mục cạnh game. Bạn có thể mở **Choi-ngay.html** bằng trình duyệt để xem hình và cách chơi khi không có Internet.
 
 ## Thử trong vài phút
 
@@ -12,6 +12,7 @@ Giải nén toàn bộ thư mục vào một chỗ bạn có quyền ghi, chẳn
 - **Đấu tự do → 35 bộ mẫu → Học cách đánh**. Mở Bộ Tộc Mixi để tập gọi đồng đội theo thứ tự, hoặc chọn Chicken Gang để thử ghép ba quái cấp 2. Mọi mặt bài hiện trong 35 đường hướng dẫn đã được đối chiếu. Tự đổi nước, xem bộ phụ hoặc chơi tiếp có thể gặp những lá còn chờ ảnh.
 - **Chơi cốt truyện**. Lấy bộ Mèo Meme ở chương đầu. Nhấn **H** để xem cách đánh rồi **Enter** để đi nước gợi ý. Thử đổi nước khi bạn muốn.
 - **Xem triệu hồi → Đồng bộ**. Xem hai mèo gọi Hoàng Thượng. Để xem hết chuyển động, vào **Tùy chọn** và chọn **Triệu hồi 2D → Đầy đủ**. Có thể chọn **Giảm chuyển động**.
+- Chọn **Kho bài → Phóng to**. Bấm ngắn để lật hoặc giữ và kéo chuột lên xuống, sang trái, sang phải để soi mặt thẻ. R có tên bạc, SR có ánh lam và UR có viền cầu vồng. Bật **Giảm chuyển động** nếu bạn chỉ muốn soi bằng tay.
 - Trong **Kho bài**, tìm “Kẻ Nhảy Múa” hoặc “Vũ Công Người Brazil” để thấy X1–X6. Tên cũ có thể gõ không dấu. **Ricardo Milos** còn trả về Trang Bị US18.
 - Bấm **Xem triệu hồi → Xem Phá Phong Ấn** để xem đủ sáu mặt gốc của Vũ Công Người Brazil. Trong trận thật, bạn cần đủ sáu mã X1–X6 tính cả trên tay và ngửa trên sân.
 - Muốn ghép clip thật, chọn **Xem triệu hồi → Clip X1 của bạn**. Gói này không kèm video cá nhân. Bạn có thể mở MP4 có sẵn trên máy, dừng ở đúng nhịp ra đòn rồi chọn **Áp dụng và xem**. Tiếng clip chỉ bật khi bạn chọn.

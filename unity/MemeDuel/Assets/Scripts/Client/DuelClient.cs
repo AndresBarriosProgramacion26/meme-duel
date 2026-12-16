@@ -168,9 +168,10 @@ namespace MemeDuel
             try{
                 if(moveSave!=null&&moveSave.IsCompleted)FinishMoveSave();
                 if(w!=Screen.width||h!=Screen.height){FinishDrag();w=Screen.width;h=Screen.height;stage.Resize(w/(float)Math.Max(1,h));}
-                bool fixedStep=recording||isAudit&&(scenario=="festival"||scenario=="impact"||scenario=="clip");
+                bool fixedStep=recording||isAudit&&(scenario=="foils"||scenario=="festival"||scenario=="impact"||scenario=="clip");
                 var dt=fixedStep?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
                 uiTime+=dt;transition+=dt;
+                prints.LightTick(uiTime,dt,profile.reduced);
                 if(Journal.Warning!=null&&toastEnd<=Time.unscaledTime){Tell(Journal.Warning,5);Journal.DismissWarning();}
                 if(lan!=null||frames.Count!=0)PollRoom();
                 CheckKeys();
@@ -213,6 +214,10 @@ namespace MemeDuel
         {
             if(isAudit)return;
             if(Input.GetKeyDown(KeyCode.F11))ToggleScreen();
+            if(prints.HeldToInspect){
+                if(Input.GetKeyDown(KeyCode.Escape))prints.ReleaseInspection();
+                return;
+            }
             if(CarryKeys())return;
             if(Input.GetKeyDown(KeyCode.Escape)){Back();return;}
             if(overlay!=Overlay.None)return;
@@ -293,6 +298,7 @@ namespace MemeDuel
             Begin();
             var previous=page;
             try{
+                if(isAudit&&printIndex!=null){RarityProof();return;}
                 TrackCarry();
                 bool popup=overlay!=Overlay.None;
                 G.Block=popup||RoomInterrupted||Carrying;

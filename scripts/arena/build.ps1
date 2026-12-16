@@ -91,6 +91,8 @@ try {
         node scripts/arena/story.mjs
         Assert-DuelSuccess 'Season'
     }
+    node scripts/arena/foil/pack.mjs --unity
+    Assert-DuelSuccess 'Foil masks'
     Copy-DuelFile (Join-Path $root 'arena\data\practice-archive.json') (Join-Path $art 'practice-archive.json')
     Copy-DuelFile (Join-Path $root 'arena\data\practice.json') (Join-Path $art 'practice.json')
     Copy-DuelFile (Join-Path $root 'arena\data\album-lines.json') (Join-Path $art 'album-lines.json')

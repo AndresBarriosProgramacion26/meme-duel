@@ -8,6 +8,8 @@
 
 Bạn có thể góp một câu thoại, chỉ ra một lá quá mạnh hoặc thử hẳn một cơ chế mới. Nếu chưa quen Git, hãy [mở đề xuất](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md). Dùng mã lá in trên thẻ để mọi người tìm đúng phiên bản.
 
+Nếu bạn góp ý về cách lá hiển thị, hãy cho biết mã lá, góc kéo và bạn có bật **Giảm chuyển động** không. Có thể thử từ [bản Windows](https://github.com/JameSteven404/meme-duel/releases/latest). Khi thay ảnh công khai của SR hoặc UR, [kiểm tra vùng nhũ của chủ thể](scripts/arena/foil/README.md) trước khi gửi thay đổi.
+
 ## Mở xưởng thẻ
 
 Dùng [Meme Duel Studio](studio/README.md) độc lập để thử thay chỉ số, cách gọi và hiệu ứng. **Đề xuất lá mới** dùng một mã làm mẫu. Ghi tên meme gốc, đưa ví dụ cộng đồng sử dụng và nêu tình huống phản đòn. Đính kèm JSON khi mở đề xuất. Giữ ảnh chưa rõ quyền và clip cá nhân ngoài kho công khai. Người duyệt dùng `node studio/review.mjs ten-tep.json` để chạy lại thử nghiệm từ mã nguồn đã kiểm tra.

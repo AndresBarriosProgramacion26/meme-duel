@@ -1030,7 +1030,14 @@ namespace MemeDuel
             if (Arrow(R(r.xMax - r.height, r.y, r.height, r.height), 1, at >= 0 && at + 1 < Navigation.Count)) Browse(1);
             if (selected < 0) return;
             var c = db.cards[selected];
-            Mid(R(r.x + r.height + 2, r.y, r.width - r.height * 2 - 4, r.height),
+            float available = r.width - r.height * 2 - 4;
+            float left = r.x + r.height + 2;
+            string grade = c.original.rarity;
+            Color paper = grade == "UR" ? Sun : grade == "SR" ? Sky : grade == "R" ? Mint : Pale;
+            var tag = R(left + 10, r.center.y - 14, 41, 28);
+            Border(tag, C(0x0b1533), paper, 7);
+            Mid(tag, grade, 16, paper, Face.Smash);
+            Mid(R(left + 58, r.y, available - 62, r.height),
                 c.original.code + "   /   " + c.family_name, 17, Tone(c), Face.Bold, 11);
         }
 
@@ -1397,15 +1404,19 @@ namespace MemeDuel
             int displayed = sourceVisible ? sourceSelection : selected;
             var c = db.cards[displayed];
             var face = R(221, 65, 436, 436 * Ratio);
-            Print(face, flipped ? -1 : displayed, sourceVisible);
-            if (Hit(face, "Lật lá")) flipped = !flipped;
+            if (sourceVisible || flipped)
+            {
+                Print(face, flipped ? -1 : displayed, sourceVisible);
+                if (Hit(face, "Lật lá")) flipped = !flipped;
+            }
+            else if (prints.InspectFace(face,displayed,true)) flipped = true;
             bool customized = prints.Customized(displayed);
             bool pending = prints.Pending(displayed);
             string state = sourceVisible ? "Bản đi kèm" : prints.NeedsRepair(displayed) ? "Cần lưu lại" : customized ? (prints.IsPrivate(displayed) ? "Ảnh riêng" : "Đã căn") : pending ? "Chờ ảnh từ bạn" :
                 prints.Expanded(displayed) ? "Ảnh đã mở rộng" : "Ảnh gốc";
             Text(R(205, 772, 177, 26), state + "  ·  " + c.original.code, 16,
                 customized ? Mint : pending ? Sun : Sky, Face.Bold, TextAnchor.MiddleLeft, false, 12);
-            Text(R(205, 797, 177, 41), Caption(c.Name, 14, 175), 14, Ivory, Face.Bold, TextAnchor.MiddleLeft);
+            Text(R(205, 797, 177, 41), sourceVisible || flipped ? Caption(c.Name, 14, 175) : "Kéo nghiêng · Bấm lật", 14, Ivory, Face.Bold, TextAnchor.MiddleLeft,false,11);
             if (!sourceVisible && Button(R(390, 778, 145, 46), "Gốc meme", null, true, 16))
             {
                 ShowSource(true);

@@ -188,7 +188,10 @@ namespace MemeDuel
             var card=db.cards[id];
             Sheet(R(253,46,1094,808),seeSource?"GỐC MEME":"CHI TIẾT LÁ BÀI");
             if(seeSource)Picture(R(290,151,414,667),prints.Reference(id),null,17);
-            else prints.DrawFace(R(290,151,414,667),id,17);
+            else{
+                prints.InspectFace(R(290,151,414,667),id,false);
+                Text(R(833,70,408,41),"Kéo lá để nghiêng",16,Mint,Face.Bold,TextAnchor.MiddleRight,false,12);
+            }
             float x=741;
             if(seeSource){
                 detailPiece=db.Evidence(id).Draw(x,154,538,577,db,prints,id);

@@ -36,7 +36,7 @@ namespace MemeDuel
         {
             get{
                 var e=Event.current;
-                if(isAudit&&cardProbe!=CardPointer.None&&e.type==EventType.Repaint)return cardProbe;
+                if(isAudit&&Probe.HasValue)return e.type==EventType.Repaint?cardProbe:CardPointer.None;
                 if(e.type==EventType.MouseDown)return e.button==0?CardPointer.Press:CardPointer.Cancel;
                 if(e.type==EventType.MouseDrag&&e.button==0)return CardPointer.Move;
                 if(e.type==EventType.MouseUp&&e.button==0)return CardPointer.Release;
