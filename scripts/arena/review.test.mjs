@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { reviews, reviewUrl, verify, verifyCurated, identityTable, samePicture } from './review.mjs'
+import { reviews, reviewUrl, verify, verifyCurated, identityTable, samePicture, printAliases } from './review.mjs'
 
 test('same picture uses file digests and pinned visual matches, never just a similar name', () => {
   const groups = samePicture()
@@ -35,6 +35,24 @@ test('a live card cannot inherit an old decision after art or title changes', ()
   for (const patch of [{name:'Other'}, {sha256:'7'.repeat(64)}, {art:'held'}, {sources:[]},
     {sources:['http://example.com']}, {sources:[...reviews.X1.sources, reviews.X1.sources[0]]}, {status:'held'},
     {note:'abc'}, {foo:1}, {meme:''}]) assert.throws(() => run(patch))
+})
+test('the old printed names only resolve to the six original cards', () => {
+  const known = identityTable().filter(row=>row.alias)
+  for (const [code, alias] of Object.entries(printAliases)) {
+    assert.ok(reviews[code] && typeof alias === 'string' && alias.length > 0 && alias.length <= 120)
+    assert.equal(alias, alias.normalize('NFC').trim())
+    assert.doesNotMatch(alias, /[<>\x00-\x1f]/)
+  }
+  assert.deepEqual(known.map(row=>row.code).sort(),Object.keys(printAliases).sort())
+  const rows = known.filter(row=>row.alias.includes('Kẻ Nhảy Múa'))
+  assert.deepEqual(rows.map(row=>row.code), ['X1','X2','X3','X4','X5','X6'])
+  assert.equal(new Set(rows.map(row=>row.alias)).size, 6)
+  assert.equal(rows[0].alias, 'Kẻ Nhảy Múa Bị Phong Ấn')
+  for (const row of rows) {
+    assert.equal(row.alias, printAliases[row.code])
+    assert.match(row.alias,/Kẻ Nhảy Múa/)
+    assert.match(reviews[row.code].name,/Vũ Công Người Brazil/)
+  }
 })
 test('the six seals refer to the same meme and two specific frames', () => {
   for (let n=1; n<=6; n++) {

@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 // Trang Kho bài: mọi lá + mọi hệ, đọc thẳng từ docs/ lúc build (thêm file expansion mới là trang tự cập nhật).
 import { HELD } from '../src/cards/identity';
+import { fold, printMatcher } from '../src/cards/print-search';
 import { mountNav, h } from './shared';
 import './catalog.css';
 import { renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
@@ -48,7 +49,6 @@ function saveUrl(): void {
 }
 
 // ---- tìm kiếm ----
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 const plain = (c: CatCard) => [c.name, c.meme, c.text, c.pendulumText, c.flavor].filter(Boolean).join(' ').toLowerCase();
 const exactHay = new Map(cards.map((c) => [c, plain(c)]));
 const foldHay = new Map(cards.map((c) => [c, fold(plain(c))]));
@@ -56,10 +56,10 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasDiacritic = (s: string) => fold(s) !== s.toLowerCase();
 
 /** Khớp cả cụm, tính từ đầu một từ. Gõ có dấu → so có dấu ("hỏi" không ra "hồi"); gõ không dấu → so không dấu. */
-function queryRe(q: string): { re: RegExp; folded: boolean } {
+function queryRe(q: string) {
   const folded = !hasDiacritic(q);
   const needle = (folded ? fold(q) : q.toLowerCase()).trim().replace(/\s+/g, ' ');
-  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded };
+  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded, match: printMatcher(q) };
 }
 let currentQuery: ReturnType<typeof queryRe> | null = null;
 
@@ -70,8 +70,8 @@ function matches(c: CatCard): boolean {
   if (filter.kind === 'main-monster' && (c.kind !== 'monster' || isExtraDeck(c))) return false;
   if ((filter.kind === 'spell' || filter.kind === 'trap') && c.kind !== filter.kind) return false;
   if (currentQuery) {
-    const { re, folded } = currentQuery;
-    if (!re.test((folded ? foldHay : exactHay).get(c)!)) return false;
+    const { re, folded, match } = currentQuery;
+    if (!match(c.code, re.test((folded ? foldHay : exactHay).get(c)!))) return false;
   }
   return true;
 }

@@ -1,6 +1,8 @@
 # Meme Duel Studio
 
-The default view covers 929 playable cards. Choose **Tạm rút** or enter BR-12, BR-13, N4 or N22 to see four retired records. They have no active preset for bot trials. Search for **Ricardo Milos** to see all six X1–X6 seals and one separate equipment card, US18. Under **Đề xuất**, check meme evidence and picture fit independently. Links open only on request.
+The default view covers 929 playable cards. Choose **Tạm rút** or enter BR-12, BR-13, N4 or N22 to see four retired records. They have no active preset for bot trials.
+
+Search for **Kẻ Nhảy Múa** or `ke nhay mua` to see the six X1–X6 seals. A full former title such as **Tay Phải của Kẻ Nhảy Múa** finds X2 alone. Search for **Ricardo Milos** to include the separate equipment card US18. Under **Đề xuất**, check meme evidence and picture fit independently. Expand **Hồ sơ cũ và ghi công ảnh** to see the former title. Links open only on request.
 
 [Vietnamese guide](README.md) · [Contributing](../CONTRIBUTING.en.md)
 

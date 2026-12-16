@@ -140,9 +140,23 @@ try {
     assert(await q('#run').isDisabled());
     assert(!await q('#print img').count());
     await q('#sourceFilter').selectOption('');
-    await field('query','Ricardo Milos');
-    for(let n=1;n<=6;n++) assert.equal(await q('#results [data-code="X'+n+'"]').count(),1);
+    const findCodes=async (phrase,expected)=>{
+        await field('query',phrase);
+        const codes=await q('#results [data-code]').evaluateAll(items=>items.map(el=>el.dataset.code));
+        assert.deepEqual(codes,expected,phrase);
+    };
+    const seals=['X1','X2','X3','X4','X5','X6'];
+    await findCodes('Ricardo Milos',['US18',...seals]);
+    await findCodes('Kẻ Nhảy Múa',seals);
+    await findCodes('ke nhay mua',seals);
+    const oldNames=JSON.parse(readFileSync(join(root,'arena/data/print-aliases.json'),'utf8'));
+    for (const code of seals) {
+        const name=oldNames[code];
+        await findCodes(name,[code]);
+        await findCodes(name.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase(),[code]);
+    }
     await pick('X1');
+    assert.match(await q('#record details').textContent(),/Tên in cũ · Kẻ Nhảy Múa Bị Phong Ấn/);
     assert.equal(await q('#record .sources a[href*="t=301s"]').count(),1);
     assert.equal(await q('#record .sources a[href*="t=22s"]').count(),1);
     assert.equal(await q('#name').inputValue(),'Vũ Công Người Brazil');

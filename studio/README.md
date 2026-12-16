@@ -8,7 +8,9 @@ Studio là một ứng dụng soạn thẻ độc lập, chạy trên máy trong
 
 Mặc định kho mở 929 lá đang chơi. Chọn **Tạm rút** hoặc nhập đúng mã BR-12, BR-13, N4, N22 để xem bốn bản lưu riêng. Bốn mã này không có trong bộ mẫu và không mở nút đấu thử. Ghi chú, tên, mã và đề xuất cũ vẫn tra cứu được.
 
-Tìm theo tên gốc, chẳng hạn **Ricardo Milos**. Trong mục **Đề xuất**, thẻ nguồn ghi riêng tình trạng câu đùa và độ khớp hình. Bấm vào hai mốc **Arisu** và **Flex Air** để đối chiếu. X1 đến X6 thuộc bộ Phong Ấn. US18 cùng meme là phép trang bị riêng. Bộ lọc **Khớp cả hai** yêu cầu có nguồn nhận diện lẫn hình khớp. Xem [quy ước nguồn](../docs/rust/NGUON-MEME.md) khi góp ảnh.
+Gõ **Kẻ Nhảy Múa** hoặc `ke nhay mua` để tìm sáu mảnh Phong Ấn từ X1 đến X6. Gõ cả tên cũ, chẳng hạn **Tay Phải của Kẻ Nhảy Múa**, để chọn riêng X2. Trong **Đề xuất**, mở **Hồ sơ cũ và ghi công ảnh** để xem tên in trước đây.
+
+Tìm **Ricardo Milos** sẽ thấy thêm phép trang bị US18. Trong mục **Đề xuất**, thẻ nguồn ghi riêng tình trạng câu đùa và độ khớp hình. Bấm vào hai mốc **Arisu** và **Flex Air** để đối chiếu. Bộ lọc **Khớp cả hai** yêu cầu có nguồn nhận diện lẫn hình khớp. Xem [quy ước nguồn](../docs/rust/NGUON-MEME.md) khi góp ảnh.
 
 ## Thử sửa một lá
 

@@ -1,9 +1,14 @@
 import {by,button,block,node,normalize,catalog,types,icon} from './dom.mjs';
 
 const pageSize=24;
-const visible = new Map(catalog.cards.map(c=>[c.code,normalize([
-    c.code,c.name,c.family,c.theme,c.title,c.evidence.label,c.evidence.review.meme,c.evidence.ticket
-].join(' '))]));
+const visible = new Map(catalog.cards.map(c=>{
+    const terms = normalize([
+        c.code,c.name,c.family,c.theme,c.title,c.evidence.label,c.evidence.review.meme,c.evidence.ticket
+    ].join(' '));
+    // Keep old names separate so the family “Phong Ấn” on X2–X6 cannot complete X1's old name.
+    const alias = catalog.printAliases[c.code];
+    return [c.code,alias ? [terms,normalize(alias)] : [terms]];
+}));
 const collator = new Intl.Collator('en',{numeric:true});
 // Start next to the beginner example and let people compare its own family first.
 const cards = [...catalog.cards].sort((a,b)=>
@@ -48,7 +53,7 @@ function filter() {
         if (byCode && c.code!==exact) return false;
         if (src==='held' ? !c.held : c.held && (src || c.code!==exact)) return false;
         if (kind && kind!==(c.extra?'extra':c.kind)) return false;
-        if (!query.every(q=>visible.get(c.code).includes(q))) return false;
+        if (!visible.get(c.code).some(line=>query.every(q=>line.includes(q)))) return false;
         const e=c.evidence;
         if (src==='locked') return c.locked;
         if (src==='held') return c.held;

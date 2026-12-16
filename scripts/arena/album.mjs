@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {retirePictures} from './picture-output.mjs';
 import {pictures,writeCredits} from './credits.mjs';
 import {plan} from '../../experiments/rooms/cost/plan.mjs';
-import {labels,reviews,samePicture} from './review.mjs';
+import {labels,reviews,samePicture,printAliases} from './review.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const source=join(root,'arena/out/guide');
@@ -32,6 +32,7 @@ if(!player)retirePictures('guide',catalog.map(c=>c.original.code),new Set(lib.ca
 for(const c of lib.cards){
   const row=reviews[c.original.code];
   c.meme=row.meme;
+  if (printAliases[c.original.code]) c.alias=printAliases[c.original.code];
   c.matched=row.status==='confirmed'&&row.art==='match';
 }
 lib.prints=player?'MemeDuel_Data/StreamingAssets/Print/':'cards/';
@@ -68,7 +69,7 @@ const inbox=new Map(rows.filter(r=>r.category!=='reserved').map(r=>[r.code,r]));
 const references=catalog.map(c=>{
   const code=c.original.code;
   const request=c.original.held ? null : inbox.get(code);
-  return {...reviews[code],code,group:c.family_name||c.theme||c.original.family,
+  return {...reviews[code],code,alias:printAliases[code]??'',group:c.family_name||c.theme||c.original.family,
     ticket:request?batch+' / '+request.no:'',need:request?.need,
     origin:lib.pictures[code]?.page||''};
 });

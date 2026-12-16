@@ -16,14 +16,19 @@ const changed=c=>c.kind!==c.original.kind||c.style!==c.original.style;
 const photo=c=>library.pictures[c.original.code];
 const image=c=>library.prints+c.original.code+'.jpg';
 const link=(url,label)=>url?`<a href="${safe(url)}" target="_blank" rel="noopener noreferrer">${safe(label)} ↗</a>`:safe(label);
-const codes=new Map(), names=new Set(), fields=new Map();
+const codes=new Map(), names=new Set(), fields=new Map(), oldNames=new Map();
 const featured=['MM-01','Q18','LK-02','MM-E1','AH-E2','BR-E4','TG-11','N20','N5','DD9','CE1-CKG-E1','MM-E4','AE-E1','TL-E1'];
 const priority=c=>featured.indexOf(c.original.code)<0?999:featured.indexOf(c.original.code);
 const all=library.cards.sort((a,b)=>priority(a)-priority(b)||byName(a.original.name,b.original.name));
 for(const c of all){
     names.add(fold(c.original.name));
+    if(c.alias){
+        const alias=fold(c.alias);
+        oldNames.set(alias,c);
+        oldNames.set(alias.replace(' cua ',' '),c);
+    }
     codes.set(compact(c.original.code),c);
-    c.words=fold([c.original.name,c.meme,c.original.code,compact(c.original.code),c.family_name,...c.labels,c.theme,c.title,c.text,c.recipe,c.role,c.style,tag(c)].join(' '));
+    c.words=fold([c.original.name,c.meme,c.alias,c.original.code,compact(c.original.code),c.family_name,...c.labels,c.theme,c.title,c.text,c.recipe,c.role,c.style,tag(c)].join(' '));
 }
 for(const field of ['theme','role']){
     const items=unique(all.map(c=>c[field]));
@@ -63,14 +68,16 @@ function fieldMatch(c,key,n=null){
         default:return c.style===key&&eq(c.level);
     }
 }
+const sixPieces=term=>term==='ke nhay mua'||term==='vu cong nguoi brazil';
 function matcher(input){
     const term=fold(input.replace(/(\d)[.,](?=\d{3}(?!\d))/gu,'$1'));
     if(term==='thang'&&input.trim().normalize().toLowerCase()==='thắng')
         return c=>c.original.name.normalize().toLowerCase().includes('thắng');
     if(!term)return ()=>true;
+    if(sixPieces(term))return c=>/^X[1-6]$/.test(c.original.code);
     const code=compact(input);
     if(heldCodes.has(code))return ()=>false;
-    const exact=codes.get(code);
+    const exact=codes.get(code)??oldNames.get(term);
     if(exact)return c=>c===exact;
     if(fields.has(term))return fields.get(term);
     if(names.has(term))return c=>fold(c.original.name)===term;
@@ -130,6 +137,8 @@ function filter(){
     list=all.filter(c=>query(c)&&(!k||fieldMatch(c,k))&&(!deck||ids.has(c.original.id))&&
         (!anchor||c!==anchor&&reason(c,anchor))&&(!$('changes').checked||changed(c))&&
         (!$('art').value||artKinds[$('art').value][1](c))&&['theme','role'].every(f=>!$(f).value||$(f).value===c[f]));
+    if(sixPieces(fold($('search').value)))
+        list.sort((a,b)=>a.original.code.localeCompare(b.original.code));
     $('total').textContent=list.length+' / '+all.length+' lá';
     $('counts').textContent=Object.entries(kind).map(([key,name])=>name+' '+list.filter(c=>c.kind===key).length).join('   ·   ');
     page=0;

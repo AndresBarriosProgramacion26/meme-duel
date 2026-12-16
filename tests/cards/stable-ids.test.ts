@@ -1,4 +1,5 @@
 import { artId, waitingForArt, RENAMED_IDS, HELD, PENDING_ART } from '../../src/cards/identity';
+import { printMatcher } from '../../src/cards/print-search';
 import { publishedImage } from '../../src/cards/published-art';
 import { attachCardImages, makeResolver } from '../../src/ui/gacha/images';
 import titles from '../../src/cards/meme-titles.json';
@@ -116,6 +117,42 @@ it('giữ sáu mã và ID cũ sau khi đặt tên Vũ Công Người Brazil', ()
     expect(library.find(c => c.code === code)).toMatchObject({id, name});
     expect(packs.find(c => c.code === code)).toMatchObject({id, name});
   }
+});
+
+it('tìm đủ sáu mảnh bằng tên in cũ và mới, chỉ thêm US18 khi tìm đúng tên meme', () => {
+  const codes = ['X1', 'X2', 'X3', 'X4', 'X5', 'X6'];
+  for (const q of ['Kẻ Nhảy Múa', '  ke  NHAY mua ', 'Kẻ Nhảy Múa'.normalize('NFD'),
+    'Vũ Công Người Brazil', 'VU CONG NGUOI BRAZIL', 'Ricardo Milos']) {
+    const match = printMatcher(q);
+    const ricardo = q === 'Ricardo Milos';
+    for (const list of [library, packs]) {
+      const found = list.filter(c => match(c.code, c.name.includes(q) || !!c.text?.includes(q)));
+      expect(found.map(c => c.code).sort()).toEqual(ricardo ? ['US18', ...codes] : codes);
+      expect(found.filter(c => c.name.endsWith('Vũ Công Người Brazil'))).toHaveLength(6);
+      expect(found.some(c => HELD.has(c.id))).toBe(false);
+    }
+  }
+  expect(printMatcher('vu cong nguoi brazil')('US18', true)).toBe(false);
+  expect(printMatcher('vu cong')('US18', true)).toBe(true);
+  expect(printMatcher('ricardo milos')('US18', false)).toBe(true);
+});
+
+it('tra từng tên in cũ có hoặc không có dấu và từ “của”', () => {
+  const lookup = (q: string) => {
+    const match = printMatcher(q);
+    return packs.filter(c => match(c.code, false)).map(c => c.code);
+  };
+  const titles = ['Kẻ Nhảy Múa Bị Phong Ấn', 'Tay Phải của Kẻ Nhảy Múa', 'Tay Trái của Kẻ Nhảy Múa',
+    'Chân Phải của Kẻ Nhảy Múa', 'Chân Trái của Kẻ Nhảy Múa', 'Phần Giữa của Kẻ Nhảy Múa'];
+  for (const [i, title] of titles.entries()) {
+    for (const q of [title, title.replace(' của ', ' ')]) {
+      expect(lookup(q)).toEqual(['X' + (i + 1)]);
+      expect(lookup(q.normalize('NFD').replace(/\p{M}/gu, ''))).toEqual(['X' + (i + 1)]);
+    }
+  }
+  expect(lookup('tay trai ke nhay mua')).toEqual(['X3']);
+  expect(lookup('Bị Phong Ấn')).toEqual(['X1']);
+  for (const q of ['', '   ', 'kể nhảy múa', 'hay mua', 'MX1']) expect(lookup(q)).toEqual([]);
 });
 
 it('phân biệt BR-03 và RL3 cùng tên kể cả khi chỉ đọc một file hoặc đảo thứ tự đọc', () => {

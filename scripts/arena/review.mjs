@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = key => JSON.parse(readFileSync(join(root, 'arena/data/' + key + '.json'), 'utf8'))
+// Historical printed names are search terms only. They never enter the Rust
+// catalogue, game IDs, deck lists, or proposal validation.
+export const printAliases = Object.freeze(read('print-aliases'))
 export const labels = {
   status: { confirmed: 'Có nguồn đối chiếu', partial: 'Còn thiếu căn cứ', unresolved: 'Chưa nhận diện', held: 'Tạm rút' },
   art: { match: 'Khớp hình', unclear: 'Cần xem lại ảnh', pending: 'Chờ ảnh', held: 'Đã lưu riêng' }
@@ -93,7 +96,7 @@ export function identityTable(rows = reviews, inbox = read('art-inbox')) {
     const task = tickets.get(code)
     const sites = [...new Set(r.sources.map(u => new URL(u).hostname.replace(/^(?:www|m)\./, '')))]
     const domains = sites.slice(0, 2).map(v => v.length > 29 ? v.slice(0, 28) + '…' : v).join('   ·   ')
-    return {code, domains, status:r.status, art:r.art, meme:r.meme, note:r.note, refs:r.sources.length,
+    return {code, domains, status:r.status, art:r.art, meme:r.meme, alias:printAliases[code] ?? '', note:r.note, refs:r.sources.length,
       ticket:task ? inbox.batch + ' / ' + task.no : '', need:task?.need || ''}
   })
 }

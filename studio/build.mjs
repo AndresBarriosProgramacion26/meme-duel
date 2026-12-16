@@ -7,7 +7,7 @@ import {build} from 'vite';
 import {checkBuildPaths} from '../scripts/arena/build-paths.mjs';
 import {pictures, pageUrl} from '../scripts/arena/credits.mjs';
 import {evidenceRecords} from '../scripts/arena/meme-evidence.mjs';
-import {labels} from '../scripts/arena/review.mjs';
+import {labels,printAliases} from '../scripts/arena/review.mjs';
 import {studioReviews,checkedPrint} from './art-index.mjs';
 import {retirePictures} from '../scripts/arena/picture-output.mjs';
 import {zip} from '../scripts/arena/inbox/zip.mjs';
@@ -66,7 +66,8 @@ for (const original of source) {
     if (original.held && result.decks.length) throw Error('Bộ bài còn mã đã rút '+code);
     const evidence = {
         review:{status,frame,note,meme,sources,sha256,jpeg,heldHashes},
-        label:row['Ý hoặc meme ghi trong hồ sơ'], history:row['Dạng tư liệu'], note:row['Điểm cần rà'],
+        label:row['Ý hoặc meme ghi trong hồ sơ'], note:row['Điểm cần rà'],
+        history:(printAliases[code] ? 'Tên in cũ · '+printAliases[code]+' · ' : '')+row['Dạng tư liệu'],
         pages:[...new Set(['Trang đối soát', 'Trang đối soát khác','Trang trong hồ sơ','Trang ngữ cảnh riêng']
             .flatMap(key => String(row[key] || '').split(' | ')).map(pageUrl).filter(Boolean))],
         ticket:row['Mã nhận ảnh'], need:row['Ảnh cần bổ sung'], waiting:row['Trạng thái ảnh']==='Chờ ảnh'
@@ -77,7 +78,7 @@ for (const original of source) {
     cards.push({code,name,family,kind,extra,theme,style,title,art,pic,evidence,held:!!original.held,locked:!!result.locked});
 }
 if (cards.length!==rules.size || cards.length!==evidenceRecords.size) throw Error('Thiếu mã.');
-const catalog = {engine:hash(bytes),rules:2,withArt,cards,decks,labels};
+const catalog = {engine:hash(bytes),rules:2,withArt,cards,decks,labels,printAliases};
 const app = await build({
     configFile:false, publicDir:false, logLevel:'silent',
     build:{write:false, minify:false, target:'es2022',

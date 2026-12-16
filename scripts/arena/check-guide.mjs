@@ -20,6 +20,8 @@ assert.equal(available.length,929);
 assert.equal(active.length+pending.length,available.length);
 for(const c of pending)assert.equal(spec[c.code]?.mode,'pending',c.code);
 const queryCounts={
+    'Kẻ Nhảy Múa':6,'ke nhay mua':6,'Vũ Công Người Brazil':6,'tay trai ke nhay mua':1,
+    ...Object.fromEntries(Object.values(config("print-aliases")).map(alias=>[alias,1])),
     'Ricardo Milos':7,'Confused Nick Young':1,'BR-12':0,'BR-13':0,'N4':0,'N22':0,'Tuner':28,'con lac':46,'con lắc':46,'đồng bộ':24,'Pendulum':46,'Phép liên tục':37,'bay lien tuc':9,
     'Link 3':10,'Xyz 4':15,'Thang 4':5,'Thang':46,'Bộ phụ':96,'Quái Nghi lễ':4,'Nghi lễ':6,'Bẫy phản công':41,
     'Công 2.300':9,'ATK 2,300':9,'Thắng':6,
@@ -66,6 +68,9 @@ try{
     for(const [term,total] of Object.entries(queryCounts)){
         await page.fill('#search',term);
         assert.equal(await count(),total,term);
+        if(['Kẻ Nhảy Múa','Vũ Công Người Brazil'].includes(term))
+            assert.deepEqual(await page.locator('button.tile').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label').split(' ')[0])),
+                ['X1','X2','X3','X4','X5','X6']);
     }
     await clicked('#clear');
     await page.selectOption('#art','motion');assert.equal(await count(),Object.keys(motion).length);
@@ -168,6 +173,17 @@ try{
         assert.ok(refs.some(l=>l.endsWith('pyo1KyCpa0Y&t=301s')));
         const face=await page.locator('#print').boundingBox();
         assert.ok(face && face.y<630 && (w<1020 || face.x>230),'Chi tiết lọt xuống dưới danh sách');
+        const printedCodes=()=>page.locator('#result button').evaluateAll(els=>els.map(e=>e.dataset.code));
+        for (const old of ['Kẻ Nhảy Múa','ke nhay mua','Vũ Công Người Brazil']) {
+            await page.fill('#find',old);
+            assert.deepEqual(await printedCodes(),['X1','X2','X3','X4','X5','X6']);
+        }
+        for (const [code, title] of Object.entries(config('print-aliases'))) {
+            await page.fill('#find',title);
+            assert.deepEqual(await printedCodes(),[code]);
+        }
+        await page.fill('#find','chan trai ke nhay mua');
+        assert.deepEqual(await printedCodes(),['X5']);
         await page.fill('#find','Ricardo Milos');
         // US18 uses the same meme. Only the six printed X codes complete the seal.
         assert.deepEqual(await page.locator('#result button').evaluateAll(els=>els.map(e=>e.dataset.code)),

@@ -1,5 +1,7 @@
 # Tìm đúng meme cho một lá
 
+**Tìm lại sáu mảnh cũ.** Trong game, bản hướng dẫn và Studio, tìm **Kẻ Nhảy Múa** hoặc **Vũ Công Người Brazil** để thấy X1–X6. Gõ `tay trai ke nhay mua` để đến X3. **Ricardo Milos** có bảy kết quả vì US18 là lá Trang Bị của cùng meme. [Tên in cũ](../../arena/data/print-aliases.json) lấy từ kho bài trước lần đổi tên. Tên tra cứu không đổi mã ván lưu.
+
 Trong game mở **Kho bài**, gõ tên gốc, tên trên lá hoặc mã. **Đã khớp** chỉ lọc những lá có cả meme xác nhận và ảnh đúng bản đã duyệt. Chọn **Gốc meme** để xem dấu hiệu nhận diện và kiểm tra từng mảnh X1–X6. [Bốn bộ đủ ảnh](BON-BO.md) chỉ dùng những lá thuộc nhóm này khi dùng bản in đi kèm.
 
 Nếu bạn nhập tệp từ máy, **Ảnh riêng** thay nhãn xác minh. Kho bài, danh sách bộ, bài học và bộ phụ trong phần xem mẫu đều loại ảnh riêng khỏi số ảnh khớp. **Gốc meme** vẫn hiện hồ sơ của bản in đi kèm. Căn lại chính ảnh đi kèm giữ kết quả đối chiếu. Trả lá về bản in gốc để dùng lại kết quả cũ.
@@ -17,6 +19,9 @@ Ví dụ, thử tìm **Ricardo Milos**. Các nút X1–X6 cho xem từng mảnh 
 - **N16** dùng [mẫu Conspiracy Keanu](https://www.wired.com/2014/02/bill-ted-25th-anniversary-trivia/). Câu chuyện xin rút khỏi chương trình bắt buộc là lời chế trên bản này.
 - **CW7** giữ cảnh [Rakko gọi món ở tập 54](https://times.abema.tv/articles/-/10171383?page=1) từng được dùng làm [GIF](https://chiikawawallpaper.com/gif). **PK-E4** dùng [hình tượng rồng bưu tá](https://www.3djuegos.com/tv-series/noticias/se-ha-convertido-meme-ahora-tendra-su-propio-anime-que-nadie-recuerda-como-fue-primera-aparicion-dragonite-cartero) từng được dùng trong [nhãn dán](https://tenor.com/view/dragonite-dragonite-mail-pokemon-delivery-dragonite-delivery-pkmhell-gif-4360603580668971648). Cả hai bản in là tranh vẽ lại đã có trong kho. Nguồn đối chiếu xác nhận tình huống meme. Vẫn cần xác minh riêng tác giả và quyền dùng đúng từng bức tranh.
 - **OP-E5** có ba chén bên mộ Ace, một [chi tiết người đọc từng dùng để đoán Sabo còn sống](https://mangahelpers.com/forum/threads/sabo-thread.60729/page-7). Tạm giữ nhãn thiếu căn cứ vì còn thiếu bằng chứng người xem dùng lại chính tình huống ấy như meme. Với **PT7** và **PT9**, hiện mới đối chiếu được mô tả từ chỉ mục. Cả hai đang chờ kiểm nguồn trực tiếp.
+
+- **AH-20** có chữ “silence,” viết thường ở góc trái. Đó là dấu hiệu trực tiếp để kiểm đúng [mẫu Silence Crab](https://imgflip.com/meme/187987746/Silence-Crab).
+- **GS14** có [thảo luận khi trận PVB và Vega vừa kết thúc](https://www.reddit.com/r/leagueoflegends/comments/blr6xa/comment/emqpxar/), [bài chia sẻ khoảnh khắc ở bàn bình luận](https://www.reddit.com/r/leagueoflegends/comments/blw7zc/) và [tư liệu từ ONE Esports](https://www.oneesports.vn/lmht/nhung-giot-nuoc-mat-da-roi-sau-tran-dau-vo-cung-cang-thang-cua-pvb/). Chưa xác định được một bản chế độc lập dùng đúng ảnh trên lá. Giữ mức cần thêm căn cứ.
 
 ## Hai lá trông giống nhau
 

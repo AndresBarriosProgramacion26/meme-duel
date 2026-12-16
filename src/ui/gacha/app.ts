@@ -5,6 +5,7 @@ import { TAGS, fitCards } from '../card';
 import type { GachaCard, Rarity } from './catalog';
 import { RARITIES } from './catalog';
 import { HELD } from '../../cards/identity';
+import { printMatcher } from '../../cards/print-search';
 import * as G from './gacha';
 import { enableGyro, enableTilt, renderFinishCard } from './finish';
 import { playOpening, renderPack } from './open';
@@ -247,10 +248,11 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
 
   function filtered(): GachaCard[] {
     const q = f.q.trim().toLowerCase();
+    const match = printMatcher(q);
     // Only show archived entries to owners of a legacy copy.
     return catalog
       .filter((c) => (!HELD.has(c.id) || G.copies(s, c.id) > 0)
-        && (!q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
+        && match(c.code, !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
         && (!f.rar.size || f.rar.has(c.rarity)) && (!f.tag || c.tags.includes(f.tag) || (f.tag === '-' && !c.tags.length))
         && (!f.set || c.set === f.set)
         && (!f.own || (f.own === 'have' ? G.copies(s, c.id) > 0

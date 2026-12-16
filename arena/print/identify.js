@@ -18,6 +18,12 @@ const slides=18
 const seals=['X1','X2','X3','X4','X5','X6']
 const {cards,labels,prints}=library
 const codes=new Map(cards.map(c=>[c.code,c]))
+const oldNames=new Map()
+for(const c of cards) if(c.alias){
+  const name=fmt(c.alias)
+  oldNames.set(name,c.code)
+  oldNames.set(name.replace(' cua ',' '),c.code)
+}
 // Every displayed relationship is bound to the two reviewed files by the
 // exporter. A meme name in common alone does not make two prints the same.
 const pairs=library.groups.flatMap(g=>g.flatMap((a,i)=>g.slice(i+1).map(b=>[a,b])))
@@ -78,7 +84,7 @@ const choices=new Map(Array.from(get('kind').options,o=>[o.value,o.text]))
 const marks=new Map()
 const collate=new Intl.Collator('en',{numeric:true})
 cards.sort((a,b)=>Number(seals.includes(b.code))-Number(seals.includes(a.code)) || collate.compare(a.code,b.code))
-for (const c of cards) c.query=fmt([c.name,c.meme,c.code,c.code.replaceAll('-',''),c.group,c.ticket].join(' '))
+for (const c of cards) c.query=fmt([c.name,c.meme,c.alias,c.code,c.code.replaceAll('-',''),c.group,c.ticket].join(' '))
 let active='', subset=[], tab=0, index=0, page=0, changed=false, last=0
 const count=()=>Math.ceil(subset.length/slides)
 const targetLink=(url,title)=>{
@@ -146,7 +152,7 @@ function display(c) {
   get('family').hidden=!seal
   for(const b of get('seals').children)b.setAttribute('aria-current',String(b.textContent===c.code))
   get('label').textContent=c.meme||'Điểm cần kiểm tra'
-  get('note').textContent=c.note
+  get('note').textContent=c.alias?'Tên cũ · '+c.alias+'. '+c.note:c.note
   get('request').hidden=!c.ticket
   get('ticket').textContent=c.ticket+' · '+(c.art==='pending'?'Cần ảnh gốc':'Có thể thay ảnh rõ hơn')
   get('need').textContent=c.need||''
@@ -186,10 +192,11 @@ function select(code,show=false) {
 }
 function filter(prefer=active,show=false) {
   const raw=fmt(get('find').value.trim())
-  const code=raw.toUpperCase()
+  const code=oldNames.get(raw)??raw.toUpperCase()
+  const six=raw==='ke nhay mua'||raw==='vu cong nguoi brazil'
   const number=/^#?0*([0-9]{1,3})$/.exec(raw)
   subset=cards.filter(c=>tests[tab][1](c)&&(
-    codes.has(code)?c.code===code:number?!!c.ticket&&Number(c.ticket.split('/').at(-1))===Number(number[1]):
+    six?seals.includes(c.code):codes.has(code)?c.code===code:number?!!c.ticket&&Number(c.ticket.split('/').at(-1))===Number(number[1]):
     raw.split(/\s+/).every(term=>c.query.includes(term))))
   for(const [i,el] of Array.from(get('filters').children).entries())el.setAttribute('aria-pressed',String(i===tab))
   if(subset.length) {
