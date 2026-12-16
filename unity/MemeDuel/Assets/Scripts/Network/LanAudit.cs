@@ -206,6 +206,52 @@ namespace MemeDuel
             yield return Press("Ẩn mã");
             Verify(!InviteVisible&&roomProblem==null&&!controls.Exists(c=>c.label=="VÀO PHÒNG"),"empty editor stays clear");
         }
+        // Exercise disposable host rooms before giving the guest a real code.
+        // Only the audit clipboard is used, including when the room closes.
+        IEnumerator CheckInvitationLifetime()
+        {
+            string prior=roomInvite;
+            string previous=toast;float until=toastEnd;bool wasArena=arenaNotice;
+            const string notice="Thông báo khác vẫn đang hiển thị.";
+            try {
+                Tell(notice,30);
+                yield return Press("SAO CHÉP LỜI MỜI");
+                Verify(HasInviteFeedback&&inviteCopied&&auditRoomClipboard==prior&&HasToast&&toast==notice,
+                    "copy coexists with the current notice");
+                Snap("copy-with-notice");
+                yield return Press("Hủy chờ");
+                Verify(!RoomLocked&&roomInvite==null&&!HasInviteFeedback&&copyFeedbackUntil==0&&
+                    auditRoomClipboard==prior&&HasToast&&toast==notice,"cancel retires only invitation feedback");
+                yield return Press("Vào phòng");
+                Verify(!roomHost&&!HasInviteFeedback&&auditRoomClipboard==prior,"guest tab after cancelling");
+                yield return Press("Tạo phòng");
+                yield return Press("TẠO PHÒNG LAN");
+                yield return NetworkWait(()=>roomInvite!=null,"reopen host");
+                Verify(roomInvite!=prior&&!HasInviteFeedback&&auditRoomClipboard==prior&&HasToast&&toast==notice,
+                    "new invitation cannot inherit a copy confirmation");
+            }finally{toast=previous;toastEnd=until;arenaNotice=wasArena;}
+
+            yield return Press("SAO CHÉP LỜI MỜI");
+            string expired=roomInvite;
+            Back();
+            Verify(overlay==Overlay.LeaveRoom&&!ReadyToQuit()&&overlay==Overlay.ConfirmQuit,"quit over leave prompt");
+            yield return Drawn;
+            const string timeout="Đã hết thời gian chờ. Hãy tạo phòng mới hoặc xin lời mời mới.";
+            RoomFailed(timeout);
+            yield return Drawn;
+            Verify(!RoomLocked&&overlay==Overlay.ConfirmQuit&&!HasInviteFeedback&&auditRoomClipboard==expired,
+                "timeout during quit leaves the clipboard alone");
+            yield return Press("Quay lại");
+            Verify(page==Place.Rooms&&overlay==Overlay.None&&returnTo==Overlay.None&&!interruptQuit&&
+                LobbyMessage()==timeout&&controls.Exists(c=>c.label=="TẠO PHÒNG LAN"),
+                "cancel quit reveals the timeout instead of a stale leave prompt");
+            Snap("timeout-after-quit");
+            yield return Press("TẠO PHÒNG LAN");
+            yield return NetworkWait(()=>roomInvite!=null,"reopen after timeout");
+            Verify(roomInvite!=expired&&!HasInviteFeedback&&roomProblem==null&&auditRoomClipboard==expired,
+                "fresh host after timeout");
+            auditRoomClipboard=null;
+        }
         // Hold only the Unity inbox. Simulate the recovery notification before
         // the real first state, then deliver that state during the leave prompt.
         IEnumerator CheckFirstRoomRecovery()
@@ -444,6 +490,7 @@ namespace MemeDuel
                 yield return Press("Bạn");
                 yield return Press("TẠO PHÒNG LAN");
                 yield return NetworkWait(()=>roomInvite!=null,"listen");
+                yield return CheckInvitationLifetime();
                 Verify(roomCode!=null&&!showCode&&roomPort>=1024,"one-time credential");
                 Verify(InvitationSeconds>500&&InvitationSeconds<=600,"native invitation timer");
                 Snap("waiting");
@@ -456,6 +503,10 @@ namespace MemeDuel
                 Verify(!showCode&&overlay==Overlay.None&&roomInvite!=null,"first Escape hides host code");
                 Back();yield return Drawn;
                 Verify(overlay==Overlay.LeaveRoom,"second Escape asks before closing the host");
+                Verify(!ReadyToQuit()&&overlay==Overlay.ConfirmQuit,"quit while waiting for a guest");
+                yield return Drawn;
+                yield return Press("Quay lại");
+                Verify(overlay==Overlay.LeaveRoom&&ActiveInvitation,"cancel quit restores a live leave prompt");
                 yield return Press("Quay lại");
                 Verify(!showCode&&overlay==Overlay.None&&roomInvite!=null,"returning to lobby keeps code hidden");
                 yield return Press("Hiện mã");
@@ -465,9 +516,9 @@ namespace MemeDuel
                 yield return Press("Hiện mã");
                 yield return Press("SAO CHÉP LỜI MỜI");
                 Verify(!showCode&&auditRoomClipboard==roomInvite,"copy and hide");
-                Verify(HasToast&&ToastTop>818&&ToastTop+53<900,"copy feedback stays below the lobby and version");
+                Verify(HasInviteFeedback&&inviteCopied&&!HasToast&&ToastTop>818&&ToastTop+53<900,
+                    "copy feedback stays below the lobby and version");
                 Snap("copy-confirmation");
-                auditRoomClipboard=null;toastEnd=0;
                 double original=invitationUntil;
                 invitationUntil=Time.realtimeSinceStartupAsDouble+37;
                 yield return Drawn;
@@ -475,12 +526,27 @@ namespace MemeDuel
                 Snap("last-minute");
                 invitationUntil=Time.realtimeSinceStartupAsDouble-.1;
                 yield return Drawn;
-                Verify(InvitationSeconds==0&&!controls.Exists(c=>c.label=="SAO CHÉP LỜI MỜI"||c.label=="Hiện mã"),"expired credentials");
+                Verify(InvitationSeconds==0&&!HasInviteFeedback&&auditRoomClipboard==roomInvite&&
+                    !controls.Exists(c=>c.label=="SAO CHÉP LỜI MỜI"||c.label=="Hiện mã"),"expired credentials");
                 Snap("expired");
                 invitationUntil=original;yield return Drawn;
+                yield return Press("SAO CHÉP LỜI MỜI");
                 sentInvite=roomInvite;
+                var link=lan;
+                Back();
+                Verify(overlay==Overlay.LeaveRoom&&!ReadyToQuit()&&overlay==Overlay.ConfirmQuit,"quit before guest arrives");
+                yield return Drawn;
                 using(var stream=new FileStream(note,FileMode.CreateNew,FileAccess.Write,FileShare.None))
                 using(var writer=new StreamWriter(stream,new UTF8Encoding(false)))writer.WriteLine(roomInvite);
+                yield return NetworkWait(()=>frames.Count>0,"guest arrived during quit");
+                Verify(lan==link&&RoomStarting&&!NetworkMatch&&overlay==Overlay.ConfirmQuit&&
+                    roomInvite==null&&!HasInviteFeedback&&copyFeedbackUntil==0&&auditRoomClipboard==sentInvite,
+                    "first state retires the invitation while both prompts are open");
+                auditRoomClipboard=null;
+                yield return Press("Quay lại");
+                Verify(overlay==Overlay.LeaveRoom&&lan==link&&RoomStarting&&!NetworkMatch&&frames.Count>0,
+                    "return to the active room with the first board still queued");
+                yield return Press("Quay lại");
             }else{
                 yield return Press("Vào phòng");Snap("join");
                 yield return CheckRoomPaste();

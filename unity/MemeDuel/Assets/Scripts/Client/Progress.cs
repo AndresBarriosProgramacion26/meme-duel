@@ -203,7 +203,14 @@ namespace MemeDuel
         }
         void RestoreMenu()
         {
-            interruptQuit=false;overlay=beforeQuit;returnTo=parentBeforeQuit;
+            interruptQuit=false;
+            // A room can close while Alt+F4 covers its leave prompt. Pending
+            // board updates still lock navigation, but there is no link to leave.
+            if(beforeQuit==Overlay.LeaveRoom&&lan==null){
+                overlay=returnTo=Overlay.None;
+                return;
+            }
+            overlay=beforeQuit;returnTo=parentBeforeQuit;
         }
         void ExitGame(){allowQuit=true;Application.Quit();}
         void OnApplicationQuit()

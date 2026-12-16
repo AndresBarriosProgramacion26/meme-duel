@@ -9,7 +9,19 @@ namespace MemeDuel
     internal sealed partial class DuelClient
     {
         List<LanAddress> addresses;
-        string roomInvite,roomIP,roomCode,manualIP="";
+        string hostInvite,roomIP,roomCode,manualIP="";
+        bool inviteCopied;
+        double copyFeedbackUntil;
+        string roomInvite {
+            get=>hostInvite;
+            set {
+                // A copy result belongs to this invitation only. Retire it with
+                // the code, without touching the clipboard or the global toast.
+                hostInvite=value;copyFeedbackUntil=0;inviteCopied=false;
+            }
+        }
+        bool ActiveInvitation=>page==Place.Rooms&&roomHost&&lan!=null&&!string.IsNullOrEmpty(roomInvite)&&InvitationSeconds>0;
+        bool HasInviteFeedback=>Time.realtimeSinceStartupAsDouble<copyFeedbackUntil&&ActiveInvitation;
         string invitation="",invitePreview,inviteError,roomInstallError;
         string inviteField {
             get=>invitation;
@@ -132,7 +144,10 @@ namespace MemeDuel
                     :"Máy chủ giữ ván đấu đến khi rời phòng. Bản lưu đấu máy và cốt truyện của bạn vẫn được giữ.",
                     17,Pale,Face.Plain,TextAnchor.MiddleCenter,true,15);
             }
-            if(!HasToast)Mid(R(52,832,1494,41),"Mỗi người chọn bộ bài, linh thú và nửa sân riêng. Bạn có thể đổi bộ khi tái đấu.",16,Pale);
+            if(!HasToast){
+                if(HasInviteFeedback)DrawInviteFeedback(R(432,ToastTop,736,53));
+                else Mid(R(52,832,1494,41),"Mỗi người chọn bộ bài, linh thú và nửa sân riêng. Bạn có thể đổi bộ khi tái đấu.",16,Pale);
+            }
         }
 
         void DrawRoomDeck()
@@ -261,11 +276,17 @@ namespace MemeDuel
         void CopyRoomInvite()
         {
             ConcealRoomCodes();
-            if(InvitationSeconds==0)return;
-            bool copied=isAudit?TryCopyInvite(roomInvite,v=>auditRoomClipboard=v,()=>auditRoomClipboard)
+            if(!ActiveInvitation)return;
+            inviteCopied=isAudit?TryCopyInvite(roomInvite,v=>auditRoomClipboard=v,()=>auditRoomClipboard)
                 :TryCopyInvite(roomInvite,v=>GUIUtility.systemCopyBuffer=v,()=>GUIUtility.systemCopyBuffer);
-            if(copied)Tell("Đã sao chép. Chỉ gửi cho người bạn muốn đấu.");
-            else Tell("Chưa sao chép được. Thử lại hoặc bấm Hiện mã để đọc cho bạn đấu.",6);
+            copyFeedbackUntil=Math.Min(invitationUntil,Time.realtimeSinceStartupAsDouble+(inviteCopied?3.6:6));
+        }
+        void DrawInviteFeedback(Rect area)
+        {
+            var color=inviteCopied?Mint:Sun;
+            Border(area,Ink,color,10,2);
+            Mid(area,inviteCopied?"Đã sao chép. Chỉ gửi cho người bạn muốn đấu.":
+                "Chưa sao chép được. Thử lại hoặc bấm Hiện mã để đọc cho bạn đấu.",17,color,Face.Bold,14);
         }
         void PasteRoomInvite()
         {
@@ -353,8 +374,11 @@ namespace MemeDuel
                 }else Mid(R(810,347,677,71),active?"Mã dùng một lần đã được ẩn":"Tạo phòng mới để lấy mã khác",20,Pale);
                 if(Button(R(798,464,460,65),"SAO CHÉP LỜI MỜI",Mint,active,20,true))CopyRoomInvite();
                 if(Button(R(1274,464,225,65),showCode&&active?"Ẩn mã":"Hiện mã",null,active))showCode=!showCode;
-                Mid(R(802,549,691,48),remaining<=60?"Khi hết hạn, hãy tạo phòng mới và gửi lại lời mời.":
+                // Keep the footer free for other notices, including save failures.
+                bool besideCopy=HasToast&&HasInviteFeedback;
+                Mid(besideCopy?R(802,532,691,32):R(802,549,691,48),remaining<=60?"Khi hết hạn, hãy tạo phòng mới và gửi lại lời mời.":
                     "Người kia chọn Vào phòng và dán toàn bộ lời mời.",17,remaining<=60?Sun:Pale);
+                if(besideCopy)DrawInviteFeedback(R(802,568,691,38));
             }else{
                 for(int i=0;i<5;i++)Diamond(1030+58*i,385,10,Alpha(Mint,profile.reduced?.8f:.55f+.42f*Mathf.Sin(uiTime*4-i)));
                 Mid(R(813,452,671,67),recovering?"Giữ game mở trên cả hai máy để tự nối lại.":"Đang ghép hai nửa sân…",20,Pale);
