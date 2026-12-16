@@ -67,7 +67,8 @@ namespace MemeDuel
         }
         void OpenMatch(Packet initial,bool playback)
         {
-            needsSave=false;saveIssue=null;
+            FinishMoveSave();
+            needsSave=false;ClearSaveIssue();
             trainingNotice=null;isReview=playback;showResult=savedAtEnd=replayFrozen=recordedAtEnd=false;rate=1;lastShotTurn=-1;
             packet=initial;raisedIndex=-1;
             stage.CancelScene();
@@ -184,10 +185,7 @@ namespace MemeDuel
             if(stage.Spotlight)lastShotTurn=Board.turn;
             GUIReset();
             Record(Board);
-            if(!isReview&&!NetworkMatch){
-                needsSave=true;
-                SaveGame();
-            }
+            if(!isReview&&!NetworkMatch)SaveMove();
             wait=isReview?.53f:Board.actor==1?.42f:.08f;
             if(Board.Over)wait=.34f;
             if(isReview&&NextScene&&Board.rev==endStep)wait=Board.Over?1.95f:1.04f;
@@ -196,6 +194,9 @@ namespace MemeDuel
         {
             if(!canPlay||n<0||n>=Board.actions.Length)return;
             if(NetworkMatch){PlayOnline(n);return;}
+            // A player can skip the animation and confirm immediately. Honor
+            // that input after the previous revision is durable, in order.
+            FinishMoveSave();
             var move=Board.actions[n];
             try{
                 var lesson=Training?Lesson():null;
@@ -210,7 +211,11 @@ namespace MemeDuel
         void Advance(float dt)
         {
             if(wait>0){wait-=dt;return;}
-            if(Training&&trainingNotice!=null){Tell(trainingNotice,4.2f);arenaNotice=true;trainingNotice=null;}
+            if(moveSave!=null)return;
+            if(Training&&trainingNotice!=null){
+                if(saveIssue==null){Tell(trainingNotice,4.2f);arenaNotice=true;}
+                trainingNotice=null;
+            }
             if(isReview){
                 if(Board.rev>=endStep){
                     if(NextScene&&playingReplay){

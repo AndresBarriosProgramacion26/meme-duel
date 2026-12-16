@@ -38,7 +38,7 @@ namespace MemeDuel
         IEnumerator WaitForHuman(bool allowResult=true)
         {
             for(int k=0;k<9000;k++){
-                if((canPlay && !stage.Busy) || (allowResult && showResult)){yield return Drawn;yield break;}
+                if((canPlay && !stage.Busy && moveSave==null) || (allowResult && showResult)){yield return Drawn;yield break;}
                 yield return Drawn;
             }
             throw new Exception("Did not return to player on move "+Board.rev);
@@ -259,6 +259,9 @@ namespace MemeDuel
                         var state=JsonUtility.ToJson(Board);
                         var seen=Board;
                         var tape=Journal.Read<MatchFile>(ActiveFile);
+                        var prior=JsonUtility.FromJson<MatchFile>(System.IO.File.ReadAllText(Journal.PathOf(ActiveFile)+".bak"));
+                        Verify(tape.tape.moves.Length==rev&&prior.tape.moves.Length==rev-1&&
+                            prior.tape.seed==tape.tape.seed,"current and previous revisions on disk");
                         var replay=Engine.Review(tape.tape,rev);
                         Verify(JsonUtility.ToJson(replay.state)==state,"identical replay");
                         var resumed=Engine.Resume(tape.tape);
@@ -287,7 +290,10 @@ namespace MemeDuel
                     Verify(Board.rev==rev+1,"one action at a time");
                     if(Board.chain.Length>0)chains++;
                     foreach(var e in Board.cues)cues.Add(e.kind);
-                    Verify(match.tape.moves.Length==Board.rev,"durable save rev "+Board.rev);
+                    // The speed test skips all animations. Do not fast-forward
+                    // through a pending commit or rely on the in-memory tape.
+                    FinishMoveSave();
+                    Verify(!needsSave&&saveIssue==null&&match.tape.moves.Length==Board.rev,"durable save rev "+Board.rev);
                     if(profile.reduced)Verify(!stage.Spotlight&&stage.Weight==0,"reduced motion");
                     if((steps%29)==0)yield return Drawn;
                 }

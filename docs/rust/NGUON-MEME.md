@@ -59,7 +59,7 @@ Mở lại tệp góp ý không thay đổi ảnh, luật hay nội dung chính 
 
 Một tấm hình có thể đúng người nhưng sai cảnh. Một câu đùa có thật cũng có thể đang thiếu ảnh. Muốn chọn mẫu đã qua cả hai lượt, lọc **Có nguồn đối chiếu** cùng **Khớp hình**. Mỗi kết quả áp dụng riêng cho bản lá đang kiểm. Cần kiểm giấy phép và khả năng phân phối tác phẩm riêng.
 
-Bốn mã **BR-12, BR-13, N4 và N22** có ghi nhận cũ là ý tưởng tự nghĩ. Các mã này đã tạm rút khỏi ván mới, giữ để tra cứu và đọc bản ghi. Xem [thay đổi bộ mẫu và kết quả đối chiếu](CAN-BANG-TAM-RUT.md). Các hồ sơ còn thiếu chứng cứ vẫn mở để cộng đồng chỉ ra nguồn.
+Bốn mã **BR-12, BR-13, N4 và N22** có ghi nhận cũ là ý tưởng tự nghĩ. Các mã này đã tạm rút khỏi ván mới. Trong **Studio → Tạm rút** vẫn có thể mở từng hồ sơ và gửi đề xuất. Người duyệt thấy mã gốc cả khi người gửi đổi tên. Trong game, có thể tiếp tục hoặc xem lại ván đã lưu. Khi bấm **Đấu lại**, game kiểm tra cả hai bộ theo danh sách hiện hành rồi mới chia bài. Nếu có mã bị rút, ván cũ còn nguyên. Về sảnh và chọn bộ đã cập nhật để chơi ván mới. Xem [thay đổi bộ mẫu và kết quả đối chiếu](CAN-BANG-TAM-RUT.md). Các hồ sơ còn thiếu chứng cứ vẫn mở để cộng đồng chỉ ra nguồn.
 
 ## Công việc của người duyệt
 

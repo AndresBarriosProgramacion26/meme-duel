@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MemeDuel
@@ -50,11 +51,28 @@ namespace MemeDuel
             }
         }
 
-        public static void Store(string file,object data)
+        static byte[] Snapshot(object data)
         {
             var bytes=Utf8.GetBytes(data is string s?s:JsonUtility.ToJson(data));
             if(bytes.Length>Limit)throw new InvalidDataException("Bản lưu vượt 4 MB.");
             Directory.CreateDirectory(Root);
+            return bytes;
+        }
+
+        // Serialize the exact revision on Unity's thread. The worker owns
+        // only a path and a fresh byte array. File replacement and Flush(true)
+        // are identical to the foreground path. Recovery uses Store instead.
+        public static Task StoreMove(string file,MatchFile data)
+        {
+            var path=PathOf(file);
+            if(preserve.Contains(path))throw new InvalidOperationException("Cần giữ lại bản lỗi trước khi lưu ván.");
+            var bytes=Snapshot(data);
+            return Task.Run(()=>Write(path,bytes,path+".bak"));
+        }
+
+        public static void Store(string file,object data)
+        {
+            var bytes=Snapshot(data);
             var path=PathOf(file);
             bool keep=preserve.Contains(path);
             string backup=path+(keep?".old-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff")+".json":".bak");
@@ -80,6 +98,7 @@ namespace MemeDuel
                         throw new UnauthorizedAccessException("Tệp "+Path.GetFileName(path)+" đang ở chế độ chỉ đọc.");
                     File.Replace(temp,path,backup);
                 }else File.Move(temp,path);
+                created=false;
             }finally{
                 if(created&&File.Exists(temp))try{File.Delete(temp);}catch(IOException){}catch(UnauthorizedAccessException){}
             }

@@ -82,7 +82,7 @@ namespace MemeDuel
                     if(Button(R(548,374,503,58),"Tùy chọn"))Pop(Overlay.Options);
                     if(Button(R(548,449,503,58),"Nhật ký trận đấu"))Pop(Overlay.Log);
                     if(Button(R(548,524,503,58),"Xem khu loại đối thủ"))OpenPile(1,Zone.Out);
-                    if(Button(R(548,599,503,58),"Đấu lại từ đầu")){
+                    if(Button(R(548,599,503,58),"Đấu lại từ đầu")&&RematchAllowed()){
                         if(Training){trainingPick=db.Preset(match.practice);Pop(Overlay.ConfirmTraining);}
                         else {queuedAnswer=match.answer;Pop(Overlay.ConfirmNew);}
                     }

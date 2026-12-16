@@ -35,6 +35,30 @@ namespace MemeDuel
             Debug.Log("Previous draws • "+previousChapters.Count+" chapter seeds • "+previousDrills.Count+" drills");
         }
 
+        void CheckRetiredRematch(string table,string fresh)
+        {
+            foreach(string code in new[]{"BR-12","BR-13","N4","N22"}){
+                for(int seat=0;seat<2;seat++){
+                    var saved=JsonUtility.FromJson<MatchFile>(fresh);
+                    saved.tape.decks[seat].main[16]=db.cards[db.Id(code)].original.id;
+                    Journal.Store("table",saved);
+                    string before=File.ReadAllText(table);
+                    LoadGame("table");
+                    Verify(page==Place.Arena&&Board.rev==0&&!isReview&&
+                        match.tape.decks[seat].main[16]==saved.tape.decks[seat].main[16],"resume previous "+code);
+                    var keep=match;
+                    string tape=Engine.Save();
+                    foreach(bool shuffle in new[]{false,true}){
+                        toastEnd=0;
+                        RestartMatch(shuffle);
+                        Verify(match==keep&&HasToast&&toastOnResult&&toast.Contains(code)&&Engine.Save()==tape&&
+                            File.ReadAllText(table)==before,"no new deal with "+code+" in seat "+seat);
+                    }
+                    Home();
+                }
+            }
+        }
+
         IEnumerator RecoveryTest()
         {
             // Only create scratch files in a brand-new profile below an explicit test run.
@@ -72,7 +96,9 @@ namespace MemeDuel
             File.SetAttributes(table,oldAttributes|FileAttributes.ReadOnly);
             try{
                 Hint();Do(picked);
-                Verify(Board.rev==1&&needsSave&&saveIssue!=null&&File.ReadAllText(table)==first,"read-only save does not lose data");
+                Verify(moveSave!=null&&needsSave,"move waits for storage");
+                for(int i=0;i<600&&moveSave!=null;i++)yield return Drawn;
+                Verify(moveSave==null&&Board.rev==1&&needsSave&&saveIssue!=null&&File.ReadAllText(table)==first,"read-only save does not lose data");
                 stage.CancelScene();
                 Pop(Overlay.Pause);
                 yield return Drawn;Snap("retry");
@@ -86,7 +112,9 @@ namespace MemeDuel
                 Verify(overlay==Overlay.Abandon&&returnTo==Overlay.Pause,"preserve nested dialog");
                 yield return Press("Quay lại");
             }finally{File.SetAttributes(table,oldAttributes);}
+            var previousWarning=saveIssue;
             yield return Press("Thử lưu lại");
+            Verify(saveIssue==null&&(!HasToast||toast!=previousWarning),"no stale save warning at home");
             Verify(page==Place.Home&&!needsSave&&Ongoing("table"),"successful retry goes home");
             Verify(File.ReadAllText(table+".bak")==first&&Directory.GetFiles(Journal.Root,"*.new").Length==0,"backup and no temporary leftovers");
             File.WriteAllText(table,"{bad save");
@@ -161,7 +189,51 @@ namespace MemeDuel
             yield return Press("Quay lại");
             yield return Press("Hoàn tác");
             Verify(!draftDeck&&ReadyToQuit(),"no false blocker after undo");
-            Debug.Log("Recovery PASS • profile, slots, retry, backup, corrupt data, nested pause, progress, photo repair and unsaved edits");
+            // No yield between the move and quit request. Either the first
+            // move is on disk or the player must see an unsaved-game prompt.
+            Home();profile.custom=null;profile.home=db.Preset("meo");
+            profile.away=db.Preset("ai-hoi");profile.first=0;seedForTest=981;
+            StartGame(-1,true);EndDeal();
+            Do(Verb("end"));
+            Verify(Board.actor==1&&moveSave!=null&&needsSave&&Board.rev==1,"opponent turn pending before immediate quit");
+            stage.CancelScene();wait=0;
+            Advance(.1f);
+            Verify(Board.rev==1,"bot waits for first commit");
+            Verify(ReadyToQuit()&&moveSave==null&&!needsSave,"quit drains pending move");
+            var onDisk=ReadMatch("table",out var finalMove);
+            Verify(onDisk.tape.moves.Length==1&&finalMove.rev==1&&
+                JsonUtility.FromJson<MatchFile>(File.ReadAllText(table+".bak")).tape.moves.Length==0,
+                "quit has one current turn and its predecessor");
+            // Check that a normal move can complete while a menu is open.
+            RestartMatch(false);EndDeal();Hint();
+            var clock=System.Diagnostics.Stopwatch.StartNew();
+            Do(picked);
+            double queued=clock.Elapsed.TotalMilliseconds;
+            Pop(Overlay.Pause);
+            int framesWaiting=0;
+            while(moveSave!=null&&framesWaiting<600){framesWaiting++;yield return Drawn;}
+            double elapsed=clock.Elapsed.TotalMilliseconds;
+            Verify(!needsSave&&moveSave==null&&saveIssue==null&&overlay==Overlay.Pause&&
+                Journal.Read<MatchFile>("table").tape.moves.Length==1,"save completes under pause");
+            Debug.Log(FormattableString.Invariant($"Pause save • submit {queued:0.0} ms • observed {elapsed:0.0} ms • {framesWaiting} frames"));
+            ClosePopup();Home();
+            // Two successive player choices on the same frame must never
+            // discard an input or reverse the order of the two commits.
+            int lesson=Array.FindIndex(practice.clips,c=>c.hints.Length>=3);
+            Verify(lesson>=0,"lesson for two consecutive actions");
+            StartPractice(lesson);EndDeal();
+            Hint();Do(picked);stage.CancelScene();
+            Verify(canPlay&&Board.rev==1&&moveSave!=null,"second choice on same frame");
+            Hint();Do(picked);
+            Verify(Board.rev==2&&moveSave!=null,"rapid choice accepted");
+            string slot=ActiveFile;
+            FinishMoveSave();
+            Verify(!needsSave&&saveIssue==null&&Journal.Read<MatchFile>(slot).tape.moves.Length==2&&
+                JsonUtility.FromJson<MatchFile>(File.ReadAllText(Journal.PathOf(slot)+".bak")).tape.moves.Length==1,
+                "rapid actions commit in order");
+            Home();
+            CheckRetiredRematch(table,first);
+            Debug.Log("Recovery PASS • profile, slots, retry, backup, corrupt data, nested pause, progress, photo repair, unsaved edits and retired cards in either seat");
         }
     }
 }

@@ -69,6 +69,20 @@ foreach ($case in 'firstopen','curated','all','tactics','click','framing','pract
 
 Mỗi nhãn có một thư mục trong `arena/out/qa`. Kiểm tệp kết quả, nhật ký và ảnh cùng nhãn. Khi thay đổi giao diện, xem cả 1280×720, 1440×1080 và 1600×900. Khi sửa một lỗi, giữ một tình huống có thể tái hiện lỗi trên mã cũ.
 
+## Tự lưu giữa ván và đổi bộ
+
+Trong ván ngoại tuyến, Unity chụp đúng trạng thái sau mỗi nước rồi giao một mảng byte cho luồng ghi đĩa. Hoạt ảnh vẫn chạy khi tệp tạm đang ghi. Sau khi ghi và đồng bộ dữ liệu, game thay tệp chính, giữ bản dự phòng. Nếu bấm rất nhanh, nước tiếp theo có thể phải chờ đĩa. Việc nhận thưởng, khôi phục bản hỏng và lưu kết quả được kiểm xong trước khi trở về sảnh. Ván LAN không dùng đường lưu này.
+
+| Tình huống | Cách kiểm |
+| --- | --- |
+| Bấm hai nước sát nhau trong một khung | `recovery` đối chiếu nước thứ hai trong tệp chính và nước thứ nhất trong `.bak`. |
+| Tạm dừng khi đang lưu | Dòng `Pause save` ghi thời gian thực hiện lệnh và giao việc ghi, rồi thời gian đến khung đầu tiên thấy ghi xong. Giá trị sau gồm cả thời gian chờ vẽ khung. |
+| Thoát ngay sau khi kết lượt | Yêu cầu thoát thông thường phải đợi ghi và kiểm sai sót. Nếu tệp chỉ đọc, giao diện báo lỗi và cho phép thử lại. Lỗi bị xóa khi lưu thành công. |
+| Đọc bản lưu có BR-12, BR-13, N4 hoặc N22 | Từng mã ở từng ghế đều mở tiếp được. Cả chia lại như cũ và xào mới đều phải dừng trước khi đổi ván, giữ nguyên trạng thái Rust và tệp trên đĩa. |
+| Chạy `long` | Tại các mốc kiểm, đọc từ đĩa, so số nước n trong tệp chính với n−1 trong bản dự phòng sau hai lần tự lưu liên tiếp. Nạp lại cùng mốc rồi so góc nhìn công khai. |
+
+Lưu thủ công thêm lần nữa có thể tạo hai tệp cùng số nước. Khi tiến trình bị dừng cưỡng bức trước khi thay tệp, lần mở tiếp theo có thể còn ở nước trước.
+
 ## Bằng chứng còn thiếu
 
 Chạy hai tiến trình Windows hoặc ghép máy Linux ảo với máy Windows giúp kiểm giao thức. Thử trên phần cứng riêng mới cho biết tường lửa, bộ phát Wi-Fi và trình điều khiển mạng cụ thể có cho hai người kết nối hay không. Kiểm bằng đồng hồ đánh số khung cho biết thời điểm ra đòn. Cần tư liệu do người chơi cung cấp để đánh giá đúng động tác và cảm giác với clip thật.

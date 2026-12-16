@@ -147,17 +147,21 @@ namespace MemeDuel
             audioBus.SetBattle(next==Place.Arena);
             if(next==Place.Mascots){stage.studioIndex=profile.familiar;stage.spin=0;}
         }
-        void Home(){StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
-        bool arenaNotice;
+        void Home(){FinishMoveSave();StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
+        bool arenaNotice,toastOnResult;
         bool HasToast=>toastEnd>Time.unscaledTime&&!string.IsNullOrEmpty(toast);
         // The room header carries the version both players must be able to compare.
         float ToastTop=>page==Place.Rooms?826:38;
-        void Tell(string msg,float life=3.6f){arenaNotice=false;toast=msg;toastEnd=Time.unscaledTime+life;}
+        void Tell(string msg,float life=3.6f,bool overResult=false)
+        {
+            arenaNotice=false;toastOnResult=overResult;toast=msg;toastEnd=Time.unscaledTime+life;
+        }
         void Fatal(Exception e){clipDraft?.Pause();stage?.MixClip(0);fatal=e.Message;Debug.LogException(e);if(isAudit)FailAudit(e.Message);}
         void Update()
         {
             if(fatal!=null||!hasLoaded)return;
             try{
+                if(moveSave!=null&&moveSave.IsCompleted)FinishMoveSave();
                 if(w!=Screen.width||h!=Screen.height){FinishDrag();w=Screen.width;h=Screen.height;stage.Resize(w/(float)Math.Max(1,h));}
                 bool fixedStep=recording||isAudit&&(scenario=="festival"||scenario=="impact"||scenario=="clip");
                 var dt=fixedStep?1f/movieRate:Mathf.Min(.085f,Time.unscaledDeltaTime);
@@ -198,7 +202,7 @@ namespace MemeDuel
             prints?.Trim();
             // Both docks have reserved space in the HUD, even while choosing a response.
         }
-        void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;StopRoom();CloseClipRoom();framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
+        void OnDestroy(){Application.wantsToQuit-=ReadyToQuit;FinishMoveSave();StopRoom();CloseClipRoom();framer?.Dispose();stage?.DisposeView();G.Touch=null;G.Inspected=null;StudioModel.Clear();}
         void CheckKeys()
         {
             if(isAudit)return;
@@ -299,7 +303,7 @@ namespace MemeDuel
                     if(RoomInterrupted)BrokenLink();else NetworkBanner();
                 }
                 if(previous==page && popup && overlay!=Overlay.None)Popup();
-                bool covering=overlay==Overlay.Training||page==Place.Arena&&overlay==Overlay.None&&(dealing||stage.Spotlight||stage.FullOverlay||showResult);
+                bool covering=overlay==Overlay.Training||page==Place.Arena&&overlay==Overlay.None&&(dealing||stage.Spotlight||stage.FullOverlay||(showResult&&!toastOnResult));
                 if(!covering&&!RoomInterrupted&&HasToast){
                     float width=Mathf.Clamp(Width(toast,17,Face.Bold)+66,420,1290);
                     Border(R(800-width/2,ToastTop,width,53),Ink,Mint,12,2);

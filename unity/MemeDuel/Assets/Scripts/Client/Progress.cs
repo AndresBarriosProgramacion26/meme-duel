@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace MemeDuel
@@ -118,24 +119,64 @@ namespace MemeDuel
             }catch(Exception e){Tell("Không lưu được hồ sơ. "+e.Message);return false;}
         }
 
+        // At most one immutable turn is in flight. Let the scene play while
+        // the disk commits it, but accept no subsequent move until completion.
+        Task moveSave;
+        void CaptureMove()
+        {
+            match.tape=JsonUtility.FromJson<Tape>(Engine.Save());
+            if(match.tape.moves.Length!=Board.rev||!CompatibleSlot(ActiveFile,match))
+                throw new InvalidDataException("Bản ghi chưa khớp với ván đang mở.");
+        }
+        void SaveFailed(Exception error)
+        {
+            needsSave=true;
+            saveIssue="Chưa lưu được ván. "+error.Message;
+            Tell(saveIssue,6);
+        }
+        void ClearSaveIssue()
+        {
+            if(saveIssue!=null&&toast==saveIssue)toastEnd=0;
+            saveIssue=null;
+        }
+        void FinishMoveSave()
+        {
+            if(moveSave==null)return;
+            try{
+                moveSave.GetAwaiter().GetResult();
+                needsSave=false;ClearSaveIssue();
+            }catch(Exception error){SaveFailed(error);}
+            finally{moveSave=null;}
+        }
+        void SaveMove()
+        {
+            if(Board.Over||profileDirty||Journal.NeedsRecovery(ActiveFile)){
+                SaveGame();
+                return;
+            }
+            needsSave=true;ClearSaveIssue();
+            try{
+                CaptureMove();
+                moveSave=Journal.StoreMove(ActiveFile,match);
+            }catch(Exception error){SaveFailed(error);}
+        }
+
         bool SaveGame()
         {
+            FinishMoveSave();
             if(isReview||NetworkMatch||match==null||packet==null)return false;
             needsSave=true;
             try{
-                match.tape=JsonUtility.FromJson<Tape>(Engine.Save());
-                if(match.tape.moves.Length!=Board.rev||!CompatibleSlot(ActiveFile,match))
-                    throw new InvalidDataException("Bản ghi chưa khớp với ván đang mở.");
+                CaptureMove();
                 Journal.Store(ActiveFile,match);
                 if(Board.Over&&episode>=0&&Board.winner==0){
                     AwardChapter(match,false);
                     if(!SaveProfile())throw new IOException("Chưa lưu được phần thưởng vào hồ sơ.");
                 }
                 if(profileDirty&&!SaveProfile())throw new IOException("Chưa lưu được hồ sơ.");
-                needsSave=false;saveIssue=null;
+                needsSave=false;ClearSaveIssue();
             }catch(Exception e){
-                saveIssue="Chưa lưu được ván. "+e.Message;
-                Tell(saveIssue,6);return false;
+                SaveFailed(e);return false;
             }
             if(Board.Over){
                 // These are conveniences, independent of progress and the primary save.
@@ -151,8 +192,23 @@ namespace MemeDuel
             return true;
         }
 
+        // A tape may legally contain a card retired after its deal. Keep it
+        // resumable, but check both lists as new decks before a fresh deal.
+        bool RematchAllowed()
+        {
+            try{
+                foreach(var deck in match.tape.decks)Engine.Validate(deck);
+                return true;
+            }catch(Exception e){
+                Tell("Về sảnh để chọn bộ mới. "+e.Message,5,overResult:true);
+                arenaNotice=true;
+                return false;
+            }
+        }
+
         void RestartMatch(bool shuffle)
         {
+            if(!RematchAllowed())return;
             // Respect the saved lists even if the player has since changed a preset
             // or deleted a local deck from the collection. A rematch gets a fresh draw.
             var last=match.tape;
@@ -181,6 +237,7 @@ namespace MemeDuel
             if(allowQuit||!hasLoaded||fatal!=null)return true;
             if(overlay==Overlay.ConfirmQuit)return false;
             FinishDrag();
+            FinishMoveSave();
             if(needsSave)SaveGame();
             if(profileDirty)SaveProfile();
             if(!Unsaved&&!RoomLocked)return true;
@@ -216,6 +273,7 @@ namespace MemeDuel
         void OnApplicationQuit()
         {
             StopRoom();
+            FinishMoveSave();
             if(needsSave)SaveGame();
             if(profileDirty)SaveProfile();
         }
