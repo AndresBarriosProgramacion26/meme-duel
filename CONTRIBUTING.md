@@ -8,6 +8,12 @@ Bạn có thể góp một câu thoại, chỉ ra một lá quá mạnh hoặc t
 
 Dùng [Meme Duel Studio](studio/README.md) độc lập để thử thay chỉ số, cách gọi và hiệu ứng. **Đề xuất lá mới** dùng một mã làm mẫu. Ghi tên meme gốc, đưa ví dụ cộng đồng sử dụng và nêu tình huống phản đòn. Đính kèm JSON khi mở đề xuất. Giữ ảnh chưa rõ quyền và clip cá nhân ngoài kho công khai. Người duyệt dùng `node studio/review.mjs ten-tep.json` để chạy lại thử nghiệm từ mã nguồn đã kiểm tra.
 
+### Bắt đầu bằng một meme đã có thật
+
+Trước khi tạo thẻ, tìm cả tên từng dùng lẫn tên quốc tế. Chẳng hạn **Kẻ Nhảy Múa** trả về sáu mảnh, còn **Ricardo Milos** có thêm US18. Khi đề xuất đổi tên, giữ mã, hình và ván cũ. Đưa tên cũ vào [danh sách tra cứu](arena/data/print-aliases.json) và bổ sung phép thử tìm có dấu, không dấu và theo từng mã. Một cách gọi khác của cùng câu đùa có thể chỉ cần thêm tên tra cứu.
+
+Gắn một nguồn giúp nhận ra bản gốc và một lần cộng đồng dùng lại meme. Ghi mốc nếu đó là video. Nêu chi tiết cần nhìn thấy trên mặt in. Khi chưa có đúng ảnh, gửi nguồn hoặc quy tắc trước và để trống ô ảnh. [Cách gửi theo số](docs/rust/NHAN-ANH.md) cho phép chọn nhiều tệp một lần. Việc dán đường dẫn vào Studio hay lưu ZIP trên máy chưa gửi đề xuất cho ai.
+
 ## Từ ý tưởng đến lá chính thức
 
 1. **Tìm ý tưởng gần nhất** trong Kho bài hoặc [danh sách mã](arena/data/rules.tsv). Nếu đã có cùng meme, mô tả điểm muốn sửa và một tình huống mà phiên bản cũ xử lý chưa tốt. Một lá hoàn toàn mới vẫn có thể thử ở dạng bản nháp.
@@ -60,6 +66,10 @@ npm test
 ```
 
 Giữ `.meta` của Unity cùng tệp nguồn. Tạo lại tệp sinh tự động từ nguồn. Đặt bản thử riêng ở `arena/local/` và bản dựng ở `arena/out/`. Không commit khóa, mã mời, bản lưu thật, ảnh chưa rõ quyền hoặc nhật ký có đường dẫn riêng.
+
+## Tự kiểm trước khi gửi
+
+[Chọn phép thử theo phần mình vừa sửa](docs/rust/QA.md). Nếu đổi ảnh hoặc điều kiện lọc kho, đo cả lần mở ngay từ sảnh và lần mở sau khi đọc menu. Nếu sửa mạng, thử hai vai chủ, khách và một lần nối lại. Trong báo cáo, tách kết quả hai tiến trình trên cùng máy khỏi thử nghiệm hai máy riêng.
 
 ## Báo lỗi và đánh giá
 

@@ -8,6 +8,12 @@ A suggestion can be one line of dialogue, a counterexample to a rule or an entir
 
 [Meme Duel Studio](studio/README.en.md) lets you edit a template and replay paired bot games offline. For a new meme, include the original name, an example of community reuse and a way to respond to the card. Attach the exported JSON to your proposal. Keep private clips and art of uncertain origin out of public submissions. Maintainers can use `node studio/review.mjs packet.json` on a trusted checkout.
 
+### Check the original meme first
+
+Search its earlier printed name and its common international name. **Kẻ Nhảy Múa** finds X1–X6. **Ricardo Milos** also finds US18. For a rename, keep the card ID, picture and replay compatibility. Include the original title in [search aliases](arena/data/print-aliases.json). Check accented and plain text queries as well as the individual codes.
+
+Include a source for the original and an example of community reuse. Mention the timestamp and the recognizable detail to preserve. Leave the art slot open while the right file is missing. You can collect several originals with [the numbered intake tool](docs/rust/NHAN-ANH.md). Local ZIP export and editing in Studio keep files on your computer.
+
 ## From idea to official card
 
 1. **Find the closest match** in the collection or the [code list](arena/data/rules.tsv). If a meme already exists, describe a specific improvement. You can also experiment with a new card as a draft.
@@ -60,6 +66,10 @@ npm test
 ```
 
 Include Unity `.meta` files. Regenerate derived files from their sources. Keep experiments in `arena/local/` and builds in `arena/out/`. Do not commit secrets, invitation codes, personal saves, unlicensed assets or logs containing private paths.
+
+## Check your change
+
+[Choose the relevant checks](docs/rust/QA.md). For collection changes, compare an immediate first open with one after the menu settles. For LAN changes, test as host and guest, interrupt the connection and state whether the two players used separate physical devices.
 
 ## Reports and review
 

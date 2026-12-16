@@ -1,6 +1,6 @@
 # Meme Duel
 
-[Tiếng Việt](README.md) · English · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md)
+[Tiếng Việt](README.md) · English · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Roadmap](docs/rust/LO-TRINH.md) · [Verification](docs/rust/QA.md)
 
 Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summon Hoàng Thượng and buff the rest of the team. Meme Duel is a Vietnamese-language community card game built around global Internet jokes.
 
@@ -11,6 +11,12 @@ The `rust/arena` branch includes **929 playable cards**, 35 starter decks, [four
 **Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
 
 Open **Doi-chieu-meme.html** next to the Windows player to compare a card with its [meme references](arena/data/meme-review.json). The page tracks the identity of the meme and the quality of the picture match separately. Use **Xem triệu hồi → Clip X1 của bạn** in the Windows player to [preview and cue your own X1 MP4](docs/rust/CLIP-X1.md) for one session. Open **Gom-anh.html** for numbered replacements or to prepare one ZIP. Neither page submits files to a server.
+
+### Find the original six pieces
+
+Search **Kẻ Nhảy Múa** or **Vũ Công Người Brazil** to see X1–X6 under their current names. **Ricardo Milos** also finds the equipment card US18. Only distinct X1–X6 codes in your hand and face up on your field count towards the win. Open **Xem triệu hồi → Xem Phá Phong Ấn** to review the ending with all six original prints.
+
+The **Đã khớp** filter includes 649 active cards with a verified meme and a matching image. Another 133 need an image. The [numbered intake guide](docs/rust/NHAN-ANH.md) explains how to group originals and source notes into a single ZIP.
 
 ## Make a proposal
 
@@ -32,11 +38,11 @@ Use Windows x64, PowerShell, Rust, Node.js 24 or later, Unity Editor **6000.3.30
 ```powershell
 npm ci
 npx playwright install chromium
-.\scripts\arena\build.ps1 -ReleaseZip
+.\scripts\arena\build.ps1
 .\arena\out\Windows\MemeDuel.exe
 ```
 
-Pass `-Unity 'path-to-Unity.exe'` for a nonstandard installation. `-StageOnly` prepares the native libraries, printed cards and assets without launching the Editor. Extract the entire `arena/out/Meme-Duel-Windows.zip` on the target machine. `Choi-ngay.html` contains the offline guide.
+Pass `-Unity 'path-to-Unity.exe'` for a nonstandard installation. `-StageOnly` prepares the native libraries, printed cards and assets without launching the Editor. To distribute a test build, run `.\scripts\arena\build.ps1 -ReleaseZip`. It checks a fresh staging directory and creates `arena/out/Meme-Duel-Windows.zip`. Extract the entire ZIP on each target machine. Compare the **BẢN** codes before starting a LAN match. `Choi-ngay.html` contains the offline guide.
 
 ## Source map
 
@@ -45,6 +51,7 @@ Pass `-Unity 'path-to-Unity.exe'` for a nonstandard installation. `-StageOnly` p
 | Legal actions, effects, privacy and AI | [Rust core](arena/core/src/) · [Effects](arena/core/src/skills.rs) · [Private views](arena/core/src/view.rs) · [AI](docs/rust/BOT.md) |
 | Card data, deck design and balance | [Assignments](arena/data/rules.tsv) · [Decks](arena/data/presets.json) · [Strategies](arena/data/strategy.tsv) · [Benchmark](docs/rust/CAN-BANG.md) |
 | Game client | [Unity](unity/MemeDuel/Assets/Scripts/) · [Blender](arena/blender/) · [Visual identity](arena/brand/) |
+| Performance and LAN | [Measurements](docs/rust/HIEU-NANG-KHO.md) · [Tools](docs/rust/REFRAME-TOI-UU.md) · [LAN](docs/rust/LAN.md) · [Internet rooms](docs/rust/CHOI-VOI-BAN.md) |
 | Assets | [Image checks](scripts/images/README.md) · [Print layouts](arena/print/) · [Credits](docs/rust/credit/Ghi-cong.md) |
 
 ## Community
