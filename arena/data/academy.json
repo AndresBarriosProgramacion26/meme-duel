@@ -238,7 +238,7 @@
           "verb": "special",
           "code": "MM-09",
           "goal": "Gọi Mèo Chất Lỏng vào ô 4 bằng cách loại Mèo Xoay Vòng Vòng khỏi mộ.",
-          "hint": "Chọn Mèo Chất Lỏng, dùng Gọi đặc biệt • Công. Chọn Mèo Xoay Vòng Vòng làm chi phí rồi chọn ô 4.",
+          "hint": "Chọn Mèo Chất Lỏng, bấm Gọi đặc biệt • Công rồi nhấp ô 4. Nước này tự loại Mèo Xoay Vòng Vòng khỏi mộ.",
           "result": "Mèo Xoay Vòng Vòng vào khu loại. Nhờ Hoàng Thượng, Mèo Chất Lỏng tăng từ 900 lên 1.500 công."
         }
       ],
@@ -353,7 +353,7 @@
           "verb": "ritual",
           "code": "PK5",
           "goal": "Dùng Tiến Hoá gọi Magikarp Hóa Gyarados từ tay vào giữa.",
-          "hint": "Chọn Magikarp Hóa Gyarados trên tay, bấm Nghi lễ • Công với Tiến Hoá. Nhấp Magikarp ở ô 2 để hiến tế rồi chọn ô 3.",
+          "hint": "Chọn Magikarp Hóa Gyarados, bấm Nghi lễ • Công rồi chọn Tiến Hoá trên tay. Nhấp Magikarp ở ô 2 rồi chọn ô 3.",
           "result": "Gyarados có 2.800 công. Vì hàng sau đối thủ trống, hiệu ứng khi vào sân khiến họ mất 300 LP."
         }
       ],

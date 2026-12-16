@@ -11,6 +11,16 @@ Mỗi bên bắt đầu với 8.000 điểm gốc (LP). Đưa LP bên kia về 0
 3. Đọc kết quả bên trái. Bấm **Bước tiếp theo**, chọn Cheems, chọn **Gọi đặc biệt • Công** rồi chọn ô thứ tư. Bạn đã có hai quái trên sân dù chỉ gọi thường một lần.
 4. Chọn **Xem tổng kết**. Sang bài tiếp theo hoặc bấm **Tập đấu với máy** để chọn bộ và đối thủ.
 
+## Bấm, kéo hoặc kết hợp cả hai
+
+- **Bấm chuột** để xem lệnh của lá. Chọn cách đánh ở bên phải, rồi chọn ô hoặc mục tiêu khi game yêu cầu.
+- **Giữ chuột trái và kéo** lá trên tay đến một ô sáng. Đọc tên lệnh trước khi thả. Khi có nhiều cách, lăn con lăn hoặc nhấn **R** hay **Tab** để đổi cách. Trong bài hướng dẫn, game giữ đúng cách cần tập.
+- **Kết hợp** bằng cách bấm lá, chọn thế công hay úp thủ rồi kéo nút lệnh màu vàng vào ô muốn đặt. Bạn cũng có thể bấm nút đó.
+- **Hủy** bằng chuột phải, **Esc** hoặc thả ra ngoài vùng sáng. Lá sẽ trở về tay. Nếu có chi phí, xem lại phần nguyên liệu trước khi xác nhận.
+- **Tấn công** bằng cách kéo từ quái của mình đến quái đối thủ. Khi được đánh thẳng, thả vào linh thú đối phương ngay dưới điểm gốc.
+
+Trong bài đầu tiên, thử kéo Swole Doge vào ô thứ hai rồi dùng nút cho Cheems. Hai cách dùng chung một ván, không cần đổi thiết lập.
+
 ## Khi chưa biết bấm đâu
 
 | Thao tác | Tác dụng |

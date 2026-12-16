@@ -161,8 +161,8 @@ namespace MemeDuel
         static readonly string[] lessons={"Mục tiêu","Đặt và gọi bài","Giao tranh","Đáp trả","Bộ phụ","Lối chơi khác","Phối hợp","Thao tác"};
         static readonly string[] guidance={
             "Mỗi bên có 8.000 LP. Đưa LP của đối thủ về 0 hoặc khiến họ hết bài khi phải rút. Bộ Phong Ấn còn có đường thắng riêng.\n\nMỗi bên bắt đầu với 5 lá rồi rút 1 đầu lượt của mình. Cả hai được bảo đảm có quái cấp thấp ở tay đầu nếu bộ cho phép. Lượt mở màn chưa được đánh.",
-            "Chọn một lá có dấu xanh trên tay. Đổi cách dùng bằng hai mũi tên ở bảng bên trái. Chọn ô sáng trên sân hoặc nhấn nút vàng để xác nhận đích gợi ý.\n\nQuái ở hàng trước, phép và bẫy đặt ở hàng sau. Quái cấp 5–6 thường cần một vật hiến tế. Từ cấp 7, thường cần hai. Không được dùng bẫy ngay trong lượt đặt.",
-            "Từ lượt 2 có thể vào Giao tranh. Chọn quái thế công, sau đó chọn đích. Nếu bên kia trống quái thì bạn có thể đánh thẳng.\n\nSo công với công khi hai quái cùng tấn công. Với mục tiêu nằm ngang, so công với thủ. Số ở trái là công, số ở phải là thủ. Sau giao tranh, bạn có thể vào Chính 2 rồi kết thúc lượt.",
+            "Kéo lá vào ô sáng. Lăn chuột hoặc nhấn R để đổi cách, chuột phải để hủy. Hoặc bấm lá rồi bấm ô sáng. Nút vàng dùng đích đang chọn, bạn cũng có thể kéo nút đó tới ô khác.\n\nQuái ở hàng trước, phép và bẫy đặt ở hàng sau. Quái cấp 5–6 thường cần một vật hiến tế. Từ cấp 7, thường cần hai. Không được dùng bẫy ngay trong lượt đặt.",
+            "Từ lượt 2 có thể vào Giao tranh. Kéo quái thế công đến mục tiêu, hoặc bấm lần lượt hai lá. Nếu bên kia trống quái, đánh thẳng vào linh thú dưới thanh LP.\n\nSo công với công khi hai quái cùng tấn công. Với mục tiêu nằm ngang, so công với thủ. Số ở trái là công, số ở phải là thủ. Sau giao tranh, bạn có thể vào Chính 2 rồi kết thúc lượt.",
             "Khi có lá đáp trả hợp lệ, trò chơi dừng và cho bạn chọn. Dùng lá đang sáng hoặc bấm Không đáp trả. Mắt xích cuối được xử lý trước.\n\nTrả chi phí trước. Nếu lá bị chặn, chi phí vẫn mất. Một số lá cho phép đáp trả từ tay khi bạn không có quái trong lượt của đối thủ.",
             "Mở Bộ phụ, chọn lá sáng rồi duyệt từng nhóm nguyên liệu. Đồng bộ cần đúng một Tuner và tổng cấp khớp. Xyz thường chồng quái cùng cấp. Link vào ô chung hoặc ô có mũi tên trỏ tới.\n\nDung hợp có thể dùng quái ngửa hoặc dùng cả tay qua phép Dung hợp. Xem Điều kiện trong phần chi tiết của từng lá.",
             "Nghi lễ dùng phép, quái đích và nguyên liệu trên tay hoặc trên sân. Đặt hai thang con lắc ở hai mép hàng hỗ trợ để gọi quái có cấp nằm giữa hai thang.\n\nĐủ sáu mã Phong Ấn khác nhau trên tay và trên sân ngửa của bạn thì thắng ngay. Nếu cuối lượt có quá 6 lá, bạn chọn lá bỏ xuống mộ cho tới khi còn 6.",
@@ -278,6 +278,7 @@ namespace MemeDuel
                 bool pending=unverified>0&&!prints.Matched(id);
                 if(pending)status=prints.PrivateArt(id)?"Ảnh riêng":prints.Pending(id)?"Chờ ảnh":"Cần đối chiếu";
                 Mid(R(r.x-6,r.yMax+7,r.width+12,27),status,14,pending?Sun:valid?Mint:Pale);
+                if(valid&&zone!=Zone.Grave&&HoldCard(r,zone,side,i,id,true))return;
                 if(Hit(r,db.Name(id))){
                     if(valid){
                         ClosePopup();

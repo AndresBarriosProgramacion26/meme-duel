@@ -166,7 +166,7 @@ namespace MemeDuel
                     float angle=-Mathf.Deg2Rad*HandLayout.Angle(0,n,i);
                     delta.y=Mathf.Sin(angle)*delta.x+Mathf.Cos(angle)*delta.y;
                 }
-                if(delta.y < -r.height*.5f-3)continue;
+                if(Mathf.Abs(delta.y)>r.height*.5f+4)continue;
                 best=dx;pick=i;
             }
             return pick;
@@ -191,7 +191,7 @@ namespace MemeDuel
             if(hover>=0)cardUnderPointer=hand[hover];
             for(int k=0;k<=n;k++){
                 int i=k==n?hover:k;
-                if(i<0||k<n&&i==hover||stage.HideDraw(0,i))continue;
+                if(i<0||k<n&&i==hover||stage.HideDraw(0,i)||HiddenByDrag(i))continue;
                 bool selected=selectedZone==Zone.Hand&&selectedIndex==i;
                 bool cost=picked>=0&&Paying(Board.actions[picked],Zone.Hand,i);
                 bool aim=AimAt(Zone.Hand,0,i)>=0||cost;
@@ -205,10 +205,10 @@ namespace MemeDuel
                     Box(Inset(r,selected||aim?-4:-2),selected||aim?Sun:i==hover?Ivory:Mint,8);
                 prints.DrawFace(r,hand[i],6);
                 if((legal||aim)&&!isReview){
-                    Box(R(r.x+43,r.y-6,27,7),selected||aim?Sun:Mint,4);
+                    Box(R(r.center.x-13.5f,r.y-6,27,7),selected||aim?Sun:Mint,4);
                     if(aim||profile.coach){
                         float width=i<9?22:27;
-                        var badge=R(r.x-1,r.y+39,width,25);
+                        var badge=R(r.x-1,r.y+32,width,23);
                         Box(badge,cost?Sun:Ink,4);
                         Mid(badge,(i+1).ToString(),16,cost?Ink:Ivory,Face.Count,12);
                         if(cost){
@@ -220,6 +220,7 @@ namespace MemeDuel
                     }
                 }
                 GUI.matrix=saved;
+                if(i==hover&&HoldCard(Inset(r,-4),Zone.Hand,0,i,hand[i]))return;
                 if(i==hover&&Hit(R(r.x-3,r.y-8,r.width+6,r.height+15),"hand "+i)){
                     SelectOrUse(Zone.Hand,0,i);return;
                 }
@@ -326,6 +327,7 @@ namespace MemeDuel
                 }
                 if(over){
                     if(s.occupied&&s.id>=0)cardUnderPointer=s.id;
+                    if((s.zone==Zone.Unit||s.zone==Zone.Back)&&s.occupied&&HoldCard(r,s.zone,s.side,s.index,s.id))return;
                     if(Hit(r,s.zone+" "+s.side+" "+s.index)){
                         if(s.zone==Zone.Grave||s.zone==Zone.Extra||s.zone==Zone.Deck)OpenPile(s.side,s.zone);
                         else SelectOrUse(s.zone,s.side,s.index);

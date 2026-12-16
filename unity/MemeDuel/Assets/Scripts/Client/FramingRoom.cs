@@ -255,6 +255,7 @@ namespace MemeDuel
         }
         void FinishDrag()
         {
+            CancelCarry();
             if(movingImage||movingZoom)framer?.Mark();
             movingImage=movingZoom=dragCue=false;
         }

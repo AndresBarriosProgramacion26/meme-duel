@@ -69,6 +69,7 @@ namespace MemeDuel
         }
         void GUIReset()
         {
+            EndDragPayment();
             selectedZone=Zone.None;selectedId=-2;selectedSide=0;selectedIndex=-1;
             methods.Clear();moveGroup=paymentIndex=0;picked=-1;isHint=false;reasonHint=null;
             fromPile=false;logPage=0;

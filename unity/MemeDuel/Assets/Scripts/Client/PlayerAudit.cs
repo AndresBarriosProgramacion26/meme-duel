@@ -97,6 +97,7 @@ namespace MemeDuel
             }
             if(scenario=="album"){yield return AlbumTest();yield break;}
             if(scenario=="tactics"){yield return TacticsTest();yield break;}
+            if(scenario=="drag"){yield return DragTest();yield break;}
             if(scenario=="academy"){yield return AcademyTest();yield break;}
             if(scenario=="practice"){yield return PracticeTest();yield break;}
             if(scenario=="long"){yield return LongTest();yield break;}
