@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · **Español (Latinoamérica)** · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[Probar el prototipo web](https://jamesteven404.github.io/meme-duel/home.html) · [Cómo contribuir](CONTRIBUTING.md) · [Reglas en vietnamita](../../../docs/rust/LUAT.md) · [Plan de desarrollo](../../../docs/rust/LO-TRINH.md) · [Pruebas](../../../docs/rust/QA.md)
+[Probar el prototipo web](https://jamesteven404.github.io/meme-duel/home.html) · [Cómo contribuir](CONTRIBUTING.md) · [Reglas en vietnamita](../../../docs/rust/LUAT.md) · [Plan de desarrollo](../../../docs/rust/LO-TRINH.md) · [Pruebas](../../../docs/rust/QA.md) · [Mapa del proyecto](../../../docs/BAN-DO.md)
 
 Invoca a Mèo “Hả?” para que traiga al campo a Mèo Xoay Vòng Vòng. Usa a los dos para invocar a Hoàng Thượng y aumentar el ataque del resto del equipo. Meme Duel es un juego de cartas creado por la comunidad, con interfaz en vietnamita y memes de todo el mundo.
 
 ## Prueba el juego
+
+**¿Es tu primera partida?** En el menú principal, elige **HƯỚNG DẪN CHƠI** (Cómo jugar). El tutorial en vietnamita solo está disponible en la versión para Windows. Las [15 lecciones con 39 pasos prácticos](../../../docs/rust/HUONG-DAN-CHOI.md) abarcan los tres niveles Cơ bản (fundamentos), Phối hợp (combos) y Nâng cao (técnicas avanzadas). Si te equivocas, puedes volver a intentarlo. Presiona `H` para mostrar u ocultar las pistas y `Esc` para volver a la lista de lecciones. El juego recuerda en qué paso te quedaste.
 
 La rama `main` incluye **929 cartas jugables**, 35 mazos iniciales, [cuatro mazos adicionales con imágenes verificadas disponibles en el equipo](../../../docs/rust/BON-BO.md), tres niveles de dificultad de la IA y ocho episodios del modo historia. Cada carta de la colección tiene una repetición que muestra una jugada válida, incluso si todavía falta la imagen. El índice de consulta conserva los códigos de cuatro cartas retiradas, lo que suma 933 registros.
 

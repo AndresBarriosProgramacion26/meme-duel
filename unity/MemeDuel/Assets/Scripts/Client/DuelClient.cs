@@ -20,6 +20,9 @@ namespace MemeDuel
         public string verifiedHome,verifiedAway;
         public string[] learned=Array.Empty<string>();
         public int completed,shake,badge,answered;
+        public string[] lessonsDone=Array.Empty<string>();
+        public string lastLesson;
+        public int nextExercise;
     }
     [Serializable] internal sealed class MatchFile
     {
@@ -30,7 +33,7 @@ namespace MemeDuel
         public int outcome,turns;
         public Tape tape;
     }
-    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, ClipRoom, Arena }
+    internal enum Place { Home, Setup, Rooms, Library, Framing, Mascots, Chapters, Lines, Archive, ClipRoom, Arena, Academy, Guided }
     internal enum Overlay { None, Pause, Options, Help, Log, Pile, Inspect, ConfirmNew, ConfirmQuit, EndTurn, LeaveEditor, LeaveFraming, Materials, Chain, Souvenirs, Training, ConfirmTraining, Roster, Abandon, LeaveRoom, Surrender }
     [DefaultExecutionOrder(-500)]
     internal sealed partial class DuelClient:MonoBehaviour
@@ -143,8 +146,9 @@ namespace MemeDuel
             if(next==Place.Home)inShelf=false;
             if(next==Place.Home||next==Place.Chapters){freePending=Ongoing("table");storyPending=Ongoing("chapter");}
             GUIReset();
-            stage.SetMode(next==Place.Arena,next==Place.Mascots||next==Place.Lines);
-            audioBus.SetBattle(next==Place.Arena);
+            bool onField=next==Place.Arena||next==Place.Guided;
+            stage.SetMode(onField,next==Place.Mascots||next==Place.Lines);
+            audioBus.SetBattle(onField);
             if(next==Place.Mascots){stage.studioIndex=profile.familiar;stage.spin=0;}
         }
         void Home(){FinishMoveSave();StopRoom();SaveProfile();stage.CancelScene();episode=-1;match=null;isReview=false;Change(Place.Home);}
@@ -187,12 +191,13 @@ namespace MemeDuel
                         TrackLife();
                         if(dealing)TickDeal(dt);
                         else if(!paused&&!stage.Busy&&(!isAudit||scenario!="long"&&scenario!="recovery"&&scenario!="room"))Advance(dt*tempo);
-                    }else if(page==Place.Lines)TalkTick(dt);
+                    }else if(page==Place.Guided)TrackLife();
+                    else if(page==Place.Lines)TalkTick(dt);
                     else if(page==Place.Mascots&&spinPet&&!profile.reduced)stage.spin+=dt*51;
                 }
                 audioBus.SetPlayback(page==Place.Arena&&(overlay!=Overlay.None||isReview&&replayFrozen),
                     page==Place.Arena&&isReview?rate:1,stage.OutroTime);
-                stage.MixClip(page==Place.Arena&&!(isReview&&replayFrozen)?LocalClipVolume:0);
+                stage.MixClip((page==Place.Arena||page==Place.Guided)&&!(isReview&&replayFrozen)?LocalClipVolume:0);
                 if(isAudit)AuditUpdate(dt);
             }catch(Exception e){Fatal(e);}
         }
@@ -209,6 +214,7 @@ namespace MemeDuel
             if(Input.GetKeyDown(KeyCode.F11))ToggleScreen();
             if(Input.GetKeyDown(KeyCode.Escape)){Back();return;}
             if(overlay!=Overlay.None)return;
+            if(page==Place.Academy||page==Place.Guided){StudyKeys();return;}
             if(page==Place.Framing){FrameKeys();return;}
             if(page==Place.ClipRoom){ClipKeys();return;}
             if(page==Place.Lines){
@@ -238,6 +244,7 @@ namespace MemeDuel
         {
             if(overlay!=Overlay.None){ClosePopup();return;}
             if(page==Place.Home)Pop(Overlay.ConfirmQuit);
+            else if(page==Place.Academy||page==Place.Guided)StudyBack();
             else if(page==Place.Rooms&&(editInvite||showCode))ConcealRoomCodes();
             else if(page==Place.Rooms&&RoomLocked)Pop(Overlay.LeaveRoom);
             else if(RoomInterrupted){if(lan==null)Home();else Pop(Overlay.LeaveRoom);}
@@ -287,6 +294,8 @@ namespace MemeDuel
                 G.Block=popup||RoomInterrupted;
                 switch(page){
                     case Place.Home:Landing();break;
+                    case Place.Academy:StudyMenu();break;
+                    case Place.Guided:StudyBoard();break;
                     case Place.Setup:SetupPanel();break;
                     case Place.Rooms:RoomLobby();break;
                     case Place.Mascots:Wardrobe();break;

@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · **Français** · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[Essayer le prototype web](https://jamesteven404.github.io/meme-duel/home.html) · [Contribuer](CONTRIBUTING.md) · [Règles en vietnamien](../../../docs/rust/LUAT.md) · [Feuille de route](../../../docs/rust/LO-TRINH.md) · [Vérifications](../../../docs/rust/QA.md)
+[Essayer le prototype web](https://jamesteven404.github.io/meme-duel/home.html) · [Contribuer](CONTRIBUTING.md) · [Règles en vietnamien](../../../docs/rust/LUAT.md) · [Feuille de route](../../../docs/rust/LO-TRINH.md) · [Vérifications](../../../docs/rust/QA.md) · [Plan du projet](../../../docs/BAN-DO.md)
 
 Invoquez Mèo “Hả?” pour faire entrer Mèo Xoay Vòng Vòng sur le terrain. Utilisez ensuite ces deux chats pour invoquer Hoàng Thượng et augmenter l’attaque du reste de l’équipe. Meme Duel est un jeu de cartes créé par la communauté autour des mèmes du monde entier. Son interface est en vietnamien.
 
 ## Essayer le jeu
+
+**Première partie ?** Dans le menu principal, choisissez **HƯỚNG DẪN CHƠI** (Comment jouer). Ce tutoriel en vietnamien est réservé à la version Windows. Les [15 leçons en 39 étapes](../../../docs/rust/HUONG-DAN-CHOI.md) couvrent les trois niveaux Cơ bản (bases), Phối hợp (combos) et Nâng cao (techniques avancées). En cas d’erreur, vous pouvez réessayer aussitôt. Appuyez sur `H` pour afficher ou masquer les indices et sur `Esc` pour revenir à la liste des leçons. Le jeu mémorise l’étape en cours.
 
 La branche `main` propose **929 cartes jouables**, 35 decks de départ, [quatre decks supplémentaires dont toutes les illustrations ont été vérifiées et sont disponibles hors ligne](../../../docs/rust/BON-BO.md), trois niveaux de difficulté pour l’IA et huit épisodes en mode histoire. La collection propose un exemple de jeu conforme aux règles pour chaque carte, y compris celles qui attendent encore une illustration. Le répertoire conserve aussi les codes de quatre cartes temporairement retirées, soit 933 fiches au total.
 

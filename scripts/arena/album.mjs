@@ -14,7 +14,7 @@ const packages=process.argv.slice(2).filter(x=>x.startsWith('--package='));
 const target=packages.length?packages[0].slice(10):'Windows';
 if(packages.length && (!player || packages.length!==1 || !/^Release-[a-f0-9]{32}$/.test(target)))
   throw Error('Tên thư mục bản phát hành không hợp lệ.');
-const out=player?join(root,'arena/out',target):source;
+const out=player?join(root,'arena/out',...(packages.length?['Releases',target,'Windows']:[target])):source;
 const assets=player?join(out,'MemeDuel_Data/StreamingAssets'):join(root,'unity/MemeDuel/Assets/StreamingAssets');
 const dir=join(out,'cards');
 const read=path=>readFileSync(join(root,path),'utf8');

@@ -4,11 +4,13 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · **한국어** · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[웹 프로토타입 체험](https://jamesteven404.github.io/meme-duel/home.html) · [기여 안내](CONTRIBUTING.md) · [규칙 안내서(베트남어)](../../../docs/rust/LUAT.md) · [개발 로드맵](../../../docs/rust/LO-TRINH.md) · [테스트 방법](../../../docs/rust/QA.md)
+[웹 프로토타입 체험](https://jamesteven404.github.io/meme-duel/home.html) · [기여 안내](CONTRIBUTING.md) · [규칙 안내서(베트남어)](../../../docs/rust/LUAT.md) · [개발 로드맵](../../../docs/rust/LO-TRINH.md) · [테스트 방법](../../../docs/rust/QA.md) · [프로젝트 구조](../../../docs/BAN-DO.md)
 
 Mèo “Hả?”를 소환해 Mèo Xoay Vòng Vòng을 필드에 불러 보세요. 두 몬스터를 소재로 Hoàng Thượng을 소환하면 다른 고양이들의 공격력이 올라갑니다. Meme Duel은 세계 각지의 인터넷 밈을 소재로 커뮤니티가 함께 만드는 카드 게임입니다. 게임 화면은 베트남어로 표시됩니다.
 
 ## 게임 시작하기
+
+**처음 플레이하시나요?** 메인 메뉴에서 **HƯỚNG DẪN CHƠI**(플레이 가이드)를 선택하세요. 이 튜토리얼은 Windows 버전 전용이며 설명은 베트남어로 제공됩니다. Cơ bản(기초), Phối hợp(콤보), Nâng cao(심화) 세 과정에 걸쳐 [총 15개 강의와 39개 실습 단계](../../../docs/rust/HUONG-DAN-CHOI.md)를 따라 해 보세요. 잘못 선택해도 바로 다시 시도할 수 있습니다. `H` 키로 힌트를 켜거나 끄고 `Esc` 키로 강의 목록에 돌아가세요. 게임이 현재 단계를 기억하므로 이어서 연습할 수 있습니다.
 
 `main` 브랜치에는 **플레이할 수 있는 카드 929장**과 기본 덱 35종, [포함된 이미지를 모두 대조한 추가 덱 4종](../../../docs/rust/BON-BO.md)이 있습니다. AI 난이도는 3단계이며 스토리는 총 8화입니다. 카드 목록에는 이미지를 기다리는 카드까지 포함해 각 카드를 규칙에 맞게 쓰는 예시 리플레이가 하나씩 있습니다. 밈 자료집에는 사용이 일시 중단된 카드 코드 4개도 보존되어 있어 총 933개 항목을 조회할 수 있습니다.
 

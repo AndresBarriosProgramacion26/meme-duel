@@ -64,13 +64,14 @@ namespace MemeDuel
             Picture(R(62,129+dy,517,289),Tile("meme-duel-stack"));
             GUI.matrix=prev;
             Text(R(x,422,545,40),"RA BÀI. BẺ LÁI. BẬT CƯỜI.",25,Mint,Face.Smash);
-            if(Button(R(x,494,460,74),storyPending?"TIẾP TỤC CÂU CHUYỆN":"CHƠI CỐT TRUYỆN",Sun,true,26,true)){
+            if(Button(R(x,471,460,51),"HƯỚNG DẪN CHƠI",Sky,true,21,true)){OpenAcademy();return;}
+            if(Button(R(x,532,460,54),storyPending?"TIẾP TỤC CÂU CHUYỆN":"CHƠI CỐT TRUYỆN",Sun,true,23,true)){
                 if(storyPending)LoadGame("chapter");else BeginLines(profile.unlocked,0);
             }
-            if(Button(R(x,583,223,65),freePending?"TIẾP TỤC ĐẤU TỰ DO":"ĐẤU TỰ DO",Mint,true,20,true)){
+            if(Button(R(x,599,223,54),freePending?"TIẾP TỤC ĐẤU TỰ DO":"ĐẤU TỰ DO",Mint,true,20,true)){
                 if(freePending)LoadGame("table");else GoSetup(OpenVerified);
             }
-            if(Button(R(x+237,583,223,65),"ĐẤU VỚI BẠN",Sky,true,20,true))GoRooms();
+            if(Button(R(x+237,599,223,54),"ĐẤU VỚI BẠN",Sky,true,20,true))GoRooms();
             if(Button(R(x,666,223,53),"Kho bài",null,true,18))OpenLibrary(false);
             if(Button(R(x+237,666,223,53),"Linh thú",null,true,18)){wardrobeFromSetup=false;Change(Place.Mascots);}
             if(Button(R(x,735,223,53),"Danh sách tập"))Change(Place.Chapters);
@@ -82,7 +83,7 @@ namespace MemeDuel
             }else{
                 if(Button(R(x,817,274,43),OpenVerified?StockLabel:FullArtLabel,null,true,16,true))GoSetup(!OpenVerified);
             }
-            if(Button(R(x+293,817,167,43),"Cách chơi",null,true,16))Pop(Overlay.Help);
+            if(Button(R(x+293,817,167,43),"Tra cứu luật",null,true,16))Pop(Overlay.Help);
         }
         void GoSetup(bool fullArt=false)
         {

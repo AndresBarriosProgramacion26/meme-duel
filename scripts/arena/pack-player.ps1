@@ -5,10 +5,11 @@ param([Parameter(Mandatory)][ValidatePattern('^Release-[a-f0-9]{32}$')][string]$
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $out=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\arena\out'))
-$root=(Join-Path $out $Package)+'\'
-$tmp=Join-Path $out "$Package.zip"
+$build=Join-Path (Join-Path $out 'Releases') $Package
+$root=(Join-Path $build 'Windows')+'\'
+$tmp=Join-Path $build 'pending.zip'
 $zip=Join-Path $out 'Meme-Duel-Windows.zip'
-$records=Get-Content -LiteralPath (Join-Path $out "$Package.manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$records=Get-Content -LiteralPath (Join-Path $build 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $expected=@{}
 $archive=[IO.Compression.ZipFile]::Open($tmp,[IO.Compression.ZipArchiveMode]::Create)
 try {
@@ -38,7 +39,7 @@ try {
     if ($expected.Count -ne 0) {throw 'Missing files in ZIP.'}
 } finally {$archive.Dispose();$sha.Dispose()}
 if ([IO.File]::Exists($zip)) {
-    [IO.File]::Replace($tmp,$zip,(Join-Path $out "$Package.previous.zip"))
+    [IO.File]::Replace($tmp,$zip,(Join-Path $build 'previous.zip'))
 } else {
     [IO.File]::Move($tmp,$zip)
 }
