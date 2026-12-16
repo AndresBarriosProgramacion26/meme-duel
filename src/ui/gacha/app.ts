@@ -1,3 +1,6 @@
+import { bindAttribute, bindText, originalText } from '../../i18n/dom';
+import { format, language, word } from '../../i18n/locale';
+import { phrase } from '../../i18n/phrases';
 import { motionEase, motionTime, playOnDocument } from '../../../design/tokens/runtime';
 // Ứng dụng gacha (prototype): cửa hàng pack, bộ sưu tập, chế tạo, xem finish. Gắn vào 1 phần tử gốc.
 import './gacha.css';
@@ -62,10 +65,11 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
   });
   try { tab = localStorage.getItem('meme-duel:gacha:tab') ?? tab; } catch { /* bỏ qua */ }
 
-  function toast(msg: string) {
+  function toast(msg: string | (() => string)) {
     const el = document.createElement('div');
     el.className = 'ga-toast';
-    el.textContent = msg;
+    if (typeof msg === 'string') el.textContent = msg;
+    else bindText(el, msg);
     document.body.append(el);
     setTimeout(() => el.remove(), 2200);
   }
@@ -73,9 +77,12 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
   function renderWallet() {
     const owned = active.filter((c) => G.copies(s, c.id) > 0).length;
     wallet.innerHTML = `
-      <span class="ga-coin" title="Like: tiền mở pack, nhận qua chơi">👍 ${s.likes.toLocaleString('vi')} <small>Like</small></span>
-      <span class="ga-coin" title="Bụi Meme: phá lá thừa để có, dùng để tạo lá">✨ ${s.dust.toLocaleString('vi')} <small>Bụi</small></span>
+      <span class="ga-coin" title="Like: tiền mở pack, nhận qua chơi">👍 <b></b> <small>Like</small></span>
+      <span class="ga-coin" title="Bụi Meme: phá lá thừa để có, dùng để tạo lá">✨ <b></b> <small>Bụi</small></span>
       <span class="ga-coin" title="Số lá khác nhau đã có, trừ lá tạm rút">📚 ${owned}/${active.length}</span>`;
+    const [likes, dust] = wallet.querySelectorAll('b');
+    bindText(likes!, () => s.likes.toLocaleString(language()));
+    bindText(dust!, () => s.dust.toLocaleString(language()));
   }
 
   function render() {
@@ -103,13 +110,15 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
         <button class="btn btn--sm" data-earn="win">Thắng trận +${G.EARN.win}</button>
         <button class="btn btn--sm" data-earn="loss">Thua trận +${G.EARN.loss}</button>
         <button class="btn btn--sm" data-earn="mission">Nhiệm vụ ngày +${G.EARN.mission} (${s.day.missions}/${G.EARN.missionsPerDay})</button>
-        <span>Hôm nay từ trận: ${s.day.duelLikes}/${G.EARN.duelCapPerDay}${s.day.firstWin ? '' : ` · thắng đầu ngày +${G.EARN.firstWin}`}</span>
+        <span data-today></span>
       </div>
       <p class="ga-note">Mỗi pack ${G.PACK_PRICE} Like, ${G.PACK_SIZE} lá. Lá 8 chắc chắn từ R. Bảo hiểm: SR+ chắc chắn sau <b>${Math.max(1, sinceSR)}</b> pack nữa, UR chắc chắn sau <b>${Math.max(1, sinceUR)}</b> pack nữa (đếm chung mọi pack). <a href="#" data-act="rates">Xem tỉ lệ</a></p>
       <div class="ga-packs" data-g="all"></div>
       <div class="ga-filters" style="margin-top:var(--md-space-24)"><h2 style="margin:0">Theo hệ</h2>
         <input type="search" data-k="packq" placeholder="Tìm hệ…" aria-label="Tìm pack theo hệ" value="${esc(packQ)}"></div>
       <div class="ga-packs" data-g="he"></div>`;
+    bindText(el.querySelector('[data-today]')!, () => format('Hôm nay từ trận: {0}/{1}{2}', s.day.duelLikes,
+      G.EARN.duelCapPerDay, s.day.firstWin ? '' : ' · ' + format('thắng đầu ngày +{0}', G.EARN.firstWin)));
     const q = packQ.trim().toLowerCase();
     for (const p of PACKS.filter((x) => !q || x.id === 'all' || x.name.toLowerCase().includes(q))) {
       const pool = catalog.filter(p.filter);
@@ -208,7 +217,7 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
       const name = PACKS.find((p) => p.id === 'he:' + tag)!.name;
       const deck = G.starterDeck(catalog, tag);
       const n = [...deck.values()].reduce((a, b) => a + b, 0);
-      if (confirm(`Nhận bộ khởi đầu ${name}: ${n} lá (${deck.size} lá khác nhau)? Chỉ chọn được 1 lần.`) && G.claimStarter(s, catalog, tag)) {
+      if (confirm(format('Nhận bộ khởi đầu {0}: {1} lá ({2} lá khác nhau)? Chỉ chọn được 1 lần.', phrase(name), n, deck.size)) && G.claimStarter(s, catalog, tag)) {
         persist();
         toast(`Đã nhận bộ ${name}. Xem ở Bộ sưu tập.`);
         render();
@@ -235,7 +244,7 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
       cell.dataset.id = c.id;
       cell.tabIndex = 0;
       cell.setAttribute('role', 'button');
-      cell.setAttribute('aria-label', `${c.name}, ${c.rarity}, có ${n} bản${held ? ', tạm rút' : ''}`);
+      bindAttribute(cell, 'aria-label', () => format('{0}, {1}, có {2} bản{3}', c.name, c.rarity, n, held ? ', ' + word('tạm rút') : ''));
       cell.append(renderFinishCard(c, n ? bestFinish(c.id) : 'base', 'md'));
       const fins = Object.keys(s.cards[c.id] ?? {}).filter((k) => k !== 'base').length;
       cell.insertAdjacentHTML('beforeend', `<span class="ga-n">${held ? 'Tạm rút · ' : ''}${n ? `<b>×${n}</b>` : 'chưa có'}${fins ? ` <span class="f">◆${fins}</span>` : ''}</span>`);
@@ -311,7 +320,7 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
-    if (act === 'reset' && confirm('Xoá toàn bộ bộ sưu tập trong trình duyệt này và bắt đầu lại với 1000 Like? Nên xuất file trước.')) {
+    if (act === 'reset' && confirm(word('Xoá toàn bộ bộ sưu tập trong trình duyệt này và bắt đầu lại với 1000 Like? Nên xuất file trước.'))) {
       s = G.fresh(); persist(); render();
     }
   });
@@ -320,7 +329,7 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
     if (t instanceof HTMLInputElement && t.type === 'file' && t.files?.[0]) {
       try {
         const next = G.parseSave(await t.files[0].text());
-        if (!confirm(`Nhập bộ sưu tập ${Object.keys(next.cards).length} lá, ${next.likes} Like? Bộ hiện tại sẽ bị thay.`)) return;
+        if (!confirm(format('Nhập bộ sưu tập {0} lá, {1} Like? Bộ hiện tại sẽ bị thay.', Object.keys(next.cards).length, next.likes))) return;
         s = next; persist(); render(); toast('Đã nhập bộ sưu tập');
       } catch (err) { toast(err instanceof SyntaxError ? 'File không phải JSON.' : (err as Error).message); }
       return;
@@ -340,16 +349,28 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
       <div class="wrap"><div class="pic"></div><div class="side">
         <b class="meme-title" style="font-size:var(--md-font-size-title)">${esc(c.name)}</b>
         <div>${c.code} · <b>${c.rarity}</b> · đợt ${c.set}</div>
-        <div class="ga-note" style="margin:0">Vì sao ${c.rarity}: ${esc(c.why)}</div>
+        <div class="ga-note" data-reason style="margin:0"></div>
         ${held ? '<p class="ga-note"><b>Tạm rút</b> · Đang đối chiếu nguồn meme. Bạn vẫn giữ bản cũ nhưng chưa thể tạo, phá hoặc dùng lá này trong ván mới.</p>'
           : c.meme ? `<div class="ga-note" style="margin:0">Meme gốc: ${esc(c.meme)}</div>` : ''}
-        <div>Đang có: <b>${G.copies(s, c.id)}</b>/${G.MAX_COPIES} bản ${G.FINISHES.filter((x) => own[x]).map((x) => `· ${G.FINISH_LABEL[x]} ×${own[x]}`).join(' ')}</div>
+        <div>Đang có: <b>${G.copies(s, c.id)}</b><span data-owned></span></div>
         <div class="fin">${G.FINISHES.filter((x) => own[x] || x === 'base').map((x) => `<button class="chip ${x === fin ? 'is-on' : ''}" data-show="${x}">${G.FINISH_LABEL[x]}</button>`).join('')}</div>
         ${held ? '' : `<div class="row">${G.FINISHES.filter((x) => own[x]).map((x) => `<button class="btn btn--sm btn--danger" data-dis="${x}">Phá 1 ${G.FINISH_LABEL[x]} → +${Math.round(G.DUST_FROM[c.rarity] * G.FINISH_DUST_MUL[x])} ✨</button>`).join('')}</div>
         <div class="row"><button class="btn btn--primary btn--sm" data-craft ${s.dust < G.DUST_COST[c.rarity] || G.copies(s, c.id) >= G.MAX_COPIES ? 'disabled' : ''}>Tạo 1 bản · ${G.DUST_COST[c.rarity]} ✨</button>
         <span class="ga-note" style="margin:0">Bạn có ${s.dust} ✨</span></div>`}
       </div></div>`;
     d.querySelector('.pic')!.append(renderFinishCard(c, fin, 'lg', false));
+    originalText(d.querySelector('.side')!, c.text || c.flavor, c.pendulumText);
+    bindText(d.querySelector('[data-reason]')!, () => {
+      const translated = word(c.why);
+      const why = translated === c.why ? c.why.split(', ').map(word).join(', ') : translated;
+      return format('Vì sao {0}: {1}', c.rarity, why);
+    });
+    bindText(d.querySelector('[data-owned]')!, () => format('/{0} bản {1}', G.MAX_COPIES,
+      G.FINISHES.filter(x => own[x]).map(x => '· ' + word(G.FINISH_LABEL[x]) + ' ×' + own[x]).join(' ')));
+    for (const button of d.querySelectorAll<HTMLButtonElement>('[data-dis]')) {
+      const x = button.dataset.dis as G.Finish;
+      bindText(button, () => format('Phá 1 {0} → +{1} ✨', word(G.FINISH_LABEL[x]), Math.round(G.DUST_FROM[c.rarity] * G.FINISH_DUST_MUL[x])));
+    }
     enableTilt(d);
     d.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
@@ -357,7 +378,7 @@ export function mountGachaApp(root: HTMLElement, catalog: GachaCard[], names?: M
       const dis = t.closest<HTMLElement>('[data-dis]')?.dataset.dis as G.Finish | undefined;
       if (show) return again(show);
       if (dis && G.dismantle(s, c, dis)) { persist(); toast(`Đã phá, +${Math.round(G.DUST_FROM[c.rarity] * G.FINISH_DUST_MUL[dis])} ✨`); again(); }
-      if (t.closest('[data-craft]')) { const got = G.craft(s, c); if (got) { persist(); toast(`Đã tạo ${c.name}${got !== 'base' ? ' — ra ' + G.FINISH_LABEL[got] + '!' : ''}`); again(got); } }
+      if (t.closest('[data-craft]')) { const got = G.craft(s, c); if (got) { persist(); toast(() => got === 'base' ? format('Đã tạo {0}', c.name) : format('Đã tạo {0} — ra {1}!', c.name, word(G.FINISH_LABEL[got]))); again(got); } }
     });
     function again(x?: G.Finish) { d.close(); detail(c, x); }
     d.addEventListener('close', () => { d.remove(); if (!document.querySelector('.ga-detail')) render(); });

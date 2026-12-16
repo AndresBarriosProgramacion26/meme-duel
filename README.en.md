@@ -4,17 +4,23 @@
 [Tiếng Việt](README.md) · **English** · [日本語](docs/i18n/ja/README.md) · [한국어](docs/i18n/ko/README.md) · [简体中文](docs/i18n/zh-Hans/README.md) · [繁體中文](docs/i18n/zh-Hant/README.md) · [Español (Latinoamérica)](docs/i18n/es-419/README.md) · [Português (Brasil)](docs/i18n/pt-BR/README.md) · [Français](docs/i18n/fr/README.md) · [Deutsch](docs/i18n/de/README.md) · [Italiano](docs/i18n/it/README.md)
 <!-- /languages -->
 
-[Try the web prototype](https://jamesteven404.github.io/meme-duel/home.html) · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Roadmap](docs/rust/LO-TRINH.md) · [Verification](docs/rust/QA.md) · [Project map](docs/BAN-DO.md)
+[Download for Windows x64](https://github.com/JameSteven404/meme-duel/releases/latest) · [Try the web prototype](https://jamesteven404.github.io/meme-duel/home.html) · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Roadmap](docs/rust/LO-TRINH.md) · [Verification](docs/rust/QA.md) · [Project map](docs/BAN-DO.md)
 
-Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summon Hoàng Thượng and buff the rest of the team. Meme Duel is a Vietnamese-language community card game built around global Internet jokes.
+Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summon Hoàng Thượng and buff the rest of the team. Meme Duel is a community card game built around global Internet jokes, available in 11 interface languages.
 
 ## Try it
 
-**New to Meme Duel?** In the main menu, choose **HƯỚNG DẪN CHƠI** (How to play). The tutorial is in Vietnamese and available only on Windows. Work through [15 lessons and 39 practice steps](docs/rust/HUONG-DAN-CHOI.md) across three levels, from Cơ bản (basics) to Phối hợp (combos) and Nâng cao (advanced play). If you make a mistake, try the step again. Press `H` to toggle hints or `Esc` to return to the lesson list. The game remembers your current step.
+**On Windows**, download the Meme-Duel-Windows-x64 ZIP from the latest release. Select **Extract All** and wait until extraction finishes. Run **MemeDuel.exe** beside **UnityPlayer.dll**. Both players need version 0.2.0 for LAN.
+
+**New to Meme Duel?** In the main menu, choose **VI · Tiếng Việt → English** and then **HOW TO PLAY**. Work through [15 lessons and 39 practice steps](docs/rust/HUONG-DAN-CHOI.md) across three levels, from Basics to Combos and Advanced. If you make a mistake, try the step again. Press `H` to toggle hints or `Esc` to return to the lesson list. The game remembers your current step.
 
 The `main` branch includes **929 playable cards**, 35 starter decks, [four additional decks with verified local artwork](docs/rust/BON-BO.md), three AI difficulties and eight story episodes. The collection has one legal replay for every card, including entries awaiting art. The reference index keeps four retired codes alongside the active set, for a total of 933 records. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Search by original meme name in **Kho bài → Gốc meme** to see why a match was made. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
 
-**Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
+**Xem triệu hồi** shows 19 scenes from real matches. Summons show the card itself or its artwork in 2D.
+
+Under [Companions](docs/rust/LINH-THU.md), choose one of eight 3D companions. **Originals** lists the first four. **Field sets** adds one for each of the four themes. Select **Equip full set** or pair any companion with any field. Each half of the 3D board uses one of four stands to match that side’s theme.
+
+Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
 
 Open **Doi-chieu-meme.html** next to the Windows player to compare a card with its [meme references](arena/data/meme-review.json). The page tracks the identity of the meme and the quality of the picture match separately. Use **Xem triệu hồi → Clip X1 của bạn** in the Windows player to [preview and cue your own X1 MP4](docs/rust/CLIP-X1.md) for one session. Open **Gom-anh.html** for numbered replacements or to prepare one ZIP. Neither page submits files to a server.
 

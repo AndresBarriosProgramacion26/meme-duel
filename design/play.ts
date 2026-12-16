@@ -4,6 +4,11 @@
 // Hiệu năng (design/PERF.md): khung bàn dựng một lần; phần tử lá được giữ lại theo "chữ ký" trạng thái (đổi mới tạo lại,
 // vì renderCard còn phải đo chữ); mỗi khung chỉ thay ô có lá đổi; chọn lá / rê chuột chỉ đổi class, không vẽ lại.
 import { mountNav, h, cardAction } from './shared';
+import { mountCardDrag } from './drag';
+import { HAND_SUMMON } from '../src/engine/summon';
+import { bindAttribute, bindText, mountLanguage, originalText } from '../src/i18n/dom';
+import { format, language, onLanguageChange, word } from '../src/i18n/locale';
+import { eventText, phrase } from '../src/i18n/phrases';
 import { measuredLength } from './tokens/runtime';
 import './duel.css';
 import './play.css';
@@ -74,6 +79,7 @@ const isCard = (c: CardInst | HiddenCard | undefined): c is CardInst => !!c && !
 const inst = (uid: number) => { const c = v().cards[uid]; return isCard(c) ? c : null; };
 const defOf = (uid: number) => { const c = inst(uid); return c ? (c.tokenDef ?? DB[c.defId]) : null; };
 const who = (p: PlayerId) => (p === ME ? 'Bạn' : NAMES[p]);
+const displayName = (p: number) => p === ME ? word('Bạn') : botGame ? phrase(NAMES[OPP]) : NAMES[OPP];
 const viText = (s: string) => s.replace(/[Nn]gười chơi ([12])/g, (m, n: string) => (Number(n) - 1 === ME ? (m[0] === 'N' ? 'Bạn' : 'bạn') : NAMES[(Number(n) - 1) as PlayerId]));
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const myActions = (): Action[] => (shown && !queue.length ? shown.mv.actions : []);
@@ -112,7 +118,9 @@ function cardEl(uid: number, size: RenderOpts['size'], slot: Slot = 'board', ext
         });
     el.dataset.uid = String(uid);
     if (slot === 'board' || slot === 'hand') {
-      el.append(cardAction(d && c ? `${d.name}${c.faceUp ? '' : ' (úp)'}` : 'Lá úp'));
+      const action = cardAction(d && c ? d.name : 'Lá úp');
+      if (d && c && !c.faceUp) bindAttribute(action, 'aria-label', () => format('{0} (úp)', d.name));
+      el.append(action);
     }
     if (slot !== 'dlg') cache.set(key, el);
   }
@@ -239,7 +247,8 @@ function renderPile(p: PlayerId, kind: PileKind): void {
   const z = zones.get(`${p}:${kind}`)!;
   const count = z.querySelector('.z-count')!;
   if (count.textContent !== String(list.length)) count.textContent = String(list.length);
-  z.querySelector('button')!.setAttribute('aria-label', `${PILE_LABEL[kind]} ${p === ME ? 'của bạn' : `của ${who(p)}`}: ${list.length} lá`);
+  bindAttribute(z.querySelector('button')!, 'aria-label', () =>
+    format('{0} của {1}: {2} lá', word(PILE_LABEL[kind]), language() === 'vi' && p === ME ? 'bạn' : displayName(p), list.length));
   const top = kind === 'gy' || kind === 'banished' ? list[list.length - 1] : undefined;
   const glow = p === ME && kind === 'extra' && myActions().some((a) => a.type === 'extraSummon');
   let el: HTMLElement | null = null;
@@ -279,7 +288,7 @@ function renderHands(): void {
   const opp = $('hand-opp');
   const want = v().players[OPP].hand.length;
   opp.tabIndex = want ? 0 : -1;
-  opp.setAttribute('aria-label', 'Tay đối thủ, ' + want + ' lá úp');
+  bindAttribute(opp, 'aria-label', () => format('Tay đối thủ, {0} lá úp', want));
   while (opp.children.length > want) opp.lastElementChild!.remove();
   while (opp.children.length < want) opp.append(renderCard(BACK, { size: 'sm', faceDown: true }));
 }
@@ -309,7 +318,8 @@ function renderPlates(): void {
     const name = `${who(p)}${deck}`;
     if (r.name.dataset.v !== `${name}|${p === v().turnPlayer}`) {
       r.name.dataset.v = `${name}|${p === v().turnPlayer}`;
-      r.name.innerHTML = `${esc(name)}${p === v().turnPlayer ? '<i class="turn-dot" title="Đang tới lượt"></i>' : ''}`;
+      bindText(r.name, () => displayName(p) + deck);
+      if (p === v().turnPlayer) r.name.append(h('<i class="turn-dot" title="Đang tới lượt"></i>'));
     }
     setText(r.lp, String(pl.lp));
     r.bar.style.width = `${Math.max(0, Math.min(100, (pl.lp / 8000) * 100))}%`;
@@ -322,7 +332,7 @@ function renderPhase(): void {
   const acts = myActions();
   const next = acts.some((a) => a.type === 'nextPhase');
   const waitingMe = vw.prompt?.player === ME && acts.length > 0;
-  setText($('phase-turn'), `Lượt ${vw.turn} · ${who(vw.turnPlayer)}`);
+  bindText($('phase-turn'), () => format('Lượt {0}', vw.turn) + ' · ' + displayName(vw.turnPlayer));
   setText($('phase-name'), PHASE_VI[vw.phase]);
   const nextPhase = phaseLabel();
   setText($('phase-sec'), next ? (vw.phase === 'end' ? '→ hết lượt' : `→ ${nextPhase}`) : waitingMe ? 'Bấm: chọn' : vw.winner !== null ? '' : 'chờ…');
@@ -335,7 +345,8 @@ function renderPhase(): void {
   const end = $('end-btn') as HTMLButtonElement;
   end.hidden = !next || vw.phase === 'end';
   const busy = !acts.length && vw.winner === null;
-  setText($('status'), busy ? (vw.prompt?.player === OPP || vw.turnPlayer === OPP ? `${who(OPP)} đang nghĩ…` : '') : waitingMe ? 'Đang chờ bạn chọn' : '');
+  bindText($('status'), () => busy ? (vw.prompt?.player === OPP || vw.turnPlayer === OPP
+    ? format('{0} đang nghĩ…', displayName(OPP)) : '') : waitingMe ? word('Đang chờ bạn chọn') : '');
   $('pendulum-btn').hidden = !myActions().some(a => a.type === 'pendulumSummon');
   $('link-btn').hidden = !myActions().some(a => a.type === 'extraSummon' && a.method === 'link');
 }
@@ -353,6 +364,7 @@ function renderChain(): void {
     h(`<header>Chain ${ch.length}<small>giải quyết từ trái sang</small></header>`),
     ...ch.map((l, k) => {
       const li = h(`<div class="chain-link is-${l.controller === ME ? 'me' : 'opp'}"><span class="cl-num">${ch.length - k}</span><span class="cl-who">${esc(who(l.controller))}</span></div>`);
+      bindText(li.querySelector('.cl-who')!, () => displayName(l.controller));
       li.prepend(els[k]!);
       return li;
     }),
@@ -372,15 +384,15 @@ function renderLog(): void {
     if (line === 'Pha Rút bài.' && log[i - 1] === line) continue;
     const li = document.createElement('li');
     const t = viText(line);
-    li.textContent = t;
+    bindText(li, () => language() === 'vi' ? t : eventText(line, displayName));
     if (QUIET.test(t)) li.className = 'is-dim';
     frag.append(li);
   }
   list.append(frag);
   while (list.children.length > 300) list.firstElementChild!.remove();
   if (!$('log').hidden) list.scrollTop = list.scrollHeight;
-  const last = [...log.slice(logLen)].reverse().map(viText).find((t) => !QUIET.test(t));
-  if (last) toast(last);
+  const last = [...log.slice(logLen)].reverse().find((line) => !QUIET.test(viText(line)));
+  if (last) toast(() => language() === 'vi' ? viText(last) : eventText(last, displayName));
   logLen = log.length;
 }
 
@@ -416,6 +428,12 @@ function scheduleRender(): Promise<void> {
 
 // ---------- nhận khung từ bộ điều khiển, diễn fx theo thứ tự ----------
 function onUpdate(mv: MatchView, events: GameEvent[]): void {
+  cancelDrag();
+  // Giao diện có thể đang mở bộ phụ lúc khung mới của đối thủ tới.
+  // Không để nút cũ tiếp tục thao tác trên trạng thái khác.
+  closeMenu();
+  ($('choice') as HTMLDialogElement).close();
+  ($('prompt-pile') as HTMLDialogElement).close();
   queue.push({ mv, events, stats: mv.stats ?? {} });
   void drain();
 }
@@ -551,22 +569,33 @@ function phaseLabel(to?: 'end'): string {
 
 // ---------- menu hành động của lá ----------
 type Item = [label: string, run: () => void];
+const counterName = (name: string) => name === 'donate' ? 'Donate' : name === 'khoang' ? 'Khoáng' : name;
 const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
 
-function actionsFor(uid: number): Item[] {
-  const acts = myActions();
+function actionsFor(uid: number, acts = myActions(), dropped = false): Item[] {
   if (!acts.length || (v().prompt && v().prompt!.kind !== 'priority')) return [];
   const items: Item[] = [];
   const sums = acts.filter((a): a is Extract<Action, { type: 'normalSummon' | 'set' }> => (a.type === 'normalSummon' || a.type === 'set') && a.uid === uid);
   for (const type of ['normalSummon', 'set'] as const) {
-    const opts = sums.filter((a) => a.type === type);
-    if (!opts.length) continue;
-    const n = opts[0]!.tributes.length;
-    const label = (type === 'normalSummon' ? 'Triệu hồi' : 'Úp') + (n ? ` (tế ${n})` : '');
-    items.push([label, () => (opts.length === 1 ? send(opts[0]!) : chooseTributes(uid, opts))]);
+    const list = sums.filter((a) => a.type === type);
+    for (const n of new Set(list.map(a => a.tributes.length))) {
+      const opts = list.filter(a => a.tributes.length === n);
+      const def = defOf(uid);
+      const alt = type === 'normalSummon' && !n && !def?.noTributeWhen ? def : null;
+      const tokens = alt?.normalSummonCountersInsteadOfTribute;
+      const cost = n ? ` (tế ${n})` : alt?.normalSummonLpInsteadOfTribute ? ` (−${alt.normalSummonLpInsteadOfTribute} LP)`
+        : tokens ? ` (−${tokens.count} ${counterName(tokens.name)})` : '';
+      const label = (type === 'normalSummon' ? 'Triệu hồi' : 'Úp') + cost;
+      items.push([label, () => n ? chooseTributes(uid, opts) : send(opts[0]!)]);
+    }
   }
   const effs = acts.filter((a): a is Extract<Action, { type: 'activate' }> => a.type === 'activate' && a.uid === uid);
-  for (const a of effs) items.push([effs.length > 1 ? `Kích hoạt (hiệu ứng ${a.effectIndex + 1})` : 'Kích hoạt', () => send(a)]);
+  for (const a of effs) {
+    const cost = defOf(uid)?.handSummon?.counterCost;
+    const label = a.effectIndex === HAND_SUMMON ? 'Triệu hồi đặc biệt' + (cost ? ` (−${cost.count} ${counterName(cost.name)})` : '')
+      : effs.length > 1 && a.effectIndex >= 0 ? `Kích hoạt (hiệu ứng ${a.effectIndex + 1})` : 'Kích hoạt';
+    items.push([label, () => send(a)]);
+  }
   for (const a of acts) {
     if (a.type === 'placePendulum' && a.uid === uid)
       items.push([`Đặt Scale ${defOf(uid)?.pendulumScale} bên ${a.index === 0 ? 'trái' : 'phải'}`, () => send(a)]);
@@ -577,20 +606,27 @@ function actionsFor(uid: number): Item[] {
   }
   const atks = acts.filter((a): a is Extract<Action, { type: 'attack' }> => a.type === 'attack' && a.attacker === uid);
   if (atks.length === 1 && atks[0]!.target === null) items.push(['Tấn công trực tiếp', () => send(atks[0]!)]);
+  else if (dropped && atks.length === 1) items.push(['Tấn công', () => send(atks[0]!)]);
   else if (atks.length) items.push(['Tấn công', () => chooseAttack(uid, atks)]);
   return items;
 }
 
-function openMenu(uid: number, anchor: HTMLElement): void {
+function openMenu(uid: number, anchor: HTMLElement, options?: Action[]): void {
   const menu = $('menu');
-  const items = actionsFor(uid);
+  const frame = shown;
+  const items = actionsFor(uid, options, !!options);
   if (!items.length) return void (menu.hidden = true);
   menu.replaceChildren(...items.map(([label, run]) => {
     const b = h<HTMLButtonElement>(`<button></button>`);
-    b.textContent = label;
-    b.onclick = () => { closeMenu(); run(); };
+    bindText(b, () => phrase(label));
+    b.onclick = () => {
+      if (!b.isConnected || !inputReady() || frame !== shown) return;
+      closeMenu();
+      run();
+    };
     return b;
   }));
+  if (options?.some(a => a.type === 'attack')) anchor.classList.add('drop-confirm');
   menu.hidden = false;
   const stage = $('stage').getBoundingClientRect();
   const r = anchor.getBoundingClientRect();
@@ -620,12 +656,82 @@ function setSelected(uid: number | null): void {
 }
 function closeMenu(): void {
   $('menu').hidden = true;
+  $('stage').querySelector('.drop-confirm')?.classList.remove('drop-confirm');
   if (selected !== null) setSelected(null);
+}
+
+// Máy luật tự xếp quái thường và Phép/Bẫy vào hàng. Chỉ đặt Pendulum
+// và đòn đánh có địa chỉ đích cụ thể. Mỗi vùng chỉ giữ các lệnh có trong
+// khung đang xem, kể cả khi đang dùng ghế khách hoặc đối thủ đang úp bài.
+const cancelDrag = mountCardDrag($('stage'), (uid, el) => {
+  if (!inputReady()) return;
+  const frame = shown, duel = match, card = inst(uid), def = defOf(uid);
+  if (!frame || !duel || !card || !def || card.controller !== ME) return;
+  const hand = card.zone === 'hand';
+  const targets = new Map<HTMLElement, Action[]>();
+  const include = (target: HTMLElement | undefined, act: Action) => {
+    if (!target) return;
+    const group = targets.get(target) ?? [];
+    group.push(act);
+    targets.set(target, group);
+  };
+  const center = $('board').querySelector<HTMLElement>('.row--mid > .z:nth-child(5)')!;
+  const pl = frame.mv.view.players[ME];
+  const legal = myActions();
+  // Máy luật xếp ô. Kể cả khi hết chỗ, thả lên hàng quái chỉ chọn hàng,
+  // tuyệt đối không dùng ô thả để chọn sẵn hoặc loại bớt phương án trả giá.
+  const replaceable = new Set<number>();
+  if (!pl.mmz.includes(null)) for (const a of legal) {
+    if ((a.type === 'normalSummon' || a.type === 'set') && a.uid === uid)
+      for (const t of a.tributes) replaceable.add(t);
+  }
+  const row = (kind: 'mmz' | 'stz', act: Action) => pl[kind].forEach((occupant, i) => {
+    if (occupant === null || (kind === 'mmz' && replaceable.has(occupant)))
+      include(zones.get(`${ME}:${kind}:${i}`), act);
+  });
+  for (const act of legal) {
+    if (act.type === 'attack' && act.attacker === uid) {
+      const target = act.target === null ? $('p-opp') :
+        $('board').querySelector<HTMLElement>(`.mc[data-uid="${act.target}"]`)?.closest<HTMLElement>('.z');
+      include(target ?? undefined, act);
+      continue;
+    }
+    if (!('uid' in act) || act.uid !== uid) continue;
+    if (hand && (act.type === 'normalSummon' || act.type === 'set' ||
+        (act.type === 'activate' && act.effectIndex === HAND_SUMMON))) row('mmz', act);
+    else if (hand && act.type === 'placePendulum') include(zones.get(`${ME}:stz:${act.index}`), act);
+    else if (hand && def.kind !== 'monster' && (act.type === 'setSpellTrap' || act.type === 'activate')) {
+      if (def.subtype === 'field') include(zones.get(`${ME}:field`), act);
+      else row('stz', act);
+    } else if (act.type === 'activate' || act.type === 'flipSummon' || act.type === 'changePosition' || act.type === 'normalSummon') {
+      include(center, act);
+    }
+  }
+  return {
+    targets,
+    valid: () => frame === shown && match === duel && inputReady() && el.isConnected,
+    start() {
+      closeMenu();
+      showDetail(uid);
+      const attacking = [...targets.values()].some(group => group.some(a => a.type === 'attack'));
+      $('drop-tip').textContent = attacking ? 'Thả lên mục tiêu rồi xác nhận.' :
+        hand ? 'Thả vào vùng sáng để chọn cách chơi. Ô thường được xếp tự động.' : 'Thả vào giữa sân để chọn hành động.';
+    },
+    drop(target, actions) {
+      setSelected(uid);
+      openMenu(uid, target, actions);
+    },
+  };
+});
+
+function inputReady(): boolean {
+  return !!match && !!shown && !draining && !queue.length && !resultShown && !$('stage').inert &&
+    v().winner === null && !document.querySelector('dialog[open]');
 }
 
 document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
-  if (!shown || t.closest('#menu, dialog, .phase-dial, .topbar, .log, .setup')) return;
+  if (!inputReady() || t.closest('#menu, dialog, .phase-dial, .topbar, .log, .setup, .topnav, .md-original')) return;
   if (t.closest('#hand-opp')) { closeMenu(); showDetail(-1); return; }
   const pileEl = t.closest<HTMLElement>('[data-pile]');
   if (pileEl) return openPile(pileEl.dataset.pile!);
@@ -639,24 +745,27 @@ document.addEventListener('click', (e) => {
 
 // ---------- hộp thoại chọn ----------
 interface Opt { value: number; uid?: number; label?: string }
-interface Ask { title: string; desc: string; opts: Opt[]; min: number; max: number; onOk: (choice: number[]) => void; quietPhase?: boolean; cancel?: string; onCancel?: () => void; okLabel?: string }
+interface Ask { title: string; desc: string; translatedDesc?: () => string; opts: Opt[]; min: number; max: number; onOk: (choice: number[]) => void; quietPhase?: boolean; compatible?: (ids: number[]) => boolean; cancel?: string; onCancel?: () => void; okLabel?: string }
 
 function ask(q: Ask): void {
   const dlg = $('choice') as HTMLDialogElement;
+  const frame = shown;
   let chosen: number[] = [];
   $('ch-title').textContent = q.title;
-  $('ch-desc').textContent = q.desc;
+  if (q.translatedDesc) bindText($('ch-desc'), q.translatedDesc);
+  else $('ch-desc').textContent = q.desc;
   delete $('ch-detail').dataset.uid;
   $('ch-detail').replaceChildren();
   const ok = h<HTMLButtonElement>(`<button class="pbtn pbtn--ok"></button>`);
   ok.textContent = q.okLabel ?? 'Xác nhận';
   const sync = () => {
-    ok.disabled = chosen.length < q.min || chosen.length > q.max;
+    ok.disabled = chosen.length < q.min || chosen.length > q.max || q.compatible?.(chosen) === false;
     for (const el of $('ch-picks').children) {
       const active = chosen.includes(Number((el as HTMLElement).dataset.value));
       el.classList.toggle('is-selected', active);
       el.setAttribute('aria-pressed', String(active));
-      (el as HTMLButtonElement).disabled = q.max > 1 && !active && chosen.length >= q.max;
+      (el as HTMLButtonElement).disabled = q.max > 1 && !active && (chosen.length >= q.max ||
+        q.compatible?.([...chosen, Number((el as HTMLElement).dataset.value)]) === false);
     }
   };
   $('ch-picks').scrollLeft = 0;
@@ -668,12 +777,13 @@ function ask(q: Ask): void {
         const choiceDef = DB[v().choiceCards?.[o.uid] ?? ''];
         el.append(choiceDef ? renderCard(cardView(choiceDef), { size: 'sm' })
           : cardEl(o.uid, 'sm', 'dlg', { position: 'atk', ...(inst(o.uid)?.controller === ME && { faceDown: false }) }));
-        const name = (choiceDef ?? defOf(o.uid))?.name ?? 'Lá úp';
+        const name = (choiceDef ?? defOf(o.uid))?.name;
         el.firstElementChild?.removeAttribute('role');
         el.firstElementChild?.removeAttribute('tabindex');
         el.append(h('<small></small>'));
-        el.lastElementChild!.textContent = o.label ? name + ' · ' + o.label : name;
-        el.setAttribute('aria-label', el.lastElementChild!.textContent);
+        const caption = () => (name ?? word('Lá úp')) + (o.label ? ' · ' + phrase(o.label) : '');
+        bindText(el.lastElementChild!, caption);
+        bindAttribute(el, 'aria-label', caption);
         const uid = o.uid;
         el.onmouseenter = el.onfocus = () => dialogDetail(uid);
       } else {
@@ -696,20 +806,21 @@ function ask(q: Ask): void {
   if (q.cancel) {
     const c = h<HTMLButtonElement>(`<button class="pbtn pbtn--ghost"></button>`);
     c.textContent = q.cancel;
-    c.onclick = () => { if (!c.isConnected) return; dlg.close(); q.onCancel?.(); };
+    c.onclick = () => { if (!c.isConnected || shown !== frame || draining || queue.length) return; dlg.close(); q.onCancel?.(); };
     actions.push(c);
   }
   if (q.quietPhase) {
     const quiet = h<HTMLButtonElement>('<button class="pbtn pbtn--ghost">Không hỏi tới khi có việc</button>');
-    quiet.onclick = () => { skipPhasePrompts = true; dlg.close(); q.onCancel?.(); };
+    quiet.onclick = () => { if (!quiet.isConnected || shown !== frame || draining || queue.length) return; skipPhasePrompts = true; dlg.close(); q.onCancel?.(); };
     actions.push(quiet);
   }
   // nút của hộp thoại cũ (đã bị thay) không được đóng hộp thoại mới
-  ok.onclick = () => { if (ok.disabled || !ok.isConnected) return; dlg.close(); q.onOk(chosen); };
+  ok.onclick = () => { if (ok.disabled || !ok.isConnected || shown !== frame || draining || queue.length) return; dlg.close(); q.onOk(chosen); };
   actions.push(ok);
   $('ch-actions').replaceChildren(...actions);
   sync();
   if (!dlg.open) dlg.showModal();
+  dlg.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
   fitCards(dlg); // lá trong dialog chỉ đo được kích thước sau khi dialog hiện
   const first = q.opts.find((o) => o.uid !== undefined);
   if (first) dialogDetail(first.uid!);
@@ -728,6 +839,7 @@ function dialogDetail(uid: number, box = $('ch-detail')): void {
   box.children[0]!.textContent = cv.name;
   box.children[1]!.textContent = detailMeta(cv, uid);
   box.children[2]!.textContent = detailText(cv);
+  originalText(box, cv.text || cv.flavor, cv.pendulumText);
 }
 
 function chooseTributes(uid: number, opts: Extract<Action, { type: 'normalSummon' | 'set' }>[]): void {
@@ -736,13 +848,15 @@ function chooseTributes(uid: number, opts: Extract<Action, { type: 'normalSummon
   ask({
     title: `Chọn ${n} quái để tế`, desc: `Tế để ${opts[0]!.type === 'set' ? 'úp' : 'triệu hồi'} "${defOf(uid)?.name}".`,
     opts: pool.map((u) => ({ value: u, uid: u })), min: n, max: n, cancel: 'Huỷ',
+    compatible: c => opts.some(o => c.every(u => o.tributes.includes(u))),
     onOk: (c) => { const a = opts.find((o) => sameSet(o.tributes, c)); if (a) send(a); },
   });
 }
 
 function chooseAttack(uid: number, atks: Extract<Action, { type: 'attack' }>[]): void {
   ask({
-    title: `Tấn công bằng "${defOf(uid)?.name}"`, desc: `Chọn quái của ${who(OPP)} làm mục tiêu.`,
+    title: `Tấn công bằng "${defOf(uid)?.name}"`, desc: '',
+    translatedDesc: () => format('Chọn quái của {0} làm mục tiêu.', displayName(OPP)),
     opts: atks.map((a) => (a.target === null ? { value: 0, label: 'Tấn công trực tiếp' } : { value: a.target, uid: a.target })),
     min: 1, max: 1, cancel: 'Huỷ',
     onOk: ([t]) => { const a = atks.find((x) => (x.target ?? 0) === t); if (a) send(a); },
@@ -766,10 +880,11 @@ function openPrompt(): void {
     const effs = acts.filter((a): a is Extract<Action, { type: 'activate' }> => a.type === 'activate');
     const ctx = pr.context as { nextPhase?: boolean; to?: 'end' } | undefined;
     const phaseWindow = !top && !!ctx?.nextPhase;
-    const what = top ? `${who(top.controller)} vừa kích hoạt "${src?.name}".` : 'Bạn có thể phản hồi việc vừa xảy ra.';
+    const what = () => top ? format('{0} vừa kích hoạt "{1}".', displayName(top.controller), src?.name ?? '') : word('Bạn có thể phản hồi việc vừa xảy ra.');
     return ask({
       title: phaseWindow ? `Kích hoạt trước khi sang ${phaseLabel(ctx?.to)}?` : top ? 'Xâu chuỗi?' : 'Dùng hiệu ứng?',
-      desc: phaseWindow ? 'Chọn lá để kích hoạt, hoặc bỏ qua.' : `${what} Chọn lá để kích hoạt, hoặc bỏ qua.`,
+      desc: '',
+      translatedDesc: () => (phaseWindow ? '' : what() + ' ') + word('Chọn lá để kích hoạt, hoặc bỏ qua.'),
       quietPhase: phaseWindow,
       opts: effs.map((a, i) => ({ value: i, uid: a.uid, label: effs.filter((b) => b.uid === a.uid).length > 1 ? `Hiệu ứng ${a.effectIndex + 1}` : undefined })),
       min: 1, max: 1, cancel: 'Bỏ qua', okLabel: 'Kích hoạt',
@@ -843,21 +958,22 @@ function showDetail(uid: number): void {
   detailKey = key;
   const det = $('detail');
   const info = h('<div class="detail-info"><h4></h4><div class="detail-meta"></div><p class="detail-text"></p></div>');
-  info.querySelector('h4')!.textContent = cv?.name ?? 'Lá úp';
+  bindText(info.querySelector('h4')!, () => cv?.name ?? word('Lá úp'));
   info.querySelector('.detail-meta')!.textContent = cv ? detailMeta(cv, uid) : '';
   info.querySelector('.detail-text')!.textContent = cv ? detailText(cv) : 'Thông tin lá bài đang ẩn.';
-  det.replaceChildren(renderCard(cv ?? BACK, { size: 'lg', faceDown: !cv, atk: st?.atk, def: st?.def }), info);
+  if (cv) originalText(info, cv.text || cv.flavor, cv.pendulumText);
+  det.replaceChildren(renderCard(cv ?? BACK, { size: 'lg', inspect: true, faceDown: !cv, atk: st?.atk, def: st?.def }), info);
   det.hidden = false;
 }
 function resetDetail(): void {
   detailKey = '';
   inspectedUid = undefined;
-  $('detail').replaceChildren(h('<p class="detail-hint">Chạm hoặc rê chuột lên một lá để đọc hiệu ứng.</p>'));
+  $('detail').replaceChildren(h('<p class="detail-hint">Bấm lá để mở menu, hoặc kéo vào vùng sáng rồi xác nhận.</p>'));
 }
 
 for (const event of ['mouseover', 'focusin']) {
   document.addEventListener(event, e => {
-    if (!shown) return;
+    if (!shown || $('stage').classList.contains('is-dragging')) return;
     const target = e.target as HTMLElement;
     if (target.closest('#hand-opp')) return showDetail(-1);
     const el = target.closest<HTMLElement>('.stage .mc[data-uid]');
@@ -866,10 +982,13 @@ for (const event of ['mouseover', 'focusin']) {
 }
 
 function openPile(key: string): void {
+  const frame = shown;
+  closeMenu();
   const [p, kind] = key.split(':') as [string, PileKind];
   const pid = Number(p) as PlayerId;
   const names = { gy: 'Mộ', banished: 'Vùng loại bỏ', deck: 'Bộ bài', extra: 'Extra Deck' };
-  $('pile-title').textContent = `${names[kind]} của ${pid === ME ? 'bạn' : who(pid)}`;
+  bindText($('pile-title'), () => format('{0} của {1}', word(names[kind]),
+    language() === 'vi' && pid === ME ? 'bạn' : displayName(pid)));
   const list = v().players[pid][kind];
   const visible = list.filter((u) => inst(u));
   const detail = $('pile-detail');
@@ -883,7 +1002,11 @@ function openPile(key: string): void {
     actions.replaceChildren(...(pid === ME ? actionsFor(uid) : []).map(([label, run]) => {
       const button = h<HTMLButtonElement>('<button class="pbtn"></button>');
       button.textContent = label;
-      button.onclick = () => { ($('prompt-pile') as HTMLDialogElement).close(); run(); };
+      button.onclick = () => {
+        if (!button.isConnected || shown !== frame || draining || queue.length) return;
+        ($('prompt-pile') as HTMLDialogElement).close();
+        run();
+      };
       return button;
     }));
   };
@@ -901,6 +1024,7 @@ function openPile(key: string): void {
       : [h(`<p>${list.length ? `${list.length} lá, không xem được.` : 'Trống.'}</p>`)]),
   );
   ($('prompt-pile') as HTMLDialogElement).showModal();
+  $('prompt-pile').querySelector<HTMLButtonElement>('[data-close]')?.focus({ preventScroll: true });
   fitCards($('prompt-pile'));
   if (visible.length) inspect(visible[0]!);
 }
@@ -933,9 +1057,10 @@ $('end-btn').onclick = () => {
 };
 
 let toastTimer = 0;
-function toast(msg: string): void {
+function toast(msg: string | (() => string)): void {
   const t = $('toast');
-  t.textContent = msg;
+  if (typeof msg === 'string') t.textContent = msg;
+  else bindText(t, msg);
   t.classList.remove('is-on');
   requestAnimationFrame(() => t.classList.add('is-on')); // bật lại animation mà không ép layout
   clearTimeout(toastTimer);
@@ -946,7 +1071,7 @@ $('log-btn').onclick = () => { const l = $('log'); l.hidden = !l.hidden; if (!l.
 document.querySelector('[data-close-log]')!.addEventListener('click', () => ($('log').hidden = true));
 $('resign-btn').onclick = () => {
   if (!match || !shown || v().winner !== null || resultShown) return;
-  if (confirm('Đầu hàng ván này?')) resign();
+  if (confirm(word('Đầu hàng ván này?'))) resign();
 };
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeMenu(); $('log').hidden = true; return; }
@@ -964,6 +1089,7 @@ function resign(): void {
 async function showResult(winner: PlayerId | 'draw', resigned = false): Promise<void> {
   if (resultShown) return;
   resultShown = true;
+  window.removeEventListener('beforeunload', protectDuel);
   ($('choice') as HTMLDialogElement).close();
   ($('prompt-pile') as HTMLDialogElement).close();
   $('resign-btn').hidden = true;
@@ -971,7 +1097,9 @@ async function showResult(winner: PlayerId | 'draw', resigned = false): Promise<
   const res = winner === 'draw' ? 'draw' : winner === ME ? 'win' : 'lose';
   const el = await playResultFx(res);
   const box = h(`<div class="result-actions"><p></p><small></small><button class="btn btn--primary">Chơi lại</button><button class="btn">Đổi bộ bài</button></div>`);
-  box.querySelector('p')!.textContent = resigned ? 'Bạn đã đầu hàng.' : res === 'win' ? `Bạn thắng ${who(OPP)}!` : res === 'lose' ? `${who(OPP)} thắng. Gỡ lại không?` : 'Hoà.';
+  bindText(box.querySelector('p')!, () => resigned ? word('Bạn đã đầu hàng.') :
+    res === 'win' ? format('Bạn thắng {0}!', displayName(OPP)) :
+    res === 'lose' ? format('{0} thắng. Gỡ lại không?', displayName(OPP)) : word('Hoà.'));
   if (botGame) {
     // ví tự chặn cộng 2 lần cùng matchId, ván quá ngắn hay đầu hàng thì không tính
     const r = reportMatchEnd({ matchId: `bot-${botGame.seed}`, me: ME, winner, vs: 'bot', turns: shown ? v().turn : 0, resignedBy: resigned ? ME : undefined });
@@ -988,12 +1116,39 @@ async function showResult(winner: PlayerId | 'draw', resigned = false): Promise<
 // ---------- chọn bộ & vào trận ----------
 function renderSetup(): void {
   for (const [id, get, set] of [['pick-me', () => deckMe, (x: string) => (deckMe = x)], ['pick-bot', () => deckBot, (x: string) => (deckBot = x)]] as const) {
-    $(id).replaceChildren(
+    const row = $(id);
+    const heading = $(id + '-title');
+    const strip = h('<div class="picker-nav"></div>');
+    const move = (step: number) => {
+      const button = h<HTMLButtonElement>('<button class="icon-btn" type="button"></button>');
+      button.setAttribute('aria-controls', id);
+      bindAttribute(button, 'aria-label', () => word(step < 0 ? 'Trước' : 'Tiếp theo') + ' · ' + word(id === 'pick-me' ? 'Bộ của bạn' : 'Bộ của bot'));
+      button.textContent = step < 0 ? '‹' : '›';
+      button.onclick = () => row.scrollBy({ left: step * (row.clientWidth - 16) });
+      return button;
+    };
+    const prev = move(-1), next = move(1);
+    const arrows = () => {
+      prev.disabled = row.scrollLeft <= 1;
+      next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+    };
+    strip.append(prev, next);
+    heading.after(strip);
+    row.onscroll = arrows;
+    new ResizeObserver(arrows).observe(row);
+    row.replaceChildren(
       ...DECKS.map((d) => {
         const b = h<HTMLButtonElement>(`<button class="deck-opt${get() === d.id ? ' is-on' : ''}" aria-pressed="${get() === d.id}"></button>`);
         const face = CARD_DB[d.list.main.find((x) => CARD_DB[x]!.kind === 'monster')!]!;
         b.append(renderCard(cardView(face), { size: 'sm' }), h(`<b>${d.name}</b>`), h(`<small>${d.list.extra.length ? `Extra ${d.list.extra.length}` : 'Không Extra'}</small>`));
-        b.onclick = () => { set(d.id); renderSetup(); };
+        b.onclick = () => {
+          set(d.id);
+          // Giữ chỗ đang xem trong dãy bộ và tiêu điểm bàn phím.
+          for (const el of $(id).children) {
+            el.classList.toggle('is-on', el === b);
+            el.setAttribute('aria-pressed', String(el === b));
+          }
+        };
         return b;
       }),
     );
@@ -1024,6 +1179,7 @@ export function startDuel(o: { match: Duel; me: PlayerId; names: [string, string
   resetDetail();
   $('detail').hidden = false;
   match = o.match;
+  window.addEventListener('beforeunload', protectDuel);
   void playDuelStartFx({ me: o.names[ME], opp: o.names[OPP] });
   match.subscribe(ME, onUpdate);
 }
@@ -1064,7 +1220,18 @@ function start(): void {
   } satisfies BotRequest);
 }
 
+// Trình duyệt tự hỏi khi đóng hoặc điều hướng sang trang khác sau thao tác
+// đầu tiên. Đổi ngôn ngữ trong ván và sau khi mất phòng không hiện xác nhận.
+function protectDuel(e: BeforeUnloadEvent): void {
+  if (!match || resultShown || shown?.mv.view.winner != null ||
+      document.querySelector('.net-status:not([data-phase="playing"])')) return;
+  e.preventDefault();
+  e.returnValue = true;
+}
+
 function closeDuel(): void {
+  window.removeEventListener('beforeunload', protectDuel);
+  cancelDrag();
   duelNumber++;
   match?.dispose();
   match = null;
@@ -1083,10 +1250,27 @@ function backToSetup(): void {
   $('detail').hidden = true;
   $('setup').hidden = false;
   $('stage').inert = true;
-  renderSetup();
   $('start').focus({ preventScroll: true });
 }
 
+for (const id of ['choice', 'prompt-pile']) {
+  const bar = document.createElement('div');
+  bar.className = 'dialog-language';
+  $(id).prepend(bar);
+  mountLanguage(bar);
+}
+mountLanguage($('log').querySelector('header')!);
+onLanguageChange(() => {
+  cancelDrag();
+  if (!shown || resultShown) return;
+  fitBoard();
+  const menu = $('menu');
+  if (!menu.hidden) {
+    const stage = $('stage');
+    menu.style.left = Math.max(0, Math.min(menu.offsetLeft, stage.clientWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(0, Math.min(menu.offsetTop, stage.clientHeight - menu.offsetHeight - 8)) + 'px';
+  }
+});
 $('start').onclick = start;
 const botLevel = $('bot-level') as HTMLSelectElement;
 botLevel.replaceChildren(...BOT_LEVELS.map(x => new Option(`${x.level} ${x.name}`, String(x.level))));

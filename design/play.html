@@ -33,11 +33,12 @@
       <span class="play-status" id="status" aria-live="polite"></span>
     </div>
     <aside class="log" id="log" hidden>
-      <header><b>Nhật ký</b><button class="icon-btn" data-close-log>✕</button></header>
+      <header><b>Nhật ký</b><button class="icon-btn" data-close-log aria-label="Đóng">✕</button></header>
       <ol id="log-list"></ol>
     </aside>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="drop-tip" id="drop-tip" role="status"></div>
     <div class="action-menu" id="menu" hidden></div>
   </main>
 
@@ -46,6 +47,7 @@
     <div class="setup-box panel">
       <h1 id="setup-title">Chơi thử với bot</h1>
       <p>Chọn hai bộ bài và độ khó để vào trận.</p>
+      <p class="setup-tip">Bấm lá để mở menu, hoặc kéo vào vùng sáng rồi xác nhận.</p>
       <div class="setup-decks">
         <section aria-labelledby="pick-me-title">
           <h2 id="pick-me-title">Bộ của bạn</h2>

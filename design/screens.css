@@ -14,11 +14,14 @@
 .home-title { font-size: var(--md-font-size-page); line-height: var(--md-font-line-page); margin: 0; transform: rotate(-3deg); }
 .home-title span { display: block; color: var(--accent, var(--md-color-accent)); }
 .home-tag { font-size: var(--md-font-size-lead); color: var(--md-color-muted); margin: var(--md-space-16) 0 var(--md-space-24); max-width: calc(var(--md-space-64) * 7.1875); }
-.home-actions { display: grid; gap: var(--md-space-12); max-width: calc(var(--md-space-64) * 6.5625); }
-.home > * { position: relative; z-index: var(--md-layer-board); }
+.home-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--md-space-12); max-width: calc(var(--md-space-64) * 6.5625); }
+.home > * { min-inline-size: 0; position: relative; z-index: var(--md-layer-board); }
 /* nút menu dạng thanh: vạch vàng bên trái, sáng lên khi rê */
 .home-actions .btn {
   justify-content: flex-start;
+  flex-wrap: wrap;
+  row-gap: var(--md-space-4);
+  text-align: start;
   padding: var(--md-space-12) var(--md-space-16) var(--md-space-12) var(--md-space-24);
   font-size: var(--md-font-size-label);
   border-left: var(--md-stroke-focus) solid var(--md-color-accent);
@@ -29,8 +32,9 @@
 .home-actions .btn small { margin-left: auto; font-size: var(--md-font-size-label); font-weight: var(--md-font-weight-label); opacity: 0.75; }
 .room-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-space-8); padding: var(--md-space-12) var(--md-space-12); }
 .room-code { font: var(--md-font-page); letter-spacing: var(--md-track-caption); color: var(--md-color-accent-hover); text-shadow: var(--md-shadow-raised); }
-.join { display: flex; gap: var(--md-space-8); }
-.join input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: var(--md-track-caption); font-weight: var(--md-font-weight-page); }
+.join { display: flex; flex-wrap: wrap; gap: var(--md-space-8); min-inline-size: 0; }
+.join .btn { flex: 1 0 auto; justify-content: center; }
+.join input { flex: 1 1 calc(var(--md-space-64) * 3 + var(--md-space-24)); min-width: 0; text-transform: uppercase; letter-spacing: var(--md-track-caption); font-weight: var(--md-font-weight-page); }
 .join input::placeholder { text-transform: none; letter-spacing: var(--md-track-default); font-weight: var(--md-font-weight-body); }
 .join input[aria-invalid='true'] { border-color: var(--md-color-danger); }
 .join-msg { min-height: var(--md-icon-control); margin: calc(-1 * var(--md-space-4)) 0 0; font-size: var(--md-font-size-caption); color: var(--md-color-muted); }
@@ -207,7 +211,11 @@
 .arrows label { position: relative; }
 .arrows label:has(input:focus-visible) { outline: var(--md-stroke-focus) solid var(--md-color-accent-hover); outline-offset: var(--md-stroke-focus); }
 
-/* ---------- màn hẹp: chỉ cần không vỡ ---------- */
+/* Ở điện thoại, tách vai trò người chơi khỏi nhãn hành động. */
+@container style(--md-grid-columns: 4) {
+  .home-actions .btn { padding: var(--md-space-8) var(--md-space-12); }
+  .home-actions .btn small { flex-basis: 100%; margin: 0; font: var(--md-font-caption); }
+}
 @container not style(--md-grid-columns: 12) {
   .home { grid-template-columns: minmax(0, 1fr); overflow-x: clip; }
   .fan { height: calc(var(--md-space-64) * 5.625); --card-lg: calc(var(--md-space-16) * 11.875); }

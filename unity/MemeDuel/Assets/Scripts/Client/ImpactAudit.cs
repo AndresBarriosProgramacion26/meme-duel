@@ -28,7 +28,7 @@ namespace MemeDuel
             var initial=Engine.Review(clip.tape,clip.step);
             probeName=clip.label;
             archivePick=reel.clips.Length;runAt=exampleId=-1;
-            match=new MatchFile{tape=clip.tape,first=clip.tape.first,mine=profile.familiar,rival=(profile.familiar+1)%4,
+            match=new MatchFile{tape=clip.tape,first=clip.tape.first,mine=profile.familiar,rival=RivalPet(profile.familiar),
                 home=clip.tape.decks[0].name,away=clip.tape.decks[1].name};
             clipStart=clip.step;endStep=clip.tape.moves.Length;episode=-1;playingReplay=true;
             OpenMatch(initial,true);wait=.47f;
@@ -157,8 +157,8 @@ namespace MemeDuel
         }
         IEnumerator PetImpact(int pet,int seat)
         {
-            profile.familiar=seat==0?pet:(pet+2)%4;
-            profile.skin=(pet+seat)%2;
+            profile.familiar=seat==0?pet:(pet+DuelFamiliar.Count-2)%DuelFamiliar.Count;
+            profile.skin=(pet+seat)%DuelStage.FieldCount;
             if(seat==0)OpenProbe("hit-heavy");
             else PlayClip(Array.FindIndex(reel.clips,c=>c.key=="direct"));
             bool aimed=false,hit=false,hurt=false;
@@ -166,8 +166,9 @@ namespace MemeDuel
             for(int i=0;i<590&&(playingReplay||stage.Busy);i++){
                 yield return Drawn;
                 if(!stage.Striking||!stage.Direct)continue;
-                Verify(stage.DefendingSeat==seat,"guard seat "+name);
+                Verify(stage.DefendingSeat==seat&&stage.pets[seat].Model==pet,"guard seat "+name);
                 Verify(Vector2.Distance(stage.StrikeDestination,stage.DefendedUI(seat))<.06f,"guard anchor "+name);
+                Verify(Mathf.Abs(stage.pets[seat].transform.localPosition.y-.285f)<.00001f,"grounded impact "+name);
                 if(!aimed&&stage.ActionTime>=.31f){
                     aimed=true;Snap(name+"-aim");
                 }
@@ -180,6 +181,52 @@ namespace MemeDuel
                 }
             }
             Verify(aimed&&hit&&hurt&&stage.AtRest&&stage.DefendingSeat<0,"rest after recoil "+name);
+        }
+        void CheckCombatFeedback()
+        {
+            for(int side=0;side<2;side++){
+                var strike=new Cue{kind="attack",dest=side,target=2};
+                var shield=new Cue{kind="shield",side=side,slot=2};
+                var equal=new Cue{kind="shield",side=side,slot=-1};
+                var intact=DuelStage.StrikeNotice(strike,new[]{equal});
+                var broken=DuelStage.StrikeNotice(strike,new[]{shield});
+                Verify(!intact.broken&&intact.label=="Hòa chỉ số • Không mất LP","equal stats retain shield");
+                Verify(broken.broken&&broken.label=="VỠ KHIÊN","shield lost at target");
+                strike.target=1;
+                Verify(DuelStage.StrikeNotice(strike,new[]{shield}).label==null,"unrelated shield");
+                strike.target=2;strike.dest=1-side;
+                Verify(DuelStage.StrikeNotice(strike,new[]{equal,shield}).label==null,"other seat");
+                strike.dest=side;strike.target=-1;
+                Verify(DuelStage.StrikeNotice(strike,new[]{equal}).label==null,"direct strike");
+            }
+            string key=DuelAudio.ResultCue(-1);
+            Verify(key=="tie"&&DuelAudio.ResultCue(0)=="win"&&DuelAudio.ResultCue(1)=="lose",
+                "match result has a distinct cue from drawing a card");
+            string path=Path.Combine(audit,"tie.wav");
+            audioBus.SetVolume(0,.5f);
+            try{
+                // Compare the actual source clip to the movie mix with music off.
+                audioBus.Cue(key);
+                var voice=Array.Find(audioBus.GetComponentsInChildren<AudioSource>(),s=>s.clip&&s.clip.name==key+" 0");
+                Verify(voice!=null&&voice.clip.channels==2&&voice.pitch==1f&&voice.volume==.5f,"tie audio source");
+                var pcm=new float[voice.clip.samples*2];
+                Verify(voice.clip.GetData(pcm,0)&&pcm.Length>DuelAudio.Score.Sound("draw",0).Length,"tie audio samples");
+                audioBus.BeginCapture(movieRate);
+                try{
+                    audioBus.Cue(key);
+                    for(int i=0;i<2*movieRate;i++)audioBus.CaptureFrame();
+                }finally{audioBus.EndCapture(path);}
+                var wav=File.ReadAllBytes(path);
+                Verify(wav.Length==44+2*voice.clip.frequency*4&&wav.Length>44+2*pcm.Length,"movie audio length");
+                double power=0;
+                for(int i=0;i<pcm.Length;i++){
+                    int actual=BitConverter.ToInt16(wav,44+2*i);
+                    if(Math.Abs(actual-pcm[i]*.5f*32767)>2)throw new InvalidDataException("Tie audio mismatch at "+i);
+                    power+=pcm[i]*pcm[i];
+                }
+                Verify(power/pcm.Length>.00025,"audible tie cue");
+            }finally{ApplyAudioSettings();}
+            Debug.Log("FEEDBACK • shield, equal stats and tie audio in player and movie");
         }
         void CheckImpactAudio()
         {
@@ -205,6 +252,7 @@ namespace MemeDuel
         IEnumerator ImpactTest()
         {
             CheckImpactAudio();
+            if(scenario=="impact")CheckCombatFeedback();
             profile.shortEffects=profile.reduced=false;profile.shake=0;profile.skin=0;profile.familiar=2;
             yield return SealProbe("p0-deal",true);
             if(scenario=="festival")yield break;
@@ -266,9 +314,9 @@ namespace MemeDuel
                 Snap(key+"-after");
                 Debug.Log("LIFE "+key+" • hits "+hits+" • LP "+last+" • wear "+stage.Wear(0));
             }
-            yield return PetImpact(3,0);
-            for(int pet=0;pet<4;pet++)yield return PetImpact(pet,1);
-            Debug.Log("CONTACT • 4 companions • both seats");
+            for(int seat=0;seat<2;seat++)for(int pet=0;pet<DuelFamiliar.Count;pet++)
+                yield return PetImpact(pet,seat);
+            Debug.Log("CONTACT • "+DuelFamiliar.Count+" companions • both seats");
             CoarseContact(ProbeMoment("hit-heavy"),0);
             CoarseContact(Array.Find(reel.clips,c=>c.key=="direct"),1);
             foreach(int option in new[]{0,1,2,3}){

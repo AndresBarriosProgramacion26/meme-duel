@@ -94,6 +94,9 @@ namespace MemeDuel
                 audioBus.Cue("move");
             }
             if(speaker!=1&&line.Contains("Bit"))stage.Preview(1,"tap");
+            // Use the original punctuation for acting and sound cues.
+            string translated=DuelLanguage.Exact(sentence);
+            line=translated.Substring(translated.IndexOf('|')+1);
             if(part==1&&episode==7&&lineNumber==dialogue.Length-1)
                 for(int i=0;i<4;i++)stage.Preview(i,i==0?"damage":"win");
         }

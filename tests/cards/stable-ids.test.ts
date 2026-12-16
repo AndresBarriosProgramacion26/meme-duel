@@ -241,7 +241,7 @@ it('cả ba trang chỉ dùng ảnh đã duyệt, gồm đúng phần ảnh tron
   for (const c of visible) {
     const rule = rules.get(c.code);
     const art = artId(c.id);
-    const expected = rule?.mode === 'pending' ? undefined : rule?.sourceRegion
+    const expected = rule?.mode === 'pending' ? undefined : rule
       ? `cards/frames/${art}.jpg` : `cards/${art}.webp`;
     if (rule?.sourceRegion) restricted++;
     expect(c.image, c.code).toBe(expected && '/game/' + expected);

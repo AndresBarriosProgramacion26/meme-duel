@@ -129,7 +129,7 @@ namespace MemeDuel
                 Packet head=Engine.Start(db,index,other,checked((uint)t.seed),0,null);
                 episode=-1;queuedAnswer=0;trainingPick=index;
                 match=new MatchFile{
-                    episode=-1,first=0,mine=profile.familiar,rival=(profile.familiar+1+other%3)%4,
+                    episode=-1,first=0,mine=profile.familiar,rival=RivalPet(profile.familiar,other),
                     level=profile.difficulty,home=db.decks[index].name,away=db.decks[other].name,practice=line.key
                 };
                 SaveProfile();

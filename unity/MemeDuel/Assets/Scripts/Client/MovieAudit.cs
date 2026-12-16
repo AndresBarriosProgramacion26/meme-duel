@@ -115,9 +115,8 @@ namespace MemeDuel
             Verify(mm>=0,"MM-01 opening");
             Mark("Mèo “Hả?” gọi Mèo Xoay Vòng Vòng");
             yield return Follow(CardPoint(mm),"MM-01",13,12,false);
-            if(Board.actions[picked].guard)yield return Follow(MethodArrow(1).center,"stance");
-            yield return Frames(6);
-            yield return Follow(stage.Bounds(stage.Find(Zone.Unit,0,2)).center,"normal summon",13,6);
+            yield return Frames(11);
+            yield return ShowControl("Triệu hồi thường",-1,13,6);
             yield return WaitForHuman(false);
             Verify(Board.rev==1&&Board.sides[0].units[2].id==db.Id("MM-01"),"primary placement");
             yield return Frames(15);
@@ -127,7 +126,7 @@ namespace MemeDuel
             yield return ShowControl("Hoàng Thượng");
             yield return Frames(11);
             Verify(Board.actions[picked].verb=="fuse"&&!Board.actions[picked].guard,"synchro selection");
-            yield return ShowControl("Xem nguyên liệu");
+            yield return ShowControl(VerbLabel(picked));
             yield return Frames(38);
             yield return ShowControl("DÙNG NHÓM NÀY");
             yield return Frames(8);
@@ -216,11 +215,11 @@ namespace MemeDuel
                 var lesson=Lesson();int rev=Board.rev;
                 Verify(lesson!=null&&picked>=0&&Board.actions[picked].Equals(lesson.tape.moves[rev]),"story move "+rev);
                 yield return Frames(Mathf.Clamp(reasonHint.Length,65,115));
-                if(rev==1){
-                    yield return ShowControl("Xem nguyên liệu");yield return Frames(68);
+                yield return ShowControl(VerbLabel(picked),-1,10,4);
+                if(overlay==Overlay.Materials){
+                    yield return Frames(68);
                     yield return ShowControl("DÙNG NHÓM NÀY");yield return Frames(10);
                 }
-                yield return ShowControl(VerbLabel(picked),0,10,4);
                 Verify(Board.rev==rev+1,"story submission "+rev);
                 moves++;
             }
@@ -235,6 +234,52 @@ namespace MemeDuel
             yield return ShowControl("Đeo khi vào trận");
             yield return Frames(40);
         }
+        // Show optional priority without replacing either choice with a scripted
+        // board. Both branches resume the same turn, then click a live command.
+        IEnumerator ResponseMovie()
+        {
+            string prefix=null;
+            int quick=db.Id("TG-20"),unit=db.Id("TG-08");
+            for(int branch=0;branch<2;branch++){
+                bool use=branch==1;
+                Mark(use?"Cùng đòn đánh · Xem Nghỉ việc":"Lượt đối thủ · Bạn có thể đáp trả");
+                if(use)ClosePopup();
+                yield return Scenario("toang","cs",35,0,14);
+                string sample=Engine.Save();
+                if(!use)prefix=sample;
+                var before=Board.sides[0];
+                Verify(prefix==sample&&Board.active==1&&Board.actor==0&&Board.turn==2&&
+                    Board.chain.Length==1&&Board.chain[0].id==db.Id("CS-E2")&&Board.chain[0].verb=="attack"&&
+                    before.units[2].id==unit&&before.supports[0].id==quick&&before.supports[0].hidden&&
+                    before.lp==8000&&Board.actions.Length==2&&Verb("pass")>=0,"same optional response");
+                yield return Frames(use?39:72);
+                yield return ShowControl("ready/0",-1,15,5);
+                Verify(Board.rev==14&&picked>=0&&Board.actions[picked].verb=="trigger"&&
+                    Board.actions[picked].from==0&&Verb("pass")>=0,"inspect without paying or committing");
+                yield return Frames(use?48:67);
+                Mark(use?"Đáp trả từ sân · Đòn đánh mất mục tiêu":"Không đáp trả · Giữ phép đang úp");
+                yield return ShowControl(use?CommandKey(picked):"Không đáp trả",1,18,9);
+                // Leave the result visible before the bot's next move.
+                wait=8;
+                Verify(Board.rev==15&&Board.active==1&&Board.actor==1&&Board.chain.Length==0,
+                    "exactly one choice, no transfer of turn");
+                var after=Board.sides[0];var r=Board.resolution;
+                if(use){
+                    Verify(after.lp==8000&&after.deck==31&&Array.IndexOf(after.hand,unit)>=0&&
+                        Array.IndexOf(after.hand,db.Id("TG-01"))>=0&&Array.IndexOf(after.grave,quick)>=0&&
+                        r.Length==2&&r[0].outcome=="lost"&&r[0].cause==2&&r[1].outcome=="applied","evacuate and draw");
+                }else{
+                    Verify(after.lp==6100&&after.deck==32&&after.supports[0].id==quick&&after.supports[0].hidden&&
+                        Array.IndexOf(after.grave,unit)>=0&&r.Length==1&&r[0].outcome=="applied","pass keeps set spell");
+                }
+                yield return SettleTable();
+                Mark(use?"8.000 LP · Cứu về tay và rút một lá":"6.100 LP · Cứu xuống mộ");
+                yield return Frames(67);
+                yield return ShowControl("Xem chuỗi vừa giải",-1,16,7);
+                Verify(overlay==Overlay.Log&&chainFocus>=0&&history[chainFocus].resolution==r,"open actual result");
+                yield return Frames(use?92:62);
+            }
+        }
         IEnumerator Movie()
         {
             string take=Option("-duelTake")??"demo";
@@ -244,7 +289,12 @@ namespace MemeDuel
             audioBus.BeginCapture(movieRate);
             stage.PrintsOnly=true; // Never include private local files in a demo export.
             recording=true;
-            if(take=="foils")yield return FoilReel(true);
+            if(take=="chain")yield return ChainTest();
+            else if(take=="response")yield return ResponseMovie();
+            else if(take=="controls")yield return InteractionTest();
+            else if(take=="companions")yield return CompanionMovie();
+            else if(take=="ornaments")yield return SceneryMovie();
+            else if(take=="foils")yield return FoilReel(true);
             else if(take=="impact"||take=="festival")yield return ImpactMovie(take=="festival");
             else if(take=="effects"){
                 foreach(int i in clipOrder){

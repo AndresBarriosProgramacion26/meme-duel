@@ -15,8 +15,14 @@ namespace MemeDuel
         Vector3 DefendedPoint(int seat)
         {
             var actor=pets[seat];
-            if(actor && actor.isActiveAndEnabled)
-                return arena.InverseTransformPoint(actor.transform.TransformPoint(new Vector3(0,.79f,0)));
+            if(actor && actor.isActiveAndEnabled){
+                var t=actor.transform;
+                // Compute the hit against the resting torso, even while the
+                // near-impact emphasis enlarges the actor about its shoes.
+                var origin=defendingSeat==seat?companionPosition:t.localPosition;
+                var size=defendingSeat==seat?companionSize:t.localScale;
+                return arena.InverseTransformPoint(t.parent.TransformPoint(origin+t.localRotation*(Vector3.up*(.79f*size.y))));
+            }
             // A skin with no companion still has a player directly behind their hand.
             var hand=new Vector3(.5f,seat==0?.126f:.891f,0);
             var ray=cam.ViewportPointToRay(hand);
@@ -35,14 +41,12 @@ namespace MemeDuel
                 companionPosition=pet.transform.localPosition;
                 defendingSeat=seat;
             }
-            // Ease the subject forward off its base for a readable silhouette.
-            // Keep the chest fixed while the animated joints brace for contact.
+            // Scale about the stand. Scaling about the chest drove the
+            // soles below the platform before the card arrived.
             if(!reduced){
                 float focus=Throb(age,-.47f,-.021f,Mathf.Min(.73f,Remaining));
                 float size=(1+.225f*focus);
                 pet.transform.localScale=companionSize*size;
-                pet.transform.localPosition=companionPosition-pet.transform.localRotation
-                    *Vector3.up*(.79f*companionSize.y*(size-1));
             }
             var dir=pet.transform.InverseTransformDirection(arena.TransformDirection(strikeUnit));
             pet.Defend(age,Power,Mathf.Clamp(dir.x,-1,1),lifeTo[seat]<=0);
@@ -68,6 +72,7 @@ namespace MemeDuel
         {
             for(int i=0;i<2;i++){
                 if(!pets[i]||lifeFrom[i]==lifeTo[i]||Connected&&i==Shot.dest)continue;
+                platforms[i].Tap();
                 pets[i].React(lifeTo[i]<lifeFrom[i]?"damage":"heal");
             }
         }

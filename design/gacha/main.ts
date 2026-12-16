@@ -1,5 +1,5 @@
 // Trang demo gacha: nạp toàn bộ kho bài thật từ docs/ (Markdown, qua `?raw` của Vite), gắn ảnh lá rồi gắn ứng dụng.
-import '../base.css';
+import { mountNav } from '../shared';
 import { buildCatalog, systemNames } from '../../src/ui/gacha/catalog';
 import { mountGachaApp } from '../../src/ui/gacha/app';
 import { attachCardImages } from '../../src/ui/gacha/images';
@@ -15,3 +15,4 @@ const files = [
 const catalog = buildCatalog(files, [s1, s2]);
 attachCardImages(catalog, import.meta.env.BASE_URL);
 mountGachaApp(document.getElementById('app')!, catalog, systemNames(files.map((f) => f.md)));
+mountNav('gacha');

@@ -29,6 +29,7 @@ namespace MemeDuel
         void EscapeLibrary(){if(!libraryRoom.Escape())Change(returnPlace);}
         void DrawLibrary()
         {
+            libraryRoom.CurrentReaderScale=profile.readerScale;
             libraryRoom.Draw(()=>Change(returnPlace),deck=>{
                 int previous=profile.home;var custom=profile.custom;
                 int pos=Array.FindIndex(db.decks,d=>d.id==deck.id);
@@ -39,11 +40,11 @@ namespace MemeDuel
                 if(returnPlace==Place.Chapters)Change(returnPlace);else GoSetup();
             },OpenFraming);
         }
-        void Sheet(Rect r,string title,bool close=true)
+        void Sheet(Rect r,string title,bool close=true,float titleWidth=0)
         {
             Border(r,C(0x0a1433),C(0x49609a),19,2);
             Racing(r.x+31,r.y+39,16,Mint);
-            Text(R(r.x+87,r.y+15,r.width-173,63),title,29,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
+            Text(R(r.x+87,r.y+15,titleWidth>0?Mathf.Min(titleWidth,r.width-173):r.width-173,63),title,29,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
             Box(R(r.x+31,r.y+87,r.width-62,1),Thin);
             if(close&&Button(R(r.xMax-74,r.y+22,45,42),"×",null,true,23))ClosePopup();
         }
@@ -79,8 +80,9 @@ namespace MemeDuel
                     Sheet(R(501,101,598,710),"TẠM DỪNG");
                     if(Button(R(548,219,503,62),"TIẾP TỤC",Mint,true,22,true))ClosePopup();
                     if(Button(R(548,299,503,58),"Cách chơi"))Pop(Overlay.Help);
-                    if(Button(R(548,374,503,58),"Tùy chọn"))Pop(Overlay.Options);
-                    if(Button(R(548,449,503,58),"Nhật ký trận đấu"))Pop(Overlay.Log);
+                    if(Button(R(548,374,503,58),"Cài đặt"))Pop(Overlay.Options);
+                    if(Button(R(548,449,247,58),"Nhật ký trận đấu",null,true,16))OpenLog();
+                    if(Button(R(805,449,246,58),"Xem bộ của bạn",null,StartingList!=null,16))ViewStartingList();
                     if(Button(R(548,524,503,58),"Xem khu loại đối thủ"))OpenPile(1,Zone.Out);
                     if(Button(R(548,599,503,58),"Đấu lại từ đầu")&&RematchAllowed()){
                         if(Training){trainingPick=db.Preset(match.practice);Pop(Overlay.ConfirmTraining);}
@@ -92,6 +94,7 @@ namespace MemeDuel
                     }else if(Button(R(548,684,503,65),"LƯU VÀ VỀ SẢNH",Sun,true,20,true)){if(SaveGame())Home();}
                     break;
                 case Overlay.Options: Options();break;
+                case Overlay.Language: Languages();break;
                 case Overlay.Help: Help();break;
                 case Overlay.Inspect: Detail();break;
                 case Overlay.Pile: Pile();break;
@@ -99,6 +102,7 @@ namespace MemeDuel
                 case Overlay.Materials: Payments();break;
                 case Overlay.Chain: ChainSheet();break;
                 case Overlay.Souvenirs: Souvenirs();break;
+                case Overlay.Status: FieldStatus();break;
                 case Overlay.Log: LogPanel();break;
             }
             if(overlay!=Overlay.None&&(NetworkMatch||RoomStarting))RoomNoticeStrip();
@@ -114,56 +118,62 @@ namespace MemeDuel
         }
         void Options()
         {
-            Sheet(R(385,67,830,765),"TÙY CHỌN");
-            Text(R(431,176,235,49),"Âm nhạc",18,Ivory,Face.Bold);
-            Text(R(431,242,235,49),"Hiệu ứng âm thanh",18,Ivory,Face.Bold);
-            Volume(176,ref profile.music);Volume(242,ref profile.effects);
-            bool toggled=false;
-            toggled|=Toggle(308,"Âm thanh","Nghe","Tắt tiếng",ref profile.muted);
-            toggled|=Toggle(374,"Triệu hồi 2D","Đầy đủ","Nhanh",ref profile.shortEffects);
-            toggled|=Toggle(440,"Chuyển động","Đầy đủ","Giảm",ref profile.reduced);
-            toggled|=Toggle(506,"Gợi ý trên bàn","Tắt","Bật",ref profile.coach);
-            Text(R(430,575,259,46),"Nửa sân của bạn",18,Ivory,Face.Bold);
-            if(RoomLocked)Mid(R(715,575,448,47),"Đổi nửa sân trước khi mở phòng",16,Pale,Face.Plain);
-            else{
-                if(Tab(R(715,575,217,47),"Toàn cầu",profile.skin==0)){profile.skin=0;toggled=true;}
-                if(Tab(R(946,575,217,47),"Phố đèn lồng",profile.skin==1)){profile.skin=1;toggled=true;}
+            Sheet(R(280,52,1040,796),"CÀI ĐẶT",false);
+            LanguageButton(R(925,73,288,48));
+            if(overlay!=Overlay.Options)return;
+            if(Button(R(1230,73,50,48),"×",null,true,23)){ClosePopup();return;}
+            SettingsTab(0,"Âm thanh");
+            SettingsTab(1,"Hiển thị");
+            SettingsTab(2,"Trận đấu");
+            Border(R(320,236,960,390),C(0x101e41),Thin,12);
+            for(int i=1;i<SettingsRows;i++)Box(R(344,236+390*i/SettingsRows,912,1),Thin);
+            string hint=settingsTab==0?SoundOptions():settingsTab==1?DisplayOptions():DuelOptions();
+            SettingsFooter(hint);
+        }
+        bool Toggle(int row,string name,string no,string yes,ref bool value)
+        {
+            var area=SettingsRow(row,name);
+            bool prior=value;
+            if(SettingsChoice(area,0,2,no,!value))value=false;
+            if(SettingsChoice(area,1,2,yes,value))value=true;
+            return prior!=value;
+        }
+        void Volume(int row,string label,ref float value)
+        {
+            var area=SettingsRow(row,label);
+            var track=R(area.x+66,area.y,area.width-230,area.height);
+            var grip=R(track.x-10,track.y,track.width+20,track.height);
+            int percent=Mathf.RoundToInt(value*100);
+            bool less=Arrow(R(area.x,area.y,50,50),-1,percent>0);
+            bool more=Arrow(R(area.xMax-50,area.y,50,50),1,percent<100);
+            if(less||more)AdjustVolume(ref value,percent+(less?-5:5),true);
+            if(Hit(grip,"Âm lượng",true)){
+                // Pointer probes model a complete click. A real drag keeps the
+                // same channel even if the pointer leaves the original row.
+                volumeDrag=Probe.HasValue?-1:row;
+                AdjustVolume(ref value,VolumePercent(track,Mouse.x),Probe.HasValue);
             }
-            Text(R(430,638,259,46),"Rung bàn",18,Ivory,Face.Bold);
-            for(int i=0;i<3;i++)
-                if(Tab(R(715+153*i,638,144,46),i==0?"Đầy đủ":i==1?"Nhẹ":"Tắt",profile.shake==i)){
-                    profile.shake=i;toggled=true;
-                }
-            if(toggled){Apply();SaveProfile();}
-            if(Button(R(433,702,344,47),Screen.fullScreen?"Cửa sổ  /  F11":"Toàn màn hình  /  F11",null,true,16))ToggleScreen();
-            if(Button(R(795,702,367,47),"Đã xong",Mint,true,17))ClosePopup();
-            Para(R(435,761,724,55),"Giảm chuyển động sẽ tắt rung bàn và rút gọn hiệu ứng. Tắt rung riêng vẫn giữ phần trình diễn 2D.",16,Pale);
-        }
-        bool Toggle(float y,string name,string no,string yes,ref bool value)
-        {
-            Text(R(432,y,270,47),name,18,Ivory,Face.Bold);
-            if(Tab(R(715,y,217,47),no,!value)){value=false;return true;}
-            if(Tab(R(946,y,217,47),yes,value)){value=true;return true;}
-            return false;
-        }
-        void Volume(float y,ref float value)
-        {
-            var before=value;
-            int amount=Mathf.RoundToInt(value*100);
-            if(Arrow(R(714,y,46,46),-1,value>0)){value=Mathf.Max(0,value-.1f);Apply();}
-            if(Arrow(R(1116,y,46,46),1,value<1)){value=Mathf.Min(1,value+.1f);Apply();}
-            Box(R(782,y+18,231,10),Card,4);
-            Box(R(782,y+18,231*value,10),Mint,4);
-            if(Hit(R(782,y,231,46),"Âm lượng")){value=Mathf.Clamp01((Mouse.x-782)/231);Apply();}
-            if(before!=value)profileDirty=true;
-            Mid(R(1024,y,83,46),amount+"%",18,Ivory);
+            var e=Event.current;
+            if(volumeDrag==row&&e.button==0&&(e.type==EventType.MouseDrag||e.type==EventType.MouseUp)){
+                AdjustVolume(ref value,VolumePercent(track,Mouse.x),false);
+                if(e.type==EventType.MouseUp)EndVolumeDrag();
+                ConsumePointer();e.Use();
+            }
+            bool hot=Hot(grip)||volumeDrag==row;
+            Color color=profile.muted?Mute:Mint;
+            float center=track.center.y,knob=track.x+track.width*value;
+            Box(R(track.x,center-5,track.width,10),Steel,5);
+            Box(R(track.x,center-5,track.width*value,10),color,5);
+            if(hot)Box(R(knob-17,center-17,34,34),Alpha(color,.20f),17);
+            Border(R(knob-10,center-10,20,20),hot?Ivory:color,Ink,10,2);
+            Mid(R(area.xMax-143,area.y,85,50),Mathf.RoundToInt(value*100)+"%",20,profile.muted?Mute:Ivory,Face.Bold);
         }
         static readonly string[] lessons={"Mục tiêu","Đặt và gọi bài","Giao tranh","Đáp trả","Bộ phụ","Lối chơi khác","Phối hợp","Thao tác"};
         static readonly string[] guidance={
-            "Mỗi bên có 8.000 LP. Đưa LP của đối thủ về 0 hoặc khiến họ hết bài khi phải rút. Bộ Phong Ấn còn có đường thắng riêng.\n\nMỗi bên bắt đầu với 5 lá rồi rút 1 đầu lượt của mình. Cả hai được bảo đảm có quái cấp thấp ở tay đầu nếu bộ cho phép. Lượt mở màn chưa được đánh.",
-            "Kéo lá vào ô sáng. Lăn chuột hoặc nhấn R để đổi cách, chuột phải để hủy. Hoặc bấm lá rồi bấm ô sáng. Nút vàng dùng đích đang chọn, bạn cũng có thể kéo nút đó tới ô khác.\n\nQuái ở hàng trước, phép và bẫy đặt ở hàng sau. Quái cấp 5–6 thường cần một vật hiến tế. Từ cấp 7, thường cần hai. Không được dùng bẫy ngay trong lượt đặt.",
-            "Từ lượt 2 có thể vào Giao tranh. Kéo quái thế công đến mục tiêu, hoặc bấm lần lượt hai lá. Nếu bên kia trống quái, đánh thẳng vào linh thú dưới thanh LP.\n\nSo công với công khi hai quái cùng tấn công. Với mục tiêu nằm ngang, so công với thủ. Số ở trái là công, số ở phải là thủ. Sau giao tranh, bạn có thể vào Chính 2 rồi kết thúc lượt.",
-            "Khi có lá đáp trả hợp lệ, trò chơi dừng và cho bạn chọn. Dùng lá đang sáng hoặc bấm Không đáp trả. Mắt xích cuối được xử lý trước.\n\nTrả chi phí trước. Nếu lá bị chặn, chi phí vẫn mất. Một số lá cho phép đáp trả từ tay khi bạn không có quái trong lượt của đối thủ.",
+            "Mỗi bên có 8.000 LP và 5 lá trên tay. Bạn thắng khi LP của đối thủ về 0 hoặc khi họ phải rút mà bộ bài đã hết. Bộ Phong Ấn còn có cách thắng riêng.\n\nĐầu lượt của mình, bạn rút 1 lá. Lượt đầu tiên chưa được tấn công. Biển giữa bàn cho biết ai đang đi. Biển xanh “LƯỢT CỦA BẠN” có mũi tên chỉ xuống. Biển hồng “LƯỢT ĐỐI THỦ” có mũi tên chỉ lên.",
+            "Kéo lá tới ô muốn đặt rồi thả. Chọn công, thủ, úp hoặc kích hoạt trong các lệnh hiện ra. Nhấn Esc để hủy. Bạn cũng có thể bấm lá rồi bấm lệnh để tự xếp, hoặc kéo thẳng nút lệnh tới ô muốn đặt.\n\nQuái ở hàng trước, phép và bẫy ở hàng sau. Thường bạn cần hiến tế 1 quái để gọi quái cấp 5–6 và 2 quái để gọi quái từ cấp 7 trở lên. Bẫy chưa dùng được trong lượt vừa úp.",
+            "Từ lượt 2, chọn “Vào giao tranh”. Bấm quái ở thế công, chọn “Tấn công” rồi bấm quái địch. Bạn cũng có thể kéo quái đến mục tiêu. Nếu đối thủ không có quái, kéo đến linh thú của họ để đánh trực tiếp.\n\nCông ở bên trái, thủ ở bên phải. So công với công nếu cả hai ở thế công. Nếu quái địch nằm ngang, so công của bạn với thủ của nó. Sau đó có thể chọn “Sang Chính 2”.",
+            "Tia chớp xanh đánh dấu lá có thể kích hoạt. Chọn lá trong danh sách bên phải hoặc bấm trực tiếp vào lá, rồi chọn lệnh. Khi được hỏi, bạn có thể chọn “Không đáp trả” để bỏ qua.\n\nKhi bạn đáp trả trong lượt đối thủ, họ vẫn giữ lượt. Bạn trả phí trước và không được hoàn phí nếu hiệu ứng bị chặn. Chuỗi được xử lý từ mắt xích cuối về đầu.",
             "Mở Bộ phụ, chọn lá sáng rồi duyệt từng nhóm nguyên liệu. Đồng bộ cần đúng một Tuner và tổng cấp khớp. Xyz thường chồng quái cùng cấp. Link vào ô chung hoặc ô có mũi tên trỏ tới.\n\nDung hợp có thể dùng quái ngửa hoặc dùng cả tay qua phép Dung hợp. Xem Điều kiện trong phần chi tiết của từng lá.",
             "Nghi lễ dùng phép, quái đích và nguyên liệu trên tay hoặc trên sân. Đặt hai thang con lắc ở hai mép hàng hỗ trợ để gọi quái có cấp nằm giữa hai thang.\n\nĐủ sáu mã Phong Ấn khác nhau trên tay và trên sân ngửa của bạn thì thắng ngay. Nếu cuối lượt có quá 6 lá, bạn chọn lá bỏ xuống mộ cho tới khi còn 6.",
             "Hai lá tính là cùng chủ đề nếu trùng chủ đề, cùng hệ hoặc có chung một nhãn nhóm. Hệ Trung lập không tự nối các lá. Khi cần khác hệ, hãy so hai hệ chính.\n\nTrong Kho bài, bấm Phóng to rồi chọn Lá phối hợp. Hãy kiểm tra thêm cấp, vị trí và điều kiện trên từng lá. Bấm vào ảnh lớn để xem mặt sau.",
@@ -182,53 +192,43 @@ namespace MemeDuel
         }
         bool seeSource;
         int detailPiece;
+        static (Rect area,int size,int min) DetailRules(bool hasRecipe,bool recipe)=>
+            recipe?(R(633,633,786,105),20,16):(R(633,385,786,hasRecipe?210:338),24,18);
         void Detail()
         {
             int id=seeSource?detailPiece:inspectId;
             var card=db.cards[id];
-            Sheet(R(253,46,1094,808),seeSource?"GỐC MEME":"CHI TIẾT LÁ BÀI");
-            if(seeSource)Picture(R(290,151,414,667),prints.Reference(id),null,17);
-            else{
-                prints.InspectFace(R(290,151,414,667),id,false);
-                Text(R(833,70,408,41),"Kéo lá để nghiêng",16,Mint,Face.Bold,TextAnchor.MiddleRight,false,12);
-            }
-            float x=741;
+            const float x=633,w=786;
+            Sheet(R(136,46,1328,808),seeSource?"GỐC MEME":"CHI TIẾT LÁ BÀI");
+            var print=R(173,151,414,667);
             if(seeSource){
-                detailPiece=db.Evidence(id).Draw(x,154,538,577,db,prints,id);
-                if(Button(R(x,756,542,57),"Về chi tiết lá",Mint,true,19))seeSource=false;
+                Picture(print,prints.Reference(id),null,17);
+                detailPiece=db.Evidence(id).Draw(x,154,w,577,db,prints,id);
+                if(Button(R(x,756,w,57),"Về chi tiết lá",Mint,true,19))seeSource=false;
                 return;
             }
-            if(Button(R(x+253,756,289,57),"Quay lại",Mint,true,19)){ClosePopup();return;}
-            if(Button(R(x,756,241,57),"Gốc meme",null,true,18)){
-                detailPiece=id;seeSource=true;
-                return;
+            prints.InspectFace(print,id,false);
+            Text(R(939,68,407,42),"Kéo lá để nghiêng",17,Mint,Face.Bold,TextAnchor.MiddleRight,false,13);
+            var accent=card.kind=="trap"?C(0xff96c8):card.kind=="spell"?Mint:Sun;
+            string stats=card.kind=="monster"?"ATK "+card.atk+(card.style=="link"?"    LINK "+card.level:"    DEF "+card.def):
+                DuelLanguage.Exact("Tốc độ")+" "+card.speed;
+            Text(R(x,153,490,32),card.original.code+"    /    "+card.original.rarity+"    /    "+DuelLanguage.Exact(card.Kind),18,Mint,Face.Bold,TextAnchor.MiddleLeft,false,14,true);
+            Right(R(x+493,153,w-493,32),stats,20,accent,Face.Bold,15);
+            Text(R(x,186,w,75),card.Name,34,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,17);
+            Text(R(x,263,w,31),card.role+"    /    "+card.theme,19,accent,Face.Bold,TextAnchor.MiddleLeft,false,14);
+            Text(R(x,298,w,28),card.GroupNames,17,Sky,Face.Bold,TextAnchor.MiddleLeft,false,12);
+            Box(R(x,336,w,1),Thin);
+            bool recipe=!string.IsNullOrWhiteSpace(card.recipe);
+            Text(R(x,348,w,31),RuleTag(card),17,Mint,Face.Bold);
+            var body=DetailRules(recipe,false);
+            Text(body.area,DuelLanguage.Exact(card.text),body.size,Ivory,Face.Plain,TextAnchor.UpperLeft,true,body.min,true);
+            if(recipe){
+                Text(R(x,598,w,28),"Triệu hồi và quy tắc",17,Mint,Face.Bold);
+                var condition=DetailRules(true,true);
+                Text(condition.area,DuelLanguage.Exact(card.recipe),condition.size,Pale,Face.Plain,TextAnchor.UpperLeft,true,condition.min,true);
             }
-            Text(R(x,161,540,37),card.original.code+"    /    "+card.original.rarity+"    /    "+card.Kind.ToUpperInvariant(),17,Mint,Face.Bold);
-            Text(R(x,209,542,94),card.Name,31,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
-            Text(R(x,296,540,34),card.role+"    /    "+card.theme,19,Sun,Face.Bold,TextAnchor.MiddleLeft,false,14);
-            Text(R(x,333,540,30),card.GroupNames,17,Sky,Face.Bold,TextAnchor.MiddleLeft,false,12);
-            Para(R(x,372,533,201),card.text,22,Ivory,Face.Plain,14);
-            if(!string.IsNullOrEmpty(card.recipe)){
-                Text(R(x,577,531,34),"Điều kiện",16,Mint,Face.Bold);
-                Para(R(x,620,538,108),card.recipe,17,Pale,Face.Plain,12);
-            }
-        }
-        void LogPanel()
-        {
-            Sheet(R(338,80,924,744),"NHẬT KÝ TRẬN ĐẤU");
-            int pages=Math.Max(1,(history.Count+9)/10);
-            logPage=Scroll(R(371,184,857,511),logPage,pages);
-            for(int n=0;n<10;n++){
-                int k=history.Count-1-logPage*10-n;
-                if(k<0)break;
-                float y=190+n*51;
-                Box(R(376,y,852,46),n%2==0?Card:Night,5);
-                int side=historyTeam[k];
-                Text(R(392,y,122,47),side==LinkEvent?"LAN":side==0?"Bạn":"Đối thủ",16,side==LinkEvent?Sun:Team(side),Face.Bold);
-                Text(R(505,y,697,47),history[k],17,Ivory,Face.Plain,TextAnchor.MiddleLeft,false,12);
-            }
-            logPage=G.Page(R(389,729,236,46),logPage,pages);
-            if(Button(R(943,730,274,46),"Quay lại",Mint))ClosePopup();
+            if(Button(R(x,756,330,57),"Gốc meme",null,true,18)){detailPiece=id;seeSource=true;return;}
+            if(Button(R(x+346,756,w-346,57),"Quay lại",Mint,true,19))ClosePopup();
         }
         void Pile()
         {
@@ -245,7 +245,7 @@ namespace MemeDuel
             }
             bool canChoose(Zone zone,int idx){
                 if(!human||side!=0)return false;
-                if(zone==Zone.Grave)return AimAt(zone,side,idx)>=0;
+                if(zone==Zone.Grave)return choosingTarget&&AimAt(zone,side,idx)>=0;
                 foreach(var a in Board.actions)if(Matches(a,zone,idx))return true;
                 return false;
             }

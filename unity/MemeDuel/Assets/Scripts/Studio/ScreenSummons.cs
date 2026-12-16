@@ -22,6 +22,9 @@ namespace MemeDuel
         public bool PortraitOnScreen{get;private set;}
         public void DisposeView()
         {
+            FreePropShadow();
+            for(int i=0;i<mateMeshes.Length;i++)if(!baked[i]&&mateMeshes[i]!=null)
+                foreach(var mesh in mateMeshes[i])Object.Destroy(mesh);
             prints.ReleaseFinishes();
             if(printSignal)Object.Destroy(printSignal);
             if(hitInk)Object.Destroy(hitInk);
@@ -281,7 +284,7 @@ namespace MemeDuel
         void Arrival(Station zone,float p,int order,bool big)
         {
             if(zone==null||!zone.occupied)return;
-            var place=Inset(Bounds(zone),4);
+            var place=PrintBounds(zone,zone.guard);
             var target=place.center;
             float finalH=zone.guard?place.width:place.height,finalW=zone.guard?place.height:place.width;
             float f=Ease(0,big?.97f:.86f,p);
@@ -317,7 +320,13 @@ namespace MemeDuel
             if(turn||flip){
                 // Turn from the actual previous pose in both directions, including a hidden defender.
                 bool guard=previousView!=null?previousView.sides[zone.side].units[zone.index].guard:!zone.guard;
-                if(guard!=zone.guard)rotation+=(guard?90:-90)*tail;
+                if(guard!=zone.guard){
+                    rotation+=(guard?90:-90)*tail;
+                    var before=PrintBounds(zone,guard);
+                    squeeze=Mathf.Lerp(guard?before.width:before.height,finalH,f);
+                    width=Mathf.Lerp(guard?before.height:before.width,finalW,f);
+                    if(flip)width*=Mathf.Max(.014f,Mathf.Abs(Cos(f*Mathf.PI)));
+                }
             }else rotation*=Ease(.15f,1,f);
             if(big)rotation+=((zone.side==0?-1:1)*10*Sin(Mathf.PI*f)-tail);
             pos.y-=heavy*57*Ease(.14f,.82f,p)*(1-Mathf.Pow(Mathf.InverseLerp(.75f,1,p),2));
@@ -372,7 +381,7 @@ namespace MemeDuel
                 var point=Bounds(destination).center;
                 Signal(SinceContact,point,1,true);
                 Stardust(point,SinceContact/.54f,force,121+force*185,true);
-                if(!destination.concealed)JewelBeat(destination.id,Bounds(destination),SinceContact/.47f,1);
+                if(!destination.concealed)JewelBeat(destination.id,PrintBounds(destination,destination.guard),SinceContact/.47f,1);
                 return;
             }
             float t=Elapsed;

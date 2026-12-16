@@ -26,7 +26,76 @@
 }
 .mc[data-rim="UR"]::before {
   --band: clamp(var(--md-stroke-focus), calc(1.3 * var(--u)), var(--md-space-4));
-  --grade: conic-gradient(from 24deg, var(--gold), var(--md-color-text), var(--bronze), var(--gold) 27%,
-    var(--md-color-opponent), var(--gold) 43%, var(--md-color-card-scale-color), var(--bronze), var(--gold) 69%,
-    var(--md-color-accent), var(--md-color-text), var(--gold) 87%, var(--bronze), var(--gold));
+  --grade:
+    var(--md-color-foil-dust) 0 0 / var(--md-space-4) var(--md-space-4) content-box,
+    conic-gradient(from var(--tilt-deg, 0deg), var(--md-color-foil-halo));
+}
+
+/* A pointer belongs to a large reader only. Hole cards have neither stock
+   metadata nor highlight layers. Neither the board nor the hand is rotated. */
+.mc.mc-inspect {
+  --gleam: .5;
+  --tilt-deg: 0deg;
+  cursor: grab;
+  touch-action: none;
+  transition: none;
+  transform-origin: 50% 50%;
+  box-shadow: var(--md-shadow-foil-card);
+}
+.mc.mc-held { cursor: grabbing; }
+.mc.mc-inspect:focus-visible { outline: var(--md-stroke-focus) solid var(--md-color-accent); outline-offset: var(--md-space-8); }
+.mc.mc-inspect[data-stock="R"]::before {
+  --band: var(--md-stroke-focus);
+  --grade: linear-gradient(calc(150deg + var(--tilt-deg)), var(--md-color-foil-spark), var(--md-color-accent), var(--md-color-text));
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--band));
+  z-index: calc(var(--md-layer-base) - 1);
+  border-radius: inherit;
+  background: var(--grade, var(--md-color-page));
+  pointer-events: none;
+}
+.mc.mc-inspect[data-rim="UR"]::before {
+  --band: clamp(var(--md-space-4), calc(1.45 * var(--u)), var(--md-space-8));
+  --grade:
+    var(--md-color-foil-dust) 0 0 / var(--md-space-8) var(--md-space-8) content-box,
+    var(--md-color-foil-dust) 37% 53% / var(--md-space-4) var(--md-space-4) content-box,
+    conic-gradient(from var(--tilt-deg, 0deg), var(--md-color-foil-halo));
+  filter: brightness(calc(.96 + .28 * var(--gleam)));
+}
+.mc.mc-inspect:is([data-stock="R"], [data-rim]) .mc-name {
+  background: var(--md-color-foil-caption);
+}
+.mc.mc-inspect:is([data-stock="R"], [data-rim]) .mc-name span {
+  color: var(--md-color-foil-spark);
+}
+@supports (background-clip: text) {
+  .mc.mc-inspect:is([data-stock="R"], [data-rim]) .mc-name span {
+    --shine: var(--md-color-card-frame-box2-3);
+    background-image: linear-gradient(calc(115deg + var(--tilt-deg)), var(--shine), var(--md-color-text) 36%, var(--shine) 72%, var(--md-color-text));
+    background-clip: text;
+    color: transparent;
+    filter: brightness(calc(.94 + .22 * var(--gleam)));
+  }
+  .mc.mc-inspect[data-rim="SR"] .mc-name span { --shine: var(--md-color-info); }
+  .mc.mc-inspect[data-rim="UR"] .mc-name span { background-image: linear-gradient(calc(100deg + var(--tilt-deg)), var(--md-color-foil-name)); }
+}
+.mc.mc-inspect[data-rim="UR"] .mc-star {
+  box-shadow: var(--md-shadow-foil-star);
+  filter: brightness(calc(.95 + var(--gleam) * .31));
+}
+.mc.mc-inspect[data-rim="UR"] .mc-star::before { background: linear-gradient(calc(100deg + var(--tilt-deg)), var(--md-color-foil-name)); }
+.mc.mc-inspect .mc-foil {
+  display: block;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mc-foil--subject { mix-blend-mode: screen; }
+@media(forced-colors: active) {
+  .mc.mc-inspect:is([data-stock="R"], [data-rim]) .mc-name span { color: CanvasText; background-image: none; }
+  .mc-foil { visibility: hidden; }
 }

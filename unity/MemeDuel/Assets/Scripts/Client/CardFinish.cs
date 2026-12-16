@@ -26,6 +26,7 @@ namespace MemeDuel
             if(Event.current.type!=EventType.Repaint||opacity<=0)return;
             var tint=Swatch.Alpha(Color.white,opacity);
             G.Picture(bounds,Get(visibleId),tint,radius);
+            DrawCardLanguage(bounds,visibleId,opacity);
             int grade=Finish(visibleId);
             // The two layers overlap. Fade the metal first so it cannot linger over the portrait.
             if(grade>0&&opacity>.56f){

@@ -21,7 +21,8 @@ namespace MemeDuel
         Zone selectedZone=Zone.None;
         bool hasChoice=>selectedZone!=Zone.None||picked>=0;
         int inspectId,pileSide,pilePage,logPage,helpPage;
-        bool fromPile,showAllPrints;
+        bool showAllPrints;
+        Overlay inspectParent;
         Zone pileZone;
         string reasonHint;
         bool isHint;
@@ -36,6 +37,9 @@ namespace MemeDuel
                 default:return Zone.Hand;
             }
         }
+        // Select a stance once. The spell copy (hand or set) is part of
+        // the payment, and is selectable by its real location on the cost sheet.
+        static (string,bool,int,bool) ActionKind(Move a)=>(a.verb,a.guard,a.from,a.via<0&&a.reserve);
         bool Matches(Move m,Zone z,int index)
         {
             return m.from==index&&Source(m)==z || m.via>=0&&m.via==index&&z==(m.reserve?Zone.Back:Zone.Hand);
@@ -69,10 +73,13 @@ namespace MemeDuel
         }
         void GUIReset()
         {
+            pendingDrop=null;stage?.ClearPreview();
             EndDragPayment();
+            layoutBoard=null;
+            choosingTarget=paymentCommand=false;targetPage=0;
             selectedZone=Zone.None;selectedId=-2;selectedSide=0;selectedIndex=-1;
             methods.Clear();moveGroup=paymentIndex=0;picked=-1;isHint=false;reasonHint=null;
-            fromPile=false;logPage=0;
+            inspectParent=Overlay.None;logPage=0;
         }
         // Match the full, confirmed history. Immediately return to the ordinary public
         // strategy assistant after a different starter, play, reply or opponent choice.
@@ -129,29 +136,49 @@ namespace MemeDuel
             selectedZone=z;selectedSide=side;selectedIndex=index;
             selectedId=At(z,side,index);
             if(!human||side!=0)return;
-            var group=new Dictionary<(string,bool,int,int,bool),int>();
+            var group=new Dictionary<(string,bool,int,bool),int>();
             int preference=-1;
             for(int k=0;k<Board.actions.Length;k++){
                 var a=Board.actions[k];
                 if(!Matches(a,z,index))continue;
-                var tag=(a.verb,a.guard,a.from,a.via,a.reserve);
+                var tag=ActionKind(a);
                 if(!group.TryGetValue(tag,out int j)){
                     j=methods.Count;methods.Add(new Method());group[tag]=j;
                 }
                 methods[j].choices.Add(k);
                 if(k==specific||specific<0&&k==packet.hint){moveGroup=j;preference=k;}
             }
-            if(methods.Count>0)SetMethod(moveGroup,preference);
+            if(methods.Count>0){
+                // A suggested action may rank a method, but it must not force a
+                // position unless the player explicitly asked for a hint.
+                SetMethod(moveGroup,preference);
+                if(specific<0&&preference>=0&&RoutinePosition(preference)){
+                    picked=-1;
+                    SetPayment(paymentIndex);
+                }
+            }
+        }
+        // An action from the rail or a hand spell identifies the command
+        // and payment, not a chosen location for the summoned monster.
+        bool SelectCommand(Zone zone,int index,int action)
+        {
+            Select(zone,0,index,action);
+            if(picked!=action)return false;
+            if(RoutinePosition(action)){
+                picked=-1;
+                SetPayment(paymentIndex);
+            }
+            return true;
         }
         void SetMethod(int index,int preference=-1)
         {
-            moveGroup=index;
+            layoutBoard=null;moveGroup=index;choosingTarget=false;targetPage=0;
             if(preference<0){isHint=false;reasonHint=null;}
             var m=methods[moveGroup];
             if(m.payment.Count==0){
-                var map=new Dictionary<(ulong,int,int),List<int>>();
+                var map=new Dictionary<(ulong,int,int,int,bool),List<int>>();
                 foreach(var k in m.choices){
-                    var a=Board.actions[k];var cost=(a.material,a.a,a.b);
+                    var a=Board.actions[k];var cost=(a.material,a.a,a.b,a.via,a.reserve);
                     if(!map.TryGetValue(cost,out var list)){list=new List<int>();map[cost]=list;m.payment.Add(list);}
                     list.Add(k);
                 }
@@ -165,7 +192,7 @@ namespace MemeDuel
                 if(old.verb==next.verb&&old.from==next.from&&packet.source[picked]==packet.source[m.choices[0]]){
                     which=m.payment.FindIndex(list=>{
                         var a=Board.actions[list[0]];
-                        return a.material==old.material && a.a==old.a && a.b==old.b;
+                        return a.material==old.material&&a.a==old.a&&a.b==old.b&&a.via==old.via&&a.reserve==old.reserve;
                     });
                 }
             }
@@ -187,6 +214,10 @@ namespace MemeDuel
                     var candidate=Board.actions[k];
                     if(candidate.side==old.side&&candidate.to==old.to&&Aim(k)==Aim(picked))return k;
                 }
+            }
+            if(RoutinePosition(list[0])){
+                foreach(int slot in centerFirst)
+                    foreach(int k in list)if(Board.actions[k].to==slot)return k;
             }
             foreach(int k in list)if(k==packet.hint)return k;
             foreach(int k in list)if(Board.actions[k].to==2)return k;
@@ -311,19 +342,21 @@ namespace MemeDuel
         void Inspect(int id)
         {
             if(id<0){Tell("Lá đang úp. Nội dung chưa được công khai.");return;}
-            seeSource=false;inspectId=id;fromPile=overlay==Overlay.Pile;Pop(Overlay.Inspect);
+            seeSource=false;inspectId=id;inspectParent=overlay;overlay=Overlay.Inspect;
         }
         void OpenPile(int side,Zone zone)
         {
+            if(zone==Zone.Deck&&side==0&&!isReview&&StartingList!=null){ViewStartingList();return;}
             if(zone==Zone.Deck){Tell("Bộ chính còn "+Board.sides[side].deck+" lá. Thứ tự rút được giữ kín.");return;}
             if(zone==Zone.Extra && side==1 && Board.sides[side].high.Length==0){Tell("Bộ phụ của đối thủ đang úp.");return;}
             showAllPrints=false;pilePage=0;pileZone=zone;pileSide=side;Pop(Overlay.Pile);
         }
         void SelectOrUse(Zone z,int side,int index)
         {
-            if(canPlay){
+            if(canPlay&&choosingTarget){
                 int action=AimAt(z,side,index);
                 if(action>=0){Do(action);return;}
+                if(z!=selectedZone||side!=selectedSide||index!=selectedIndex){Tell(TargetInstruction());return;}
             }
             int id=At(z,side,index);
             if(id==-2){GUIReset();return;}

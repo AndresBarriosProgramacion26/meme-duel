@@ -12,6 +12,11 @@ namespace MemeDuel
     {
         enum Reaction { Idle, Summon, Extra, Attack, Damage, Heal, Trap, Win, Lose, Tap }
 
+        // Optional stage-owned, per-model geometry. A second copy on the
+        // other side has independent bones, colours and time, but same vertices.
+        internal List<Mesh> SharedParts;
+        int partIndex;
+        float soleHeight;
         readonly List<Mesh> allocated = new List<Mesh>();
         Transform root, spine, face, tail, flourish;
         readonly Transform[] ears = new Transform[2];
@@ -32,6 +37,26 @@ namespace MemeDuel
             Pink=Hex(0xFF6486), Berry=Hex(0xBA1D61), Sun=Hex(0xFFDC19), Orange=Hex(0xFF9424),
             Tea=Hex(0xD14720), Sky=Hex(0x4FE9FC), Violet=Hex(0x715BF3);
 
+        Renderer[] surfaces;
+        internal void CastShadow(UnityEngine.Rendering.CommandBuffer buffer,Material depth)
+        {
+            if(surfaces==null||!isActiveAndEnabled)return;
+            // Very small details such as eyelids change visibility during
+            // a blink, but have no appreciable shadow at table scale.
+            foreach(var part in surfaces)
+                if(part.enabled&&part.gameObject.activeInHierarchy&&part.bounds.size.sqrMagnitude>.065f)
+                    buffer.DrawRenderer(part,depth,0,0);
+        }
+        // Renderer bounds follow the moving joints, even the raised paws.
+        internal float SurfaceHit(Ray ray)
+        {
+            if(!isActiveAndEnabled||surfaces==null)return float.PositiveInfinity;
+            var best=float.PositiveInfinity;
+            foreach(var part in surfaces)
+                if(part.enabled&&part.gameObject.activeInHierarchy&&part.bounds.IntersectRay(ray,out float t)&&t<best)best=t;
+            return best;
+        }
+
         partial void BuildRig(int model)
         {
             Shader shader = Resources.Load<Shader>("Familiars/FamiliarInk");
@@ -41,7 +66,8 @@ namespace MemeDuel
                 modelIndex = -1;
                 return;
             }
-            string title = model == 0 ? "Mướp" : model == 1 ? "Bit" : model == 2 ? "Yuzu" : "Quạc";
+            partIndex=0;soleHeight=0;
+            string title = Names[model];
             paint = new Material(shader) { name = "Meme Duel • " + title };
             clock = model * .63f;
             elapsed = 2f;
@@ -53,12 +79,18 @@ namespace MemeDuel
                 case 1: BuildBit(); break;
                 case 2: BuildYuzu(); break;
                 case 3: BuildDuck(); break;
+                case 4: BuildTurbo(); break;
+                case 5: BuildLion(); break;
+                case 6: BuildOctopus(); break;
+                case 7: BuildLuna(); break;
             }
+            surfaces=root.GetComponentsInChildren<Renderer>(true);
             Pose();
         }
 
         partial void ReleaseRig()
         {
+            surfaces=null;
             defending = defendedLoss = false;
             if (root != null)
             {
@@ -84,7 +116,7 @@ namespace MemeDuel
             if (Application.isPlaying) Destroy(part); else DestroyImmediate(part);
         }
 
-        Transform Joint(Transform parent, string title, V offset, Action<FG> draw = null)
+        Transform Joint(Transform parent, string title, V offset, Action<FG> draw = null, bool sole=false)
         {
             var node = new GameObject(title) { layer = gameObject.layer };
             var bone = node.transform;
@@ -92,9 +124,19 @@ namespace MemeDuel
             bone.localPosition = offset;
             if (draw != null)
             {
-                var mesh = new FG();
-                draw(mesh);
-                mesh.Bake(bone,paint,allocated);
+                if(SharedParts!=null&&partIndex<SharedParts.Count){
+                    var cached=SharedParts[partIndex];
+                    if(cached.name!=title)throw new InvalidOperationException("Familiar joint order "+title);
+                    FG.Attach(bone,paint,cached);
+                }else{
+                    var mesh = new FG();
+                    draw(mesh);
+                    mesh.Bake(bone,paint,SharedParts??allocated);
+                }
+                // The mesh's resting underside is available even after uploading
+                // immutable geometry. No vertex reads are needed during play.
+                if(sole)soleHeight=bone.GetComponent<MeshFilter>().sharedMesh.bounds.min.y;
+                partIndex++;
             }
             return bone;
         }
@@ -128,7 +170,7 @@ namespace MemeDuel
         void LateUpdate()
         {
             if (root == null || !Application.isPlaying || defending) return;
-            float dt=Mathf.Min(Time.unscaledDeltaTime,.075f);
+            float dt=Time.captureDeltaTime>0?Time.captureDeltaTime:Mathf.Min(Time.unscaledDeltaTime,.075f);
             if (!reducedMotion) clock += dt;
             elapsed += dt;
             Pose();
@@ -148,6 +190,21 @@ namespace MemeDuel
         static void Show(Transform target,bool value)
         {
             if (target != null && target.gameObject.activeSelf != value) target.gameObject.SetActive(value);
+        }
+
+        void SupportBody(V center,V radii,float power)
+        {
+            // The lower hull is a superellipsoid. Its support along the local
+            // floor normal keeps the hem or mantle above the stand while the
+            // body turns and leans. The parameters also generate the mesh.
+            var up=Quaternion.Inverse(spine.localRotation)*V.up;
+            var v=V.Scale(up,radii);
+            float q=2f/(2f-power);
+            float extent=Mathf.Pow(Mathf.Pow(Mathf.Abs(v.x),q)+Mathf.Pow(Mathf.Abs(v.y),q)
+                +Mathf.Pow(Mathf.Abs(v.z),q),1f/q);
+            var at=spine.localPosition;
+            at.y=Mathf.Max(at.y,soleHeight+extent-V.Dot(up,center)+.001f);
+            spine.localPosition=at;
         }
 
         // Pose only reads the clock and named presentation cues. No game state is modified.
@@ -181,8 +238,11 @@ namespace MemeDuel
             float lean=Mathf.Clamp01((lookElevation-22)/45f);
             float pitch=(bit?28f:yuzu?14f:17f)*lean;
             float upward=Mathf.Clamp(22f+(lookElevation-22f)*.76f,12f,58f);
-            root.localPosition = new V(.018f*sway, (bit?.048f+breath*breatheY:0f)
-                +lift*(big?.19f:.102f)+.078f*bounce-.045f*crouch, .094f*recoil-.112f*jab);
+            // Bend the body into the takeoff while planted. Only the upward
+            // part of the jump moves shoes, paws and tentacles off the dock.
+            float rise=lift*(big?.19f:.102f)+.078f*bounce-.045f*crouch;
+            float hover=bit?.056f+breath*breatheY+rise:Mathf.Max(0,rise);
+            root.localPosition=new V(.018f*sway,hover,.094f*recoil-.112f*jab);
             float tilt=wave*Mathf.Sin(a*14f) + .25f*breath;
             spine.localRotation=Quaternion.Euler(pitch-12f*jab+12f*recoil-8*tired,
                 4*sway+14*jab-11*quiver, -2.6f*breath+5*tilt+5*quiver);
@@ -191,7 +251,7 @@ namespace MemeDuel
             if (!bit)
             {
                 float pivot = yuzu ? .245f : duck ? .258f : .304f;
-                spine.localPosition = new V(0,pivot+breath*breatheY-.027f*tired-.016f*crouch,0);
+                spine.localPosition=new V(0,pivot+breath*breatheY-.027f*tired-.016f*crouch+Mathf.Min(0,rise),0);
             }
 
             float blinkClock=Mathf.Repeat(t,5.6f);
@@ -210,6 +270,7 @@ namespace MemeDuel
                     eyes[i].localScale=new V(1,Mathf.Max(.08f,1f-.94f*shut),1);
                     Show(eyes[i],shut<.67f);Show(eyelids[i],shut>=.67f);
                 }
+                if (modelIndex>=Originals)continue;
                 if (ears[i]!=null)
                 {
                     float flick=Bell(Mathf.Repeat(t+.29f*i,4.3f),1.4f,.12f)*motion;
@@ -249,8 +310,8 @@ namespace MemeDuel
             bool sad=defending?defense.wince:lose||(hurt&&a<=.47f);
             Show(grin,!sad);
             Show(frown,sad);
-            if (tail!=null) tail.localRotation=Quaternion.Euler(8*sway,-9*breath+12*jab,6*sway+9*lift-16*tired);
-            if (flourish!=null) flourish.localRotation=Quaternion.Euler(7*breath,0,-11+4*sway+10*tilt);
+            if (modelIndex<Originals&&tail!=null) tail.localRotation=Quaternion.Euler(8*sway,-9*breath+12*jab,6*sway+9*lift-16*tired);
+            if (modelIndex<Originals&&flourish!=null) flourish.localRotation=Quaternion.Euler(7*breath,0,-11+4*sway+10*tilt);
             if (bit)
             {
                 for(int i=0;i<trails.Length;i++)
@@ -259,8 +320,21 @@ namespace MemeDuel
                     trails[i].localRotation=Quaternion.Euler(lean*11f+14f*n-29f*jab,0,12*n+9*(i-2));
                 }
             }
-            if (yuzu) PoseYuzu(sway,wave,tilt,recoil,jab,motion,tired);
+            switch(modelIndex){
+                case 0: PolishCat(); break;
+                case 1: PolishBit(); break;
+                case 2: PoseYuzu(sway,wave,tilt,recoil,jab,motion,tired); break;
+                case 4: PoseTurbo(); break;
+                case 5: PoseLion(); break;
+                case 6: PoseOctopus(); break;
+                case 7: PoseLuna(); break;
+            }
             if (defending) PoseDefense(lean);
+            if(yuzu)SupportBody(CoatCenter,CoatRadius,CoatPower);
+            else if(modelIndex==6)SupportBody(MantleCenter,MantleRadius,MantlePower);
+            // Account for squash at contact too. The mount is 5 mm above
+            // the platform. Leave a small gap inside the ink outline.
+            if(!bit)root.localPosition-=V.up*((soleHeight+.002f)*root.localScale.y);
             float strength=0;
             if (reaction!=Reaction.Idle && !reducedMotion) strength=Pulse(a,.078f,.326f)*(hurt?.38f:.19f);
             C tint=hurt?Pink:happy?Mint:Sky;

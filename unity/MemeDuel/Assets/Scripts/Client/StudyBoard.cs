@@ -7,216 +7,282 @@ namespace MemeDuel
 {
     internal sealed partial class DuelClient
     {
-        static ulong StudyBit(Zone zone,int index)
-        {
-            int bit=zone==Zone.Unit?index:zone==Zone.Hand?index+7:-1;
-            return bit>=0&&bit<64?1UL<<bit:0;
-        }
-        bool StudyWants(Zone zone,int side,int index)
-        {
-            var m=Intended;
-            switch(studyPart){
-                case StudyPart.Card:return side==0&&Source(m)==zone&&m.from==index;
-                case StudyPart.Spell:return side==0&&zone==(m.reserve?Zone.Back:Zone.Hand)&&m.via==index;
-                case StudyPart.Material:return side==0&&(m.material&~studyPaid&StudyBit(zone,index))!=0;
-                case StudyPart.Destination:
-                    var aim=Aim(studyAction);
-                    if(aim==Target.Direct)return zone==Zone.None&&side==1;
-                    if(m.to!=index)return false;
-                    if(aim==Target.Empty)return zone==Zone.Unit&&(side==0||index>=5);
-                    if(aim==Target.Support)return zone==Zone.Back&&side==m.side;
-                    if(aim==Target.Unit)return zone==Zone.Unit&&side==m.side;
-                    return false;
-                default:return false;
-            }
-        }
-        void StudyTap(Zone zone,int side,int index)
-        {
-            if(!StudyWants(zone,side,index)){
-                studyMistake=studyPart switch{
-                    StudyPart.Method=>"Hãy chọn thao tác ở bảng bên phải trước.",
-                    StudyPart.Spell=>"Chọn lá phép Nghi lễ trên tay để thực hiện cách gọi này.",
-                    StudyPart.Material=>(StudyBit(zone,index)&studyPaid)!=0?"Đã chọn lá này. Chọn tiếp các nguyên liệu còn lại.":
-                        "Hãy đối chiếu các quái đang ngửa với điều kiện ghi trên lá cần gọi.",
-                    StudyPart.Destination=>Aim(studyAction)==Target.Direct?"Đòn này nhắm vào linh thú bên dưới LP đối thủ.":
-                        "Bài tập cần đúng ô để khớp nước tiếp theo. Bật gợi ý để xem ô cần chọn.",
-                    _=>Source(Intended)==Zone.Extra?"Lá cần gọi nằm trong Bộ phụ. Hãy mở Bộ phụ ở bên phải.":
-                        "Hãy tìm đúng lá và vị trí trong mục tiêu. Bấm chuột phải vào lá để đọc thêm."
-                };
-                return;
-            }
-            studyMistake=null;studyExtra=false;
-            switch(studyPart){
-                case StudyPart.Card:studyPart=StudyPart.Method;break;
-                case StudyPart.Spell:StudyMaterials();break;
-                case StudyPart.Material:studyPaid|=StudyBit(zone,index);StudyMaterials();break;
-                case StudyPart.Destination:ResolveStudy();break;
-            }
-        }
-        static string StudyTag(Zone zone,int index)=>zone==Zone.Unit&&index>=5?index==5?"CHUNG TRÁI":"CHUNG PHẢI":
-            zone==Zone.Back?"HỖ TRỢ "+(index+1):"Ô "+(index+1);
-        string StudyPrompt()
-        {
-            var m=Intended;
-            switch(studyPart){
-                case StudyPart.Card:
-                    return Source(m) switch{
-                        Zone.Extra=>studyExtra?"Chọn lá trong bộ phụ":"Mở bộ phụ để chọn lá",
-                        Zone.Unit=>"Chọn quái trên sân",Zone.Back=>"Chọn lá đã úp",
-                        _=>"Chọn lá trên tay"};
-                case StudyPart.Method:return "Chọn thao tác";
-                case StudyPart.Material:return "Chọn từng nguyên liệu";
-                case StudyPart.Spell:return "Chọn phép Nghi lễ";
-                case StudyPart.Destination:return Aim(studyAction) switch{
-                    Target.Direct=>"Bấm vào linh thú đối thủ",Target.Unit=>m.side==1?"Chọn quái đối thủ":"Chọn quái của bạn",
-                    Target.Support=>"Chọn ô hỗ trợ",_=>"Chọn ô đặt quái"};
-                default:return "Hoàn tất bước "+(studyStep+1);
-            }
-        }
         void StudyBoard()
         {
+            stage.DrawPrints();
             if(stage.Busy||waitingForSeal){
-                stage.DrawPrints();
+                if(stage.Responding){
+                    int id=stage.PickChainPrint();
+                    if(id>=0){Inspect(id);return;}
+                }
                 if(!stage.FullOverlay&&!stage.Spotlight){Life(0);Life(1);}
-                if(Button(R(1353,830,220,45),"Bỏ qua hiệu ứng",null,true,16))SkipStudyAnimation();
+                if(Button(R(1331,822,240,53),"Bỏ qua hiệu ứng",null,true,18))SkipStudyAnimation();
                 return;
             }
-            stage.DrawPrints();
-            Life(0);Life(1);
-            if(Button(R(22,24,170,47),"Danh sách bài",null,true,16)){StudyBack();return;}
-            if(Button(R(202,24,110,47),"Tập lại",null,true,16)){StartStudy(0);return;}
-            var l=CurrentStudy;
-            var tone=StudyColor;
             bool result=studyPart==StudyPart.Result;
-            Border(R(22,86,290,402),Panel,Thin,12);
-            Text(R(42,102,242,28),"BÀI "+(studyPick+1).ToString("00")+"    /    BƯỚC "+(studyStep+1)+" TRÊN "+l.turns.Length,15,tone,Face.Bold);
-            Text(R(42,138,250,40),l.title,23,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,14);
-            for(int i=0;i<l.turns.Length;i++){
-                float span=249f/l.turns.Length;
-                Box(R(42+span*i,192,span-5,5),i<studyStep||result&&i==studyStep?tone:i==studyStep?Sun:Card,2);
+            Life(0);Life(1);
+            float listWidth=Mathf.Clamp(Width("Danh sách bài",18,Face.Bold)+26,96,161);
+            if(Button(R(22,24,listWidth,52),"Danh sách bài",null,true,18)){StudyBack();return;}
+            if(Button(R(32+listWidth,24,275-listWidth,52),"Về sảnh",null,true,18)){Home();return;}
+            if(StudyTools(result))return;
+            StudyBanner(result);
+            if(result||StudyPhaseCommand||StudyFinding){
+                if(!StudyCards(result))StudyField(result);
+                return;
             }
-            Text(R(42,215,252,30),result?"KẾT QUẢ":"MỤC TIÊU",15,result?Mint:Sun,Face.Bold);
-            Para(R(42,251,249,154),result?Exercise.result:Exercise.goal,20,Ivory,Face.Bold,16);
-            if(result){
-                if(Button(R(41,416,250,52),studyStep+1==l.turns.Length?"XEM TỔNG KẾT":"BƯỚC TIẾP THEO",tone,true,17,true)){
-                    AdvanceStudy();return;
-                }
-            }else if(Button(R(41,416,250,52),studyHint?"Ẩn gợi ý  [H]":"Hiện gợi ý  [H]",null,true,17)){
-                studyHint=!studyHint;studyMistake=null;
-            }
-            Border(R(525,21,552,51),Fade,Thin,11);
-            Mid(R(538,24,526,44),"Lượt "+Board.turn+"    /    "+(Board.active==0?"Bạn":"Đối thủ")+"    /    "+Phase(Board.phase),19,Ivory);
-            if(!result&&StudyTools())return;
-            if(StudyCards(result))return;
-            StudyField(result);
+            // A floating command is painted last and owns the pointer over the
+            // field underneath it, including in the synthetic IMGUI audit.
+            var anchor=StudyAnchor();
+            var marker=StudyMarkerBounds(anchor);
+            bool blocked=Block;
+            Block=blocked||Hot(marker);
+            try{
+                if(StudyCards(false)||StudyField(false))return;
+            }finally{Block=blocked;}
+            StudyMarker(anchor,marker);
         }
-        bool StudyTools()
+        void StudyBanner(bool result)
         {
-            var m=Intended;
-            var src=Source(m);
-            bool extra=studyPart==StudyPart.Card&&src==Zone.Extra;
-            bool method=studyPart==StudyPart.Method;
-            Border(R(1294,399,286,475),Panel,Thin,12);
-            Text(R(1313,415,250,27),"THAO TÁC",15,StudyColor,Face.Bold);
-            Text(R(1312,446,250,36),StudyPrompt(),21,Ivory,Face.Bold,TextAnchor.MiddleLeft,false,14);
-            if(extra){
-                if(Button(R(1312,496,250,52),studyExtra?"Xem bài trên tay":"Mở bộ phụ",Sky,true,17)){
-                    studyExtra=!studyExtra;studyMistake=null;return true;
+            Color line=result?Mint:studyMistake!=null&&pendingDrop==null?Rose:Sun;
+            var frame=R(324,16,914,99);
+            Border(frame,Ink,Alpha(line,.7f),14,2);
+            Box(R(338,33,5,65),line,2);
+            string title=result?"Hoàn tất bước "+(studyStep+1):StudyInstruction();
+            string note=result?"Bấm nút vàng trong bảng bên phải.":pendingDrop!=null?StudyLocation():
+                StudyFinding?"Bấm lá hoặc kéo đến đích":studyMistake??StudyLocation();
+            Mid(R(356,22,859,46),title,32,result?Mint:Sun,Face.Bold,19);
+            Mid(R(355,67,861,38),note,21,Ivory,Face.Plain,16);
+        }
+        bool StudyCardPanel(int id)
+        {
+            var focus=StudyFocus();
+            if(studyPart==StudyPart.Card){
+                Border(R(22,94,285,395),Panel,Thin,13);
+                Text(R(35,100,259,66),db.Name(id),22,Ivory,Face.Bold,TextAnchor.MiddleCenter,true,15);
+                var face=R(89,172,151,151f*Prints.FaceH/Prints.FaceW);
+                Box(Inset(face,-4),Hot(face)?Sun:Card,11);
+                prints.DrawFace(face,id,7);
+                if(!StudyOpensExtra&&HoldCard(face,focus.zone,0,focus.index,id))return true;
+                if(Hit(face,"Chọn lá mẫu")){
+                    if(StudyOpensExtra){studyExtra=true;studyMistake=null;}
+                    else StudyTap(focus.zone,0,focus.index);
+                    return true;
                 }
-            }else if(method){
-                var action=R(1312,496,250,52);
-                if(src!=Zone.None&&HoldCard(action,src,0,m.from,packet.source[studyAction],false,true))return true;
-                if(Button(action,VerbLabel(studyAction),StudyColor,true,17)){PickStudyMethod();return true;}
-            }else{
-                string detail=src==Zone.None?"":db.Name(packet.source[studyAction]);
-                if(studyPart==StudyPart.Spell)detail=db.Name(Board.sides[0].hand[m.via]);
-                if(studyPart==StudyPart.Material)detail=studyHint?Cost(studyAction):"Chọn từng lá trên sân";
-                if(studyPart==StudyPart.Card&&(!extra||studyExtra))detail+="\nBấm lá hoặc kéo đến đích";
-                if(studyPart==StudyPart.Destination&&studyHint)
-                    detail=Aim(studyAction)==Target.Direct?"Ngay dưới LP đối thủ":StudyTag(Aim(studyAction)==Target.Support?Zone.Back:Zone.Unit,m.to);
-                Para(R(1313,495,246,67),detail,18,Sky,Face.Bold,14);
+                if(Hit(face,null,false,1)||Button(R(42,431,245,43),"Đọc toàn bộ",null,true,17)){
+                    Inspect(id);return true;
+                }
+                return false;
             }
-            Box(R(1313,573,245,1),Thin);
-            Text(R(1313,589,246,27),studyMistake!=null?"THỬ LẠI":studyHint?"GỢI Ý":"TỰ THỰC HÀNH",15,Sun,Face.Bold);
-            string message=studyMistake??(studyHint?Exercise.hint:
-                "Bật gợi ý để đánh dấu lá và ô cần chọn. Bấm chuột phải để xem chi tiết lá.");
-            Para(R(1313,622,246,159),message,18,Pale,Face.Plain,15);
-            if(Button(R(1312,802,250,48),"Chọn lại bước này",null,true,16)){ResetStudyChoice();return true;}
+            // Show current attack/defense in the same reader as a duel, including
+            // boosts after summoning. Do not create a live match selection.
+            var prior=(selectedZone,selectedSide,selectedIndex);
+            if(focus.zone==Zone.None&&Intended.verb!="scale"){
+                int index=Source(Intended)==Zone.Unit?Intended.from:Intended.to;
+                if(index>=0&&index<Board.sides[0].units.Length&&Board.sides[0].units[index].id==id)
+                    focus=(Zone.Unit,0,index);
+            }
+            (selectedZone,selectedSide,selectedIndex)=focus;
+            try{ReadOnBoard(id,true);}
+            finally{(selectedZone,selectedSide,selectedIndex)=prior;}
+            return Consumed;
+        }
+        void StudyTurn()
+        {
+            var ink=Board.Over?Mint:OwnerInk(Board.active);
+            var badge=Carrying||pendingDrop!=null?R(1296,348,285,48):R(1286,366,294,48);
+            Border(badge,ink,Color.Lerp(ink,Ivory,.34f),10);
+            if(!Board.Over){
+                for(int i=0;i<2;i++){
+                    float x=i==0?badge.x+23:badge.xMax-23;
+                    for(int j=-1;j<=1;j+=2)VerticalPointer(x,badge.center.y+4*j,Board.active==0,Ink,9,3);
+                }
+            }
+            Mid(R(badge.center.x-109,badge.y,218,badge.height),Board.Over?"ĐÃ HOÀN THÀNH":OwnerLabel(Board.active),21,Ink,Face.Smash,16);
+        }
+        bool StudyTools(bool result)
+        {
+            int id=StudyPreview();
+            if(id>=0&&StudyCardPanel(id))return true;
+            var topic=CurrentStudy;
+            var tone=StudyColor;
+            StudyTurn();
+            Border(R(1286,423,294,454),Panel,Thin,14);
+            string progress="BÀI "+(studyPick+1).ToString("00")+"    /    BƯỚC "+(studyStep+1)+" TRÊN "+topic.turns.Length;
+            Text(R(1305,429,254,30),progress,17,tone,Face.Bold,TextAnchor.MiddleLeft,false,14);
+            Text(R(1305,459,254,60),topic.title,22,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,16);
+            float span=258f/topic.turns.Length;
+            for(int i=0;i<topic.turns.Length;i++)
+                Box(R(1305+span*i,525,span-5,6),i<studyStep||result&&i==studyStep?Mint:i==studyStep?Sun:Card,3);
+            Text(R(1305,539,256,32),result?"KẾT QUẢ":"VÌ SAO?",18,result?Mint:Sky,Face.Bold);
+            bool button=result||StudyPhaseCommand;
+            Para(R(1305,579,256,button?199:223),result?Exercise.result:StudyReason(),20,Ivory,Face.Plain,16);
+            var command=R(1303,793,260,60);
+            if(result){
+                string next=studyStep+1==topic.turns.Length?"XEM TỔNG KẾT":"BƯỚC TIẾP THEO";
+                if(Button(command,next,Sun,true,19,true)){AdvanceStudy();return true;}
+            }else if(StudyPhaseCommand){
+                if(Button(command,VerbLabel(studyAction),Sun,true,20,true)){PickStudyMethod();return true;}
+            }else{
+                Box(R(1305,816,255,1),Thin);
+                bool responding=Board.active!=0&&Board.actor==0;
+                string phase=responding?"Bạn có thể đáp trả":"Lượt "+Board.turn+"    /    "+Phase(Board.phase);
+                Mid(R(1304,824,258,37),phase,18,responding?Sun:Ivory,Face.Bold,14);
+            }
+            if(studyStep>0&&Button(R(22,817,133,52),"Bước trước",null,true,17)){
+                StartStudy(studyStep-1,true);return true;
+            }
+            var secondary=studyStep>0?R(165,817,160,52):R(22,817,285,52);
+            if(StudyCanTry){
+                if(Button(secondary,studySolo?"Hiện gợi ý  [H]":"Ẩn gợi ý  [H]",null,true,17)){
+                    studySolo=!studySolo;return true;
+                }
+            }else if(!StudyPhaseCommand&&(studyExtra||studyMistake!=null||studyPart!=StudyPart.Card)){
+                if(Button(secondary,"Tập lại bước này",null,true,17)){RetryStudy();return true;}
+            }
             return false;
+        }
+        static Rect StudyHandRect(int count,int index,bool marked)
+        {
+            // Keep the actual hand at the bottom edge. Only the requested card
+            // rises, without moving any of the neighbours' pointer targets.
+            float pitch=Math.Min(106f,896f/count);
+            float width=Math.Min(marked?99:79,pitch-7);
+            float height=width*Prints.FaceH/Prints.FaceW;
+            return R(800+pitch*(index-(count-1)*.5f)-width*.5f,885-height,width,height);
+        }
+        Rect StudyAnchor()
+        {
+            var p=StudyFocus();
+            if(StudyOpensExtra)return stage.Bounds(stage.Find(Zone.Extra,0));
+            if(p.zone==Zone.Extra||p.zone==Zone.Hand)
+                return StudyHandRect(p.zone==Zone.Extra?Board.sides[0].extra.Length:Board.sides[0].hand.Length,p.index,true);
+            if(p.zone==Zone.None)return DropBounds(studyAction);
+            return stage.Bounds(stage.Find(p.zone,p.side,p.index));
+        }
+        Rect StudyMarkerBounds(Rect anchor)
+        {
+            if(studyPart==StudyPart.Destination&&Aim(studyAction)==Target.Direct)
+                return R(anchor.center.x-106,anchor.center.y+87,212,34);
+            bool command=StudyCommand||StudyOpensExtra;
+            float w=command?252:167,h=command?58:39;
+            float x=Mathf.Clamp(anchor.center.x-w*.5f,315,1276-w),y=anchor.y-h-28;
+            // Keep the turn marker visible, especially while targeting the
+            // middle monster. Shared Link zones still point from above.
+            if(y<441&&y+h>379&&x<863&&x+w>737){
+                if(anchor.center.x<737)x=732-w;
+                else if(anchor.center.x>863)x=868;
+                else y=anchor.yMax+28;
+            }
+            return R(x,y,w,h);
+        }
+        static void StudyOutline(Rect r,Color color,float width)
+        {
+            Box(R(r.x,r.y,width,r.height),color,2);Box(R(r.xMax-width,r.y,width,r.height),color,2);
+            Box(R(r.x,r.y,r.width,width),color,2);Box(R(r.x,r.yMax-width,r.width,width),color,2);
+        }
+        void StudyMarker(Rect anchor,Rect marker)
+        {
+            var p=StudyFocus();
+            if(p.zone==Zone.None){
+                MarkDirect(anchor.center,Hot(anchor)||Hot(marker));
+                if(Hit(anchor,"Chọn linh thú")||Hit(marker,"Đánh trực tiếp"))StudyTap(Zone.None,1,-1);
+                return;
+            }
+            bool command=StudyCommand||StudyOpensExtra;
+            // The arrow points to the card, even when a wide command has to
+            // be clamped away from the preview or the lesson explanation.
+            bool above=marker.center.y<anchor.center.y;
+            float x=anchor.center.x,y=above?anchor.y-11:anchor.yMax+11;
+            if(!profile.reduced)y+=2.3f*Mathf.Sin(uiTime*4f);
+            float edge=y+(above?-11:11);
+            Line(x-11,edge,x,y,Ink,10);Line(x+11,edge,x,y,Ink,10);
+            Line(x-11,edge,x,y,Sun,6);Line(x+11,edge,x,y,Sun,6);
+            if(command){
+                if(StudyCommand&&HoldCard(marker,p.zone,0,p.index,studySource,false,true))return;
+                if(!Button(marker,StudyOpensExtra?"Mở bộ phụ":VerbLabel(studyAction),Sun,true,21))return;
+                if(StudyOpensExtra){studyExtra=true;studyMistake=null;}
+                else PickStudyMethod();
+                return;
+            }
+            bool slot=studyPart==StudyPart.Destination&&Aim(studyAction)!=Target.Unit;
+            Border(marker,Hot(marker)?Ivory:Sun,Ink,8,2);
+            Mid(Inset(marker,4),StudyDragLesson?"Kéo hoặc bấm":slot?"Bấm ô này":"Bấm lá này",18,Ink,Face.Bold,14);
+            if(studyPart==StudyPart.Card&&HoldCard(marker,p.zone,0,p.index,studySource))return;
+            if(Hit(marker,"Chỉ dẫn trên bàn"))StudyTap(p.zone,p.side,p.index);
         }
         bool StudyCards(bool result)
         {
             var zone=studyExtra?Zone.Extra:Zone.Hand;
             var ids=studyExtra?Board.sides[0].extra:Board.sides[0].hand;
             if(ids.Length==0)return false;
-            float pitch=Math.Min(90f,906f/ids.Length);
-            float w=Math.Min(79,pitch-7),h=w*Prints.FaceH/Prints.FaceW;
-            float x=800-ids.Length*pitch*.5f;
+            var focus=StudyFocus();
             for(int i=0;i<ids.Length;i++){
                 if(zone==Zone.Hand&&HiddenByDrag(i))continue;
-                bool wanted=StudyWants(zone,0,i);
-                bool lit=wanted&&studyHint;
-                var r=R(x+i*pitch+(pitch-w)/2,886-h,w,h);
-                if(lit&&!profile.reduced)r.y-=1;
+                bool marked=!result&&!StudyFinding&&!StudyOpensExtra&&focus.zone==zone&&focus.index==i;
+                var r=StudyHandRect(ids.Length,i,marked);
                 bool over=Hot(r);
-                if(lit||over)Border(Inset(r,-4),Ink,lit?Mint:Sky,9,2.5f);
+                if(marked||over)Box(Inset(r,-4),marked?Sun:Sky,9);
                 prints.DrawFace(r,ids[i],6);
-                if(studyExtra||over||lit){
-                    var tag=R(r.center.x-Math.Min(50,pitch*.49f),r.yMax-26,Math.Min(100,pitch-2),24);
-                    Box(tag,lit?Mint:Panel,5);
-                    Mid(tag,db.cards[ids[i]].original.code,15,lit?Ink:Ivory,Face.Bold,10);
-                }
+                if(!result&&!StudyFinding&&!marked&&!over)Box(r,Alpha(Ink,.35f),6);
+                var tag=R(r.x+4,r.y+4,25,27);
+                Box(tag,marked?Sun:Ink,5);
+                Mid(tag,(i+1).ToString(),18,marked?Ink:Ivory,Face.Count);
                 if(!result&&HoldCard(r,zone,0,i,ids[i]))return true;
                 if(Hit(r,null,false,1)){Inspect(ids[i]);return true;}
                 if(!result&&Hit(r,"Chọn "+zone+" "+i)){StudyTap(zone,0,i);return true;}
             }
-            Border(R(168,837,142,40),Panel,Thin,8);
-            Mid(R(168,837,142,40),studyExtra?"BỘ PHỤ":"TRÊN TAY",16,Pale);
             return false;
         }
-        void StudyField(bool result)
+        bool StudyField(bool result)
         {
-            bool direct=StudyWants(Zone.None,1,-1);
-            if(direct){
-                var pet=R(1290,145,246,232);
-                if(studyHint||Hot(pet)){
-                    Border(R(pet.x,pet.yMax-36,pet.width,36),Panel,Sun,6);
-                    Mid(R(pet.x,pet.yMax-36,pet.width,36),"ĐÁNH TRỰC TIẾP",16,Sun);
-                }
-                if(Hit(pet,"Chọn linh thú")){StudyTap(Zone.None,1,-1);return;}
-            }
+            TurnPointer();
+            if(Carrying||pendingDrop!=null)StudyTurn();
+            var focus=StudyFocus();
+            var drop=!result&&StudyDragLesson?stage.Find(Zone.Unit,0,Intended.to):null;
             foreach(var s in stage.slots){
                 if(s.zone!=Zone.Unit&&s.zone!=Zone.Back&&s.zone!=Zone.Extra)continue;
                 var r=stage.Bounds(s);
-                bool openPile=!result&&s.zone==Zone.Extra&&s.side==0&&Source(Intended)==Zone.Extra&&studyPart==StudyPart.Card;
-                bool wanted=s.zone==Zone.Extra?openPile:StudyWants(s.zone,s.side,s.index);
+                bool pile=s.zone==Zone.Extra;
+                bool marked=!result&&!StudyFinding&&(pile?StudyOpensExtra&&s.side==0:focus==(s.zone,s.side,s.index));
                 bool paid=!result&&s.side==0&&(studyPaid&StudyBit(s.zone,s.index))!=0;
-                bool lit=studyHint&&wanted;
                 bool over=Hot(r)&&!result;
-                stage.Light(s,lit||paid,over);
-                if(lit||over||paid){
-                    var c=paid?Sun:lit?Mint:Sky;
-                    Box(R(r.x,r.y,4,r.height),c,2);Box(R(r.xMax-4,r.y,4,r.height),c,2);
-                    Box(R(r.x,r.y,r.width,4),c,2);Box(R(r.x,r.yMax-4,r.width,4),c,2);
-                    var tag=R(r.center.x-55,r.y-14,110,25);
-                    Box(tag,c,5);
-                    Mid(tag,paid?"ĐÃ CHỌN":s.zone==Zone.Extra?"BỘ PHỤ":StudyTag(s.zone,s.index),14,Ink);
-                }
+                stage.Light(s,paid,marked||s==drop);
+                if(stage.HasPreview(s))continue;
+                if(!s.occupied&&(s==drop||marked&&!pile)){
+                    stage.SlotCorners(s,out var tl,out var tr,out var br,out var bl);
+                    var tone=s==drop?Mint:Sun;
+                    Line(tl.x,tl.y,tr.x,tr.y,tone,5);Line(tr.x,tr.y,br.x,br.y,tone,5);
+                    Line(br.x,br.y,bl.x,bl.y,tone,5);Line(bl.x,bl.y,tl.x,tl.y,tone,5);
+                    if(s==drop){
+                        var badge=R(r.center.x-45,r.center.y-26,90,52);
+                        Box(badge,Ink,7);
+                        Text(Inset(badge,3),"THẢ TẠI ĐÂY",16,tone,Face.Bold,TextAnchor.MiddleCenter,true,12);
+                    }
+                }else if(marked||paid){
+                    StudyOutline(Inset(r,-2),marked?Sun:Mint,marked?5:3);
+                    if(paid){
+                        var tag=R(r.center.x-49,r.y+3,98,26);
+                        Box(tag,Mint,5);
+                        Mid(tag,"ĐÃ CHỌN",15,Ink,Face.Bold,11);
+                    }
+                }else if(over&&s.occupied)StudyOutline(r,Sky,2);
                 if(s.zone==Zone.Unit&&s.occupied){
                     var u=Board.sides[s.side].units[s.index];
-                    var stat=R(r.center.x-52,r.yMax-19,104,24);
+                    var stat=R(r.center.x-53,r.yMax-22,106,26);
                     Box(stat,Ink,5);
                     string power=u.hidden?"THỦ ÚP":u.atk+" / "+(db.cards[u.id].style=="link"?"L"+db.cards[u.id].level:u.def.ToString());
-                    Mid(stat,power,16,u.hidden?Pale:u.guard?Sky:Sun,Face.Count,11);
+                    Mid(stat,power,18,u.hidden?Pale:u.guard?Sky:Sun,Face.Count,12);
                 }
-                if(s.occupied&&s.id>=0&&s.zone!=Zone.Extra&&(s.side==0||!s.concealed)&&Hit(r,null,false,1)){Inspect(s.id);return;}
-                if(!result&&s.occupied&&s.zone!=Zone.Extra&&HoldCard(r,s.zone,s.side,s.index,s.id))return;
+                if(s.occupied&&s.id>=0&&!pile&&(s.side==0||!s.concealed)&&Hit(r,null,false,1)){Inspect(s.id);return true;}
+                if(!result&&s.occupied&&!pile&&HoldCard(r,s.zone,s.side,s.index,s.id))return true;
                 if(!result&&Hit(r,"Ô "+s.zone+" "+s.side+" "+s.index)){
-                    if(openPile){studyExtra=true;studyMistake=null;}
+                    if(pile&&s.side==0&&StudyOpensExtra){studyExtra=true;studyMistake=null;}
+                    else if(pile)studyMistake=StudyLocation();
                     else StudyTap(s.zone,s.side,s.index);
-                    return;
+                    return true;
                 }
             }
+            return false;
         }
     }
 }

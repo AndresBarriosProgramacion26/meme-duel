@@ -31,7 +31,8 @@ namespace MemeDuel
         public float Duration {get;private set;}
         public bool Busy => Duration>0 && Elapsed<Duration;
         public bool QuickPortrait=>Busy && !dramatic && active!=null && !FullOverlay && !contact;
-        public bool Spotlight => Busy && dramatic && !contact && !FullOverlay;
+        public bool PlannedSpotlight=>Busy&&dramatic;
+        public bool Spotlight => PlannedSpotlight&&!contact&&!FullOverlay;
         public int Channel {get;private set;}
         public Cue Shot {get;private set;}
         public int Damage {get;private set;}
@@ -136,13 +137,14 @@ namespace MemeDuel
             State(goal);
             Shot=default;Damage=0;hit=false;dramatic=false;simpleFly=false;
             Hurt=0;int priority=0;
+            bool delayActors=!reduced&&previous!=null&&goal.resolution?.Length>0;
             foreach(var e in goal.cues){
                 if((e.kind=="extra"||e.kind=="summon"||e.kind=="flip") && e.id>=0 && e.slot>=0)
                     entries.Add(e);
                 if(e.kind=="damage"||e.kind=="heal"){
                     Damage=e.kind=="heal"?e.n:-e.n;Hurt=e.side;
                 }
-                if(e.kind=="trap"||e.kind=="cancel")pets[e.side].React("trap");
+                if(!delayActors&&(e.kind=="trap"||e.kind=="cancel"))pets[e.side].React("trap");
                 int rank=e.kind=="extra"?19:e.kind=="summon"?16:e.kind=="attack"?13:e.kind=="trap"?11:
                     e.kind=="cancel"?10:e.kind=="spell"?9:e.kind=="setunit"||e.kind=="set"||e.kind=="scale"?8:
                     e.kind=="flip"||e.kind=="turncard"?7:e.kind=="turn"?5:e.kind=="offer"?4:e.kind=="draw"?3:1;
@@ -163,7 +165,7 @@ namespace MemeDuel
             if(unit||c.kind=="set"||c.kind=="scale")destination=Find(unit?Zone.Unit:Zone.Back,c.side,c.slot);
             dst=destination==null?Vector3.zero:destination.at+Vector3.up*destination.lift;
             if(enter){
-                pets[c.side].React(c.kind);
+                if(!delayActors)pets[c.side].React(c.kind);
                 if(destination!=null && destination.id==c.id && !destination.concealed){
                     var unitState=goal.sides[c.side].units[c.slot];
                     LiveAttack=unitState.atk;LiveGuard=unitState.def;
@@ -210,7 +212,7 @@ namespace MemeDuel
                     // A flat print travels through the 2D overlay to the projected zone.
                 }
                 if(c.kind=="attack"){
-                    pets[c.side].React("attack");
+                    if(!delayActors)pets[c.side].React("attack");
                     Duration=reduced?.22f:.70f;
                 }
                 switch(c.kind){

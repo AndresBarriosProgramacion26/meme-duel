@@ -16,7 +16,9 @@ namespace MemeDuel
         void TimelineSources()
         {
             parade=Source();cadence=Source();companion=Source();
-            timed=new[]{charge,impact,body,meter,companion,parade,cadence};
+            timed=new AudioSource[7+props.Length];
+            new[]{charge,impact,body,meter,companion,parade,cadence}.CopyTo(timed,0);
+            props.CopyTo(timed,7);
         }
 
         public void BeginSealScore()
@@ -184,13 +186,16 @@ namespace MemeDuel
                         Plate(.241,804,.115f,-.20f);
                         Brush(.18,.11,.21f,.75f);
                         break;
-                    default: // two flaps
+                    case 3: // two flaps
                         for(int i=0;i<2;i++){
                             double t=.072+i*.096;
                             Brush(t,.079,.48f,.58f,i==0?-.45f:.45f);
                             Glide(t,.097,573,356,.183f);
                             Glide(t+.008,.089,1137,716,.112f);
                         }
+                        break;
+                    default:
+                        MateImpact(model);
                         break;
                 }
             }

@@ -1,0 +1,607 @@
+{
+  "lessons": [
+    {
+      "key": "duo",
+      "start": 0,
+      "level": 0,
+      "title": "Deine erste Karte",
+      "intro": "Ihr startet mit je 8000 Lebenspunkten (LP). Bring die LP deines Gegners auf 0, um zu gewinnen. Wähle unten eine Handkarte und dann eine deiner Monsterzonen.",
+      "question": "Du beschwörst im ersten Zug Swole Doge mit 1900 ATK. Wie viele LP hast du danach?",
+      "choices": [
+        "1900 LP",
+        "8000 LP",
+        "6100 LP"
+      ],
+      "feedback": [
+        "1900 ist die Angriffsstärke (ATK) von Swole Doge. Deine LP stehen neben deinem Begleiter.",
+        "Richtig! Die Beschwörung von Swole Doge kostet keine LP. Du hast noch alle 8000.",
+        "Du hast die ATK von Swole Doge von deinen LP abgezogen. Diese Beschwörung kostet keine LP."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "Q15",
+          "goal": "Beschwöre Swole Doge in die zweite Monsterzone von links.",
+          "hint": "Wähle Swole Doge, klicke rechts auf „Normalbeschwörung“ und dann auf Zone 2. Ein senkrechtes Monster ist in Angriffsposition.",
+          "result": "Swole Doge hat 1900 ATK. Deine Normalbeschwörung für diesen Zug ist verbraucht. Ihr habt beide noch 8000 LP."
+        },
+        {
+          "verb": "special",
+          "code": "Q16",
+          "goal": "Hol Cheems per Spezialbeschwörung in die vierte Monsterzone von links.",
+          "hint": "Wähle Cheems, rechts „Spezialbeschwörung • Angriff“ und dann Zone 4. Swole Doge gehört zum selben Thema und hat einen anderen Code.",
+          "result": "Cheems hat 800 ATK. Mit nur einer Normalbeschwörung hast du jetzt zwei Monster auf dem Feld."
+        }
+      ],
+      "summary": "Meist hast du pro Zug eine Normalbeschwörung oder kannst ein Monster verdeckt setzen. Cheems hat eine eigene Bedingung für die Spezialbeschwörung."
+    },
+    {
+      "key": "chapter1",
+      "start": 0,
+      "level": 0,
+      "title": "Zwei Katzen auf einmal",
+      "intro": "Du fängst an. Ihr bekommt je fünf Karten und zieht zu Beginn eures eigenen Zugs eine. Hol zwei Katzen, beschwöre mit ihnen ein stärkeres Monster und schütze es.",
+      "question": "Warum kann Hoàng Thượng im ersten Zug nicht angreifen?",
+      "choices": [
+        "Es hat einen Schild",
+        "Der Gegner hat keine Monster",
+        "Im ersten Zug gibt es keine Kampfphase"
+      ],
+      "feedback": [
+        "Ein Schild schützt einmal vor Zerstörung. Ein Monster mit Schild kann angreifen.",
+        "Sobald du eine Kampfphase hast, kannst du bei leerer gegnerischer Monsterreihe direkt angreifen.",
+        "Richtig! Du darfst im ersten Zug ziehen, beschwören und Zauber aktivieren. Die Kampfphase gibt es ab dem zweiten Zug."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Beschwöre Mèo “Hả?” (MM-01) in der Mitte, um eine zweite Katze zu holen.",
+          "hint": "Wähle Mèo “Hả?” am Ende deiner Hand, „Normalbeschwörung“ und Zone 3. Die erste passende Karte auf deiner Hand kommt mit.",
+          "result": "Du ziehst eine Karte. Mèo Xoay Vòng Vòng kommt quer in Verteidigungsposition ins Spiel. Der übliche Würfelwurf entfällt."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Nutze beide Katzen, um Hoàng Thượng (MM-E1) aus dem Extra Deck in die Mitte zu rufen.",
+          "hint": "Klicke auf „Extra Deck öffnen“, Hoàng Thượng und „Synchro • Angriff“. Wähle die Katzen in 1 und 3 in beliebiger Reihenfolge, dann Zone 3.",
+          "result": "Ein Empfänger der Stufe 2 und ein Monster der Stufe 4 ergeben Stufe 6. Hoàng Thượng erscheint mit 2300 ATK."
+        },
+        {
+          "verb": "cast",
+          "code": "MM-15",
+          "goal": "Schütze Hoàng Thượng mit dem Zauber Hộp Các-tông (MM-15).",
+          "hint": "Wähle Hộp Các-tông auf deiner Hand und „Zauber aktivieren“. Klicke in der Mitte auf Hoàng Thượng, um ihm einen Schild zu geben.",
+          "result": "Hoàng Thượng hat nun 2600 ATK. Der Schild verhindert einmal die Zerstörung. Du kannst im Kampf weiter LP verlieren."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Beende deinen ersten Zug mit aktivem Schild.",
+          "hint": "Klicke auf „Zug beenden“. Du kannst im ersten Zug nicht kämpfen. Lass dein Monster für den gegnerischen Zug geschützt.",
+          "result": "Im zweiten Zug ist dein Gegner dran. Hoàng Thượng hat einen Schild und du hast vier Handkarten."
+        }
+      ],
+      "summary": "Eine Synchrobeschwörung braucht genau einen Empfänger und mindestens ein weiteres Monster. Die Stufen der offenen Monster müssen die Zielstufe ergeben."
+    },
+    {
+      "key": "chapter1",
+      "start": 18,
+      "level": 0,
+      "title": "Mach den Weg frei",
+      "intro": "Im dritten Zug können zwei deiner drei Katzen angreifen. Dein Gegner hat nur ein Monster mit 800 ATK. Besiege es, um direkt angreifen zu können.",
+      "question": "Du besiegst mit 2200 ATK ein Monster in Angriffsposition mit 800 ATK. Wie viele LP verliert der Gegner?",
+      "choices": [
+        "1400 LP",
+        "2200 LP",
+        "800 LP"
+      ],
+      "feedback": [
+        "Richtig! Beide sind in Angriffsposition. Ziehe 800 von 2200 ab. Das ergibt 1400 Schaden.",
+        "Ein direkter Angriff würde 2200 Schaden verursachen. Hier musst du die 800 ATK des anderen Monsters abziehen.",
+        "800 sind die ATK des anderen Monsters. Dein Gegner verliert die Differenz der ATK."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Beginne die Kampfphase des dritten Zugs.",
+          "hint": "Klicke rechts auf „Zur Kampfphase“. Hoàng Thượng in der Mitte kann in diesem Zug nicht angreifen. Die anderen beiden Katzen können es.",
+          "result": "Die Kampfphase beginnt. Auf der linken gemeinsamen Zone liegt das gegnerische Monster Left on Read."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-10",
+          "goal": "Besiege Left on Read mit Mèo Ngồi Lên Laptop (MM-10).",
+          "hint": "Wähle Mèo Ngồi Lên Laptop in Zone 4, „Angreifen“ und Left on Read in der linken gemeinsamen Zone. Heb die Katze mit 3200 ATK auf.",
+          "result": "2200 ATK schlagen 800 ATK. Left on Read wird zerstört. Die gegnerischen LP sinken von 8000 auf 6600."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E1",
+          "goal": "Greife mit Hoàng Thượng in der rechten gemeinsamen Zone direkt an.",
+          "hint": "Wähle Hoàng Thượng rechts und „Direkt angreifen“. Klicke auf den gegnerischen Begleiter. Kein Monster steht mehr im Weg.",
+          "result": "Die vollen 3200 ATK kommen durch. Dem Gegner bleiben 3400 LP."
+        },
+        {
+          "verb": "encore",
+          "code": "",
+          "goal": "Verlasse die Kampfphase und prüfe vor Zugende deine Möglichkeiten.",
+          "hint": "Wähle „Hauptphase 2“. Beide verfügbaren Katzen haben angegriffen. Du kannst jetzt den nächsten Zug vorbereiten.",
+          "result": "Du bist in Hauptphase 2. Du darfst noch erlaubte Karten spielen, aber in diesem Zug nicht mehr kämpfen."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Lass alle drei Katzen auf dem Feld und gib ab.",
+          "hint": "Klicke auf „Zug beenden“. Du hast deine Normalbeschwörung genutzt. Die beiden übrigen Handkarten kannst du behalten.",
+          "result": "Der Gegner beginnt den vierten Zug. Du hast 7700 LP, dein Gegner 3400."
+        }
+      ],
+      "summary": "Vergleiche die ATK, wenn beide Monster in Angriffsposition sind. Ist kein gegnerisches Monster mehr da, greife mit einem ungenutzten Angreifer direkt an."
+    },
+    {
+      "key": "reflect",
+      "start": 7,
+      "level": 0,
+      "title": "Eine Falle aus der Hand",
+      "intro": "Dein Gegner greift dich mit 2400 ATK direkt an. Sieh dir deine Monsterreihe an und lies den Überraschungseffekt von Uno Reverse.",
+      "question": "Wann darfst du Uno Reverse aus der Hand spielen, wenn dein Gegner in seinem Zug angreift?",
+      "choices": [
+        "Du hast genau sechs Handkarten",
+        "Du kontrollierst keine Monster",
+        "Du hast noch 8000 LP"
+      ],
+      "feedback": [
+        "Die Zahl der Handkarten ist hier egal. Prüfe deine Monsterreihe, wenn der Angriff beginnt.",
+        "Richtig! Ohne eigene Monster kannst du dank des Überraschungseffekts mit dieser Falle aus der Hand auf den Angriff reagieren.",
+        "Das geht auch, wenn du schon LP verloren hast. Entscheidend ist, ob du ein Monster kontrollierst."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "hand",
+          "code": "LK-02",
+          "goal": "Wehre den Angriff mit Uno Reverse (LK-02) aus deiner Hand ab.",
+          "hint": "Wähle Uno Reverse und „Aus der Hand reagieren“. Der Gegner ist am Zug und du kontrollierst keine Monster.",
+          "result": "Angriff abgewehrt. Der Gegner verliert 1200 LP, die Hälfte der ATK des Angreifers. Du behältst deine 8000 LP."
+        }
+      ],
+      "summary": "Eine gesetzte Falle muss bis zu einem späteren Zug warten. Prüfe, wann du aus der Hand reagieren darfst. Uno Reverse wirft bis zu 1200 Schaden zurück."
+    },
+    {
+      "key": "final",
+      "start": 37,
+      "level": 0,
+      "title": "Der entscheidende Treffer",
+      "intro": "Dein Gegner hat 2900 LP und keine Monster. Deine Hand ist leer, aber du hast noch Angreifer auf dem Feld. Finde den Angriff, der das Duell entscheidet.",
+      "question": "Dein direkter Angriff mit 3200 ATK trifft. Wie viele der 2900 gegnerischen LP bleiben übrig?",
+      "choices": [
+        "300 LP",
+        "−300 LP",
+        "0 LP"
+      ],
+      "feedback": [
+        "300 sind die überschüssigen ATK. Dein Gegner behält diesen Wert nicht als LP.",
+        "Du kannst dem Gegner nur die übrigen LP abziehen. Die Anzeige stoppt bei null.",
+        "Richtig! Der Treffer kostet die letzten 2900 LP und du gewinnst das Duell."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "attack",
+          "code": "LC1",
+          "goal": "Gewinne mit I Had Fun Once. It Was Awful. (LC1) in der linken gemeinsamen Zone.",
+          "hint": "Wähle LC1 links und „Direkt angreifen“. Klicke auf den gegnerischen Begleiter. 3200 ATK reichen für die letzten 2900 LP.",
+          "result": "Dein Gegner fällt auf 0 LP. Trotz leerer Hand gewinnst du mit einem Monster, das schon auf dem Feld war."
+        }
+      ],
+      "summary": "Vergleiche vor Zugende die gegnerischen LP mit den ATK deiner Monster, die noch angreifen können. Du kannst auch mit leerer Hand gewinnen."
+    },
+    {
+      "key": "meo",
+      "start": 0,
+      "level": 1,
+      "title": "Die Katzen sind zurück",
+      "intro": "Du hast die beiden Katzen in anderer Reihenfolge. Suche sie nach Namen, beschwöre Hoàng Thượng und nutze ein Monster im Friedhof für eine weitere Katze.",
+      "question": "Warum hat Mèo Chất Lỏng neben Hoàng Thượng 1500 ATK?",
+      "choices": [
+        "Es erhält zweimal 300 ATK",
+        "Jede Spezialbeschwörung gibt 600 ATK",
+        "Es erhält die ATK des verbannten Monsters"
+      ],
+      "feedback": [
+        "Richtig! Hoàng Thượng gibt deinen anderen offenen Monstern 300 ATK. Gehören sie zum selben Thema, kommen noch 300 dazu.",
+        "Die Spezialbeschwörung bringt es aufs Feld. Zwei Effekte von Hoàng Thượng steigern die ATK von 900 auf 1500.",
+        "Das Verbannen bezahlt die Beschwörung. Mèo Chất Lỏng kopiert die ATK des verbannten Monsters nicht."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Beschwöre Mèo “Hả?” (MM-01) in der Mitte, um zwei Monster als Material zu erhalten.",
+          "hint": "Diesmal ist Mèo “Hả?” die dritte Handkarte. Wähle „Normalbeschwörung“ und Zone 3. Das erste passende Monster auf der Hand kommt mit.",
+          "result": "Mèo Xoay Vòng Vòng verteidigt in Zone 1. Beide Katzen liegen offen und sind als Synchromaterial bereit."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Beschwöre Hoàng Thượng in der Mitte und halte die Zone rechts daneben frei.",
+          "hint": "Klicke auf „Extra Deck öffnen“, Hoàng Thượng und „Synchro • Angriff“. Wähle die Katzen der Stufen 2 und 4, dann Zone 3.",
+          "result": "Hoàng Thượng ist auf dem Feld. Beide als Material genutzten Karten liegen für Mèo Chất Lỏng im Friedhof."
+        },
+        {
+          "verb": "special",
+          "code": "MM-09",
+          "goal": "Verbanne Mèo Xoay Vòng Vòng, um Mèo Chất Lỏng (MM-09) in Zone 4 zu beschwören.",
+          "hint": "Wähle Mèo Chất Lỏng, „Spezialbeschwörung • Angriff“ und Zone 4. Das Spiel verbannt Mèo Xoay Vòng Vòng automatisch aus dem Friedhof.",
+          "result": "Mèo Xoay Vòng Vòng ist verbannt. Hoàng Thượng erhöht die ATK von Mèo Chất Lỏng von 900 auf 1500."
+        }
+      ],
+      "summary": "Prüfe nach einer Kombination den Friedhof. Ein gerade genutztes Material kann dir eine Spezialbeschwörung aus der Hand ermöglichen."
+    },
+    {
+      "key": "xyz",
+      "start": 4,
+      "level": 1,
+      "title": "Unter dem Xyz-Monster",
+      "intro": "Dein Gegner hat zwei Monster und du keines. Lege für eine Xyz-Beschwörung offene Monster übereinander. Xyz-Monster haben einen Rang statt einer Stufe.",
+      "question": "Welches Material braucht Đồ Án Nhóm Một Người Gánh?",
+      "choices": [
+        "Zwei Monster mit der Stufensumme 3",
+        "Zwei offene Monster der Stufe 3",
+        "Ein Monster der Stufe 6"
+      ],
+      "feedback": [
+        "Für eine Synchrobeschwörung addierst du Stufen. Hier muss jedes Material Stufe 3 haben.",
+        "Richtig! Lege zwei Monster der Stufe 3 übereinander, um dieses Xyz-Monster mit Rang 3 zu beschwören.",
+        "Bei einem einzelnen Monster der Stufe 6 stimmen weder Anzahl noch Stufe. Du brauchst zwei Monster der Stufe 3."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "special",
+          "code": "PT26",
+          "goal": "Beschwöre Sì Trét (PT26) in Zone 2, bevor du deine Normalbeschwörung nutzt.",
+          "hint": "Wähle Sì Trét, „Spezialbeschwörung • Angriff“ und Zone 2. Das geht, weil nur dein Gegner Monster kontrolliert.",
+          "result": "Sì Trét hat 800 ATK. Der stärkste Feind kann im nächsten Zug nicht angreifen. Die Normalbeschwörung bleibt frei."
+        },
+        {
+          "verb": "summon",
+          "code": "PT20",
+          "goal": "Beschwöre Kiến Thức Kì Quái Này Đã Được Tiếp Thu (PT20) in Zone 4.",
+          "hint": "Wähle PT20 auf der Hand, „Normalbeschwörung“ und Zone 4. Es hat wie Sì Trét Stufe 3.",
+          "result": "Du ziehst eine Karte. Die beiden Monster der Stufe 3 liegen offen. Du kannst sie jetzt übereinanderlegen."
+        },
+        {
+          "verb": "fuse",
+          "code": "CE1-SV-E1",
+          "goal": "Hol Đồ Án Nhóm Một Người Gánh (CE1-SV-E1) per Xyz-Beschwörung in die Mitte.",
+          "hint": "Wähle „Extra Deck öffnen“, Đồ Án Nhóm Một Người Gánh und „Xyz • Angriff“. Klicke auf Sì Trét und PT20, dann auf Zone 3.",
+          "result": "Dein Xyz-Monster hat 2950 ATK. Es erhält 500, weil es allein ist, und 500, weil der Gegner mehr Monster hat."
+        }
+      ],
+      "summary": "Das Material bleibt unter dem Xyz-Monster. Einmal pro Zug kannst du in deiner Hauptphase ein Material abhängen, um bis Zugende 500 ATK zu erhalten."
+    },
+    {
+      "key": "link",
+      "start": 0,
+      "level": 1,
+      "title": "Link und gemeinsame Zonen",
+      "intro": "Zwischen den Spielfeldhälften liegen zwei gemeinsame Zonen. Jeder darf eine besetzen. Setze das Linkmonster so, dass die Pfeile auf deine anderen Zonen zeigen.",
+      "question": "Warum muss Boy and Girl Texting hier in eine gemeinsame Zone?",
+      "choices": [
+        "Deine fünf Hauptmonsterzonen sind voll",
+        "Das Extra Deck braucht immer eine gemeinsame Zone",
+        "Noch zeigt kein Linkpfeil auf deine Hauptzonen"
+      ],
+      "feedback": [
+        "Du hast freie Hauptzonen. Für eine Linkbeschwörung dort muss aber auch ein eigener Linkpfeil auf die Zone zeigen.",
+        "Fusions-, Synchro- und Xyz-Monster können in Hauptzonen liegen. Für Linkmonster gibt es eigene Platzierungsregeln.",
+        "Richtig! Noch zeigt keiner deiner Linkpfeile auf eine Hauptzone. Beginne mit einer gemeinsamen Zone."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "AH-04",
+          "goal": "Beschwöre Hỏi chấm (AH-04) in Zone 2, um zwei offene Monster zu erhalten.",
+          "hint": "Wähle Hỏi chấm, „Normalbeschwörung“ und Zone 2. Der Effekt holt einen Partner aus deiner Hand in Verteidigungsposition.",
+          "result": "Cười Mỉm Và Im Lặng kommt in Zone 1. Die Stufen sind verschieden. Das ist für diese Linkbeschwörung erlaubt."
+        },
+        {
+          "verb": "fuse",
+          "code": "AH-E2",
+          "goal": "Hol Boy and Girl Texting (AH-E2) per Linkbeschwörung in die linke gemeinsame Zone.",
+          "hint": "Wähle „Extra Deck öffnen“, Boy and Girl Texting und „Link • Angriff“. Klicke auf beide Monster und dann auf die linke gemeinsame Zone.",
+          "result": "Dein Link-2-Monster hat 1650 ATK. Seine Pfeile zeigen schräg nach unten auf deine Zonen 1 und 3."
+        }
+      ],
+      "summary": "Linkmonster bleiben in Angriffsposition. Ihre Pfeile öffnen Hauptzonen für weitere Linkbeschwörungen und geben offenen Verbündeten dort 300 ATK."
+    },
+    {
+      "key": "ritual",
+      "start": 0,
+      "level": 1,
+      "title": "Magikarps Ritual",
+      "intro": "Du brauchst den passenden Ritualzauber und das Ritualmonster auf der Hand. Lass Magikarp mit Tiến Hoá von 0 ATK zu einem Monster mit 2800 ATK werden.",
+      "question": "Welches Monster musst du für Tiến Hoá als Tribut anbieten, um Magikarp Hóa Gyarados zu beschwören?",
+      "choices": [
+        "Magikarp Dùng Splash!",
+        "Ein beliebiges Monster der Stufe 7",
+        "Zwei Monster mit der Stufensumme 7"
+      ],
+      "feedback": [
+        "Richtig! Tiến Hoá verlangt Magikarp. Du kannst es von der Hand oder vom Feld als Tribut anbieten.",
+        "Das Ziel hat Stufe 7. Tiến Hoá verlangt aber ausdrücklich Magikarp als Tribut.",
+        "Die Stufensumme allein reicht nicht. Achte auf den Namen in den Ritualbedingungen."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "PK4",
+          "goal": "Bring Magikarp Dùng Splash! (PK4) in Monsterzone 2.",
+          "hint": "Wähle Magikarp Dùng Splash!, „Normalbeschwörung“ und Zone 2. Diesmal bietest du es vom Feld als Tribut an.",
+          "result": "Magikarp hat 0 ATK. Hier zählt der Name. Es ist genau das Monster, das dieses Ritual verlangt."
+        },
+        {
+          "verb": "ritual",
+          "code": "PK5",
+          "goal": "Rufe Magikarp Hóa Gyarados (PK5) mit Tiến Hoá per Ritualbeschwörung in die Mitte.",
+          "hint": "Wähle Magikarp Hóa Gyarados und „Ritual • Angriff“. Klicke auf Tiến Hoá (PK13) auf der Hand, Magikarp in Zone 2 und dann Zone 3.",
+          "result": "Gyarados hat 2800 ATK. Weil die gegnerische hintere Reihe leer ist, kostet sein Erscheinen den Gegner 300 LP."
+        }
+      ],
+      "summary": "Tiến Hoá kann Magikarp von der Hand als Tribut nutzen. So sparst du die Normalbeschwörung. Wird der Zauber annulliert, behältst du das Material."
+    },
+    {
+      "key": "fusion",
+      "start": 3,
+      "level": 1,
+      "title": "Fusion mit vier Monstern",
+      "intro": "Du hast vier offene Monster, eines davon in Verteidigungsposition. Lies die Bedingungen von Italian Brainrot im Extra Deck, bevor du sie kombinierst.",
+      "question": "Darfst du das Monster in Verteidigungsposition für diese direkte Fusion nutzen?",
+      "choices": [
+        "Nein, es muss erst angreifen",
+        "Ja, es liegt offen und erfüllt die Bedingungen",
+        "Ja, auch wenn es verdeckt liegt"
+      ],
+      "feedback": [
+        "Das Monster muss nicht erst angreifen. Entscheidend ist, dass es offen auf dem Spielfeld liegt.",
+        "Richtig! Verteidigungsposition ist erlaubt. Mindestens eines der vier offenen Monster muss zum Thema des Fusionsmonsters gehören.",
+        "Ein verdecktes Monster eignet sich nicht für diese direkte Fusion. Du brauchst vier offene Monster."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "fuse",
+          "code": "BR-E4",
+          "goal": "Fusioniere deine vier Monster zu Italian Brainrot (BR-E4) in der Mitte.",
+          "hint": "Wähle „Extra Deck öffnen“, Italian Brainrot und „Fusion • Angriff“. Markiere die Monster in 1, 2, 4 und 5 in beliebiger Folge, dann 3.",
+          "result": "Italian Brainrot hat 3500 ATK und beschwört Boneca Ambalabu aus dem Deck in Verteidigungsposition in Zone 1."
+        }
+      ],
+      "summary": "Die direkte Fusion nutzt offene Monster auf deinem Feld. Mit einem Fusionszauber kannst du auch Handkarten nutzen. Beide brauchen das angegebene Material."
+    },
+    {
+      "key": "pendulum",
+      "start": 0,
+      "level": 2,
+      "title": "Zwei Skalen, eine Serie",
+      "intro": "Manche Monster dienen als Skalen an den Enden deiner hinteren Reihe. Mit beiden Skalen kannst du eine Serie von Pendelbeschwörungen starten.",
+      "question": "Welche Stufen kannst du mit den Skalen 1 und 8 per Pendelbeschwörung rufen?",
+      "choices": [
+        "Stufen 1 bis 8",
+        "Nur die Stufen 1 und 8",
+        "Stufen 2 bis 7"
+      ],
+      "feedback": [
+        "Die Grenzwerte zählen nicht mit. Stufe 1 und Stufe 8 liegen außerhalb des Bereichs.",
+        "Die Skalenwerte setzen die Grenzen. Wähle Stufen zwischen den beiden Werten.",
+        "Richtig! Höher als 1 und niedriger als 8 sind die Stufen 2 bis 7."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "scale",
+          "code": "DD3",
+          "goal": "Setze Tôi Là Ai? Tôi Đang Ở Đâu? (DD3) als linke Skala ein.",
+          "hint": "Wähle DD3 auf der Hand, „Skala setzen“ und Zone 1 in der hinteren Reihe. Prüfe den Skalenwert getrennt von der Monsterstufe.",
+          "result": "Links liegt die Skala 1. Die rechte Skala fehlt noch, um den Bereich festzulegen."
+        },
+        {
+          "verb": "scale",
+          "code": "DD4",
+          "goal": "Setze Đi Ngang Bán Xì Dầu (DD4) ganz rechts in die hintere Reihe.",
+          "hint": "Wähle DD4, „Skala setzen“ und Zone 5 in der hinteren Reihe. Dieses Monster der Stufe 1 hat den Skalenwert 8.",
+          "result": "Die Skalen 1 und 8 liegen bereit. In dieser Serie kannst du Monster der Stufen 2 bis 7 beschwören."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD5",
+          "goal": "Hol das erste Nằm Thẳng (DD5) auf deiner Hand per Pendel in Angriffsposition in Zone 2.",
+          "hint": "Nimm das linke Exemplar von Nằm Thẳng. Wähle „Pendel • Angriff“ und Zone 2. Die Stufe 3 liegt zwischen den beiden Skalen.",
+          "result": "Nằm Thẳng hat einen Schild und 0 ATK. Der Schild schützt einmal vor Zerstörung. Du kannst noch Kampfschaden nehmen."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD21",
+          "goal": "Beschwöre in derselben Serie Người Làm Công (DD21) in Zone 4.",
+          "hint": "Wähle Người Làm Công, „Pendel • Angriff“ und Zone 4. Auch Stufe 4 liegt im erlaubten Bereich.",
+          "result": "Người Làm Công hat 1500 ATK. Du hast zwei Monster in einer Serie gerufen und noch deine Normalbeschwörung übrig."
+        }
+      ],
+      "summary": "Rufe die Monster einzeln. Wähle dann „Pendelbeschwörung beenden“. Im Duell lohnt sich für Nằm Thẳng mit 2100 DEF auch die Verteidigungsposition."
+    },
+    {
+      "key": "chain",
+      "start": 17,
+      "level": 2,
+      "title": "Das dritte Kettenglied",
+      "intro": "Du rufst Tralalero Tralala. Der Gegner reagiert mit Philomena Cunk Hỏi. Bei Erfolg verlierst du 600 LP und er zieht eine Karte. Du kannst reagieren.",
+      "question": "Welche Karte wird zuerst aufgelöst, wenn ihr nach dem dritten Kettenglied beide passt?",
+      "choices": [
+        "Die Karte am dritten Kettenglied",
+        "Die Karte, mit der die Kette begann",
+        "Die Karte mit den höchsten Kosten"
+      ],
+      "feedback": [
+        "Richtig! Die Kette wird von der letzten Karte zur ersten aufgelöst. Das dritte Glied ist vor dem zweiten dran.",
+        "Die erste Karte muss auf die Reaktionen warten. Eine Reaktion kann die Karte direkt davor annullieren.",
+        "Die Kosten können entscheiden, ob du eine Karte spielen darfst. Ihre Position in der Kette bestimmt, wann sie aufgelöst wird."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "trigger",
+          "code": "BR-17",
+          "goal": "Reagiere mit Tay Chụm Kiểu Ý (BR-17) auf Philomena Cunk Hỏi.",
+          "hint": "Wähle die verdeckte Falle in der hinteren Zone 3 und „Vom Feld reagieren“. Sie kann die gerade gespielte gegnerische Karte annullieren.",
+          "result": "Tay Chụm Kiểu Ý ist das dritte Kettenglied. Der Gegner kann noch reagieren. Welche Falle wirkt, ist noch offen."
+        }
+      ],
+      "summary": "Lies die Kette von der neuesten bis zur ersten Karte. Der Effekt einer Karte in der Kette kann vor seiner Auflösung noch annulliert werden."
+    },
+    {
+      "key": "trieu-dinh",
+      "start": 0,
+      "level": 2,
+      "title": "Gleiche Katze, neues Duo",
+      "intro": "Du spielst das Deck Triều Đình. Hoàng Thượng hat weiter Stufe 6, aber das gewohnte Paar aus Mèo Meme fehlt auf der Hand. Probiere ein anderes Duo.",
+      "question": "Welches Monster ist der Empfänger, Usagi oder Mèo Thỉnh Kinh?",
+      "choices": [
+        "Usagi",
+        "Mèo Thỉnh Kinh",
+        "Beide sind Empfänger"
+      ],
+      "feedback": [
+        "Usagi bringt einen Partner mit. Die Kennzeichnung als Empfänger trägt Mèo Thỉnh Kinh.",
+        "Richtig! Mèo Thỉnh Kinh ist ein Empfänger der Stufe 3. Mit Usagi der Stufe 3 kommst du auf 6.",
+        "Eine Synchrobeschwörung verlangt genau einen Empfänger. Beide haben dieselbe Stufe, doch nur Mèo Thỉnh Kinh ist Empfänger."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "CW4",
+          "goal": "Beschwöre Usagi (CW4) in der Mitte, um Mèo Thỉnh Kinh zu holen.",
+          "hint": "Wähle Usagi, „Normalbeschwörung“ und Zone 3. Mèo Thỉnh Kinh ist der erste passende Partner auf deiner Hand.",
+          "result": "Usagi holt Mèo Thỉnh Kinh in Verteidigungsposition in Zone 1. Du hast in diesem Zug eine weitere Normalbeschwörung."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Rufe Hoàng Thượng mit beiden Monstern der Stufe 3 per Synchrobeschwörung in die Mitte.",
+          "hint": "Wähle „Extra Deck öffnen“, Hoàng Thượng und „Synchro • Angriff“. Klicke auf Mèo Thỉnh Kinh und Usagi auf dem Feld, dann auf Zone 3.",
+          "result": "Hoàng Thượng hat Stufe 6 und 2300 ATK. Diesmal ergeben zwei Monster der Stufe 3 dieselbe Summe wie die Stufen 2 und 4."
+        }
+      ],
+      "summary": "Prüfe die Kennzeichnung als Empfänger und die Stufensumme. Auch Monster gleicher Stufe können als Synchromaterial die Bedingungen erfüllen."
+    },
+    {
+      "key": "chapter8",
+      "start": 30,
+      "level": 2,
+      "title": "Drei Treffer, zwei Ziele",
+      "intro": "Dein Gegner hat 6800 LP. Cứu hat einen Schild und 1100 ATK. Das Siegelteil X6 hat nur 500 ATK. Plane die drei Angriffe so, dass auch die kleine Katze hilft.",
+      "question": "Chonky Cat mit 3050 ATK greift Cứu mit 1100 ATK und Schild an. Was passiert?",
+      "choices": [
+        "Der Schild schützt Monster und LP",
+        "Cứu wird zerstört. Der Gegner verliert 1950 LP",
+        "Cứu verliert den Schild, der Gegner 1950 LP"
+      ],
+      "feedback": [
+        "Der Schild schützt das Monster einmal vor Zerstörung. Dein Gegner erleidet die ATK-Differenz als Schaden.",
+        "Die LP hast du richtig berechnet. Der Schild zerbricht und hält Cứu diesmal auf dem Feld.",
+        "Richtig! Die Differenz beträgt 1950 ATK. Der Schild zerbricht und Cứu bleibt auf dem Feld. Ein anderes Monster kann es erneut angreifen."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "turn",
+          "code": "MM-09",
+          "goal": "Bringe Mèo Chất Lỏng (MM-09) aus der Verteidigungsposition in die Angriffsposition.",
+          "hint": "Wähle das quer liegende Mèo Chất Lỏng in Zone 4 und „In Angriff wechseln“. 900 ATK reichen aus, um X6 zu schlagen.",
+          "result": "Mèo Chất Lỏng steht mit 900 ATK aufrecht. Die beiden stärkeren Katzen sind für das Monster mit Schild frei."
+        },
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Beginne die Kampfphase mit allen drei Katzen in Angriffsposition.",
+          "hint": "Wähle „Zur Kampfphase“. Schicke die beiden stärksten Katzen gegen Cứu in Zone 2 und halte Mèo Chất Lỏng für X6 bereit.",
+          "result": "Die Kampfphase beginnt. Plane einen Treffer für den Schild und einen zweiten, um Cứu zu besiegen."
+        },
+        {
+          "verb": "attack",
+          "code": "CE1-MM-E1",
+          "goal": "Brich den Schild von Cứu mit Chonky Cat (CE1-MM-E1).",
+          "hint": "Wähle Chonky Cat in der linken gemeinsamen Zone, „Angreifen“ und Cứu in der gegnerischen Zone 2. Schilde verhindern keinen Kampfschaden.",
+          "result": "Dein Gegner verliert 1950 LP und behält 4850. Cứu bleibt ohne Schild auf dem Feld."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E4",
+          "goal": "Besiege Cứu nun ohne Schild mit Mèo To Đùng (MM-E4).",
+          "hint": "Wähle Mèo To Đùng in der Mitte, „Angreifen“ und Cứu in der gegnerischen Zone 2. Ziehe für den Schaden 1100 von 2750 ab.",
+          "result": "Cứu wird zerstört. Der Gegner verliert weitere 1650 LP und hat noch 3200."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-09",
+          "goal": "Schicke Mèo Chất Lỏng gegen X6 in der gegnerischen Zone 4.",
+          "hint": "Wähle Mèo Chất Lỏng in Zone 4, „Angreifen“ und X6 mit 500 ATK. Ein Teil im Friedhof zählt nicht mehr für das Siegel.",
+          "result": "X6 landet im Friedhof. Dein Gegner verliert 400 LP und hat noch 2800. Alle drei Treffer zusammen ergaben 4000 Schaden."
+        }
+      ],
+      "summary": "Übersteht das Ziel den ersten Treffer, darf ein anderes Monster es erneut angreifen. Selbst ein kleiner Angreifer kann ein wichtiges Siegelteil beseitigen."
+    },
+    {
+      "key": "seal",
+      "start": 0,
+      "level": 2,
+      "title": "Sechs Teile des Siegels",
+      "intro": "Auch das Siegel kann dir den Sieg bringen. Suche die Codes X1 bis X6 auf der Hand und im Feld. Jedes beschworene Teil kann ein weiteres im Deck suchen.",
+      "question": "Mit welcher Kombination gewinnst du durch das vollständige Siegel?",
+      "choices": [
+        "Vier Codes auf der Hand und die zwei übrigen offen",
+        "Sechs Handkarten mit fünf verschiedenen Codes",
+        "Fünf Codes auf der Hand und der letzte verdeckt"
+      ],
+      "feedback": [
+        "Richtig! Mit deinen Handkarten und offenen Monstern hast du alle sechs verschiedenen Codes beisammen.",
+        "Jeder Code zählt nur einmal. Ist einer unter den sechs Karten doppelt, fehlt noch ein anderes Teil.",
+        "Ein verdecktes Teil zählt noch nicht. Es muss auf deiner Hand sein oder offen auf deinem Feld liegen."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "X4",
+          "goal": "Beschwöre Chân Phải của Vũ Công Người Brazil (X4) in Zone 2.",
+          "hint": "Wähle das rechte Bein X4, „Normalbeschwörung“ und Zone 2. Von der Hand offen aufs Feld gelegt, zählt das Teil weiter.",
+          "result": "X4 nimmt X2 aus dem Deck auf deine Hand. Mit X4 auf dem Feld hast du nun fünf verschiedene Codes."
+        },
+        {
+          "verb": "cast",
+          "code": "TG-16",
+          "goal": "Spiele Lương về (TG-16) für eine weitere Normalbeschwörung.",
+          "hint": "Wähle Lương về auf der Hand und „Zauber aktivieren“. Deine erste Normalbeschwörung hast du bereits für X4 genutzt.",
+          "result": "Du ziehst eine Karte und erhältst eine weitere Normalbeschwörung. Für das Siegel fehlt noch X6."
+        },
+        {
+          "verb": "summon",
+          "code": "X3",
+          "goal": "Beschwöre Tay Trái của Vũ Công Người Brazil (X3) in Zone 4.",
+          "hint": "Wähle den linken Arm X3, „Normalbeschwörung“ und Zone 4. Auch dieses Teil kann ein anderes im Deck suchen.",
+          "result": "X3 findet X6. X3 und X4 liegen offen. X1, X2, X5 und X6 sind auf deiner Hand. Alle sechs Codes sind da. Du gewinnst!"
+        }
+      ],
+      "summary": "Sammle sechs verschiedene Codes auf deiner Hand und unter deinen offenen Monstern. Du hast im ersten Zug gewonnen, als ihr beide noch 8000 LP hattet."
+    }
+  ]
+}

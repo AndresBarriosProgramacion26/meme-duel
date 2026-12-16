@@ -55,7 +55,8 @@ namespace MemeDuel
             var preview=R(118,172,302,486);
             prints.DrawFace(preview,id,14);
             if(Hit(preview,"Lá được gọi")){Inspect(id);return;}
-            Text(R(122,670,299,57),print.Name,23,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,15);
+            string summoned=print.Name+(ViaSelected(a)?"  #"+(a.from+1):"");
+            Text(R(122,670,299,57),summoned,23,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,14);
             Text(R(122,737,300,73),VerbLabel(proposal)+"   /   "+TargetText(proposal),17,Sun,Face.Bold,TextAnchor.UpperLeft,true,13);
             Box(R(452,166,1,641),Thin);
             var cards=new List<(int id,string label)>();
@@ -113,14 +114,20 @@ namespace MemeDuel
                 if(Button(r,text,n==selectedPayment?Mint:(Color?)null,true,14))selectedPayment=n;
             }
             if(Button(R(490,751,207,54),"Quay lại")){ClosePopup();return;}
-            Text(R(721,741,380,73),WaitingForPayment?"Xác nhận nhóm này sẽ trả chi phí và ra bài ở ô vừa thả.":"Bạn vẫn có thể đổi ô trên bàn trước khi xác nhận.",15,Pale,Face.Plain,TextAnchor.MiddleLeft,true,13);
+            Text(R(721,741,380,73),WaitingForPayment?"Xác nhận nhóm này sẽ trả chi phí và ra bài ở ô vừa thả.":
+                paymentCommand?(NeedsPosition(proposal,m.payment[selectedPayment].Count)&&!(isHint&&proposal==picked)?"Chọn nhóm này rồi chọn vị trí trên bàn.":"Xác nhận nhóm này để ra bài."):
+                "Bạn vẫn có thể đổi ô trên bàn trước khi xác nhận.",15,Pale,Face.Plain,TextAnchor.MiddleLeft,true,13);
             if(Button(R(1111,748,359,61),"DÙNG NHÓM NÀY",Sun,true,19,true)){
                 if(WaitingForPayment){
                     int index=PaymentTarget(selectedPayment);
                     if(!SameDrop(index,payDestination))return;
                     ClosePopup();
                     if(index>=0)Do(index);
-                }else{SetPayment(selectedPayment);ClosePopup();}
+                }else{
+                    bool submit=paymentCommand;
+                    SetPayment(selectedPayment);ClosePopup();
+                    if(submit)FinishCommand();
+                }
             }
         }
         string OpeningAction()

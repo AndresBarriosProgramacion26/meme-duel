@@ -119,6 +119,46 @@ fn each_preset_is_identical_to_the_authoritative_private_view() {
 }
 
 #[test]
+fn all_1024_field_and_familiar_pairs_survive_a_resumed_snapshot() {
+    let mut table = Duel::start(["meo".into(), "ai-hoi".into()], 1, [Style::default(); 2]).unwrap();
+    let styles = || (0..4).flat_map(|skin| (0..8).map(move |familiar| Style { skin, familiar }));
+    for home in styles() {
+        for away in styles() {
+            table.styles = [home, away];
+            let bytes = table.event(1, true).unwrap();
+            let frame: State<'_> = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(frame.home_skin, home.skin);
+            assert_eq!(frame.away_skin, away.skin);
+            assert_eq!(frame.home_familiar, home.familiar);
+            assert_eq!(frame.away_familiar, away.familiar);
+            assert_eq!(verify_guest(&bytes), Ok(None));
+        }
+    }
+}
+
+#[test]
+fn default_styles_and_unknown_ids_are_checked_for_both_seats() {
+    let table = Duel::start(["meo".into(), "ai-hoi".into()], 1, [Style::default(); 2]).unwrap();
+    let event: Value = serde_json::from_slice(&table.event(1, true).unwrap()).unwrap();
+    let verify = |v: &Value| verify_guest(&serde_json::to_vec(v).unwrap());
+    for (field, limit) in [
+        ("homeSkin", 4),
+        ("awaySkin", 4),
+        ("homeFamiliar", 8),
+        ("awayFamiliar", 8),
+    ] {
+        assert_eq!(event[field], 0);
+        let mut invalid = event.clone();
+        for id in [limit, u32::MAX] {
+            invalid[field] = json!(id);
+            assert_eq!(verify(&invalid), Err(Fault::Request));
+        }
+        invalid[field] = json!(-1);
+        assert_eq!(verify(&invalid), Err(Fault::Protocol));
+    }
+}
+
+#[test]
 fn detect_crossed_or_visible_private_zones_before_forwarding_to_unity() {
     let table = Duel::start(["meo".into(), "ai-hoi".into()], 1, [Style::default(); 2]).unwrap();
     let mut event: Value = serde_json::from_slice(&table.event(0, false).unwrap()).unwrap();
@@ -148,6 +188,33 @@ fn detect_crossed_or_visible_private_zones_before_forwarding_to_unity() {
             verify_guest(&serde_json::to_vec(&event).unwrap()),
             Err(Fault::Protocol)
         );
+    }
+}
+
+#[test]
+fn hidden_units_never_carry_combat_details_for_either_seat() {
+    let table = Duel::start(["meo".into(), "ai-hoi".into()], 1, [Style::default(); 2]).unwrap();
+    let valid = table.event(1, false).unwrap();
+    let verify = |v: &Value| verify_guest(&serde_json::to_vec(v).unwrap());
+    for seat in 0..2 {
+        let mut event: Value = serde_json::from_slice(&valid).unwrap();
+        let slot = &mut event["packet"]["state"]["sides"][seat]["units"][0];
+        slot["hidden"] = json!(true);
+        slot["id"] = json!(if seat == 1 { 101 } else { -1 });
+        assert_eq!(verify(&event), Ok(None));
+        for (key, value) in [
+            ("mods", json!([{"id":101,"atk":300,"def":0}])),
+            ("spent", json!(true)),
+            ("pierce", json!(true)),
+        ] {
+            let mut changed = event.clone();
+            changed["packet"]["state"]["sides"][seat]["units"][0][key] = value;
+            assert_eq!(verify(&changed), Err(Fault::Protocol), "{seat} {key}");
+            let visible = &mut changed["packet"]["state"]["sides"][seat]["units"][0];
+            visible["hidden"] = json!(false);
+            visible["id"] = json!(101);
+            assert_eq!(verify(&changed), Ok(None));
+        }
     }
 }
 

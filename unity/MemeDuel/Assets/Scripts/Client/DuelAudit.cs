@@ -103,7 +103,7 @@ namespace MemeDuel
             for(int k=0;k<180&&dealing&&dealClock<1;k++)yield return Drawn;
             if(dealing){Snap("deal");yield return Press("Bỏ qua   [Space]");}
             yield return WaitForHuman();
-            yield return Press("Tạm dừng");yield return Press("Tùy chọn");
+            yield return Press("Tạm dừng");yield return Press("Cài đặt");
             yield return Press("Toàn cầu");yield return Press("Đã xong");
             yield return Press("TIẾP TỤC");
             Verify(overlay==Overlay.None&&profile.skin==0,"pause and settings");
@@ -130,16 +130,16 @@ namespace MemeDuel
                     Verify(selectedId==db.Id("MM-01"),"selected by hand");
                     int n=Array.FindIndex(Board.actions,a=>a.verb=="summon"&&!a.guard&&a.from==i&&a.to==2);
                     Verify(n>=0,"main summon destination");
-                    for(int k=0;k<6&&!Targets().Contains(n);k++)yield return Press("Sau",0);
-                    Verify(Targets().Contains(n),"destination offered");
+                    Verify(!choosingTarget&&methods.Count>=2,"direct stance buttons");
                     Snap("choose");
-                    var place=stage.Bounds(stage.Find(Zone.Unit,0,2));
-                    yield return HitPoint(place.center,"summon onto slot");
+                    yield return Press(VerbLabel(n));
+                    Verify(Board.sides[0].units[2].id==db.Id("MM-01"),"normal summon placed in centre");
                 }else{
                     yield return Press("Gợi ý nước đi   [H]");
                     Verify(picked>=0&&picked<Board.actions.Length,"valid tactical suggestion");
                     if(count==1)Snap("hint");
-                    yield return Press(VerbLabel(picked),0);
+                    yield return Press(VerbLabel(picked));
+                    if(overlay==Overlay.Materials)yield return Press("DÙNG NHÓM NÀY");
                 }
                 Verify(Board.rev>revision,"click advanced engine");
                 if(count==1 && stage.Spotlight){
@@ -150,7 +150,7 @@ namespace MemeDuel
                 if(count==2){
                     if(stage.Busy)stage.CancelScene();
                     yield return Drawn;
-                    yield return Press("Tạm dừng");yield return Press("Tùy chọn");
+                    yield return Press("Tạm dừng");yield return Press("Cài đặt");
                     yield return Press("Giảm");yield return Press("Đã xong");yield return Press("TIẾP TỤC");
                 }
                 count++;
@@ -200,7 +200,8 @@ namespace MemeDuel
                 yield return Press("Gợi ý nước đi   [H]");
                 Verify(Lesson()!=null&&Board.actions[picked].Equals(Lesson().tape.moves[Board.rev]),"chapter hint "+Board.rev);
                 if(i<2)Snap("coach"+i);
-                yield return Press(VerbLabel(picked),0);
+                yield return Press(VerbLabel(picked));
+                if(overlay==Overlay.Materials)yield return Press("DÙNG NHÓM NÀY");
             }
             Verify(Board.winner==0&&showResult&&profile.unlocked==1,"new player reaches chapter 2");
             Snap("chapter1");yield return Press("XEM ĐOẠN KẾT");
@@ -244,7 +245,7 @@ namespace MemeDuel
                 profile.first=story?0:(free/decks+free)%2;
                 profile.difficulty=story?1:new[]{3,1,2}[free/decks%3];
                 profile.reduced=run%5==1;
-                profile.skin=run%2;profile.familiar=run%4;profile.custom=null;
+                profile.skin=run%DuelStage.FieldCount;profile.familiar=run%DuelFamiliar.Count;profile.custom=null;
                 seedForTest=unchecked((uint)(53511619+free*313721));
                 StartGame(story?run:-1,true);EndDeal();
                 Verify(page==Place.Arena&&Board.rev==0&&!isReview,"fresh match "+run);

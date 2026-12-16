@@ -11,7 +11,7 @@ namespace MemeDuel
         string RejoinLabel=>"ĐANG NỐI LẠI   ·   "+RejoinSeconds+" s";
         const string PendingResultWarning="Chưa có xác nhận từ máy đối thủ. Nếu bạn rời ngay, người kia có thể bỏ lỡ kết quả cuối ván.";
         bool RoomStarting=>page==Place.Rooms&&(recovering||frames.Count>0);
-        bool UnseenRoomResult=>ResultKnown&&(!NetworkMatch||!showResult);
+        bool UnseenRoomResult=>ResultKnown&&(!NetworkMatch||!showResult&&!stage.FullOverlay);
         const string ConfirmingMove="Đang xác nhận nước đi…";
         string RoomWait=>recovering?"Đang nối lại…":lan==null?"Đã ngắt kết nối":
             frames.Count>0?"Đang cập nhật bàn…":orderSent?ConfirmingMove:"Đối thủ đang chọn…";
@@ -65,8 +65,9 @@ namespace MemeDuel
             Mid(R(531,222,538,32),roomDeckLabels,16,Pale,Face.Bold);
             if(Button(R(548,259,503,55),"TRỞ LẠI BÀN",Mint,true,20,true))ClosePopup();
             if(Button(R(548,326,244,53),"Cách chơi"))Pop(Overlay.Help);
-            if(Button(R(808,326,243,53),"Tùy chọn"))Pop(Overlay.Options);
-            if(Button(R(548,399,503,53),"Nhật ký trận đấu")){logPage=0;Pop(Overlay.Log);}
+            if(Button(R(808,326,243,53),"Cài đặt"))Pop(Overlay.Options);
+            if(Button(R(548,399,247,53),"Nhật ký trận đấu",null,true,16))OpenLog();
+            if(Button(R(805,399,246,53),"Xem bộ của bạn",null,StartingList!=null,16))ViewStartingList();
             if(Button(R(548,472,503,53),"Xem khu loại đối thủ"))OpenPile(1,Zone.Out);
             if(Button(R(548,547,503,53),"Xin thua ván này",Sun,RoomInput&&!Board.Over,18))Pop(Overlay.Surrender);
             if(Button(R(548,619,503,53),"Rời phòng"))Pop(Overlay.LeaveRoom);

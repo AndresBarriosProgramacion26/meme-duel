@@ -15,8 +15,16 @@ namespace MemeDuel
         const int Voices = 7;
         const double DownbeatDelay = .10;
         const float DuckGain = .36f;
+        static readonly int[] LinkPitches = { 67, 69, 71, 74, 76, 79 }; // G major pentatonic
         readonly Dictionary<(string, int), AudioClip> clips = new Dictionary<(string, int), AudioClip>();
         readonly AudioSource[] effects = new AudioSource[Voices];
+        // Three short sounds can overlap at the tap limit. The pond and prize
+        // machine have their own voices so other taps cannot truncate their tails.
+        // Keep the cursor separate, as the card draw pitch depends on the effects cursor.
+        const int ShortPropVoices = 3, PoolProp = 7, PrizeProp = 20;
+        readonly AudioSource[] props = new AudioSource[ShortPropVoices + 2];
+        int nextPropVoice;
+        float nextProp;
         readonly ConcurrentQueue<(string kind, int variant, float[] pcm)> prepared =
             new ConcurrentQueue<(string, int, float[])>();
         GameObject bus;
@@ -39,8 +47,13 @@ namespace MemeDuel
             accent = Source();
             body = Source();
             meter = Source();
-            TimelineSources();
             for (int i = 0; i < effects.Length; ++i) effects[i] = Source();
+            for (int i = 0; i < props.Length; ++i)
+            {
+                props[i] = Source();
+                props[i].priority = 160;
+            }
+            TimelineSources();
 
             // DSP calculations run off the main thread. Unity objects are touched only on the main thread.
             lifetime = new CancellationTokenSource();
@@ -48,8 +61,11 @@ namespace MemeDuel
             var ready = prepared;
             music = Task.Run(() =>
             {
-                // Prepare the longest effects before they are needed in an animation frame.
-                foreach (var kind in new[] { "impact", "charge", "win", "lose", "quake", "directHit", "finishHit", "coil", "rush", "tick", "stop", "empty", "drop", "parade", "cadence", "companion" })
+                // Keep long effects and tightly timed chain cues off the animation frame.
+                foreach (var kind in new[] {
+                    "impact", "charge", "win", "lose", "tie", "quake", "directHit", "finishHit",
+                    "coil", "rush", "tick", "stop", "empty", "drop", "parade", "cadence", "companion",
+                    "linkup", "resolve", "succeed", "negated", "lost", "prop", "mate", "stand" })
                 {
                     int variants = Variants(kind);
                     for (int v = 0; v < variants; ++v)
@@ -100,6 +116,7 @@ namespace MemeDuel
             lobby.volume = gain * (1f - mix);
             duel.volume = gain * mix;
             foreach (var s in effects) s.volume = fxGain;
+            foreach (var s in props) s.volume = fxGain;
             body.volume = meter.volume = accent.volume = charge.volume = impact.volume = fxGain;
             companion.volume = parade.volume = fxGain;
             cadence.volume = musicGain;
@@ -151,19 +168,36 @@ namespace MemeDuel
             duck = Mathf.MoveTowards(duck, damp, dt * (duck > damp ? 12f : 2.4f));
         }
 
+        // "draw" is reserved for drawing a card, including the opening deal.
+        internal static string ResultCue(int winner) => winner == 0 ? "win" : winner == 1 ? "lose" : "tie";
+
         static int Variants(string name)
         {
             switch(name){
                 case "charge":case "impact":case "summon":return 7;
                 case "tick":case "chain":return 6;
+                case "linkup":return LinkPitches.Length;
                 case "rush":return 2;
                 case "directHit":return 3;
-                case "companion":return 4;
+                case "companion":case "mate":return MateLengths.Length;
+                case "stand":return StandLengths.Length;
+                case "prop":return PropLengths.Length;
                 default:return 1;
             }
         }
-        /// <summary>Summon variants run from Fusion through high-level summons.</summary>
-        public void Cue(string kind, int variant = 0)
+        /// <summary>Summon variants run from Fusion through high-level summons. Linkup takes the zero-based chain index.</summary>
+        public void Cue(string kind, int variant = 0)=>PlayCue(kind,variant,0);
+        public void SceneryCue(int id,float x)=>PlayCue("prop",id,x);
+        public void MateCue(int index,float x)=>PlayCue("mate",index,x);
+        public void StandCue(int style,float x)=>PlayCue("stand",style,x);
+        public void EndProps()
+        {
+            if (bus == null) return;
+            foreach (var source in props) StopVoice(source);
+            nextPropVoice=0;
+            nextProp=0;
+        }
+        void PlayCue(string kind,int variant,float pan)
         {
             if (!isActiveAndEnabled || bus == null || string.IsNullOrEmpty(kind)) return;
             if (fxGain <= 0f && kind!="cadence" && kind!="parade") return;
@@ -177,6 +211,13 @@ namespace MemeDuel
             {
                 if (now < nextTap) return;
                 nextTap = now + .035f;
+            }
+            bool scenery = kind == "prop" || kind == "mate" || kind == "stand";
+            if (scenery)
+            {
+                if (performing || now < nextProp || (uint)variant >= Variants(kind)) return;
+                // Both the hardware mixer and recorded takes use this same limit.
+                nextProp = now + .165f;
             }
             int v = Mathf.Clamp(variant, 0, Variants(kind)-1);
             AudioClip clip = null;
@@ -200,6 +241,17 @@ namespace MemeDuel
                 case "cadence": s=cadence;break;
                 case "parade": s=parade;break;
                 case "companion": s=companion;break;
+                case "prop" when v == PoolProp: s = props[ShortPropVoices]; break;
+                case "prop" when v == PrizeProp: s = props[ShortPropVoices + 1]; break;
+                case "prop": case "mate": case "stand":
+                    s = props[nextPropVoice];
+                    nextPropVoice = (nextPropVoice + 1) % ShortPropVoices;
+                    break;
+                case "linkup": case "resolve": case "succeed": case "negated": case "lost":
+                    // BoardBeats defers the summon charge until replies end. Reuse its
+                    // timed voice so a seek cancels the chain and fast steps never stack.
+                    s = charge;
+                    break;
                 case "charge":
                     StopVoice(impact);
                     s = charge;
@@ -217,7 +269,7 @@ namespace MemeDuel
                 case "tick": case "stop": case "empty":
                     s = meter;
                     break;
-                case "start": case "win": case "lose":
+                case "start": case "win": case "lose": case "tie":
                     StopVoice(charge);
                     StopVoice(impact);
                     s = accent;
@@ -233,6 +285,7 @@ namespace MemeDuel
                     s = effects[next++ % Voices];
                     break;
             }
+            if (scenery) s.panStereo = float.IsNaN(pan) ? 0f : Mathf.Clamp(pan, -1f, 1f) * .55f;
             float pitch = kind == "draw" || kind == "flip" ? 1f + (next % 5 - 2) * .014f : 1f;
             if (capture != null)
             {
@@ -255,6 +308,7 @@ namespace MemeDuel
         void StopEffects()
         {
             foreach (var s in effects) StopVoice(s);
+            EndProps();
             StopVoice(charge);
             StopVoice(impact);
             StopVoice(accent);
@@ -661,6 +715,9 @@ namespace MemeDuel
                 {
                     case "parade": case "cadence": duration = 9.65; break;
                     case "companion": duration=.46;break;
+                    case "mate": duration=MateLengths[v];break;
+                    case "stand": duration=StandLengths[v];break;
+                    case "prop": duration=PropLengths[v];break;
                     case "tick": duration = .034; break;
                     case "stop": duration = .19; break;
                     case "empty": duration = .49; break;
@@ -672,6 +729,11 @@ namespace MemeDuel
                     case "tap": case "skip": duration = .13; break;
                     case "draw": case "move": case "flip": duration = .26; break;
                     case "attack": case "turn": case "damage": duration = .40; break;
+                    case "linkup": duration = .165; break;
+                    case "resolve": duration = .24; break;
+                    case "succeed": duration = .18; break;
+                    case "negated": duration = .225; break;
+                    case "lost": duration = .238; break;
                     case "trap": case "chain": case "summon": duration = .55; break;
                     case "slam": case "land": duration = .61; break;
                     case "heal": duration = .82; break;
@@ -679,6 +741,7 @@ namespace MemeDuel
                     case "charge": duration = 1.25; break;
                     case "impact": duration = 1.85; break;
                     case "win": case "lose": duration = 2.05; break;
+                    case "tie": duration = 1.50; break;
                     default: return null;
                 }
                 var s = new Score(duration);
@@ -687,6 +750,9 @@ namespace MemeDuel
                     case "cadence":s.ParadeMusic();break;
                     case "parade":s.Unlock();break;
                     case "companion":s.Companion(v);break;
+                    case "mate":s.MateTap(v);break;
+                    case "stand":s.StandTap(v);break;
+                    case "prop":s.FieldSound(v);break;
                     case "quake": case "directHit": case "finishHit":
                         s.GroundHit(kind=="finishHit",kind!="quake",v);
                         break;
@@ -757,6 +823,47 @@ namespace MemeDuel
                             s.Note(Voice.Chime, i * .103, Colour[5, i + 1] + 12, .58, .162f, (i - 1) * .5f);
                         s.Note(Voice.Air, .054, 64, .72, .105f);
                         break;
+                    case "linkup":
+                        // A latch and its octave ring. Each new link climbs one step.
+                        int link = LinkPitches[v];
+                        s.Brush(0, .034, .32f, .78f);
+                        s.Glide(0, .041, 1140, 325, .13f);
+                        s.Note(Voice.Chime, .009, link, .155, .228f, -.12f);
+                        s.Note(Voice.Keys, .027, link + 12, .125, .108f, .22f);
+                        break;
+                    case "resolve":
+                        // Pull the sweep back into three falling notes before the first result.
+                        s.Brush(0, .107, .38f, .66f, -.26f, true);
+                        s.Glide(0, .105, 265, 865, .17f, -.15f, true);
+                        s.Note(Voice.Chime, .084, 83, .096, .164f, -.33f);
+                        s.Note(Voice.Chime, .121, 79, .10, .177f);
+                        s.Note(Voice.Keys, .158, 74, .082, .193f, .33f);
+                        break;
+                    case "succeed":
+                        s.Note(Voice.Keys, 0, 76, .106, .184f, -.13f);
+                        s.Note(Voice.Chime, .054, 83, .126, .219f, .13f);
+                        s.Note(Voice.Air, .054, 71, .116, .094f);
+                        break;
+                    case "lost":
+                        // An empty slot gets a fading, airy release, without the
+                        // double impact of an effect stopped by another card.
+                        s.Note(Voice.Chime, 0, 84, .115, .116f, -.23f);
+                        s.Note(Voice.Air, .028, 72, .205, .096f, .23f);
+                        s.Glide(.024, .174, 924, 408, .078f);
+                        break;
+                    case "negated":
+                        // Two dry, separated cuts drop a tritone. Keep the bite in the
+                        // midrange so the rejection still reads through a phone speaker.
+                        for (int i = 0; i < 2; i++)
+                        {
+                            double at = i * .099;
+                            int note = 62 - 6 * i;
+                            s.Brush(at, .063, .36f, .69f);
+                            s.Glide(at, .081, Hz(note + 12), Hz(note), .134f);
+                            s.Note(Voice.Bass, at, note, .078 + .045 * i, .176f);
+                            s.Note(Voice.Lead, at, note + 1, .067, .09f);
+                        }
+                        break;
                     case "chain":
                         int key = 69 + v * 2;
                         s.Brush(0, .043, .23f, .85f);
@@ -789,6 +896,14 @@ namespace MemeDuel
                         s.Note(Voice.Keys, .445, 76, .56, .143f);
                         break;
                     case "win": case "lose": s.Stinger(kind == "win"); break;
+                    case "tie":
+                        // Mirrored chimes settle together on an open fifth.
+                        s.Note(Voice.Chime, 0, 76, .65, .153f, -.52f);
+                        s.Note(Voice.Chime, .15, 76, .65, .153f, .52f);
+                        s.Note(Voice.Keys, .30, 64, .96, .177f);
+                        s.Note(Voice.Air, .30, 71, 1.16, .116f);
+                        s.Note(Voice.Bass, .30, 52, .87, .125f);
+                        break;
                 }
                 // Fade the last 5 ms even if a long bell or reverb tail has been trimmed.
                 for (int i = 1; i <= Rate / 200; ++i)

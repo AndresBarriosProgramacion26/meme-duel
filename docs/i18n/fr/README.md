@@ -4,13 +4,15 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · [简体中文](../zh-Hans/README.md) · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · **Français** · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[Essayer le prototype web](https://jamesteven404.github.io/meme-duel/home.html) · [Contribuer](CONTRIBUTING.md) · [Règles en vietnamien](../../../docs/rust/LUAT.md) · [Feuille de route](../../../docs/rust/LO-TRINH.md) · [Vérifications](../../../docs/rust/QA.md) · [Plan du projet](../../../docs/BAN-DO.md)
+[Télécharger pour Windows 64 bits](https://github.com/JameSteven404/meme-duel/releases/latest) · [Essayer le prototype web](https://jamesteven404.github.io/meme-duel/home.html) · [Contribuer](CONTRIBUTING.md) · [Règles en vietnamien](../../../docs/rust/LUAT.md) · [Feuille de route](../../../docs/rust/LO-TRINH.md) · [Vérifications](../../../docs/rust/QA.md) · [Plan du projet](../../../docs/BAN-DO.md)
 
-Invoquez Mèo “Hả?” pour faire entrer Mèo Xoay Vòng Vòng sur le terrain. Utilisez ensuite ces deux chats pour invoquer Hoàng Thượng et augmenter l’attaque du reste de l’équipe. Meme Duel est un jeu de cartes créé par la communauté autour des mèmes du monde entier. Son interface est en vietnamien.
+Invoquez Mèo “Hả?” pour faire entrer Mèo Xoay Vòng Vòng sur le terrain. Utilisez ensuite ces deux chats pour invoquer Hoàng Thượng et augmenter l’attaque du reste de l’équipe. Meme Duel est un jeu de cartes créé par la communauté autour des mèmes du monde entier.
 
 ## Essayer le jeu
 
-**Première partie ?** Dans le menu principal, choisissez **HƯỚNG DẪN CHƠI** (Comment jouer). Ce tutoriel en vietnamien est réservé à la version Windows. Les [15 leçons en 39 étapes](../../../docs/rust/HUONG-DAN-CHOI.md) couvrent les trois niveaux Cơ bản (bases), Phối hợp (combos) et Nâng cao (techniques avancées). En cas d’erreur, vous pouvez réessayer aussitôt. Appuyez sur `H` pour afficher ou masquer les indices et sur `Esc` pour revenir à la liste des leçons. Le jeu mémorise l’étape en cours.
+Extrayez tout le contenu du fichier ZIP pour Windows, puis ouvrez **MemeDuel.exe** dans le dossier obtenu. En haut du menu principal, sélectionnez **VI · Tiếng Việt**, puis **Français**. Le jeu mémorise votre choix.
+
+**Première partie ?** Dans le menu principal de la version Windows, choisissez **COMMENT JOUER**. Les [15 leçons en 39 étapes](../../../docs/rust/HUONG-DAN-CHOI.md) couvrent les trois niveaux **Les bases**, **Combos** et **Perfectionnement**. En cas d’erreur, vous pouvez réessayer aussitôt. Appuyez sur `H` pour afficher ou masquer les indices et sur `Esc` pour revenir à la liste des leçons. Le jeu mémorise l’étape en cours.
 
 La branche `main` propose **929 cartes jouables**, 35 decks de départ, [quatre decks supplémentaires dont toutes les illustrations ont été vérifiées et sont disponibles hors ligne](../../../docs/rust/BON-BO.md), trois niveaux de difficulté pour l’IA et huit épisodes en mode histoire. La collection propose un exemple de jeu conforme aux règles pour chaque carte, y compris celles qui attendent encore une illustration. Le répertoire conserve aussi les codes de quatre cartes temporairement retirées, soit 933 fiches au total.
 
@@ -20,7 +22,9 @@ Dans la version Windows, les libellés suivants vous permettront de vous repére
 - Dans **Kho bài** (Collection), recherchez le nom d’origine du mème, puis ouvrez **Gốc meme** (Origine du mème) pour voir ce qui a permis d’identifier le mème et son illustration.
 - **Đấu tự do → Học cách đánh** (Duel libre → Apprendre à jouer) vous guide dans les premiers coups avec un deck. **Chơi cốt truyện** (Jouer en mode histoire) lance la campagne. Appuyez sur `H` pour obtenir un conseil et sur `Enter` pour valider le coup proposé.
 
-**Xem triệu hồi** (Voir les invocations) présente 19 séquences tirées de vraies parties. Le plateau et les quatre compagnons sont en 3D. Chaque invocation met en scène la carte elle-même ou son illustration en 2D.
+**Xem triệu hồi** (Voir les invocations) présente 19 séquences tirées de vraies parties. Chaque invocation met en scène la carte elle-même ou son illustration en 2D.
+
+Dans [Compagnons](../../../docs/rust/LINH-THU.md), choisissez parmi huit compagnons en 3D. L’onglet **D’origine** regroupe les quatre premiers et **Ensembles de terrain** en propose quatre autres. Choisissez **Équiper l’ensemble** ou associez librement compagnon et terrain. Sur chaque moitié du plateau en 3D, le thème du terrain détermine lequel des quatre socles apparaît.
 
 Vous pouvez affronter l’IA en local ou choisir [**Đấu với bạn** (Jouer avec un ami)](../../../docs/rust/LAN.md) sur un réseau privé. Les essais sur un seul PC ont porté sur deux configurations, l’une avec deux clients Windows, l’autre avec un hôte Linux sous WSL et un client Windows. Il reste à vérifier le déroulement d’une partie sur deux machines physiques distinctes. Le [prototype TypeScript](../../../design/) se lance séparément avec `npm ci`, puis `npx vite design`. Il dispose de ses propres règles, sauvegardes et fonctions réseau.
 

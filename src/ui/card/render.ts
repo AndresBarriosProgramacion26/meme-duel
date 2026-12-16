@@ -2,6 +2,7 @@ import './fonts.css';
 import './card.css';
 import './rim.css';
 import { printRarity } from './rarity';
+import { inspectPrint } from './surface';
 import type { CardView, RenderOpts } from './types';
 import { ATTRIBUTES, MONSTER_TYPES, SPELL_SUB, TAGS, TRAP_SUB, frameOf } from './labels';
 import { scheduleCardFit } from './fit';
@@ -195,6 +196,11 @@ export function renderCard(c: CardView, o: RenderOpts = {}): HTMLElement {
     img.remove();
   }, { once: true });
 
+  if (o.inspect && size === 'lg' && !c.token) {
+    const stock = grade === 'UR' || grade === 'SR' || grade === 'R' ? grade : 'N';
+    el.dataset.stock = stock;
+    inspectPrint(el, stock, !art && img ? img : undefined);
+  }
   if (size !== 'sm') scheduleCardFit(el);
   return el;
 }

@@ -13,11 +13,10 @@ namespace MemeDuel
     {
         readonly int[] lifeFrom=new int[2],lifeTo=new int[2];
         readonly List<ChainLink> replies=new List<ChainLink>(6);
-        readonly HashSet<int> stopped=new HashSet<int>();
         readonly List<Removal> exits=new List<Removal>(10);
         Board goalView,previousView;
         float replyTime,replyLength,bodyLength,endingLength;
-        int currentLink,lastLink;
+        int currentLink;
         string deferredSound;
         bool drawPhase,turnBanner,phaseBanner,sealVictory,deadly,beganOutro,wasReply;
         readonly int[] gaining=new int[2];
@@ -25,7 +24,7 @@ namespace MemeDuel
         public float BeatProgress=>Responding?replyTime/replyLength:Finale?OutroTime/endingLength:Mathf.Clamp01(Elapsed/Mathf.Max(.01f,touchAt));
         public int LinkNow=>Responding?currentLink+1:0;
         public int ReplyCount=>replies.Count;
-        public bool Resolving=>Responding && wasReply;
+        public bool Resolving=>Responding && linkPhase==LinkPhase.Resolve;
         public bool Finale=>Busy&&!Responding&&beganOutro;
         public bool SealShown=>Finale&&sealVictory;
         // Show the selected frame once even if a slow update crosses the
@@ -59,13 +58,13 @@ namespace MemeDuel
             EndContact();
             CloseSeal();
             ShowWear(goalView);
-            if(goalView!=null&&(attacker!=null||exits.Count!=0))State(goalView);
+            if(goalView!=null&&(chainTableHeld||attacker!=null||exits.Count!=0))State(goalView);
             previousView=goalView=null;
             attacker=defender=null;
             heldPiles=0;
             exits.Clear();
             replies.Clear();
-            stopped.Clear();
+            ClearChainPlayback();
             replyTime=replyLength=bodyLength=endingLength=0;
             deferredSound=null;beganOutro=sealVictory=deadly=turnBanner=phaseBanner=false;
             gaining[0]=gaining[1]=0;
@@ -105,35 +104,7 @@ namespace MemeDuel
             gaining[0]=fresh;
             turnBanner=before.turn!=next.turn;
             phaseBanner=!turnBanner&&before.phase!=next.phase;
-            bool closes=before.chain.Length>0&&next.chain.Length==0;
-            wasReply=closes;
-            if(full && closes){
-                replies.AddRange(before.chain);
-                foreach(var e in next.cues){
-                    if(e.kind=="trap" && e.id>=0){
-                        replies.Add(new ChainLink{side=e.side,id=e.id,from=e.slot,verb=e.slot<0?"hand":"trigger"});
-                        break;
-                    }
-                }
-                if(replies.Count>1){
-                    // Associate a cancellation with a specific occurrence, including mirror matches.
-                    int top=replies.Count-1;
-                    foreach(var e in next.cues){
-                        if(e.kind!="cancel"||e.id<0)continue;
-                        for(int j=top;j>=0;j--){
-                            if(replies[j].id!=e.id||replies[j].side!=e.side)continue;
-                            stopped.Add(j);top=j-1;break;
-                        }
-                    }
-                    replyLength=.65f+replies.Count*.39f+.18f;
-                }
-            }else if(full && next.chain.Length>before.chain.Length){
-                replies.AddRange(next.chain);
-                replyLength=.57f;
-            }
-            lastLink=-1;
-            currentLink=replies.Count-1;
-            if(replyLength>0)sound?.Cue(closes?"trap":"chain");
+            BeginChainPresentation(before,next,full);
             sealVictory=full&&Sealed(next);
             deadly=full&&next.Over&&!sealVictory&&next.winner>=0&&next.sides[1-next.winner].lp==0;
             endingLength=sealVictory?SealLength:deadly?1.30f:0;
@@ -159,21 +130,15 @@ namespace MemeDuel
                 if(exits.Count>0&&!dramatic)HoldGraves();
             }
         }
-        void FinishTiming(){bodyLength=Duration;Duration+=endingLength;}
-        bool PlayReply(ref float dt)
+        void FinishTiming()
         {
-            if(!Responding)return false;
-            replyTime+=dt;
-            int index=wasReply?Mathf.Clamp(replies.Count-1-(int)(Mathf.Max(0,replyTime-.65f)/.39f),0,replies.Count-1):replies.Count-1;
-            if(wasReply&&replyTime>=.65f&&lastLink!=index){
-                lastLink=index;
-                sound?.Cue(stopped.Contains(index)?"trap":"flip");
+            bodyLength=Duration;Duration+=endingLength;
+            if(wasReply&&replyLength>0){
+                // Play() has planned landing positions from the final snapshot.
+                // Hold the public board at the decision until the last verdict.
+                chainTableHeld=true;
+                State(previousView);
             }
-            currentLink=index;
-            if(replyTime<replyLength)return true;
-            dt=replyTime-replyLength;
-            if(deferredSound!=null)ScheduleAfterReply();
-            return false;
         }
         void ScheduleAfterReply()
         {

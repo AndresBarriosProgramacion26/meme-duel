@@ -18,7 +18,7 @@ namespace MemeDuel
             public Deck[] slots = Array.Empty<Deck>();
         }
 
-        enum Window { None, Inspect, Filter, Shelf, Confirm }
+        enum Window { None, Inspect, Filter, Shelf, Confirm, Sample }
         enum ArtFilter { All, Pending, Expanded, Animated, Verified }
         const string FileKey = "collection";
         const string SearchField = "collection-search", NameField = "collection-name";
@@ -44,6 +44,7 @@ namespace MemeDuel
         readonly List<int> results = new List<int>();
         readonly List<int> main = new List<int>(), extra = new List<int>();
         readonly List<Deck> slots = new List<Deck>(), undo = new List<Deck>();
+        readonly Dictionary<Deck, string> shelfIssues = new Dictionary<Deck, string>();
         readonly HashSet<int> pins = new HashSet<int>();
         readonly Dictionary<(string, int, int, bool), string> captions = new Dictionary<(string, int, int, bool), string>();
         readonly Dictionary<int, float> ellipsisWidths = new Dictionary<int, float>();
@@ -69,7 +70,7 @@ namespace MemeDuel
         ArtFilter artFilter;
         int pendingCount, expandedCount, animatedCount, verifiedCount, countedRevision;
         Deck draft, saved;
-        GUIStyle searchStyle;
+        readonly GUIStyle[] inputStyles = new GUIStyle[6];
         public bool HasDraft => isEditor && dirty;
         int Columns => isEditor ? 4 : 6;
         int Capacity => Columns * 3;
@@ -128,21 +129,45 @@ namespace MemeDuel
             }
         }
 
-        int indexedCards;
-        void PrepareSearch(int limit)
+        int indexedCards, indexedRules, rulesLocale = -1;
+        string[] localRules;
+        void PrepareSearch(int batch)
         {
             // Search text includes the entire rule and recipe. A plain opening
             // needs only names, codes and the starting deck. Index the rest
             // in short batches, completing it immediately on a real search.
-            while (indexedCards < Math.Min(limit, index.Length))
+            int limit = Math.Min(indexedCards + batch, index.Length);
+            while (indexedCards < limit)
             {
                 int i = indexedCards++;
                 Entry c = db.cards[i];
-                index[i] = names[i] + " " + codes[i] + " " + Fold(string.Join(" ",
+                index[i] = names[i] + " " + codes[i] + " " + FoldRule(string.Join(" ",
                     c.original.code, db.Evidence(i).meme, db.Evidence(i).alias, c.family_name, c.GroupNames, c.theme, c.role, c.title, c.text, c.recipe,
                     c.Kind, c.style, TypeLabel(c), c.tuner ? "tuner" : "", c.scale > 0 ? "pendulum con lắc" : ""));
             }
+            // Keep one locale beside the stable Vietnamese index. The collection
+            // persists when returning from Settings in a different language.
+            if (rulesLocale != DuelLanguage.Current)
+            {
+                rulesLocale = DuelLanguage.Current;
+                indexedRules = 0;
+                localRules = DuelLanguage.Native ? null : new string[index.Length];
+            }
+            if (localRules == null) return;
+            int end = Math.Min(indexedRules + batch, limit);
+            while (indexedRules < end)
+            {
+                int id = indexedRules++;
+                var c = db.cards[id];
+                localRules[id] = FoldRule(string.Join(" ", DuelLanguage.Exact(c.text), DuelLanguage.Exact(c.recipe),
+                    DuelLanguage.Exact(c.title), DuelLanguage.Exact(c.theme), DuelLanguage.Exact(c.role)));
+            }
         }
+
+        // Printed ATK or LP may contain grouping marks (2.000, 2,000).
+        // Normalize both the pasted query and the effect being indexed.
+        static readonly Regex Thousands = new Regex(@"(?<=\d)[.,](?=\d{3}(?!\d))");
+        static string FoldRule(string text) => Fold(Thousands.Replace(text, ""));
 
         static string[] Options(IEnumerable<string> source)
         {
@@ -273,6 +298,7 @@ namespace MemeDuel
         {
             pins.Clear();
             slots.Clear();
+            shelfIssues.Clear();
             readOnly = false;
             try
             {
@@ -380,10 +406,14 @@ namespace MemeDuel
             return q.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         }
 
+        bool HasWords(int id, string words) => index[id].Contains(words) ||
+            localRules != null && localRules[id].Contains(words);
+
         bool Word(int id, string token, int number)
         {
             Entry c=db.cards[id];
-            if (token.Length==0 || token[0]!='@') return index[id].Contains(token);
+            if (token.Length == 0 || token[0] != '@')
+                return HasWords(id, token);
             switch(token)
             {
                 case "@thangName": return c.Name.Normalize().ToLowerInvariant().Contains("thắng");
@@ -408,7 +438,7 @@ namespace MemeDuel
             }
         }
 
-        bool Matches(int id, string[] tokens)
+        bool Matches(int id, string[] tokens, string literal)
         {
             Entry c = db.cards[id];
             if (c.original.held || pinsOnly && !pins.Contains(id)) return false;
@@ -422,6 +452,9 @@ namespace MemeDuel
                 tab == 5 && counts[id] == 0) return false;
             if (theme > 0 && c.theme != themes[theme] || role > 0 && c.role != roles[role] ||
                 !HasType(c, type)) return false;
+            // An effect can literally say "destroy 1 monster" on a Spell.
+            // Keep standalone type shortcuts, but accept the full effect too.
+            if (literal != null && HasWords(id, literal)) return true;
             for (int i=0;i<tokens.Length;i++)
             {
                 string word=tokens[i];
@@ -439,10 +472,13 @@ namespace MemeDuel
 
         void Filter(bool keep = false)
         {
-            string phrase = query.Length == 0 ? "" : Fold(Regex.Replace(query, @"(?<=\d)[.,](?=\d{3}(?!\d))", ""));
+            string phrase = query.Length == 0 ? "" : FoldRule(query);
             string code = phrase.Replace(" ", "");
             var tokens = Keywords(phrase);
             if (tokens.Length != 0) PrepareSearch(index.Length);
+            string literal = tokens.Length > 1 &&
+                Array.Exists(tokens, token => token.StartsWith("@", StringComparison.Ordinal)) &&
+                Array.Exists(tokens, token => token.Length > 0 && char.IsLetter(token[0])) ? phrase : null;
             results.Clear();
             int Rank(int id)
             {
@@ -481,7 +517,7 @@ namespace MemeDuel
             bool byPiece = order == 0 && tokens.Length == 1 && tokens[0] == "@seal";
             for (int i = 0; i < db.cards.Length; i++)
             {
-                if (!Matches(i, tokens)) continue;
+                if (!Matches(i, tokens, literal)) continue;
                 sortRank[i] = byShelf ? Shelf(i) : byPiece ? codes[i][1] : Rank(i);
                 results.Add(i);
             }
@@ -582,13 +618,29 @@ namespace MemeDuel
             for (int i = 0; i < main.Count; i++) priority[main[i]] = i;
             for (int i = 0; i < extra.Count; i++) priority[extra[i]] = i + main.Count;
             deckPage = Math.Min(deckPage, Math.Max(0, (Rows.Count - 1) / DeckRows));
-            issue = null;
-            if (draft.main.Length < 40) issue = "Thiếu " + (40 - draft.main.Length) + " lá chính";
-            else
+            issue = DeckIssue(draft);
+        }
+
+        static string DeckIssue(Deck deck)
+        {
+            try { Engine.Validate(deck); return null; }
+            catch (InvalidOperationException e)
             {
-                try { Engine.Validate(draft); }
-                catch (Exception e) { issue = e.Message; }
+                // Give an actionable count for an unfinished main deck. Use
+                // Rust's exact reason for limits, held prints and other errors.
+                return deck.main.Length < 40 && deck.extra.Length <= 15
+                    ? "Thiếu " + (40 - deck.main.Length) + " lá chính" : e.Message;
             }
+            catch (System.IO.InvalidDataException e) { return e.Message; }
+        }
+
+        string ShelfIssue(Deck deck)
+        {
+            // Slots are immutable snapshots. Only validate the visible ones
+            // once, and never persist the result across catalogue revisions.
+            if (!shelfIssues.TryGetValue(deck, out var reason))
+                shelfIssues[deck] = reason = DeckIssue(deck);
+            return reason;
         }
 
         static bool Same(string[] a, string[] b)
@@ -687,6 +739,8 @@ namespace MemeDuel
                 if (at < 0) slots.RemoveAt(slots.Count - 1); else slots[at] = old;
                 return;
             }
+            if (old != null) shelfIssues.Remove(old);
+            shelfIssues[next] = issue;
             draft = next.Copy();
             saved = next.Copy();
             dirty = false;
@@ -749,6 +803,7 @@ namespace MemeDuel
                     if (!Store()) slots.Insert(at, deck);
                     else
                     {
+                        shelfIssues.Remove(deck);
                         shelfPage = Math.Min(shelfPage, Math.Max(0, (slots.Count - 1) / ShelfSize));
                         Note("Đã xóa bộ khỏi tủ bài");
                     }
@@ -778,6 +833,7 @@ namespace MemeDuel
                     case Window.Filter: Filters(); break;
                     case Window.Shelf: Shelf(); break;
                     case Window.Confirm: Confirm(); break;
+                    case Window.Sample: SamplePanel(); break;
                 }
             }
             if (notice != null && Time.unscaledTime < noticeUntil)
@@ -792,7 +848,16 @@ namespace MemeDuel
         void Keys()
         {
             var e = Event.current;
-            if (e.type != EventType.KeyDown || (modal != Window.None && modal != Window.Inspect)) return;
+            if (e.type != EventType.KeyDown) return;
+            if (modal == Window.Sample)
+            {
+                if (e.keyCode == KeyCode.LeftArrow) sampleAt = Math.Max(0, sampleAt - 1);
+                else if (e.keyCode == KeyCode.RightArrow) sampleAt = Math.Min(sample.Length - 1, sampleAt + 1);
+                else return;
+                e.Use();
+                return;
+            }
+            if (modal != Window.None && modal != Window.Inspect) return;
             string field = GUI.GetNameOfFocusedControl();
             if (field == SearchField || field == NameField)
             {
@@ -851,8 +916,7 @@ namespace MemeDuel
                 if (affinity < 0) Mid(R(360, 22, 102, 43), db.Playable + " LÁ", 18, Mint);
                 float left = affinity < 0 ? 470 : 566;
                 ArtFilters(R(left, 19, 967 - left, 48));
-                Right(R(974, 13, 142, 24), "BỘ ĐANG XEM", 13, Sky);
-                Right(R(974, 33, 142, 40), Caption(draft.name, 17, 142, false), 19, Ivory, Face.Smash, 13);
+                DrawSampleButton();
                 if (Button(R(1350, 19, 222, 48), "SỬA BỘ", Sun, true, 20, true))
                 {
                     isEditor = true;
@@ -893,9 +957,11 @@ namespace MemeDuel
 
         string InputField(Rect r, string value, string control, string hint, int limit)
         {
+            int script = DuelLanguage.Script(value);
+            var searchStyle = inputStyles[script];
             if (searchStyle == null)
             {
-                searchStyle = new GUIStyle(TextStyle(17, Face.Plain, TextAnchor.MiddleLeft, false));
+                inputStyles[script] = searchStyle = new GUIStyle(TextStyle(17, Face.Plain, TextAnchor.MiddleLeft, false, script));
                 searchStyle.normal.textColor = searchStyle.focused.textColor = Ivory;
             }
             bool focused = !G.Block && GUI.GetNameOfFocusedControl() == control;
@@ -909,7 +975,7 @@ namespace MemeDuel
             }
             float start = search ? 43 : 12;
             Rect field = R(r.x + start, r.y + 4, r.width - start - (search ? 39 : 12), r.height - 8);
-            if (G.Block) Text(field, value, 17, Ivory);
+            if (G.Block) Text(field, value, 17, Ivory, verbatim: true);
             else
             {
                 GUI.SetNextControlName(control);
@@ -930,6 +996,20 @@ namespace MemeDuel
         {
             Line(at.x - 6, at.y - 6, at.x + 6, at.y + 6, c, 2.6f);
             Line(at.x + 6, at.y - 6, at.x - 6, at.y + 6, c, 2.6f);
+        }
+
+        static string CardStats(Entry c)
+        {
+            string stats;
+            if (c.kind == "monster")
+            {
+                stats = (c.style == "xyz" ? "Hạng " : c.style == "link" ? "Link " : "Cấp ") + c.level +
+                    "     Công " + c.atk + (c.style == "link" ? "" : "     Thủ " + c.def);
+                if (c.tuner) stats += "     Tuner";
+                if (c.scale > 0) stats += "     Thang " + c.scale;
+            }
+            else stats = "Tốc độ " + c.speed;
+            return stats;
         }
 
         static Color Tone(Entry c)
@@ -1107,27 +1187,21 @@ namespace MemeDuel
             Rect panel = R(28, 108, w, 764);
             Border(panel, Slab, Rail, 16);
             NavigationBar(R(42, 120, w - 28, 36));
-            float width = isEditor ? 284 : 355;
-            Rect image = R(panel.center.x - width / 2, 166, width, width * Ratio);
             if (selected < 0)
             {
-                Print(image, -1);
-                Mid(R(40, image.yMax + 20, w - 24, 40), "Chọn một lá để xem", 17, Pale);
+                float emptyWidth = isEditor ? 284 : 355;
+                var empty = R(panel.center.x - emptyWidth / 2, 166, emptyWidth, emptyWidth * Ratio);
+                Print(empty, -1);
+                Mid(R(40, empty.yMax + 20, w - 24, 40), "Chọn một lá để xem", 17, Pale);
                 return;
             }
+            float width = isEditor ? 158 : 205;
+            Rect image = R(44, 168, width, width * Ratio);
             Entry c = db.cards[selected];
             if (Hot(image)) Box(Inset(image, -3), Tone(c), 19);
             Print(image, selected);
             if (Hit(image, "Phóng to " + c.original.code)) { flipped = false; modal = Window.Inspect; }
-            float y = image.yMax + 11;
-            string reason = affinity >= 0 && selected != affinity ? c.Connection(db.cards[affinity]) : null;
-            Mid(R(41, y, w - 26, 30), reason == null ? c.theme + "   /   " + c.role :
-                reason + "   /   " + c.role, 17, reason == null ? Ivory : Mint, Face.Bold, 12);
-            string tags = TypeLabel(c) + (c.tuner ? " · Tuner" : "") + (c.scale > 0 ? " · Thang " + c.scale : "");
-            string art = ArtLabel(selected);
-            if (art != null) tags += " · " + art;
-            Mid(R(41, y + 29, w - 26, 27), tags + " · Tối đa " + c.original.limit + " bản",
-                15, Pale, Face.Plain, 12);
+            PreviewDetails(image, panel, c);
             float buttons = isEditor ? 695 : 812;
             float half = (w - 46) / 2;
             bool direct = !isEditor && examples != null && examples.Has(selected) && showExample != null;
@@ -1135,7 +1209,7 @@ namespace MemeDuel
             float x = 45;
             if (direct)
             {
-                if (Button(R(x, buttons, 124, 42), "Xem trên sân", Sun, true, 15, true))
+                if (Button(R(x, buttons, 124, 42), "Xem trên sân", Sun, true, 15))
                 {
                     flipped = false;
                     modal = Window.Inspect;
@@ -1173,7 +1247,7 @@ namespace MemeDuel
             float width = isEditor ? 674 : 1080;
             float end = x + width;
             string q = InputField(R(x, 108, width - 409, 47), query, SearchField,
-                isEditor ? "Tìm tên hoặc mã lá" : "Tìm tên, mã, hệ hoặc hiệu ứng", 70);
+                isEditor ? "Tên, mã, hiệu ứng" : "Tìm tên, mã, hệ hoặc hiệu ứng", 70);
             if (q != query) { query = q; Filter(); }
             if (Button(R(end - 397, 108, 138, 47), Orders[order], null, true, 16))
             {
@@ -1251,7 +1325,7 @@ namespace MemeDuel
             }
             lastPaint = frame;
             if (frame - settled < 2) return;
-            PrepareSearch(indexedCards + 24);
+            PrepareSearch(DuelLanguage.Native ? 24 : 12);
             int end = Math.Min(results.Count, start + Capacity);
             if (prepareFirst && !prints.Preparing)
             {
@@ -1311,8 +1385,9 @@ namespace MemeDuel
         void Editor(Action<Deck> choose)
         {
             Border(R(1088, 108, 484, 764), Slab, Rail, 16);
-            string value = InputField(R(1104, 124, 452, 43), draft.name, NameField, "Tên bộ bài", MaxName);
+            string value = InputField(R(1104, 124, 264, 43), draft.name, NameField, "Tên bộ bài", MaxName);
             if (value != draft.name) { draft.name = value; Changed(); }
+            if (Button(R(1380, 124, 176, 43), DrawFive, null, issue == null, 16)) DealSample();
             if (Tab(R(1104, 179, 221, 42), "Bộ chính   " + draft.main.Length + "/40", !onExtra)) DeckTab(false);
             if (Tab(R(1335, 179, 221, 42), "Bộ phụ   " + draft.extra.Length + "/15", onExtra)) DeckTab(true);
             string summary = onExtra ? "Dung hợp   /   Đồng bộ   /   Xyz   /   Link" :
@@ -1451,26 +1526,10 @@ namespace MemeDuel
             Text(R(743, 248, 193, 38), TypeLabel(c), 20, accent, Face.Bold, TextAnchor.MiddleLeft, false, 14);            // These shortcuts jump from a card directly to compatible themes or similar roles.
             if (Trait(R(943, 247, 202, 39), "Chủ đề", c.theme, themes, true)) return;
             if (Trait(R(1157, 247, 205, 39), "Vai trò", c.role, roles, false)) return;
-            string stats;
-            if (c.kind == "monster")
-            {
-                stats = (c.style == "xyz" ? "Hạng " : c.style == "link" ? "Link " : "Cấp ") + c.level +
-                    "     Công " + c.atk + (c.style == "link" ? "" : "     Thủ " + c.def);
-                if (c.tuner) stats += "     Tuner";
-                if (c.scale > 0) stats += "     Thang " + c.scale;
-            }
-            else stats = "Tốc độ " + c.speed;
-            Text(R(743, 290, 620, 36), stats, 19, Pale, Face.Bold, TextAnchor.MiddleLeft, false, 14);
+            Text(R(743, 290, 620, 36), CardStats(c), 19, Pale, Face.Bold, TextAnchor.MiddleLeft, false, 14);
             Text(R(743, 326, 619, 33), c.GroupNames, 17, Mint, Face.Bold, TextAnchor.MiddleLeft, false, 12);
             Box(R(742, 363, 619, 2), Rail);
-            Text(R(742, 366, 619, 41), c.title, 23, Ivory, Face.Bold);
-            bool recipe = !string.IsNullOrWhiteSpace(c.recipe);
-            Para(R(742, 422, 619, recipe ? 184 : 280), c.text, 20, Ivory, Face.Plain, 16);
-            if (recipe)
-            {
-                Border(R(741, 610, 623, 106), Night, Rail, 9);
-                Para(R(758, 622, 590, 82), c.recipe, 18, Pale, Face.Plain, 14);
-            }
+            enlargedRules.Draw(displayed, c, CurrentReaderScale);
             Text(R(742, 728, 620, 36), (c.extra ? "Bộ phụ" : "Bộ chính") + "     /     Đang có " + counts[selected] +
                 " trên " + c.original.limit + " bản cho phép", 16, Pale, Face.Bold);
             bool playable = examples != null && examples.Has(selected) && showExample != null;
@@ -1594,16 +1653,28 @@ namespace MemeDuel
             int id = deck.main.Length > 0 ? db.Id(deck.main[0]) : deck.extra.Length > 0 ? db.Id(deck.extra[0]) : -1;
             bool active = draft.id == deck.id;
             bool hover = Hot(r);
-            Border(r, hover ? Card : Night, active ? Mint : hover ? Sky : Rail, 12, active ? 2 : 1);
-            var art = R(r.x + 15, r.y + 16, 117, 117);
+            string reason = onShelf ? ShelfIssue(deck) : null;
+            string count = deck.main.Length + " chính   /   " + deck.extra.Length + " phụ";
+            Border(r, hover ? Card : Night, active ? Mint : hover ? Sky : reason != null ? Sun : Rail, 12, active ? 2 : 1);
+            var art = reason == null ? R(r.x + 15, r.y + 16, 117, 117) : R(r.x + 13, r.y + 10, 66, 66);
             if (id >= 0) Artwork(art, id);
-            else Picture(Inset(art, 19), Tile("mark"));
-            float left = r.x + 149;
-            Para(R(left, r.y + 14, 231, 55), deck.name, 19, Ivory, Face.Bold, 12);
-            Text(R(left, r.y + 70, 233, 26), deck.main.Length + " chính   /   " + deck.extra.Length + " phụ",
-                15, Pale, Face.Plain);
-            string label = deck.main.Length < 40 ? "Bản nháp" : active ? "Đang mở" : "Mở bộ";
-            Text(R(left, r.y + 103, 134, 32), label, 16, deck.main.Length < 40 ? Sun : Mint, Face.Bold);
+            else Picture(Inset(art, 12), Tile("mark"));
+            if (reason == null)
+            {
+                float left = r.x + 149;
+                Text(R(left, r.y + 14, 231, 55), deck.name, 19, Ivory, Face.Bold, TextAnchor.UpperLeft, true, 12, true);
+                Text(R(left, r.y + 70, 233, 26), count, 15, Pale, Face.Plain);
+                Text(R(left, r.y + 103, 134, 32), active ? "Đang mở" : "Mở bộ", 16, Mint, Face.Bold);
+            }
+            else
+            {
+                Text(R(r.x + 92, r.y + 6, 294, 42), deck.name, 17, Ivory, Face.Bold, TextAnchor.MiddleLeft, true, 12, true);
+                Text(R(r.x + 92, r.y + 49, 105, 25), deck.main.Length < 40 ? "Bản nháp" : "Cần sửa",
+                    15, Sun, Face.Bold, TextAnchor.MiddleLeft, false, 11);
+                Right(R(r.x + 201, r.y + 49, 184, 25), count, 14, Pale, Face.Plain, 11);
+                Box(R(r.x + 14, r.y + 81, r.width - 28, 1), Rail);
+                Text(R(r.x + 14, r.y + 85, 295, 58), reason, 15, Warning, Face.Plain, TextAnchor.MiddleLeft, true, 11);
+            }
             if (onShelf && Button(R(r.xMax - 79, r.y + 99, 65, 35), "Xóa", null, !readOnly, 14))
             {
                 DeleteSlot(deck);

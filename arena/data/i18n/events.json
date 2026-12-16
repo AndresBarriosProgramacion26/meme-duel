@@ -1,0 +1,1933 @@
+{
+ "locales": [
+  "vi",
+  "en",
+  "ja",
+  "ko",
+  "zh-Hans",
+  "zh-Hant",
+  "es-419",
+  "pt-BR",
+  "fr",
+  "de",
+  "it"
+ ],
+ "parameters": {
+  "event.discard": [
+   "raw"
+  ],
+  "event.flip": [
+   "raw"
+  ],
+  "event.scale": [
+   "num",
+   "raw"
+  ],
+  "event.reply": [
+   "raw"
+  ],
+  "event.discardCost": [
+   "raw"
+  ],
+  "event.offerAttack": [
+   "raw"
+  ],
+  "event.offerSpell": [
+   "raw"
+  ],
+  "event.offerSummon": [
+   "raw"
+  ],
+  "event.negated": [
+   "raw"
+  ],
+  "event.targetLost": [
+   "raw"
+  ],
+  "event.spell": [
+   "raw"
+  ],
+  "event.turnDraw": [
+   "num"
+  ],
+  "event.reclaim": [
+   "raw"
+  ],
+  "event.summon": [
+   "raw"
+  ],
+  "event.return": [
+   "raw"
+  ],
+  "event.shieldBreak": [
+   "raw"
+  ],
+  "event.destroy": [
+   "raw"
+  ],
+  "event.clearSupport": [
+   "raw"
+  ],
+  "event.die": [
+   "num"
+  ],
+  "event.triple": [
+   "num",
+   "num"
+  ],
+  "event.revealMonster": [
+   "raw"
+  ],
+  "event.attack": [
+   "raw",
+   "num"
+  ],
+  "error.cardMissing": [
+   "raw"
+  ],
+  "error.cardHeld": [
+   "raw"
+  ],
+  "error.wrongDeck": [
+   "raw"
+  ],
+  "error.copyLimit": [
+   "raw",
+   "num"
+  ],
+  "error.replayStep": [
+   "num",
+   "label"
+  ],
+  "album.coinHeal": [
+   "coin",
+   "num",
+   "num",
+   "num"
+  ],
+  "album.coinLoss": [
+   "coin",
+   "num",
+   "num"
+  ],
+  "album.coinDraw": [
+   "coin",
+   "num"
+  ],
+  "album.dieDraw": [
+   "num",
+   "num"
+  ],
+  "album.dieBoost": [
+   "num",
+   "num"
+  ],
+  "client.practiceSteps": [
+   "num"
+  ],
+  "client.practiceLearned": [
+   "num"
+  ],
+  "client.practicePersonal": [
+   "raw"
+  ],
+  "client.practiceUnknown": [
+   "raw"
+  ],
+  "client.practiceProgress": [
+   "num",
+   "num"
+  ],
+  "client.practiceComplete": [
+   "label"
+  ],
+  "client.normalSummons": [
+   "num"
+  ],
+  "client.direct": [
+   "label",
+   "zone",
+   "num"
+  ],
+  "client.monsterZone": [
+   "num"
+  ],
+  "client.ownLink": [
+   "num"
+  ],
+  "client.rivalLink": [
+   "num"
+  ],
+  "client.chainState": [
+   "num",
+   "label"
+  ],
+  "client.replayTurns": [
+   "num"
+  ],
+  "client.replayMoves": [
+   "num"
+  ],
+  "client.replayKeep": [
+   "num"
+  ],
+  "client.replayUnreadable": [
+   "num"
+  ],
+  "client.discardEdits": [
+   "raw"
+  ],
+  "client.deleteDeck": [
+   "raw"
+  ],
+  "client.pierce": [
+   "raw"
+  ],
+  "client.paidButStopped": [
+   "num",
+   "raw"
+  ],
+  "client.summonHere": [
+   "num",
+   "zone"
+  ],
+  "client.slot": [
+   "num"
+  ],
+  "client.lan": [
+   "num",
+   "raw"
+  ],
+  "album.returnHand": [
+   "raw"
+  ],
+  "album.returnExtra": [
+   "raw"
+  ],
+  "album.returnEnemyHand": [
+   "raw"
+  ],
+  "album.returnEnemyExtra": [
+   "raw"
+  ],
+  "album.repostHand": [
+   "num"
+  ],
+  "album.repostExtra": [
+   "num"
+  ],
+  "album.banish": [
+   "raw"
+  ],
+  "album.compare": [
+   "num",
+   "num"
+  ],
+  "album.atk": [
+   "num"
+  ],
+  "album.ward": [
+   "num"
+  ],
+  "album.vanilla": [
+   "num",
+   "num"
+  ],
+  "album.enter": [
+   "num",
+   "num"
+  ],
+  "album.draw": [
+   "num"
+  ],
+  "album.loss": [
+   "num"
+  ],
+  "album.recover": [
+   "num"
+  ],
+  "album.back": [
+   "raw"
+  ],
+  "album.power.last": [
+   "num"
+  ],
+  "album.power.legacy": [
+   "num"
+  ],
+  "album.power.focus": [
+   "num"
+  ],
+  "album.power.ghost": [
+   "num"
+  ],
+  "album.power.thorns": [
+   "num"
+  ],
+  "album.power.trade": [
+   "num"
+  ],
+  "album.power.pierce": [
+   "num"
+  ],
+  "album.power.triple": [
+   "num"
+  ],
+  "event.unresolved": [
+   "raw"
+  ]
+ },
+ "messages": {
+  "event.discardLimit": [
+   "Chọn lá bỏ xuống mộ để còn 6 lá trên tay",
+   "Discard down to 6 cards in your hand",
+   "手札が6枚になるまで墓地へ捨てるカードを選択",
+   "패가 6장이 될 때까지 묘지로 버릴 카드를 선택하세요",
+   "选择要丢弃到墓地的卡，直到手牌剩6张",
+   "選擇要丟棄至墓地的牌，直到手牌剩6張",
+   "Descarta cartas hasta quedarte con 6 en la mano",
+   "Descarte até ficar com 6 cartas na mão",
+   "Défaussez des cartes pour en garder 6 en main",
+   "Wirf Karten ab, bis du noch 6 auf der Hand hast",
+   "Scarta fino ad avere 6 carte in mano"
+  ],
+  "event.discard": [
+   "Bỏ • {0}",
+   "Discarded • {0}",
+   "手札から捨てた • {0}",
+   "패에서 버림 • {0}",
+   "丢弃 • {0}",
+   "丟棄 • {0}",
+   "Carta descartada • {0}",
+   "Carta descartada • {0}",
+   "Carte défaussée • {0}",
+   "Abgeworfen • {0}",
+   "Carta scartata • {0}"
+  ],
+  "event.battle": [
+   "Giao tranh",
+   "Battle Phase",
+   "バトルフェイズ",
+   "배틀 페이즈",
+   "战斗阶段",
+   "戰鬥階段",
+   "Fase de Batalla",
+   "Fase de Batalha",
+   "Phase de Combat",
+   "Kampfphase",
+   "Fase di Battaglia"
+  ],
+  "event.pendulumEnd": [
+   "Đóng lượt gọi Pendulum",
+   "Pendulum Summoning complete",
+   "ペンデュラム召喚終了",
+   "펜듈럼 소환 종료",
+   "灵摆召唤结束",
+   "靈擺召喚結束",
+   "Fin de la serie de Invocaciones por Péndulo",
+   "Fim da série de Invocações por Pêndulo",
+   "Fin de la série d’Invocations Pendule",
+   "Pendelbeschwörung abgeschlossen",
+   "Evocazione Pendulum completata"
+  ],
+  "event.flip": [
+   "Lật • {0}",
+   "Flipped face up • {0}",
+   "表側に変更 • {0}",
+   "앞면으로 뒤집음 • {0}",
+   "主动翻开 • {0}",
+   "主動翻開 • {0}",
+   "Carta volteada boca arriba • {0}",
+   "Carta virada para cima • {0}",
+   "Carte retournée face recto • {0}",
+   "Aufgedeckt • {0}",
+   "Carta scoperta • {0}"
+  ],
+  "event.detach": [
+   "Tháo 1 nguyên liệu • +500 công",
+   "Detached 1 material • +500 ATK",
+   "素材を1つ取り除いた • 攻撃力+500",
+   "소재 1개 제거 • 공격력 +500",
+   "取除1个素材 • 攻击力+500",
+   "移除1個素材 • 攻擊力+500",
+   "1 material desacoplado • +500 ATK",
+   "1 matéria desassociada • +500 ATK",
+   "1 Matériel détaché • +500 ATK",
+   "1 Material abgehängt • +500 ATK",
+   "Staccato 1 Materiale • +500 ATK"
+  ],
+  "event.scale": [
+   "Thang {0} • {1}",
+   "Scale {0} • {1}",
+   "スケール{0} • {1}",
+   "스케일 {0} • {1}",
+   "刻度{0} • {1}",
+   "刻度{0} • {1}",
+   "Escala {0} • {1}",
+   "Escala {0} • {1}",
+   "Échelle {0} • {1}",
+   "Skala {0} • {1}",
+   "Scala {0} • {1}"
+  ],
+  "event.setSupport": [
+   "Úp 1 lá hỗ trợ",
+   "Set 1 support card",
+   "サポートカードを1枚セット",
+   "지원 카드 1장 세트",
+   "盖放1张辅助卡",
+   "覆蓋1張輔助卡",
+   "1 carta de apoyo colocada boca abajo",
+   "1 carta de suporte baixada",
+   "1 carte de soutien posée face verso",
+   "1 Unterstützungskarte verdeckt gesetzt",
+   "Posizionata 1 carta di supporto coperta"
+  ],
+  "event.reply": [
+   "Đáp trả • {0}",
+   "Response • {0}",
+   "チェーン発動 • {0}",
+   "체인 발동 • {0}",
+   "连锁发动 • {0}",
+   "連鎖發動 • {0}",
+   "Respuesta • {0}",
+   "Resposta • {0}",
+   "Réponse • {0}",
+   "Reaktion • {0}",
+   "Risposta • {0}"
+  ],
+  "event.setMonster": [
+   "Úp 1 quái ở thế thủ",
+   "Set 1 monster in Defense Position",
+   "モンスター1体を裏側守備表示でセット",
+   "몬스터 1장을 뒷면 수비 표시로 세트",
+   "将1只怪兽以里侧守备表示盖放",
+   "將1隻怪獸以裡側守備表示覆蓋",
+   "1 monstruo colocado boca abajo en Defensa",
+   "1 monstro baixado em Defesa",
+   "1 monstre posé face verso en Défense",
+   "1 Monster verdeckt in Verteidigungsposition gesetzt",
+   "Posizionato 1 mostro coperto in Difesa"
+  ],
+  "event.discardCost": [
+   "Chi phí • bỏ {0}",
+   "Cost • Discard {0}",
+   "コスト • {0}を捨てた",
+   "코스트 • {0} 버림",
+   "支付代价 • 丢弃{0}",
+   "支付代價 • 丟棄{0}",
+   "Costo • Descartar {0}",
+   "Custo • Descartar {0}",
+   "Coût • Défausser {0}",
+   "Kosten • {0} abwerfen",
+   "Costo • Scarta {0}"
+  ],
+  "event.offerAttack": [
+   "Tuyên bố đánh • {0}",
+   "Attack declared • {0}",
+   "攻撃宣言 • {0}",
+   "공격 선언 • {0}",
+   "攻击宣言 • {0}",
+   "攻擊宣言 • {0}",
+   "Ataque declarado • {0}",
+   "Ataque declarado • {0}",
+   "Attaque déclarée • {0}",
+   "Angriff deklariert • {0}",
+   "Attacco dichiarato • {0}"
+  ],
+  "event.offerSpell": [
+   "Dùng phép • {0}",
+   "Spell activated • {0}",
+   "魔法発動 • {0}",
+   "마법 발동 • {0}",
+   "发动魔法 • {0}",
+   "發動魔法 • {0}",
+   "Mágica activada • {0}",
+   "Magia ativada • {0}",
+   "Magie activée • {0}",
+   "Zauber aktiviert • {0}",
+   "Magia attivata • {0}"
+  ],
+  "event.offerSummon": [
+   "Chuẩn bị gọi • {0}",
+   "Attempting to Summon • {0}",
+   "召喚準備 • {0}",
+   "소환 준비 • {0}",
+   "准备召唤 • {0}",
+   "準備召喚 • {0}",
+   "Intento de Invocación • {0}",
+   "Tentativa de Invocação • {0}",
+   "Tentative d’Invocation • {0}",
+   "Beschwörung eingeleitet • {0}",
+   "Tentativo di Evocazione • {0}"
+  ],
+  "event.negated": [
+   "Bị chặn • {0}",
+   "Stopped • {0}",
+   "無効 • {0}",
+   "무효 • {0}",
+   "已被阻止 • {0}",
+   "已被阻止 • {0}",
+   "Acción bloqueada • {0}",
+   "Ação bloqueada • {0}",
+   "Action bloquée • {0}",
+   "Gestoppt • {0}",
+   "Azione bloccata • {0}"
+  ],
+  "event.battleCutShort": [
+   "Pha giao tranh kết thúc sớm",
+   "Battle Phase ended early",
+   "バトルフェイズが途中で終了",
+   "배틀 페이즈 조기 종료",
+   "战斗阶段提前结束",
+   "戰鬥階段提前結束",
+   "La Fase de Batalla terminó antes de tiempo",
+   "A Fase de Batalha terminou mais cedo",
+   "Fin anticipée de la Phase de Combat",
+   "Kampfphase vorzeitig beendet",
+   "Fase di Battaglia terminata in anticipo"
+  ],
+  "event.targetLost": [
+   "Mất mục tiêu • {0}",
+   "Target lost • {0}",
+   "対象が無効に • {0}",
+   "대상 상실 • {0}",
+   "目标失效 • {0}",
+   "目標失效 • {0}",
+   "Objetivo perdido • {0}",
+   "Alvo perdido • {0}",
+   "Cible perdue • {0}",
+   "Ziel verloren • {0}",
+   "Bersaglio perso • {0}"
+  ],
+  "event.spell": [
+   "Phép • {0}",
+   "Spell • {0}",
+   "魔法 • {0}",
+   "마법 • {0}",
+   "魔法 • {0}",
+   "魔法 • {0}",
+   "Mágica • {0}",
+   "Magia • {0}",
+   "Magie • {0}",
+   "Zauber • {0}",
+   "Magia • {0}"
+  ],
+  "event.auraLoss": [
+   "Mất hào quang • −500 công",
+   "Aura Loss • −500 ATK",
+   "オーラ消滅 • 攻撃力−500",
+   "아우라 상실 • 공격력 −500",
+   "光环消失 • 攻击力−500",
+   "光環消失 • 攻擊力−500",
+   "Pérdida de aura • −500 ATK",
+   "Perda de aura • −500 ATK",
+   "Aura perdue • −500 ATK",
+   "Aura verloren • −500 ATK",
+   "Aura persa • −500 ATK"
+  ],
+  "reason.turnLimit": [
+   "Hết 60 lượt • So LP",
+   "60 turns reached • Comparing LP",
+   "60ターン終了 • LPを比較",
+   "60턴 종료 • LP 비교",
+   "60回合结束 • 比较LP",
+   "60回合結束 • 比較LP",
+   "Se alcanzaron los 60 turnos • Se comparan los LP",
+   "Limite de 60 turnos atingido • Comparação de LP",
+   "Limite de 60 tours atteinte • Comparaison des LP",
+   "60 Züge erreicht • LP werden verglichen",
+   "Raggiunti 60 turni • Confronto degli LP"
+  ],
+  "event.firstTurn": [
+   "Lượt mở màn • Rút 1 lá, chưa được tấn công",
+   "First turn • Draw 1 card. No attacks this turn.",
+   "最初のターン • 1枚ドロー。このターンは攻撃不可",
+   "첫 턴 • 카드 1장 드로우. 이번 턴에는 공격 불가",
+   "首回合 • 抽1张卡，本回合不能攻击",
+   "首回合 • 抽1張牌，本回合不能攻擊",
+   "Primer turno • Roba 1 carta. Aún no puedes atacar.",
+   "Primeiro turno • Compre 1 carta. Ainda não pode atacar.",
+   "Premier tour • Piochez 1 carte. Pas d’attaque ce tour-ci.",
+   "Erster Zug • Ziehe 1 Karte. Du darfst noch nicht angreifen.",
+   "Primo turno • Pesca 1 carta. In questo turno non puoi attaccare."
+  ],
+  "event.turnDraw": [
+   "Lượt {0} • Rút bài",
+   "Turn {0} • Draw",
+   "ターン{0} • ドロー",
+   "{0}턴 • 드로우",
+   "第{0}回合 • 抽卡",
+   "第{0}回合 • 抽牌",
+   "Turno {0} • Robo",
+   "Turno {0} • Compra",
+   "Tour {0} • Pioche",
+   "Zug {0} • Ziehen",
+   "Turno {0} • Pesca"
+  ],
+  "event.standby": [
+   "Chờ • Xử lý đầu lượt",
+   "Standby • Resolve start-of-turn effects",
+   "スタンバイ • ターン開始時の処理",
+   "스탠바이 • 턴 시작 처리",
+   "准备阶段 • 处理回合开始时的效果",
+   "準備階段 • 處理回合開始時的效果",
+   "Espera • Se resuelven los efectos de inicio del turno",
+   "Espera • Resolução dos efeitos de início do turno",
+   "Attente • Résolution des effets de début de tour",
+   "Standby • Effekte zu Beginn des Zugs auflösen",
+   "Attesa • Risolvi gli effetti di inizio turno"
+  ],
+  "reason.noLp": [
+   "LP về 0",
+   "LP reached 0",
+   "LPが0になった",
+   "LP가 0이 됨",
+   "LP降至0",
+   "LP降至0",
+   "Los LP llegaron a 0",
+   "Os LP chegaram a 0",
+   "LP réduits à 0",
+   "LP auf 0 gesunken",
+   "LP scesi a 0"
+  ],
+  "event.draw": [
+   "Rút một lá",
+   "Drew 1 card",
+   "1枚ドロー",
+   "카드 1장 드로우",
+   "抽1张卡",
+   "抽1張牌",
+   "Se robó 1 carta",
+   "1 carta comprada",
+   "1 carte piochée",
+   "Eine Karte gezogen",
+   "Pescata una carta"
+  ],
+  "reason.deckEmpty": [
+   "Cạn bộ khi rút bài",
+   "No cards left to draw",
+   "デッキ切れでドローできず",
+   "덱이 비어 드로우 불가",
+   "卡组已空，无法抽卡",
+   "牌組已空，無法抽牌",
+   "No quedan cartas para robar",
+   "Não há mais cartas para comprar",
+   "Aucune carte à piocher",
+   "Beim Ziehen war das Deck leer",
+   "Deck vuoto al momento della pesca"
+  ],
+  "event.search": [
+   "Tìm được một lá trong bộ",
+   "Added 1 card from the Deck to the hand",
+   "デッキから1枚手札に加えた",
+   "덱에서 카드 1장을 패에 추가",
+   "从卡组将1张卡加入手牌",
+   "從牌組將1張牌加入手牌",
+   "Se agregó 1 carta del Deck a la mano",
+   "1 carta do Deck adicionada à mão",
+   "1 carte ajoutée du Deck à la main",
+   "Eine Karte vom Deck auf die Hand genommen",
+   "Aggiunta una carta dal deck alla mano"
+  ],
+  "event.reclaim": [
+   "Lấy lại • {0}",
+   "Recovered • {0}",
+   "墓地から回収 • {0}",
+   "묘지에서 회수 • {0}",
+   "从墓地回收 • {0}",
+   "從墓地回收 • {0}",
+   "Carta recuperada • {0}",
+   "Carta recuperada • {0}",
+   "Carte récupérée • {0}",
+   "Zurückgeholt • {0}",
+   "Carta recuperata • {0}"
+  ],
+  "event.summon": [
+   "Triệu hồi • {0}",
+   "Summoned • {0}",
+   "召喚 • {0}",
+   "소환 • {0}",
+   "召唤 • {0}",
+   "召喚 • {0}",
+   "Invocación • {0}",
+   "Invocação • {0}",
+   "Invocation • {0}",
+   "Beschworen • {0}",
+   "Mostro evocato • {0}"
+  ],
+  "event.return": [
+   "Rời sân • {0}",
+   "Left the field • {0}",
+   "フィールドを離れた • {0}",
+   "필드에서 벗어남 • {0}",
+   "离场 • {0}",
+   "離場 • {0}",
+   "Salió del campo • {0}",
+   "Saiu do campo • {0}",
+   "Départ du terrain • {0}",
+   "Feld verlassen • {0}",
+   "Ha lasciato il Terreno • {0}"
+  ],
+  "event.shieldBreak": [
+   "Vỡ khiên • {0}",
+   "Shield broken • {0}",
+   "シールド破壊 • {0}",
+   "보호막 파괴 • {0}",
+   "护盾破碎 • {0}",
+   "護盾破裂 • {0}",
+   "Escudo roto • {0}",
+   "Escudo quebrado • {0}",
+   "Bouclier brisé • {0}",
+   "Schild zerbrochen • {0}",
+   "Scudo infranto • {0}"
+  ],
+  "event.destroy": [
+   "Bị phá • {0}",
+   "Destroyed • {0}",
+   "破壊された • {0}",
+   "파괴됨 • {0}",
+   "被破坏 • {0}",
+   "被破壞 • {0}",
+   "Carta destruida • {0}",
+   "Carta destruída • {0}",
+   "Carte détruite • {0}",
+   "Zerstört • {0}",
+   "Carta distrutta • {0}"
+  ],
+  "event.repost": [
+   "Đăng lại • Chỉ một lần trên mỗi bản",
+   "Repost • Once per copy",
+   "リポスト • 各カードにつき1度だけ",
+   "재게시 • 카드 한 장당 한 번만",
+   "转发 • 每张卡仅限一次",
+   "轉發 • 每張牌僅限一次",
+   "Republicar • Solo una vez por copia",
+   "Republicar • Uma vez por cópia",
+   "Repartage • Une seule fois par exemplaire",
+   "Erneut posten • Einmal pro Exemplar",
+   "Ripubblica • Una volta per copia"
+  ],
+  "event.clearFieldSpell": [
+   "Gỡ phép sân",
+   "Field Spell removed",
+   "フィールド魔法を除去",
+   "필드 마법 제거",
+   "移除场地魔法",
+   "移除場地魔法",
+   "Mágica de Campo retirada",
+   "Magia de Campo removida",
+   "Magie de Terrain retirée",
+   "Spielfeldzauber entfernt",
+   "Magia Terreno rimossa"
+  ],
+  "event.clearSupport": [
+   "Gỡ hỗ trợ • {0}",
+   "Support removed • {0}",
+   "サポートを除去 • {0}",
+   "지원 카드 제거 • {0}",
+   "移除辅助卡 • {0}",
+   "移除輔助卡 • {0}",
+   "Apoyo retirado • {0}",
+   "Suporte removido • {0}",
+   "Soutien retiré • {0}",
+   "Unterstützung entfernt • {0}",
+   "Supporto rimosso • {0}"
+  ],
+  "event.revealSupport": [
+   "Đã thấy các lá hỗ trợ đang úp",
+   "Set support cards revealed",
+   "伏せてあるサポートカードを確認",
+   "세트된 지원 카드 확인",
+   "已查看盖放的辅助卡",
+   "已查看覆蓋的輔助卡",
+   "Se revelaron las cartas de apoyo boca abajo",
+   "As cartas de suporte que estavam viradas para baixo foram reveladas",
+   "Les cartes de soutien face verso sont révélées",
+   "Verdeckte Unterstützungskarten jetzt sichtbar",
+   "Carte di supporto coperte ora visibili"
+  ],
+  "event.die": [
+   "Xúc xắc • {0}",
+   "Die roll • {0}",
+   "サイコロ • {0}",
+   "주사위 • {0}",
+   "骰子点数 • {0}",
+   "骰子點數 • {0}",
+   "Dado • {0}",
+   "Dado • {0}",
+   "Résultat du dé • {0}",
+   "Würfelwurf • {0}",
+   "Risultato del dado • {0}"
+  ],
+  "event.banish": [
+   "Loại khỏi ván",
+   "Banished",
+   "除外",
+   "제외",
+   "除外",
+   "除外",
+   "Carta desterrada",
+   "Carta banida",
+   "Carte bannie",
+   "Verbannt",
+   "Carta bandita"
+  ],
+  "event.heads": [
+   "Mặt ngửa",
+   "Heads",
+   "コインは表",
+   "동전 앞면",
+   "硬币正面",
+   "硬幣正面",
+   "Cara",
+   "Cara",
+   "Face",
+   "Kopf",
+   "Testa"
+  ],
+  "event.tails": [
+   "Mặt sấp",
+   "Tails",
+   "コインは裏",
+   "동전 뒷면",
+   "硬币反面",
+   "硬幣反面",
+   "Cruz",
+   "Coroa",
+   "Pile",
+   "Zahl",
+   "Croce"
+  ],
+  "event.sleep": [
+   "Mặt sấp • Ngủ quên, đòn đánh ngừng",
+   "Tails • Fell asleep. Attack stopped.",
+   "裏 • 眠って攻撃中止",
+   "동전 뒷면 • 잠들어 공격 중단",
+   "硬币反面 • 睡着了，攻击中止",
+   "硬幣反面 • 睡著了，攻擊中止",
+   "Cruz • El monstruo se durmió. Ataque detenido.",
+   "Coroa • O monstro pegou no sono. Ataque interrompido.",
+   "Pile • Le monstre s’endort. Attaque stoppée.",
+   "Zahl • Eingeschlafen. Angriff gestoppt.",
+   "Croce • Il mostro si è addormentato. Attacco bloccato."
+  ],
+  "event.triple": [
+   "{0} mặt ngửa • +{1} công",
+   "Heads ×{0} • +{1} ATK",
+   "表が{0}回 • 攻撃力+{1}",
+   "앞면 {0}회 • 공격력 +{1}",
+   "正面{0}次 • 攻击力+{1}",
+   "正面{0}次 • 攻擊力+{1}",
+   "Cara ×{0} • +{1} ATK",
+   "Cara ×{0} • +{1} ATK",
+   "Face ×{0} • +{1} ATK",
+   "Kopf ×{0} • +{1} ATK",
+   "Testa ×{0} • +{1} ATK"
+  ],
+  "event.revealMonster": [
+   "Lộ diện • {0}",
+   "Revealed • {0}",
+   "攻撃で表側に • {0}",
+   "공격으로 공개 • {0}",
+   "受到攻击而翻开 • {0}",
+   "受到攻擊而翻開 • {0}",
+   "Monstruo revelado • {0}",
+   "Monstro revelado • {0}",
+   "Monstre révélé • {0}",
+   "Aufgedeckt • {0}",
+   "Mostro rivelato • {0}"
+  ],
+  "event.attack": [
+   "{0} • {1} công",
+   "{0} • {1} ATK",
+   "{0} • 攻撃力{1}",
+   "{0} • 공격력 {1}",
+   "{0} • 攻击力{1}",
+   "{0} • 攻擊力{1}",
+   "{0} • {1} ATK",
+   "{0} • {1} ATK",
+   "{0} • {1} ATK",
+   "{0} • {1} ATK",
+   "{0} • {1} ATK"
+  ],
+  "event.tied": [
+   "Hòa chỉ số • Không mất LP",
+   "Equal stats • No LP lost",
+   "数値が同じ • LPの減少なし",
+   "수치가 같아 LP 감소 없음",
+   "数值相同 • 未损失LP",
+   "數值相同 • 未損失LP",
+   "Estadísticas iguales • Ningún jugador pierde LP",
+   "Valores iguais • Ninguém perde LP",
+   "Valeurs identiques • Aucun LP perdu",
+   "Gleiche Werte • Kein LP-Verlust",
+   "Valori uguali • Nessuna perdita di LP"
+  ],
+  "error.noMoves": [
+   "Không còn nước đi.",
+   "No legal moves remain.",
+   "選べる手がありません。",
+   "가능한 수가 없어요.",
+   "没有可执行的操作。",
+   "沒有可執行的操作。",
+   "No quedan jugadas válidas.",
+   "Não há mais jogadas válidas.",
+   "Aucun coup légal disponible.",
+   "Keine gültigen Aktionen mehr möglich.",
+   "Non ci sono più mosse valide."
+  ],
+  "error.recordLarge": [
+   "Bản ghi quá lớn.",
+   "This recording is too large.",
+   "リプレイのデータが大きすぎます。",
+   "리플레이 데이터가 너무 커요.",
+   "回放数据过大。",
+   "重播資料過大。",
+   "Esta grabación es demasiado grande.",
+   "Esta gravação é grande demais.",
+   "Cet enregistrement est trop volumineux.",
+   "Diese Aufzeichnung ist zu groß.",
+   "Questa registrazione è troppo grande."
+  ],
+  "error.noGame": [
+   "Chưa có ván đấu.",
+   "No duel is in progress.",
+   "まだ対戦が始まっていません。",
+   "진행 중인 대전이 없어요.",
+   "当前没有进行中的对局。",
+   "目前沒有進行中的對局。",
+   "No hay ningún duelo en curso.",
+   "Não há duelo em andamento.",
+   "Aucun duel en cours.",
+   "Derzeit läuft kein Duell.",
+   "Non c’è nessun duello in corso."
+  ],
+  "error.homeDeck": [
+   "Bộ của bạn không hợp lệ.",
+   "Your deck is invalid.",
+   "あなたのデッキは使用できません。",
+   "내 덱을 사용할 수 없어요.",
+   "你的卡组无效。",
+   "你的牌組無效。",
+   "Tu deck no es válido.",
+   "Seu deck é inválido.",
+   "Votre deck est invalide.",
+   "Dein Deck ist ungültig.",
+   "Il tuo deck non è valido."
+  ],
+  "error.cpuDeck": [
+   "Thiếu bộ của máy.",
+   "The CPU deck is missing.",
+   "CPUのデッキがありません。",
+   "봇 덱이 없어요.",
+   "找不到电脑的卡组。",
+   "找不到電腦的牌組。",
+   "Falta el deck del bot.",
+   "Falta o deck do bot.",
+   "Le deck du bot est introuvable.",
+   "Das Bot-Deck fehlt.",
+   "Manca il deck del bot."
+  ],
+  "error.awaitOpponent": [
+   "Đang chờ đối thủ.",
+   "Waiting for your opponent.",
+   "相手の操作を待っています。",
+   "상대를 기다리고 있어요.",
+   "正在等待对手。",
+   "正在等待對手。",
+   "Esperando a tu rival.",
+   "Aguardando o oponente.",
+   "En attente de l’adversaire.",
+   "Warte auf deinen Gegner.",
+   "In attesa dell’avversario."
+  ],
+  "error.cpuMoved": [
+   "Lượt của máy đã thay đổi.",
+   "The CPU turn has changed.",
+   "CPUの手番が変わりました。",
+   "봇의 차례가 바뀌었어요.",
+   "电脑的回合状态已变化。",
+   "電腦的回合狀態已變更。",
+   "El turno del bot cambió.",
+   "O turno do bot mudou.",
+   "Le tour du bot a changé.",
+   "Der Zug des Bots hat sich geändert.",
+   "Il turno del bot è cambiato."
+  ],
+  "error.emptyRequest": [
+   "Yêu cầu rỗng.",
+   "The request is empty.",
+   "リクエストが空です。",
+   "요청 내용이 비어 있어요.",
+   "请求为空。",
+   "請求內容空白。",
+   "La solicitud está vacía.",
+   "A solicitação está vazia.",
+   "La requête est vide.",
+   "Die Anfrage ist leer.",
+   "La richiesta è vuota."
+  ],
+  "error.core": [
+   "Lỗi lõi trận đấu. Có thể tải lại bản lưu.",
+   "Duel engine error. You can reload your save.",
+   "対戦処理でエラーが発生しました。セーブデータを読み込み直せます。",
+   "대전 처리 중 오류가 발생했어요. 저장한 대전을 다시 불러올 수 있어요.",
+   "对战引擎出错。你可以重新载入存档。",
+   "對戰引擎發生錯誤。你可以重新載入存檔。",
+   "Error del motor del duelo. Puedes volver a cargar la partida guardada.",
+   "Erro no motor do duelo. Você pode recarregar a partida salva.",
+   "Erreur du moteur de duel. Vous pouvez recharger votre sauvegarde.",
+   "Fehler in der Duell-Engine. Du kannst deinen Spielstand neu laden.",
+   "Errore del motore di gioco. Puoi ricaricare il salvataggio."
+  ],
+  "error.deckSize": [
+   "Cần đúng 40 lá chính và tối đa 15 lá phụ.",
+   "Use exactly 40 cards in the Main Deck and up to 15 in the Extra Deck.",
+   "メインデッキは必ず40枚、EXデッキは15枚以下にしてください。",
+   "메인 덱은 정확히 40장, 엑스트라 덱은 최대 15장이어야 해요.",
+   "主卡组必须正好40张，额外卡组最多15张。",
+   "主要牌組必須正好40張，額外牌組最多15張。",
+   "Usa exactamente 40 cartas en el Deck Principal y hasta 15 en el Deck Extra.",
+   "Use exatamente 40 cartas no Deck Principal e até 15 no Deck Adicional.",
+   "Utilisez exactement 40 cartes dans le Deck principal et jusqu’à 15 dans l’Extra Deck.",
+   "Das Main Deck muss genau 40 Karten enthalten, das Extra Deck höchstens 15.",
+   "Il deck principale deve contenere esattamente 40 carte e l’Extra Deck al massimo 15."
+  ],
+  "error.cardKeyBlank": [
+   "Mã lá bài không được để trống.",
+   "Card ID cannot be blank.",
+   "カードIDが空です。",
+   "카드 ID는 비워 둘 수 없어요.",
+   "卡牌ID不能为空。",
+   "卡牌ID不得留白。",
+   "El código de la carta no puede quedar en blanco.",
+   "O código da carta não pode ficar em branco.",
+   "Le code de la carte ne peut pas être vide.",
+   "Die Karten-ID darf nicht leer sein.",
+   "L’ID della carta non può essere vuoto."
+  ],
+  "error.cardMissing": [
+   "Không có lá {0}.",
+   "Card {0} was not found.",
+   "カード「{0}」が見つかりません。",
+   "‘{0}’ 카드를 찾을 수 없어요.",
+   "找不到卡牌“{0}”。",
+   "找不到卡牌「{0}」。",
+   "No se encontró la carta {0}.",
+   "A carta {0} não foi encontrada.",
+   "Carte {0} introuvable.",
+   "Karte {0} nicht gefunden.",
+   "Carta {0} non trovata."
+  ],
+  "error.cardHeld": [
+   "{0} đang chờ xác nhận meme. Hãy đổi lá này.",
+   "The meme on {0} is awaiting verification. Replace this card.",
+   "{0}のミームは確認待ちです。別のカードに入れ替えてください。",
+   "{0}의 밈은 아직 확인 중이에요. 다른 카드로 바꾸세요.",
+   "{0}的梗尚待核实。请换掉这张卡。",
+   "{0}的迷因尚待查證。請換掉這張牌。",
+   "Falta verificar el meme de {0}. Reemplaza esta carta.",
+   "O meme de {0} aguarda verificação. Substitua esta carta.",
+   "Le mème de {0} attend une vérification. Remplacez cette carte.",
+   "Das Meme auf {0} wird noch geprüft. Ersetze diese Karte.",
+   "Il meme di {0} è in attesa di verifica. Sostituisci questa carta."
+  ],
+  "error.wrongDeck": [
+   "{0} đặt sai bộ.",
+   "{0} is in the wrong deck. Check the Main and Extra Decks.",
+   "{0}の追加先が違います。メインデッキとEXデッキを確認してください。",
+   "{0} 카드의 위치가 잘못됐어요. 메인 덱과 엑스트라 덱을 확인하세요.",
+   "{0}放错了卡组。请检查主卡组和额外卡组。",
+   "{0}放錯牌組。請檢查主要牌組和額外牌組。",
+   "{0} está en el Deck equivocado. Revisa el Deck Principal y el Deck Extra.",
+   "{0} está no Deck errado. Confira o Deck Principal e o Deck Adicional.",
+   "{0} n’est pas dans le bon Deck. Vérifiez le Deck principal et l’Extra Deck.",
+   "{0} ist im falschen Deck. Prüfe Main Deck und Extra Deck.",
+   "{0} è nel deck sbagliato. Controlla il deck principale e l’Extra Deck."
+  ],
+  "error.copyLimit": [
+   "{0} chỉ dùng tối đa {1} bản.",
+   "{0} • Maximum of {1} in this deck.",
+   "{0}は最大{1}枚までです。",
+   "{0} 카드는 최대 {1}장까지 넣을 수 있어요.",
+   "{0}最多可放入{1}张。",
+   "{0}最多可放入{1}張。",
+   "{0} • Límite de copias en el deck • {1}",
+   "{0} • Limite de cópias no deck • {1}",
+   "{0} • Nombre maximal d’exemplaires dans le deck • {1}",
+   "Maximale Anzahl an Exemplaren von {0} • {1}.",
+   "Numero massimo di copie di {0} • {1}."
+  ],
+  "error.noMonster": [
+   "Bộ chính cần ít nhất một quái.",
+   "The Main Deck needs at least one monster.",
+   "メインデッキにはモンスターが1体以上必要です。",
+   "메인 덱에 몬스터가 한 장 이상 있어야 해요.",
+   "主卡组至少要有1只怪兽。",
+   "主要牌組至少要有1隻怪獸。",
+   "El Deck Principal necesita al menos un monstruo.",
+   "O Deck Principal precisa de pelo menos um monstro.",
+   "Le Deck principal doit contenir au moins un monstre.",
+   "Das Main Deck braucht mindestens ein Monster.",
+   "Il deck principale deve contenere almeno un mostro."
+  ],
+  "error.seat": [
+   "Vị trí người chơi không hợp lệ.",
+   "Invalid player seat.",
+   "プレイヤーの席が無効です。",
+   "플레이어 자리가 올바르지 않아요.",
+   "玩家座位无效。",
+   "玩家座位無效。",
+   "Posición de jugador no válida.",
+   "Posição de jogador inválida.",
+   "Place de joueur invalide.",
+   "Ungültiger Spielerplatz.",
+   "Posizione del giocatore non valida."
+  ],
+  "error.ruleset": [
+   "Bản ghi thuộc bộ luật khác.",
+   "This replay uses a different ruleset.",
+   "このリプレイは別のルールで記録されています。",
+   "이 리플레이에는 다른 규칙이 적용돼요.",
+   "这份回放使用的是另一套规则。",
+   "這份重播使用的是另一套規則。",
+   "Esta repetición usa otras reglas.",
+   "Este replay usa outras regras.",
+   "Ce replay utilise d’autres règles.",
+   "Diese Wiederholung verwendet andere Regeln.",
+   "Questo replay usa un regolamento diverso."
+  ],
+  "error.replayTooLong": [
+   "Bản ghi vượt giới hạn 3.000 nước.",
+   "This replay exceeds the 3,000-move limit.",
+   "リプレイが上限の3,000手を超えています。",
+   "리플레이가 3,000수 제한을 넘었어요.",
+   "回放超过3,000步上限。",
+   "重播超過3,000步上限。",
+   "Esta repetición supera el límite de 3000 jugadas.",
+   "Este replay excede o limite de 3.000 jogadas.",
+   "Ce replay dépasse la limite de 3 000 coups.",
+   "Diese Wiederholung überschreitet das Limit von 3.000 Aktionen.",
+   "Questo replay supera il limite di 3.000 mosse."
+  ],
+  "error.replayOffset": [
+   "Mốc xem lại không hợp lệ.",
+   "This replay position is invalid.",
+   "リプレイの再生位置が無効です。",
+   "리플레이의 재생 위치가 잘못됐어요.",
+   "回放位置无效。",
+   "重播位置無效。",
+   "La posición de la repetición no es válida.",
+   "Posição inválida no replay.",
+   "Position du replay invalide.",
+   "Ungültige Position in der Wiederholung.",
+   "Posizione del replay non valida."
+  ],
+  "error.replayStep": [
+   "Bước {0} • {1}",
+   "Move {0} • {1}",
+   "{0}手目 • {1}",
+   "{0}번째 수 • {1}",
+   "第{0}步 • {1}",
+   "第{0}步 • {1}",
+   "Jugada {0} • {1}",
+   "Jogada {0} • {1}",
+   "Coup {0} • {1}",
+   "Aktion {0} • {1}",
+   "Mossa {0} • {1}"
+  ],
+  "error.illegalMove": [
+   "Nước đi không còn hợp lệ.",
+   "This move is no longer legal.",
+   "その手はもう選べません。",
+   "이제 이 수를 둘 수 없어요.",
+   "该操作已不再合法。",
+   "這項操作已無法執行。",
+   "Esta jugada ya no es válida.",
+   "Esta jogada não é mais válida.",
+   "Ce coup n’est plus autorisé.",
+   "Diese Aktion ist nicht mehr zulässig.",
+   "Questa mossa non è più valida."
+  ],
+  "error.staleTurn": [
+   "Lượt đã thay đổi.",
+   "The duel has moved on.",
+   "対戦の状況が変わりました。",
+   "대전 상황이 바뀌었어요.",
+   "对战状态已变化。",
+   "對戰狀態已變更。",
+   "El turno cambió.",
+   "O turno mudou.",
+   "Le tour a changé.",
+   "Das Duell ist inzwischen weitergegangen.",
+   "Il duello è già proseguito."
+  ],
+  "error.invalidMove": [
+   "Không có nước đi này.",
+   "This move is unavailable.",
+   "その手は選べません。",
+   "해당 수를 둘 수 없어요.",
+   "没有这个操作。",
+   "沒有這項操作。",
+   "Esta jugada no está disponible.",
+   "Esta jogada não está disponível.",
+   "Ce coup n’est pas disponible.",
+   "Diese Aktion ist nicht verfügbar.",
+   "Questa mossa non è disponibile."
+  ],
+  "album.coinHeal": [
+   "{0}. Rút {1} lá, mất {2} rồi hồi {3} LP.",
+   "{0}. Cards drawn • {1}. Lost {2} LP, then recovered {3} LP.",
+   "{0}。{1}枚ドローし、{2} LP失ってから{3} LP回復。",
+   "{0}. 카드 {1}장을 뽑고 {2} LP를 잃은 뒤 {3} LP 회복.",
+   "{0}。抽{1}张卡，失去{2} LP后回复{3} LP。",
+   "{0}。抽{1}張牌，失去{2} LP後回復{3} LP。",
+   "{0}. Cartas robadas • {1}. Perdiste {2} LP y recuperaste {3} LP.",
+   "{0}. Cartas compradas • {1}. Você perdeu {2} LP e recuperou {3} LP.",
+   "{0}. Cartes piochées • {1}. Vous perdez {2} LP puis récupérez {3} LP.",
+   "{0}. Gezogene Karten • {1}. Du hast {2} LP verloren und dann {3} zurückgewonnen.",
+   "{0}. Carte pescate • {1}. Hai perso {2} LP, poi ne hai recuperati {3}."
+  ],
+  "album.coinLoss": [
+   "{0}. Rút {1} lá và mất {2} LP.",
+   "{0}. Cards drawn • {1}. Lost {2} LP.",
+   "{0}。{1}枚ドローし、{2} LP失った。",
+   "{0}. 카드 {1}장 드로우, {2} LP 감소.",
+   "{0}。抽{1}张卡，失去{2} LP。",
+   "{0}。抽{1}張牌，失去{2} LP。",
+   "{0}. Cartas robadas • {1}. Perdiste {2} LP.",
+   "{0}. Cartas compradas • {1}. Você perdeu {2} LP.",
+   "{0}. Cartes piochées • {1}. Vous perdez {2} LP.",
+   "{0}. Gezogene Karten • {1}. Du hast {2} LP verloren.",
+   "{0}. Carte pescate • {1}. Hai perso {2} LP."
+  ],
+  "album.coinDraw": [
+   "{0}. Rút {1} lá.",
+   "{0}. Cards drawn • {1}.",
+   "{0}。{1}枚ドロー。",
+   "{0}. 카드 {1}장 드로우.",
+   "{0}。抽{1}张卡。",
+   "{0}。抽{1}張牌。",
+   "{0}. Cartas robadas • {1}.",
+   "{0}. Cartas compradas • {1}.",
+   "{0}. Cartes piochées • {1}.",
+   "{0}. Gezogene Karten • {1}.",
+   "{0}. Carte pescate • {1}."
+  ],
+  "album.dieDraw": [
+   "Xúc xắc ra {0}, rút {1} lá.",
+   "Rolled {0}. Cards drawn • {1}.",
+   "サイコロの目は{0}。{1}枚ドロー。",
+   "주사위 결과 {0}. 카드 {1}장 드로우.",
+   "掷出{0}点，抽{1}张卡。",
+   "擲出{0}點，抽{1}張牌。",
+   "Salió {0} en el dado. Cartas robadas • {1}.",
+   "Saiu {0} no dado. Cartas compradas • {1}.",
+   "Résultat du dé • {0}. Cartes piochées • {1}.",
+   "Würfelwurf • {0}. Gezogene Karten • {1}.",
+   "Risultato del dado • {0}. Carte pescate • {1}."
+  ],
+  "album.dieBoost": [
+   "Xúc xắc ra {0}, thêm 600 công, lên {1}.",
+   "Rolled {0}. Gained 600 ATK, now at {1}.",
+   "サイコロの目は{0}。攻撃力が600上がって{1}に。",
+   "주사위 결과 {0}. 공격력이 600 올라 {1}이 됐어요.",
+   "掷出{0}点，攻击力增加600，升至{1}。",
+   "擲出{0}點，攻擊力增加600，升至{1}。",
+   "Salió {0} en el dado. Gana 600 ATK y llega a {1}.",
+   "Saiu {0} no dado. Ganha 600 ATK e chega a {1}.",
+   "Résultat du dé • {0}. Gagne 600 ATK et passe à {1}.",
+   "Würfelwurf • {0}. +600 ATK, jetzt {1}.",
+   "Risultato del dado • {0}. +600 ATK, ora {1}."
+  ],
+  "client.practiceSteps": [
+   "{0} bước",
+   "Steps • {0}",
+   "{0}ステップ",
+   "{0}단계",
+   "{0}步",
+   "{0}步",
+   "Pasos • {0}",
+   "Passos • {0}",
+   "Étapes • {0}",
+   "Schritte • {0}",
+   "Passi • {0}"
+  ],
+  "client.practiceLearned": [
+   "Đã tập    /    {0} bước",
+   "Practiced    /    Steps • {0}",
+   "練習済み    /    {0}ステップ",
+   "연습 완료    /    {0}단계",
+   "已练习    /    {0}步",
+   "已練習    /    {0}步",
+   "Completada    /    Pasos • {0}",
+   "Concluído    /    Passos • {0}",
+   "Terminé    /    Étapes • {0}",
+   "Geübt    /    Schritte • {0}",
+   "Provato    /    Passi • {0}"
+  ],
+  "client.practicePersonal": [
+   "{0}  ·  Ảnh riêng",
+   "{0}  ·  Custom art",
+   "{0}  ·  個人画像",
+   "{0}  ·  개인 이미지",
+   "{0}  ·  自用图",
+   "{0}  ·  自用圖",
+   "{0}  ·  Imagen propia",
+   "{0}  ·  Imagem própria",
+   "{0}  ·  Image personnelle",
+   "{0}  ·  Eigenes Bild",
+   "{0}  ·  Immagine personale"
+  ],
+  "client.practiceUnknown": [
+   "{0}  ·  Chưa rõ",
+   "{0}  ·  Unverified",
+   "{0}  ·  未確認",
+   "{0}  ·  미확인",
+   "{0}  ·  待核实",
+   "{0}  ·  待確認",
+   "{0}  ·  Sin verificar",
+   "{0}  ·  Sem verificação",
+   "{0}  ·  À vérifier",
+   "{0}  ·  Ungeprüft",
+   "{0}  ·  Da verificare"
+  ],
+  "client.practiceProgress": [
+   "Ảnh khớp meme trong bài mẫu    {0} / {1}",
+   "Meme images matched in this example    {0} / {1}",
+   "お手本でミームと画像が一致    {0} / {1}",
+   "예시에서 밈과 이미지 일치    {0} / {1}",
+   "示范中与梗相符的图片    {0} / {1}",
+   "示範中與迷因相符的圖片    {0} / {1}",
+   "Imágenes que coinciden con el meme en este ejemplo    {0} / {1}",
+   "Imagens que correspondem aos memes no exemplo    {0} / {1}",
+   "Images conformes au mème dans cet exemple    {0} / {1}",
+   "Geprüfte Meme-Bilder in dieser Übung    {0} / {1}",
+   "Immagini dei meme verificate per questo esercizio    {0} / {1}"
+  ],
+  "client.practiceComplete": [
+   "Đã tập xong {0}. Bạn có thể đánh tiếp với máy.",
+   "Finished “{0}”. You can keep playing against the CPU.",
+   "「{0}」の練習が完了しました。このままCPUと対戦を続けられます。",
+   "‘{0}’ 연습을 마쳤어요. 봇과 계속 대전할 수 있어요.",
+   "练习“{0}”已完成。可以继续和电脑对战。",
+   "練習「{0}」已完成。可以繼續和電腦對戰。",
+   "Terminaste «{0}». Puedes seguir jugando contra el bot.",
+   "Você concluiu “{0}”. Pode continuar jogando contra o bot.",
+   "Vous avez terminé « {0} ». Vous pouvez continuer à jouer contre le bot.",
+   "„{0}“ abgeschlossen. Du kannst gegen den Bot weiterspielen.",
+   "Hai completato «{0}». Puoi continuare a giocare contro il bot."
+  ],
+  "client.normalSummons": [
+   "Còn {0} lần gọi thường",
+   "Normal Summons left • {0}",
+   "通常召喚はあと{0}回",
+   "일반 소환 {0}회 남음",
+   "还可通常召唤{0}次",
+   "還可通常召喚{0}次",
+   "Invocaciones Normales restantes • {0}",
+   "Invocações Normais restantes • {0}",
+   "Invocations Normales restantes • {0}",
+   "Verbleibende Normalbeschwörungen • {0}",
+   "Evocazioni Normali rimaste • {0}"
+  ],
+  "client.direct": [
+   "{0} đánh trực tiếp từ {1} với {2} công.",
+   "{0} • Direct attack from {1} with {2} ATK.",
+   "{0} • {1}から攻撃力{2}で直接攻撃。",
+   "{0} • {1}에서 공격력 {2}로 직접 공격.",
+   "{0}从{1}以{2}攻击力直接攻击。",
+   "{0}從{1}以{2}攻擊力直接攻擊。",
+   "{0} • Ataque directo desde la {1} con {2} ATK.",
+   "{0} • Ataque direto da {1} com {2} ATK.",
+   "{0} • Attaque directe depuis la {1} avec {2} ATK.",
+   "{0} • Direktangriff von {1} mit {2} ATK.",
+   "{0} • Attacco diretto di {1} con {2} ATK."
+  ],
+  "client.monsterZone": [
+   "Ô quái {0}",
+   "Monster Zone {0}",
+   "モンスターゾーン{0}",
+   "몬스터 존 {0}",
+   "怪兽区{0}",
+   "怪獸區{0}",
+   "Zona de Monstruos {0}",
+   "Zona de Monstros {0}",
+   "Zone Monstre {0}",
+   "Monsterzone {0}",
+   "Zona Mostri {0}"
+  ],
+  "client.sharedLeft": [
+   "Ô chung trái",
+   "Left shared zone",
+   "左の共用ゾーン",
+   "왼쪽 공용 칸",
+   "左侧共享区",
+   "左側共用區",
+   "Zona compartida izquierda",
+   "Zona compartilhada à esquerda",
+   "Zone partagée de gauche",
+   "Linke gemeinsame Zone",
+   "Zona condivisa sinistra"
+  ],
+  "client.sharedRight": [
+   "Ô chung phải",
+   "Right shared zone",
+   "右の共用ゾーン",
+   "오른쪽 공용 칸",
+   "右侧共享区",
+   "右側共用區",
+   "Zona compartida derecha",
+   "Zona compartilhada à direita",
+   "Zone partagée de droite",
+   "Rechte gemeinsame Zone",
+   "Zona condivisa destra"
+  ],
+  "client.ownLink": [
+   "Bên bạn thêm mắt xích {0}",
+   "You added Chain Link {0}",
+   "あなたがチェーン{0}を発動",
+   "내가 체인 {0} 발동",
+   "你发动了连锁{0}",
+   "你發動了連鎖{0}",
+   "Añadiste el eslabón {0}",
+   "Você adicionou o elo {0}",
+   "Vous avez ajouté le maillon {0}",
+   "Du hast Kettenglied {0} hinzugefügt",
+   "Hai aggiunto l’anello {0} alla catena"
+  ],
+  "client.rivalLink": [
+   "Đối thủ thêm mắt xích {0}",
+   "Opponent added Chain Link {0}",
+   "相手がチェーン{0}を発動",
+   "상대가 체인 {0} 발동",
+   "对手发动了连锁{0}",
+   "對手發動了連鎖{0}",
+   "Tu rival añadió el eslabón {0}",
+   "O oponente adicionou o elo {0}",
+   "L’adversaire a ajouté le maillon {0}",
+   "Der Gegner hat Kettenglied {0} hinzugefügt",
+   "L’avversario ha aggiunto l’anello {0} alla catena"
+  ],
+  "client.chainState": [
+   "Mắt xích {0}   /   {1}",
+   "Chain Link {0}   /   {1}",
+   "チェーン{0}   /   {1}",
+   "체인 {0}   /   {1}",
+   "连锁{0}   /   {1}",
+   "連鎖{0}   /   {1}",
+   "Eslabón {0}   /   {1}",
+   "Elo {0}   /   {1}",
+   "Maillon {0}   /   {1}",
+   "Kettenglied {0}   /   {1}",
+   "Anello della catena {0}   /   {1}"
+  ],
+  "client.chainBlocked": [
+   "Bị chặn",
+   "Negated",
+   "無効",
+   "무효",
+   "已被阻止",
+   "已被阻止",
+   "Bloqueado",
+   "Bloqueado",
+   "Bloqué",
+   "Gestoppt",
+   "Bloccato"
+  ],
+  "client.replayTurns": [
+   "{0} lượt",
+   "Turns • {0}",
+   "{0}ターン",
+   "{0}턴",
+   "{0}回合",
+   "{0}回合",
+   "Turnos • {0}",
+   "Turnos • {0}",
+   "Tours • {0}",
+   "Züge • {0}",
+   "Turni • {0}"
+  ],
+  "client.replayMoves": [
+   "{0} nước",
+   "Moves • {0}",
+   "{0}手",
+   "{0}수",
+   "{0}步",
+   "{0}步",
+   "Jugadas • {0}",
+   "Jogadas • {0}",
+   "Coups • {0}",
+   "Aktionen • {0}",
+   "Mosse • {0}"
+  ],
+  "client.replayKeep": [
+   "Giữ {0} ván gần nhất trên máy. Tủ đầy sẽ thay ván cũ nhất.",
+   "This device keeps your latest {0} duels. When full, it replaces the oldest replay.",
+   "この端末に直近{0}戦のリプレイを保存します。上限に達すると古い順に上書きします。",
+   "이 기기에 최근 대전을 {0}판까지 저장해요. 꽉 차면 가장 오래된 리플레이를 덮어써요.",
+   "本机保留最近{0}局回放，存满后会覆盖最早的一局。",
+   "這台裝置保留最近{0}局重播，存滿後會覆寫最早的一局。",
+   "Este equipo conserva los últimos {0} duelos. Al llegar al límite, se reemplaza la repetición más antigua.",
+   "Este computador mantém os últimos {0} duelos. Ao atingir o limite, o replay mais antigo é substituído.",
+   "Ce PC conserve les {0} derniers duels. Quand les archives sont pleines, le plus ancien replay est remplacé.",
+   "Dieses Gerät speichert deine letzten {0} Duelle. Ist der Speicher voll, wird die älteste Wiederholung ersetzt.",
+   "Questo dispositivo conserva i tuoi ultimi {0} duelli. Quando l’archivio è pieno, il replay più vecchio viene sostituito."
+  ],
+  "client.replayUnreadable": [
+   "Có {0} tệp chưa đọc được.",
+   "Unreadable files • {0}.",
+   "読み込めないファイルが{0}件あります。",
+   "파일 {0}개를 읽지 못했어요.",
+   "有{0}个文件无法读取。",
+   "有{0}個檔案無法讀取。",
+   "Archivos ilegibles • {0}.",
+   "Arquivos ilegíveis • {0}.",
+   "Fichiers illisibles • {0}.",
+   "Nicht lesbare Dateien • {0}.",
+   "File illeggibili • {0}."
+  ],
+  "client.discardEdits": [
+   "Mở bộ khác sẽ bỏ thay đổi chưa lưu trong “{0}”.",
+   "Opening another deck will discard unsaved changes to “{0}”.",
+   "別のデッキを開くと「{0}」への未保存の変更が失われます。",
+   "다른 덱을 열면 ‘{0}’에서 저장하지 않은 변경 사항이 사라져요.",
+   "打开其他卡组会丢失对“{0}”的未保存更改。",
+   "開啟其他牌組會捨棄「{0}」尚未儲存的變更。",
+   "Si abres otro deck, perderás los cambios sin guardar de «{0}».",
+   "Se abrir outro deck, você vai perder as alterações não salvas em “{0}”.",
+   "Ouvrir un autre deck supprimera les modifications non enregistrées de « {0} ».",
+   "Wenn du ein anderes Deck öffnest, gehen ungespeicherte Änderungen an „{0}“ verloren.",
+   "Se apri un altro deck, perderai le modifiche non salvate a «{0}»."
+  ],
+  "client.deleteDeck": [
+   "Xóa “{0}” khỏi tủ bài trên máy này. Bộ bạn đã chọn để đấu vẫn được giữ.",
+   "Remove “{0}” from this device. Your selected dueling deck will be kept.",
+   "この端末のデッキ一覧から「{0}」を削除します。対戦用に選んだデッキは残ります。",
+   "이 기기의 덱 보관함에서 ‘{0}’ 덱을 삭제해요. 대전용으로 선택한 덱은 유지돼요.",
+   "从本机的卡组库中删除“{0}”。已选的对战卡组会保留。",
+   "從這台裝置的牌組庫刪除「{0}」。已選的對戰牌組會保留。",
+   "Se eliminará «{0}» de los decks de este equipo. El deck seleccionado para el duelo se conservará.",
+   "O deck “{0}” será removido da coleção deste computador. O deck selecionado para o duelo será mantido.",
+   "« {0} » sera retiré des decks de ce PC. Vous conserverez le deck choisi pour le duel.",
+   "Lösche „{0}“ aus dem Deckspeicher auf diesem Gerät. Dein ausgewähltes Deck bleibt für Duelle erhalten.",
+   "Elimina «{0}» dai deck salvati su questo dispositivo. Il deck scelto per duellare rimane disponibile."
+  ],
+  "client.pierce": [
+   "Trả 600 LP để {0} đánh xuyên thủ.",
+   "Pay 600 LP to give {0} piercing damage.",
+   "600 LPを払い、{0}に貫通効果を付与。",
+   "600 LP를 지불하고 {0} 카드에 관통 효과 부여.",
+   "支付600 LP，让{0}能造成贯穿伤害。",
+   "支付600 LP，讓{0}能造成貫穿傷害。",
+   "Paga 600 LP para que {0} inflija daño de penetración.",
+   "Pague 600 LP para que {0} cause dano perfurante.",
+   "Payez 600 LP pour que {0} inflige des dégâts perçants.",
+   "Zahle 600 LP, damit {0} durchschlagenden Schaden verursacht.",
+   "Paga 600 LP affinché {0} infligga danni perforanti."
+  ],
+  "client.paidButStopped": [
+   "Trả {0} LP. {1} bị chặn và vào mộ.",
+   "Paid {0} LP. {1} was stopped and sent to the Graveyard.",
+   "{0} LPを支払った。{1}は無効になり墓地へ。",
+   "{0} LP 지불. {1} 카드는 무효가 되어 묘지로 이동.",
+   "支付{0} LP。{1}被阻止并送入墓地。",
+   "支付{0} LP。{1}被阻止並送入墓地。",
+   "Pagaste {0} LP. Se bloqueó la acción de {1} y la carta fue al Cementerio.",
+   "Você pagou {0} LP. A ação de {1} foi bloqueada e a carta foi para o Cemitério.",
+   "Vous avez payé {0} LP. L’action de {1} a été bloquée et la carte a rejoint le Cimetière.",
+   "Du hast {0} LP gezahlt. {1} wurde gestoppt und auf den Friedhof gelegt.",
+   "Hai pagato {0} LP. La carta {1} è stata bloccata e mandata al Cimitero."
+  ],
+  "client.summonHere": [
+   "Gọi quái cấp {0} vào {1} ở thế công.",
+   "Summon a Level {0} monster to {1} in Attack Position.",
+   "レベル{0}のモンスターを{1}に攻撃表示で召喚。",
+   "레벨 {0} 몬스터를 {1}에 공격 표시로 소환.",
+   "将等级{0}的怪兽以攻击表示召唤到{1}。",
+   "將等級{0}的怪獸以攻擊表示召喚至{1}。",
+   "Invoca un monstruo de Nivel {0} en la {1}, en Posición de Ataque.",
+   "Invoque um monstro de Nível {0} na {1}, em Posição de Ataque.",
+   "Invoquez un monstre de Niveau {0} dans la {1}, en Position d’Attaque.",
+   "Beschwöre ein Monster der Stufe {0} in Angriffsposition • {1}.",
+   "Evoca un mostro di Livello {0} in Attacco • {1}."
+  ],
+  "client.slot": [
+   "ô {0}",
+   "slot {0}",
+   "ゾーン{0}",
+   "{0}번 칸",
+   "{0}号位",
+   "{0}號位",
+   "zona {0}",
+   "zona {0}",
+   "zone {0}",
+   "Zone {0}",
+   "zona {0}"
+  ],
+  "client.lan": [
+   "Nước {0}     /     Mã bàn  {1}",
+   "Move {0}     /     Table ID  {1}",
+   "手順 {0}     /     卓コード  {1}",
+   "행동 {0}     /     대전 코드  {1}",
+   "第{0}步     /     桌号  {1}",
+   "第{0}步     /     桌號  {1}",
+   "Jugada {0}     /     Mesa  {1}",
+   "Jogada {0}     /     Mesa  {1}",
+   "Coup {0}     /     Code de table  {1}",
+   "Aktion {0}     /     Tischcode  {1}",
+   "Mossa {0}     /     Codice tavolo  {1}"
+  ],
+  "client.stepsOne": [
+   "1 bước thực hành",
+   "1 practice step",
+   "実践 1ステップ",
+   "실습 1단계",
+   "1个练习步骤",
+   "1個練習步驟",
+   "1 paso de práctica",
+   "1 passo de treino",
+   "1 étape pratique",
+   "1 Übungsschritt",
+   "1 passaggio pratico"
+  ],
+  "client.quickFx": [
+   "Rút gọn",
+   "Short",
+   "短縮",
+   "짧게",
+   "简短",
+   "簡短",
+   "Breve",
+   "Curta",
+   "Courte",
+   "Kurz",
+   "Breve"
+  ],
+  "album.returnHand": [
+   "{0} đã về tay bạn.",
+   "{0} returned to your hand.",
+   "{0}が手札に戻りました。",
+   "{0} 카드가 내 패로 돌아왔어요.",
+   "{0}回到了你的手牌。",
+   "{0}回到你的手牌。",
+   "{0} volvió a tu mano.",
+   "{0} voltou para sua mão.",
+   "{0} retourne dans votre main.",
+   "{0} ist wieder auf deiner Hand.",
+   "{0} è tornata nella tua mano."
+  ],
+  "album.returnExtra": [
+   "{0} đã về bộ phụ bạn.",
+   "{0} returned to your Extra Deck.",
+   "{0}が自分のEXデッキに戻りました。",
+   "{0} 카드가 내 엑스트라 덱으로 돌아왔어요.",
+   "{0}回到了你的额外卡组。",
+   "{0}回到你的額外牌組。",
+   "{0} volvió a tu Deck Extra.",
+   "{0} voltou para o seu Deck Adicional.",
+   "{0} retourne dans votre Extra Deck.",
+   "{0} ist wieder in deinem Extra Deck.",
+   "{0} è tornata nel tuo Extra Deck."
+  ],
+  "album.returnEnemyHand": [
+   "{0} đã về tay địch.",
+   "{0} returned to the opponent’s hand.",
+   "{0}が相手の手札に戻りました。",
+   "{0} 카드가 상대 패로 돌아왔어요.",
+   "{0}回到了对方手牌。",
+   "{0}回到對方手牌。",
+   "{0} volvió a la mano rival.",
+   "{0} voltou para a mão do oponente.",
+   "{0} retourne dans la main adverse.",
+   "{0} ist wieder auf der gegnerischen Hand.",
+   "{0} è tornata nella mano avversaria."
+  ],
+  "album.returnEnemyExtra": [
+   "{0} đã về bộ phụ địch.",
+   "{0} returned to the opponent’s Extra Deck.",
+   "{0}が相手のEXデッキに戻りました。",
+   "{0} 카드가 상대 엑스트라 덱으로 돌아왔어요.",
+   "{0}回到了对方额外卡组。",
+   "{0}回到對方額外牌組。",
+   "{0} volvió al Deck Extra rival.",
+   "{0} voltou para o Deck Adicional do oponente.",
+   "{0} retourne dans l’Extra Deck adverse.",
+   "{0} ist wieder im gegnerischen Extra Deck.",
+   "{0} è tornata nell’Extra Deck avversario."
+  ],
+  "album.repostHand": [
+   "Có {0} công. Bị phá lần đầu sẽ về tay.",
+   "{0} ATK. Returns to your hand the first time it is destroyed.",
+   "攻撃力{0}。最初に破壊されると手札に戻ります。",
+   "공격력 {0}. 처음 파괴되면 패로 돌아와요.",
+   "攻击力{0}。第一次被破坏时回到手牌。",
+   "攻擊力{0}。第一次被破壞時回到手牌。",
+   "{0} ATK. Vuelve a tu mano la primera vez que es destruido.",
+   "{0} ATK. Volta para a mão na primeira vez que for destruído.",
+   "{0} ATK. À la première destruction, retourne dans votre main.",
+   "{0} ATK. Kehrt bei der ersten Zerstörung auf die Hand zurück.",
+   "{0} ATK. La prima volta che viene distrutto torna in mano."
+  ],
+  "album.repostExtra": [
+   "Có {0} công. Bị phá lần đầu sẽ về bộ phụ.",
+   "{0} ATK. Returns to the Extra Deck the first time it is destroyed.",
+   "攻撃力{0}。最初に破壊されるとEXデッキに戻ります。",
+   "공격력 {0}. 처음 파괴되면 엑스트라 덱으로 돌아와요.",
+   "攻击力{0}。第一次被破坏时回到额外卡组。",
+   "攻擊力{0}。第一次被破壞時回到額外牌組。",
+   "{0} ATK. Vuelve al Deck Extra la primera vez que es destruido.",
+   "{0} ATK. Volta para o Deck Adicional na primeira vez que for destruído.",
+   "{0} ATK. À la première destruction, retourne dans l’Extra Deck.",
+   "{0} ATK. Kehrt bei der ersten Zerstörung ins Extra Deck zurück.",
+   "{0} ATK. La prima volta che viene distrutto torna nell’Extra Deck."
+  ],
+  "album.banish": [
+   "Loại {0} khỏi mộ để gọi đặc biệt.",
+   "Banish {0} from the Graveyard to Special Summon.",
+   "墓地の{0}を除外して特殊召喚。",
+   "묘지의 {0} 카드를 제외하고 특수 소환해요.",
+   "从墓地除外{0}来特殊召唤。",
+   "從墓地除外{0}來特殊召喚。",
+   "Destierra a {0} del Cementerio para Invocar de Modo Especial.",
+   "Bana {0} do Cemitério para Invocar por Invocação-Especial.",
+   "Bannissez {0} du Cimetière pour Invoquer Spécialement.",
+   "Verbanne {0} vom Friedhof für die Spezialbeschwörung.",
+   "Bandisci {0} dal Cimitero per Evocare Specialmente."
+  ],
+  "album.compare": [
+   "So {0} LP của bạn với {1} LP của địch.",
+   "Compare your {0} LP with the opponent’s {1} LP.",
+   "自分の{0} LPと相手の{1} LPを比較。",
+   "내 LP {0}과 상대 LP {1}을 비교해요.",
+   "比较我方的{0} LP和对方的{1} LP。",
+   "比較我方的{0} LP和對方的{1} LP。",
+   "Compara tus {0} LP con los {1} LP del rival.",
+   "Compare seus {0} LP com os {1} LP do oponente.",
+   "Comparez vos {0} LP aux {1} LP adverses.",
+   "Vergleiche deine {0} LP mit den gegnerischen {1} LP.",
+   "Confronta i tuoi {0} LP con i {1} LP avversari."
+  ],
+  "album.atk": [
+   "Có {0} công.",
+   "{0} ATK.",
+   "攻撃力{0}。",
+   "공격력 {0}.",
+   "攻击力{0}。",
+   "攻擊力{0}。",
+   "{0} ATK.",
+   "{0} ATK.",
+   "{0} ATK.",
+   "{0} ATK.",
+   "{0} ATK."
+  ],
+  "album.ward": [
+   "Có {0} công và khiên chặn một lần bị phá.",
+   "{0} ATK and a shield that prevents destruction once.",
+   "攻撃力{0}。シールドで破壊を1回防ぎます。",
+   "공격력 {0}. 보호막이 파괴를 1번 막아요.",
+   "攻击力{0}。护盾可防止1次破坏。",
+   "攻擊力{0}。護盾可防止1次破壞。",
+   "{0} ATK y un escudo que evita una destrucción.",
+   "{0} ATK e um escudo que impede a destruição uma vez.",
+   "{0} ATK et un bouclier qui empêche une destruction.",
+   "{0} ATK. Ein Schild verhindert einmal die Zerstörung.",
+   "{0} ATK e uno scudo che previene una distruzione."
+  ],
+  "album.vanilla": [
+   "Vào sân với {0} công, {1} thủ. Không có hiệu ứng.",
+   "Enters with {0} ATK and {1} DEF. No effect.",
+   "攻撃力{0}、守備力{1}で登場。効果なし。",
+   "공격력 {0}, 수비력 {1}로 등장. 효과는 없어요.",
+   "以{0}攻击力、{1}守备力登场。没有效果。",
+   "以{0}攻擊力、{1}守備力登場。沒有效果。",
+   "Entra con {0} ATK y {1} DEF. Sin efecto.",
+   "Entra com {0} ATK e {1} DEF. Sem efeito.",
+   "Arrive avec {0} ATK et {1} DEF. Aucun effet.",
+   "Kommt mit {0} ATK und {1} DEF aufs Feld. Kein Effekt.",
+   "Entra con {0} ATK e {1} DEF. Nessun effetto."
+  ],
+  "album.enter": [
+   "Vào sân với {0} công, {1} thủ.",
+   "Enters with {0} ATK and {1} DEF.",
+   "攻撃力{0}、守備力{1}で登場。",
+   "공격력 {0}, 수비력 {1}로 등장해요.",
+   "以{0}攻击力、{1}守备力登场。",
+   "以{0}攻擊力、{1}守備力登場。",
+   "Entra con {0} ATK y {1} DEF.",
+   "Entra com {0} ATK e {1} DEF.",
+   "Arrive avec {0} ATK et {1} DEF.",
+   "Kommt mit {0} ATK und {1} DEF aufs Feld.",
+   "Entra con {0} ATK e {1} DEF."
+  ],
+  "album.draw": [
+   "Rút {0} lá.",
+   "Cards drawn • {0}.",
+   "{0}枚ドロー。",
+   "카드 {0}장을 뽑아요.",
+   "抽{0}张卡。",
+   "抽{0}張牌。",
+   "Cartas robadas • {0}.",
+   "Cartas compradas • {0}.",
+   "Cartes piochées • {0}.",
+   "Gezogene Karten • {0}.",
+   "Carte pescate • {0}."
+  ],
+  "album.loss": [
+   "Địch mất {0} LP.",
+   "The opponent lost {0} LP.",
+   "相手が{0} LPを失いました。",
+   "상대가 {0} LP를 잃었어요.",
+   "对方失去{0} LP。",
+   "對方失去{0} LP。",
+   "El rival perdió {0} LP.",
+   "O oponente perdeu {0} LP.",
+   "L’adversaire perd {0} LP.",
+   "Der Gegner verliert {0} LP.",
+   "L’avversario perde {0} LP."
+  ],
+  "album.recover": [
+   "Hồi {0} LP.",
+   "Recovered {0} LP.",
+   "{0} LP回復。",
+   "{0} LP를 회복했어요.",
+   "恢复{0} LP。",
+   "恢復{0} LP。",
+   "Recuperaste {0} LP.",
+   "Recuperou {0} LP.",
+   "{0} LP récupérés.",
+   "{0} LP zurückgewonnen.",
+   "Recuperati {0} LP."
+  ],
+  "album.back": [
+   "Lấy lại {0}.",
+   "Recovered {0}.",
+   "{0}を回収しました。",
+   "{0} 카드를 회수했어요.",
+   "回收了{0}。",
+   "回收了{0}。",
+   "Recuperaste {0}.",
+   "Recuperou {0}.",
+   "Vous récupérez {0}.",
+   "{0} zurückgeholt.",
+   "Hai recuperato {0}."
+  ],
+  "album.power.last": [
+   "Có {0} công. Nếu bị phá, địch mất 700 LP.",
+   "{0} ATK. If destroyed, the opponent loses 700 LP.",
+   "攻撃力{0}。破壊されると相手は700 LP失います。",
+   "공격력 {0}. 파괴되면 상대가 700 LP를 잃어요.",
+   "攻击力{0}。被破坏时，对手失去700 LP。",
+   "攻擊力{0}。被破壞時，對手失去700 LP。",
+   "{0} ATK. Si es destruido, el oponente pierde 700 LP.",
+   "{0} ATK. Se destruído, o oponente perde 700 LP.",
+   "{0} ATK. S’il est détruit, l’adversaire perd 700 LP.",
+   "{0} ATK. Bei Zerstörung verliert der Gegner 700 LP.",
+   "{0} ATK. Se viene distrutto, l’avversario perde 700 LP."
+  ],
+  "album.power.legacy": [
+   "Có {0} công. Nếu bị phá, bạn rút một lá.",
+   "{0} ATK. If destroyed, draw a card.",
+   "攻撃力{0}。破壊されたら1枚ドロー。",
+   "공격력 {0}. 파괴되면 한 장 뽑아요.",
+   "攻击力{0}。被破坏时，你抽一张卡。",
+   "攻擊力{0}。被破壞時，你抽一張牌。",
+   "{0} ATK. Si es destruido, roba una carta.",
+   "{0} ATK. Se for destruído, compre uma carta.",
+   "{0} ATK. S’il est détruit, piochez une carte.",
+   "{0} ATK. Bei Zerstörung ziehst du eine Karte.",
+   "{0} ATK. Se viene distrutto, pesca una carta."
+  ],
+  "album.power.focus": [
+   "Có {0} công. Đầu lượt sau của bạn tăng thêm 250 công.",
+   "{0} ATK. Gains 250 ATK at the start of your next turn.",
+   "攻撃力{0}。次の自分のターン開始時に攻撃力が250上がります。",
+   "공격력 {0}. 다음 내 턴이 시작될 때 공격력이 250 올라요.",
+   "攻击力{0}。下个己方回合开始时，攻击力提高250。",
+   "攻擊力{0}。下個己方回合開始時，攻擊力提高250。",
+   "{0} ATK. Gana 250 ATK al comienzo de tu siguiente turno.",
+   "{0} ATK. Ganha 250 ATK no início do seu próximo turno.",
+   "{0} ATK. Gagne 250 ATK au début de votre prochain tour.",
+   "{0} ATK. Zu Beginn deines nächsten Zuges erhält es 250 ATK.",
+   "{0} ATK. Guadagna 250 ATK all’inizio del tuo prossimo turno."
+  ],
+  "album.power.ghost": [
+   "Có {0} công. Phép của địch không thể chọn quái này.",
+   "{0} ATK. Opposing Spells cannot target this monster.",
+   "攻撃力{0}。相手の魔法はこのモンスターを対象にできません。",
+   "공격력 {0}. 상대 마법은 이 몬스터를 대상으로 삼지 못해요.",
+   "攻击力{0}。对手的魔法无法选择这只怪兽为目标。",
+   "攻擊力{0}。對手的魔法無法選擇這隻怪獸為目標。",
+   "{0} ATK. Las Mágicas rivales no pueden seleccionar a este monstruo.",
+   "{0} ATK. As Magias do oponente não podem ter este monstro como alvo.",
+   "{0} ATK. Les Magies adverses ne peuvent pas cibler ce monstre.",
+   "{0} ATK. Gegnerische Zauber können dieses Monster nicht als Ziel wählen.",
+   "{0} ATK. Le Magie avversarie non possono scegliere questo mostro come bersaglio."
+  ],
+  "album.power.thorns": [
+   "Có {0} công. Khi bị tấn công, gây 400 sát thương trước.",
+   "{0} ATK. When attacked, it deals 400 damage first.",
+   "攻撃力{0}。攻撃された時、先に400ダメージを与えます。",
+   "공격력 {0}. 공격받을 때 먼저 400 피해를 줘요.",
+   "攻击力{0}。受到攻击时先造成400伤害。",
+   "攻擊力{0}。受到攻擊時先造成400傷害。",
+   "{0} ATK. Si lo atacan, inflige antes 400 de daño.",
+   "{0} ATK. Se for atacado, causa 400 de dano antes do combate.",
+   "{0} ATK. S’il est attaqué, il inflige d’abord 400 dégâts.",
+   "{0} ATK. Wird es angegriffen, fügt es zuerst 400 Schaden zu.",
+   "{0} ATK. Quando viene attaccato, infligge prima 400 danni."
+  ],
+  "album.power.trade": [
+   "Có {0} công. Khi bị phá, có thể phá một quái địch yếu.",
+   "{0} ATK. When destroyed, may destroy a weak enemy monster.",
+   "攻撃力{0}。破壊された時、相手の弱いモンスターを1体破壊できます。",
+   "공격력 {0}. 파괴될 때 상대의 약한 몬스터 한 마리를 파괴할 수 있어요.",
+   "攻击力{0}。被破坏时，可破坏对手一只弱小的怪兽。",
+   "攻擊力{0}。被破壞時，可破壞對手一隻較弱的怪獸。",
+   "{0} ATK. Cuando se destruye, puede destruir un monstruo enemigo débil.",
+   "{0} ATK. Quando destruído, pode destruir um monstro inimigo fraco.",
+   "{0} ATK. S’il est détruit, il peut détruire un monstre adverse faible.",
+   "{0} ATK. Bei Zerstörung kann es ein schwaches gegnerisches Monster zerstören.",
+   "{0} ATK. Quando viene distrutto, può distruggere un mostro nemico debole."
+  ],
+  "album.power.pierce": [
+   "Có {0} công. Đánh thắng quái thủ sẽ gây sát thương LP.",
+   "{0} ATK. Defeating a defending monster deals LP damage.",
+   "攻撃力{0}。守備表示のモンスターを倒すとLPにダメージ。",
+   "공격력 {0}. 수비 표시 몬스터를 이기면 LP에 피해를 줘요.",
+   "攻击力{0}。击败守备表示怪兽时会造成LP伤害。",
+   "攻擊力{0}。擊敗守備表示怪獸時會造成LP傷害。",
+   "{0} ATK. Derrotar a un monstruo en Defensa inflige daño a los LP.",
+   "{0} ATK. Derrotar um monstro em Defesa causa dano aos LP.",
+   "{0} ATK. Vaincre un monstre en Défense inflige des dégâts aux LP.",
+   "{0} ATK. Besiegt es ein Monster in Verteidigung, erleidet der Gegner LP-Schaden.",
+   "{0} ATK. Se batte un mostro in Difesa, infligge danni agli LP."
+  ],
+  "album.power.triple": [
+   "Có {0} công. Khi đánh, tung 3 xu để tăng công.",
+   "{0} ATK. Flip 3 coins on attack to boost ATK.",
+   "攻撃力{0}。攻撃時にコインを3枚投げて攻撃力アップ。",
+   "공격력 {0}. 공격 시 동전 3개를 던져 공격력을 올려요.",
+   "攻击力{0}。攻击时投3枚硬币提高攻击力。",
+   "攻擊力{0}。攻擊時擲3枚硬幣提高攻擊力。",
+   "{0} ATK. Al atacar, lanza 3 monedas para aumentar el ATK.",
+   "{0} ATK. Ao atacar, jogue 3 moedas para aumentar o ATK.",
+   "{0} ATK. À l’attaque, lancez 3 pièces pour augmenter l’ATK.",
+   "{0} ATK. Wirf beim Angriff 3 Münzen für mehr ATK.",
+   "{0} ATK. Quando attacchi, lancia 3 monete per aumentare l’ATK."
+  ],
+  "event.unresolved": [
+   "Chưa xử lý • {0}",
+   "Not resolved • {0}",
+   "未処理 • {0}",
+   "처리되지 않음 • {0}",
+   "未处理 • {0}",
+   "未處理 • {0}",
+   "Sin resolver • {0}",
+   "Sem resolução • {0}",
+   "Non résolu • {0}",
+   "Nicht aufgelöst • {0}",
+   "Non risolto • {0}"
+  ]
+ }
+}

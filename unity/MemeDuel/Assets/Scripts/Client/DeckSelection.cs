@@ -109,9 +109,20 @@ namespace MemeDuel
         int rosterPage;
         readonly Dictionary<int,string> rosterLabels=new Dictionary<int,string>();
         float lastLabelScale;
+        int lastLabelLanguage;
         bool seeExtra;
-        const int CardsPerSheet=27;
+        const int RosterColumns=8,CardsPerSheet=RosterColumns*3;
         readonly List<(int id,int count)> members=new List<(int,int)>(40);
+        // This is the deck list submitted before play. Never read or sort
+        // the live draw pile. The rematch picker may already be editing a different deck.
+        Deck currentRoomRecipe;
+        Deck StartingList=>NetworkMatch?currentRoomRecipe:
+            (match?.tape?.decks?.Length>0?match.tape.decks[0]:null);
+        void ViewStartingList()
+        {
+            var list=StartingList;
+            if(list!=null)OpenRoster(list);
+        }
         void OpenRoster(Deck deck)
         {
             roster=deck;ReadMembers(false);Pop(Overlay.Roster);
@@ -127,18 +138,21 @@ namespace MemeDuel
                 if(at<0)members.Add((id,1));
                 else members[at]=(id,members[at].count+1);
             }
+            if(page==Place.Arena)members.Sort((a,b)=>a.id.CompareTo(b.id));
         }
         string RosterCaption(int id)
         {
             if(Event.current.type!=EventType.Repaint)return "";
-            if(lastLabelScale!=G.Scale){rosterLabels.Clear();lastLabelScale=G.Scale;}
+            if(lastLabelScale!=G.Scale||lastLabelLanguage!=DuelLanguage.Current){
+                rosterLabels.Clear();lastLabelScale=G.Scale;lastLabelLanguage=DuelLanguage.Current;
+            }
             if(rosterLabels.TryGetValue(id,out string cached))return cached;
             string name=db.Name(id);
             var text=TextStyle(12,Face.Bold,TextAnchor.MiddleLeft,true);
             var holder=new GUIContent(name);
             bool Fits(string candidate){
                 holder.text=candidate;
-                return text.CalcHeight(holder,134)<=36;
+                return text.CalcHeight(holder,155)<=36;
             }
             if(Fits(name))return rosterLabels[id]=name;
             int suffix=CollectionRoom.Subtitle(name);
@@ -157,7 +171,7 @@ namespace MemeDuel
         }
         void Roster()
         {
-            Sheet(R(47,25,1506,849),roster.name);
+            Sheet(R(47,25,1506,849),roster.name,titleWidth:710);
             if(Tab(R(877,47,250,45),"Bộ chính  ·  "+roster.main.Length,!seeExtra))ReadMembers(false);
             if(Tab(R(1139,47,250,45),"Bộ phụ  ·  "+roster.extra.Length,seeExtra))ReadMembers(true);
             int pages=Math.Max(1,(members.Count+CardsPerSheet-1)/CardsPerSheet);
@@ -169,24 +183,25 @@ namespace MemeDuel
                 if(index>=members.Count)break;
                 var (id,count)=members[index];
                 var entry=db.cards[id];
-                var slot=R(80+161*(n%9),130+215*(n/9),150,206);
+                var slot=R(81+181*(n%RosterColumns),130+215*(n/RosterColumns),171,206);
                 bool hot=Hot(slot);
                 var tone=entry.kind=="spell"?Mint:entry.kind=="trap"?Rose:entry.extra?Sky:Sun;
                 Border(slot,hot?C(0x25446b):C(0x111f41),hot?Ivory:Thin,9,hot?2:1);
-                prints.Artwork(R(slot.x+10,slot.y+10,130,130),id);
-                Box(R(slot.x+9,slot.y+143,28,20),tone,4);
-                Mid(R(slot.x+9,slot.y+143,28,20),"×"+count,13,Ink);
-                Text(R(slot.x+42,slot.y+141,38,24),entry.Kind,12,tone,Face.Bold);
+                prints.Artwork(R(slot.x+20,slot.y+10,130,130),id);
+                Box(R(slot.x+6,slot.y+143,25,20),tone,4);
+                Mid(R(slot.x+6,slot.y+143,25,20),"×"+count,13,Ink);
+                Text(R(slot.x+35,slot.y+141,62,24),entry.Kind,12,tone,Face.Bold,TextAnchor.MiddleLeft,false,10);
                 bool ok=prints.Matched(id);
                 flagged|=!ok;
                 bool local=prints.PrivateArt(id);
                 personal|=local;
-                Right(R(slot.x+78,slot.y+141,63,24),ok?entry.original.code:(local?"* ":"? ")+entry.original.code,12,ok?Pale:Sun,Face.Bold,10);
-                Text(R(slot.x+8,slot.y+165,134,38),RosterCaption(id),14,Ivory,Face.Bold,TextAnchor.MiddleLeft,true,12);
+                Right(R(slot.x+98,slot.y+141,68,24),ok?entry.original.code:(local?"* ":"? ")+entry.original.code,12,ok?Pale:Sun,Face.Bold,10);
+                Text(R(slot.x+8,slot.y+165,155,38),RosterCaption(id),14,Ivory,Face.Bold,TextAnchor.MiddleLeft,true,12);
                 if(Hit(slot,"Đọc "+entry.original.code)){Inspect(id);return;}
             }
             string help=personal?"*  Ảnh riêng     /     ?  Chờ đối chiếu     /     Bấm vào lá để xem nguồn.":flagged?"?  Cần xem lại nguồn hoặc ảnh. Bấm vào lá để đọc Gốc meme.":"Bấm vào ảnh để xem toàn bộ lá.";
-            Text(R(80,789,842,55),members.Count+" mã khác nhau    /    "+help,17,flagged?Sun:Pale,Face.Bold);
+            if(page==Place.Arena)Text(R(80,789,842,55),"Danh sách khi vào trận, không theo thứ tự rút.",18,Mint,Face.Bold,TextAnchor.MiddleLeft,true,14);
+            else Text(R(80,789,842,55),members.Count+" mã khác nhau    /    "+help,17,flagged?Sun:Pale,Face.Bold);
             if(pages>1)rosterPage=G.Page(R(948,791,225,50),rosterPage,pages);
             if(Button(R(1220,791,292,50),"Quay lại",Mint,true,18))ClosePopup();
         }

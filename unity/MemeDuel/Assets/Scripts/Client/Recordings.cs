@@ -49,7 +49,7 @@ namespace MemeDuel
                 if(!Journal.Has(file))continue;
                 try{
                     var item=Journal.Read<MatchFile>(file);
-                    if(item?.tape?.moves==null||item.closedUtc<=0||item.closedUtc>DateTime.MaxValue.Ticks||
+                    if(item?.tape?.moves==null||!item.KnownCompanions||item.closedUtc<=0||item.closedUtc>DateTime.MaxValue.Ticks||
                         item.outcome< -1||item.outcome>1)throw new FormatException("replay");
                     recorded.Add(item);
                 }catch(Exception){invalidRecords++;}

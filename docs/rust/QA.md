@@ -61,7 +61,7 @@ Expand-Archive -LiteralPath 'arena\out\Meme-Duel-Windows.zip' -DestinationPath $
 $player = (Resolve-Path (Join-Path $folder 'MemeDuel.exe')).Path
 node scripts/arena/check-guide.mjs $folder
 node scripts/arena/check-prints.mjs --assets (Join-Path $folder 'MemeDuel_Data\StreamingAssets')
-foreach ($case in 'firstopen','curated','all','tactics','click','framing','practice','recovery','album','impact','festival','lan') {
+foreach ($case in 'firstopen','curated','all','tactics','chain','languages','click','framing','practice','recovery','album','impact','festival','lan') {
     .\scripts\arena\check-player.ps1 -Player $player -Scenario $case -Label "$batch-$case" -Timeout 600
 }
 .\scripts\arena\check-player.ps1 -Player $player -Scenario lan -FullArt -Label "$batch-full"
@@ -69,6 +69,17 @@ foreach ($case in 'firstopen','curated','all','tactics','click','framing','pract
 ```
 
 Mỗi nhãn có một thư mục trong `arena/out/qa`. Kiểm tệp kết quả, nhật ký và ảnh cùng nhãn. Khi thay đổi giao diện, xem cả 1280×720, 1440×1080 và 1600×900. Khi sửa một lỗi, giữ một tình huống có thể tái hiện lỗi trên mã cũ.
+
+## Kiểm chuỗi đáp trả
+
+`chain` phát lại từ nước đi thật. Chờ đủ mắt xích, kiểm thời điểm chốt chuỗi rồi mới kiểm kết quả từng lá từ cuối về đầu. Ở nhánh ba lá, #3 chặn #2 nên Swole Doge vào sân. Ở nhánh bốn lá, #4 chặn #3 rồi #2 chặn #1 nên quái xuống mộ. Cả hai nhánh đều đã trả 600 LP trước khi chọn. Thử tạm dừng, đọc lá đang chặn, quay lại đúng khung, bấm biểu ngữ vừa giải, đổi nhánh, giảm chuyển động và xem hai trang nhật ký của chuỗi chín lá. Khi mất mục tiêu phải thấy lý do riêng, không có dấu gạch chéo đỏ.
+
+```powershell
+.\scripts\arena\check-player.ps1 -Player $player -Scenario chain -Label "$batch-steps"
+.\scripts\arena\movie.ps1 -Player $player -Take chain -Label "$batch-film" -Height 1080
+```
+
+Để kiểm riêng [quyền đáp trả trong lượt đối thủ](QUYEN-DAP-TRA.md), chạy `.\scripts\arena\movie.ps1 -Player $player -Take response -Label "$batch-response" -Height 1080` trên bản dựng có `ResponseMovie`. Hai nhánh xuất phát từ cùng trạng thái. Kiểm cả điểm gốc, đích của phép, quái đã về tay hay xuống mộ và phía được đi tiếp.
 
 ## Tự lưu giữa ván và đổi bộ
 

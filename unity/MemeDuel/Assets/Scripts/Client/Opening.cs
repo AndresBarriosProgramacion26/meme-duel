@@ -52,7 +52,7 @@ namespace MemeDuel
                     GUI.matrix=m;
                 }
             }
-            Life(0,k);Life(1,k);
+            Life(0,k);Life(1,k);TurnFlag();
             float inTime=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.46f,.82f,t));
             if(inTime>0){
                 var m=GUI.matrix;

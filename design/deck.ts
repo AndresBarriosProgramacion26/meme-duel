@@ -1,4 +1,8 @@
 import { mountNav, h } from './shared';
+import { originalText } from '../src/i18n/dom';
+import { onLanguageChange, word } from '../src/i18n/locale';
+import { phrase } from '../src/i18n/phrases';
+import { fold } from '../src/cards/print-search';
 import './screens.css';
 import { renderCard, TAGS, isExtraDeck, frameOf, kindLabel, type CardView } from '../src/ui/card';
 import { parseCatalog } from './data/catalog-md';
@@ -35,7 +39,11 @@ const $ = (id: string) => document.getElementById(id)!;
 
 function matches(c: CardView): boolean {
   if ((filter.own || HELD.has(c.id)) && owned(c.id) === 0) return false;
-  if (filter.q && !c.name.toLowerCase().includes(filter.q.toLowerCase())) return false;
+  if (filter.q) {
+    const kind = kindLabel(c);
+    const terms = [c.name, c.code, kind, phrase(kind), c.text, word(c.text ?? '')].join(' ');
+    if (!fold(terms).includes(fold(filter.q.trim()))) return false;
+  }
   if (filter.tags.size && !c.tags.some((t) => filter.tags.has(t))) return false;
   if (filter.kind === 'extra' ? !isExtraDeck(c) : filter.kind && c.kind !== filter.kind) return false;
   if (filter.summon === 'pendulum') return !!c.pendulum;
@@ -90,8 +98,10 @@ function preview(c: CardView): void {
   const info = h(`<div class="preview-info"><b></b><small>${kindLabel(c)}</small><p></p></div>`);
   info.querySelector('b')!.textContent = c.name;
   const status = HELD.has(c.id) ? `Tạm rút · Đang có ${owned(c.id)} bản. Chưa thể thêm vào bộ. ` : '';
-  info.querySelector('p')!.textContent = status + (c.text ?? c.flavor ?? '');
-  box.replaceChildren(renderCard(c, { size: 'lg' }), info);
+  if (status) info.insertBefore(document.createTextNode(status), info.querySelector('p'));
+  info.querySelector('p')!.textContent = [c.pendulumText, c.text || c.flavor].filter(Boolean).join('\n\n');
+  originalText(info, c.text || c.flavor, c.pendulumText);
+  box.replaceChildren(renderCard(c, { size: 'lg', inspect: true }), info);
 }
 
 function meter(el: HTMLElement, label: string, n: number, min: number, max: number): void {
@@ -167,6 +177,7 @@ function render(): void {
       const li = h(`<li><i style="background:${FRAME_COLOR[frameOf(c)]}"></i><span tabindex="0"></span><b>×${deck.get(c.id)}</b>
         <button type="button" class="row-btn">−</button><button type="button" class="row-btn">+</button></li>`);
       const name = li.querySelector('span')!;
+      name.translate = false;
       name.textContent = c.name;
       name.onmouseenter = name.onfocus = () => preview(c);
       const [minus, plus] = li.querySelectorAll('button');
@@ -217,10 +228,11 @@ for (const [k, label] of KINDS) {
 ($('q') as HTMLInputElement).oninput = (e) => ((filter.q = (e.target as HTMLInputElement).value), render());
 ($('f-summon') as HTMLSelectElement).onchange = (e) => ((filter.summon = (e.target as HTMLSelectElement).value), render());
 $('clear').onclick = () => {
-  if (confirm('Xoá hết lá trong bộ này?')) (deck.clear(), render());
+  if (confirm(word('Xoá hết lá trong bộ này?'))) (deck.clear(), render());
 };
 $('save').onclick = () =>
   total(false) >= MAIN.min ? note('Đã lưu bộ (mockup).') : note(`Chưa lưu được: bộ chính chưa đủ ${MAIN.min} lá.`, true);
 
+onLanguageChange(() => { if (filter.q) render(); });
 render();
 attachImages(CARDS, render);

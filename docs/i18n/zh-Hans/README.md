@@ -4,19 +4,25 @@
 [Tiếng Việt](../../../README.md) · [English](../../../README.en.md) · [日本語](../ja/README.md) · [한국어](../ko/README.md) · **简体中文** · [繁體中文](../zh-Hant/README.md) · [Español (Latinoamérica)](../es-419/README.md) · [Português (Brasil)](../pt-BR/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Italiano](../it/README.md)
 <!-- /languages -->
 
-[试玩网页原型](https://jamesteven404.github.io/meme-duel/home.html) · [参与贡献](CONTRIBUTING.md) · [游戏规则（越南语）](../../../docs/rust/LUAT.md) · [开发路线图](../../../docs/rust/LO-TRINH.md) · [测试指南](../../../docs/rust/QA.md) · [项目结构](../../../docs/BAN-DO.md)
+[下载 Windows 64 位版](https://github.com/JameSteven404/meme-duel/releases/latest) · [试玩网页原型](https://jamesteven404.github.io/meme-duel/home.html) · [参与贡献](CONTRIBUTING.md) · [游戏规则（越南语）](../../../docs/rust/LUAT.md) · [开发路线图](../../../docs/rust/LO-TRINH.md) · [测试指南](../../../docs/rust/QA.md) · [项目结构](../../../docs/BAN-DO.md)
 
-召唤 Mèo “Hả?”，把 Mèo Xoay Vòng Vòng 带上场，再用这两只猫作素材召唤 Hoàng Thượng，就能提升其他猫咪的攻击力。Meme Duel 是一款由社区共同开发的卡牌游戏，收录了来自世界各地的网络梗。游戏界面使用越南语。
+召唤 Mèo “Hả?”，把 Mèo Xoay Vòng Vòng 带上场，再用这两只猫作素材召唤 Hoàng Thượng，就能提升其他猫咪的攻击力。Meme Duel 是一款由社区共同开发的卡牌游戏，收录了来自世界各地的网络梗。
 
 ## 开始试玩
 
-**第一次玩？** 在主菜单选择 **HƯỚNG DẪN CHƠI**（玩法教学）。教程仅限 Windows 版，使用越南语讲解。[15 节课，共 39 个练习步骤](../../../docs/rust/HUONG-DAN-CHOI.md)，分为 Cơ bản（基础）、Phối hợp（连招）和 Nâng cao（进阶）三个级别。选错了可以立即重试。按 `H` 显示或隐藏提示，按 `Esc` 返回课程列表。游戏会记住当前步骤，方便下次继续练习。
+将 Windows 版 ZIP 压缩包完整解压后，打开解压目录中的 **MemeDuel.exe**。在主菜单顶部点击 **VI · Tiếng Việt**，然后选择 **简体中文**。游戏会记住你的语言设置。
+
+**第一次玩？** 在 Windows 版主菜单中选择 **玩法教学**。[15 节课，共 39 个练习步骤](../../../docs/rust/HUONG-DAN-CHOI.md)，分为 **基础**、**配合** 和 **进阶** 三个级别。选错了可以立即重试。按 `H` 显示或隐藏提示，按 `Esc` 返回课程列表。游戏会记住当前步骤，方便下次继续练习。
 
 `main` 分支提供 **929 张可用卡牌**、35 套预组卡组和[另外 4 套已逐张核对配图的卡组](../../../docs/rust/BON-BO.md)，另有 3 档 AI 难度和 8 集剧情。卡库为每张卡提供一段符合规则的实战演示，包括仍在等待配图的卡牌。资料库还保留了 4 张暂停使用的卡牌编号，共有 933 条记录。
 
 在 Windows 版中，打开 **Kho bài → Phóng to → Xem trên sân**（卡库 → 放大 → 查看场上演示）即可观看回放。按原梗名称搜索，再打开 **Kho bài → Gốc meme**（卡库 → 梗的出处），就能查看认定依据。选择 **Đấu tự do → Học cách đánh**（自由对战 → 学习打法）跟着提示练习卡组的起手操作，或选择 **Chơi cốt truyện**（剧情模式）体验故事。按 `H` 键查看提示，按 `Enter` 键确认并执行推荐操作。
 
-**Xem triệu hồi**（查看召唤演出）收录了 19 段来自实际对局的场景。对战场地和 4 只灵兽采用 3D 建模，召唤演出则以实际卡面或插画进行 2D 展示。你可以在本机与 AI 对战，也可以在专用局域网中选择 [Đấu với bạn](../../../docs/rust/LAN.md)（与好友对战）。目前已在同一台电脑上测试两种连接方式，一种是两个 Windows 客户端互连，另一种是由 WSL 中的 Linux 主机开房、Windows 客户端加入。两台独立实体电脑之间的对战仍有待验证。
+**Xem triệu hồi**（查看召唤演出）收录了 19 段来自实际对局的场景。召唤演出以 2D 形式展示卡面或插画。
+
+打开[灵兽](../../../docs/rust/LINH-THU.md)，可从 8 只 3D 灵兽中任选一只。「初始灵兽」里有 4 只，「场地套装」里另有 4 只，每个主题各 1 只。选择「使用整套」可同时装备灵兽和配套场地，也可以自由搭配。底座共有 4 款，3D 对战场地的两侧各按自己的场地主题显示对应的底座。
+
+你可以在本机与 AI 对战，也可以在专用局域网中选择 [Đấu với bạn](../../../docs/rust/LAN.md)（与好友对战）。目前已在同一台电脑上测试两种连接方式，一种是两个 Windows 客户端互连，另一种是由 WSL 中的 Linux 主机开房、Windows 客户端加入。两台独立实体电脑之间的对战仍有待验证。
 
 [TypeScript 原型](../../../design/)可单独运行，依次执行 `npm ci` 和 `npx vite design` 即可。它的规则、存档和联网功能均独立于 Windows 版。
 

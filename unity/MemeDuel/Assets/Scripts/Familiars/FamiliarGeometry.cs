@@ -41,8 +41,15 @@ namespace MemeDuel
             mesh.SetColors(paint);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
-            mesh.UploadMeshData(true);
+#if UNITY_EDITOR
+            if (!DuelFamiliar.CollectingMeshes)
+#endif
+                mesh.UploadMeshData(true);
             allocated.Add(mesh);
+            Attach(joint,material,mesh);
+        }
+        public static void Attach(Transform joint,Material material,Mesh mesh)
+        {
             var f = joint.gameObject.AddComponent<MeshFilter>();
             f.sharedMesh = mesh;
             var r = joint.gameObject.AddComponent<MeshRenderer>();

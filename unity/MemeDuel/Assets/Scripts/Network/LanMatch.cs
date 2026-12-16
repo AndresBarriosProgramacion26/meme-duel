@@ -190,7 +190,8 @@ namespace MemeDuel
         void ApplyFrame(RoomEvent e,bool catchUp)
         {
             if(e.first<0||e.first>1||e.round<roomRound||e.round>roomRound+1||
-               (uint)e.homeSkin>1||(uint)e.awaySkin>1||(uint)e.homeFamiliar>3||(uint)e.awayFamiliar>3)
+               (uint)e.homeSkin>=DuelStage.FieldCount||(uint)e.awaySkin>=DuelStage.FieldCount||
+               !DuelFamiliar.Valid(e.homeFamiliar)||!DuelFamiliar.Valid(e.awayFamiliar))
                 throw new InvalidDataException();
             int home=db.PlayIndex(e.home),away=db.PlayIndex(e.away);
             if(home<0||away<0)throw new InvalidDataException();
@@ -214,6 +215,7 @@ namespace MemeDuel
                 roomHomeSkin=mine?e.homeSkin:e.awaySkin;
                 roomAwaySkin=mine?e.awaySkin:e.homeSkin;
                 roomDeck=mine?home:away;
+                currentRoomRecipe=db.PlayDeck(roomDeck);
                 roomDeckLabels=RoomDeckLabels(mine,home,away);
                 roomInvite=roomIP=roomCode=null;inviteField="";roomPort=0;
                 episode=-1;playingReplay=false;runAt=exampleId=-1;toastEnd=0;

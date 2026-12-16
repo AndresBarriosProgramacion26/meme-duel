@@ -7,13 +7,19 @@ namespace MemeDuel
     [ExecuteAlways, DisallowMultipleComponent]
     public sealed partial class DuelFamiliar : MonoBehaviour
     {
+        // Stable on disk and over LAN. The original four are the story cast.
+        public const int Originals=4, Count=8;
+        public static readonly string[] Names={"Mướp","Bit","Yuzu","Quạc","Turbo","Lân","Mực","Luna"};
+        public static bool Valid(int model)=>(uint)model<Count;
+        public static int Safe(int model)=>Valid(model)?model:0;
+        public int Model=>modelIndex;
         int modelIndex = -1;
         bool reducedMotion;
         float lookElevation = 22f;
 
         public void Setup(int model)
         {
-            int index = Mathf.Clamp(model, 0, 3);
+            int index = Safe(model);
             if (modelIndex == index) return;
             ReleaseRig();
             modelIndex = index;

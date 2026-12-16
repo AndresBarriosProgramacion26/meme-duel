@@ -45,8 +45,16 @@ namespace MemeDuel
             yield return HitPoint(CardPoint(index),"hand "+position);
             Verify(selectedZone==Zone.Hand&&selectedIndex==index,"specific hand position "+position);
         }
-        IEnumerator NextMethod()=>HitPoint(MethodArrow(1).center,"next method");
-        IEnumerator NextPayment()=>HitPoint(CostArrow(1).center,"next payment");
+        // Model the same selection transition as Left/Right on a focused card.
+        // Committing a method, entering a target or paying still requires a GUI click.
+        IEnumerator NextMethod(int delta=1){
+            SetMethod((moveGroup+delta+methods.Count)%methods.Count);
+            yield return Drawn;
+        }
+        IEnumerator NextPayment(){
+            SetPayment((paymentIndex+1)%methods[moveGroup].payment.Count);
+            yield return Drawn;
+        }
         IEnumerator PeekLink(int number)
         {
             yield return Press("Mắt xích "+number);
@@ -108,6 +116,8 @@ namespace MemeDuel
             Verify(ground>=0&&Aim(ground)==Target.Ground&&Board.actions[ground].to==5,"target field spell");
             Verify(selectedId==db.Id("CS17")&&TargetText(ground).Contains("Phép sân"),"target label");
             var cast=Board.actions[ground];
+            yield return Press(CommandKey(picked));
+            Verify(choosingTarget&&Board.rev==4,"choose a field target first");
             Snap("ground");
             yield return HitPoint(stage.Bounds(stage.Find(Zone.Ground,1,0)).center,"enemy field spell");
             Verify(Board.rev==5&&match.tape.moves[4].Equals(cast),"field click commits field target");
@@ -118,7 +128,8 @@ namespace MemeDuel
             Verify(grave>=0&&Board.actions[grave].to==1&&AimAt(Zone.Grave,0,0)==-1,"card deeper in grave");
             string revived=db.Name(Board.sides[0].grave[1]);
             Snap("grave");
-            yield return HitPoint(stage.Bounds(stage.Find(Zone.Grave,0,0)).center,"open grave");
+            yield return Press(CommandKey(picked));
+            Verify(overlay==Overlay.Pile&&choosingTarget,"choose a grave target first");
             Snap("revive");yield return Press(revived);
             Verify(Board.rev==5&&match.tape.moves[4].to==1,"grave click commits the selected index");
 
@@ -126,15 +137,23 @@ namespace MemeDuel
             yield return ClickHand(3);
             for(int i=0;i<6&&Board.actions[picked].verb!="set";i++)yield return NextMethod();
             Verify(Board.actions[picked].verb=="set","set first copy of ritual");
-            yield return HitPoint(stage.Bounds(stage.Find(Zone.Back,0,2)).center,"set one ritual");
+            yield return Press(CommandKey(picked));
+            Verify(Board.sides[0].supports[2].id==db.Id("PK13"),"auto-set one ritual");
             yield return WaitForHuman(false);
             yield return ClickHand(2);
             Verify(selectedId==db.Id("PK16")&&Cost(picked).Contains("Phép tay 4"),"remaining copy in hand");
             Snap("via-hand");
-            yield return NextMethod();yield return NextMethod();
+            Verify(methods.Count==2,"copies of one spell do not duplicate the stance menu");
+            int reserveCost=methods[moveGroup].payment.FindIndex(g=>Board.actions[g[0]].reserve);
+            Verify(reserveCost>=0,"reserve copy is available");
+            yield return Press(CommandKey(picked));
+            yield return Press((reserveCost+1)+"  /  ",-1,true);
+            Verify(Board.actions[PaymentTarget(selectedPayment)].reserve,"choose the set copy by location");
+            yield return Press("Quay lại");
+            SetPayment(reserveCost);yield return Drawn;
             Verify(Cost(picked).Contains("Phép úp 3"),"reserve spell origin");
             Snap("via-table");
-            yield return Press("Xem nguyên liệu");
+            yield return Press(CommandKey(picked));
             yield return Press("Đọc Phép úp 3");
             Verify(overlay==Overlay.Inspect&&inspectId==db.Id("PK13"),"reserve spell details");
             yield return Press("Quay lại");
@@ -159,11 +178,11 @@ namespace MemeDuel
             Verify(guard.guard&&guard.to==5&&guard.material==alternate.material,"guard preserves material");
             yield return NextPayment();
             var again=Board.actions[picked];
-            yield return HitPoint(MethodArrow(-1).center,"previous method");
+            yield return NextMethod(-1);
             Verify(!Board.actions[picked].guard&&Board.actions[picked].to==again.to&&
                 Board.actions[picked].material==again.material,"attack preserves material");
             int previous=picked;
-            yield return Press("Nhóm ",0,true);Snap("material");
+            yield return Press(CommandKey(picked));Snap("material");
             Verify(materialOptions.Count>1&&ingredients.Count>1,"several legal costs");
             int bit=ingredients.Find(x=>(Board.actions[previous].material&(1UL<<x))==0);
             Verify(ingredients.Contains(bit),"alternative available");
@@ -185,7 +204,10 @@ namespace MemeDuel
             yield return ClickHand(2);
             Verify(picked==proposal,"same payment viewed from the spell");
             var chosen=Board.actions[picked];
-            yield return Press(VerbLabel(picked),0);
+            yield return Press(CommandKey(picked));
+            Verify(overlay==Overlay.Materials,"fusion payment is never implicit");
+            yield return Press("DÙNG NHÓM NÀY");
+            if(choosingTarget)yield return Press(TargetText(picked));
             Verify(Board.rev==6&&match.tape.moves[5].Equals(chosen),"committed exact fusion");
 
             yield return Scenario("toang","cs",35,0,14);
@@ -194,13 +216,13 @@ namespace MemeDuel
             Snap("threat");yield return Press("Xem chuỗi");Snap("attack");
             yield return PeekLink(1);yield return Press("Về bàn đấu");
             Verify(Board.rev==14&&overlay==Overlay.None,"view only");
-            yield return Press("Chọn lá đáp trả");
+            yield return Press("ready/0");
             Verify(picked>=0&&Board.actions[picked].verb!="pass","hold legal response");
             Snap("answer");
             yield return Press("Xem chuỗi");
             yield return Press("Về bàn đấu");
             Verify(picked>=0&&Board.rev==14,"response held");
-            yield return Press(VerbLabel(picked),0);
+            yield return Press(CommandKey(picked));
             Verify(Board.rev==15,"commit reply");
 
             yield return DirectTargetTest();
@@ -239,7 +261,7 @@ namespace MemeDuel
                 yield return NextMethod();
             }
             Verify(methods[moveGroup].payment.Count==120&&Board.actions.Length==1296,"all 120 costs");
-            yield return Press("Nhóm ",0,true);
+            yield return Press(CommandKey(picked));
             Verify(ingredients.Count==10&&optionPage==0,"ten filters");
             Snap("cost120");
             yield return HitPoint(new Vector2(1445,500),"filter page 2");
@@ -273,7 +295,7 @@ namespace MemeDuel
             Verify(Board.phase=="discard"&&Board.sides[0].hand.Length==11,"force hand limit");
             int discardAt=Board.rev;
             yield return ClickHand(11);Snap("discard");
-            yield return Press("Bỏ xuống mộ",0);
+            yield return Press("Bỏ xuống mộ");
             Verify(Board.sides[0].hand.Length==10&&match.tape.moves[discardAt].from==10,"discard rightmost card");
             yield return Scenario("doraemon","ai-hoi",137,0,18);
             var begin=Engine.Review(match.tape,17);
@@ -283,6 +305,10 @@ namespace MemeDuel
             string graveName=db.Name(Board.sides[0].grave[2]);
             yield return HitPoint(stage.Bounds(stage.Find(Zone.Grave,0,0)).center,"open grave during draw");
             Verify(stage.Busy&&overlay==Overlay.Pile,"frozen draw");
+            yield return Press("Quay lại");
+            Verify(Board.rev==18,"viewing the pile during transition never commits a move");
+            stage.CancelScene();yield return Drawn;
+            yield return Press(CommandKey(picked));
             yield return Press(graveName);
             Verify(Board.rev==19&&match.tape.moves[18].to==2,"confirmed during draw");
             yield return Scenario("mixi","naruto",171,0,1);

@@ -145,6 +145,59 @@ fn has(g: &Game, v: Verb) -> bool {
     g.actions().iter().any(|a| a.verb == v)
 }
 
+fn check_resolution(g: &Game, expected: &[(&str, usize)]) {
+    let v = g.view(0);
+    assert!(v.chain.is_empty());
+    assert_eq!(v.resolution, g.view(1).resolution);
+    let outcomes: Vec<_> = v.resolution.iter().map(|r| (r.outcome, r.cause)).collect();
+    assert_eq!(outcomes, expected);
+}
+
+fn check_cancel_log(g: &Game, expected: &[(usize, &str)]) {
+    for viewer in 0..2 {
+        let v = g.view(viewer);
+        let mut events = v.cues.iter().filter(|e| e.kind == "cancel");
+        for &(number, reason) in expected {
+            let link = &v.resolution[number - 1].link;
+            let cue = events.next().unwrap();
+            assert_eq!(
+                (cue.side, cue.id, cue.slot, cue.n),
+                (link.side, link.id, -1, 0)
+            );
+            assert_eq!(cue.text, format!("{reason} • {}", card(link.id as Id).name));
+        }
+        assert!(events.next().is_none());
+    }
+}
+
+fn cost_notes(g: &Game, side: Seat) -> Vec<&str> {
+    for viewer in 0..2 {
+        assert_eq!(g.view(viewer).cues, g.events());
+    }
+    g.events()
+        .iter()
+        .filter(|e| e.kind == "cost")
+        .map(|e| {
+            assert_eq!((e.side, e.id, e.slot, e.target), (side, -1, -1, -1));
+            assert!(e.paid.is_empty() && e.entry.is_none());
+            e.text.as_str()
+        })
+        .collect()
+}
+
+fn check_lp_cue(g: &Game, side: Seat, value: i32, text: &str) {
+    for viewer in 0..2 {
+        let v = g.view(viewer);
+        let mut losses = v
+            .cues
+            .iter()
+            .filter(|c| c.kind == "damage" && c.side == side);
+        let loss = losses.next().unwrap();
+        assert_eq!((loss.n, loss.text.as_str()), (value, text));
+        assert!(losses.next().is_none());
+    }
+}
+
 #[test]
 fn hand_order_and_reserve_position_do_not_leak_in_public_response() {
     let mut g = game();
@@ -157,6 +210,95 @@ fn hand_order_and_reserve_position_do_not_leak_in_public_response() {
     assert_eq!(view.chain[0].from, HIDDEN);
     assert_eq!(view.cues.last().unwrap().slot, HIDDEN);
     assert_eq!(view.sides[0].hand, vec![HIDDEN]);
+}
+
+#[test]
+fn pass_reports_one_public_link_for_exactly_one_accepted_revision() {
+    let mut g = game();
+    g.p[0].hand.push(pc("PK4"));
+    set(&mut g, 1, 3, sk(Skill::Deny));
+    go(&mut g, Verb::Summon);
+    let open = g.view(1);
+    assert_eq!(open.chain.len(), 1);
+    assert!(serde_json::to_value(&open)
+        .unwrap()
+        .get("resolution")
+        .is_none());
+    go(&mut g, Verb::Pass);
+    check_resolution(&g, &[("applied", 0)]);
+    let closed = g.view(1);
+    assert_eq!(closed.resolution[0].link, open.chain[0]);
+    assert_eq!(closed.rev, open.rev + 1);
+    assert_eq!(
+        serde_json::to_value(&closed).unwrap()["resolution"],
+        serde_json::json!([{"link": open.chain[0], "outcome": "applied", "cause": 0}])
+    );
+    assert!(g.select(open.rev, 0).is_err());
+    assert_eq!(g.view(1), closed);
+    go(&mut g, Verb::Battle);
+    check_resolution(&g, &[]);
+    go(&mut g, Verb::Attack);
+    check_resolution(&g, &[]);
+    assert!(serde_json::to_value(g.view(0))
+        .unwrap()
+        .get("resolution")
+        .is_none());
+}
+
+#[test]
+fn resolution_keeps_identical_counters_in_activation_order_including_the_final_reply() {
+    for s in 0..2 {
+        let mut g = game();
+        g.active = s;
+        g.p[s].hand.push(sk(Skill::Ping));
+        let counter = pc("CP20");
+        set(&mut g, 1 - s, 0, counter);
+        set(&mut g, s, 1, counter);
+        set(
+            &mut g,
+            1 - s,
+            4,
+            Piece {
+                serial: counter.serial.wrapping_add(1),
+                ..counter
+            },
+        );
+        go(&mut g, Verb::Cast);
+        go(&mut g, Verb::Trigger);
+        let mut two = g.clone();
+        go(&mut two, Verb::Pass);
+        check_resolution(&two, &[("negated", 2), ("applied", 0)]);
+        go(&mut g, Verb::Trigger);
+        let open = g.view(s);
+        assert_eq!(open.chain.len(), 3);
+        assert!(open.resolution.is_empty());
+        let mut three = g.clone();
+        go(&mut three, Verb::Pass);
+        check_resolution(&three, &[("applied", 0), ("negated", 3), ("applied", 0)]);
+        assert_eq!(three.p[1 - s].lp, LIFE - 700);
+        go(&mut g, Verb::Trigger);
+        check_resolution(
+            &g,
+            &[
+                ("negated", 2),
+                ("applied", 0),
+                ("negated", 4),
+                ("applied", 0),
+            ],
+        );
+        assert_eq!(g.p[1 - s].lp, LIFE);
+        let mut expected = open.chain;
+        expected.push(LinkView {
+            side: 1 - s,
+            id: counter.id as i32,
+            verb: Verb::Trigger,
+            from: 4,
+            to: HIDDEN,
+            target: HIDDEN,
+        });
+        let links: Vec<_> = g.view(s).resolution.into_iter().map(|r| r.link).collect();
+        assert_eq!(links, expected);
+    }
 }
 
 #[test]
@@ -189,6 +331,8 @@ fn jam_in_battle_stops_the_next_attack_turn_too() {
     go(&mut g, Verb::Battle);
     go(&mut g, Verb::Attack);
     go(&mut g, Verb::Trigger);
+    check_resolution(&g, &[("lost", 2), ("applied", 0)]);
+    check_cancel_log(&g, &[(1, "Mất mục tiêu")]);
     assert!(g.p[0].field[0].unwrap().guard);
     go(&mut g, Verb::End);
     go(&mut g, Verb::End);
@@ -214,6 +358,7 @@ fn reclaimed_grave_target_does_not_redirect_to_next_card() {
     go(&mut g, Verb::Cast);
     go(&mut g, Verb::Trigger);
     go(&mut g, Verb::Trigger);
+    check_resolution(&g, &[("lost", 3), ("negated", 3), ("applied", 0)]);
     assert!(g.p[0].hand.iter().any(|p| p.id == take.id));
     assert!(g.p[0].grave.iter().any(|p| p.id == bystander.id));
     assert_eq!(g.p[0].hand.len(), 1);
@@ -231,8 +376,12 @@ fn moving_an_earlier_grave_card_keeps_the_original_target() {
     set(&mut g, 1, 0, sk(Skill::Nope));
     let cast = select(&g, |a| a.verb == Verb::Cast && a.to == 1);
     g.play(cast).unwrap();
+    let original = g.view(1).chain[0].clone();
     go(&mut g, Verb::Trigger);
     go(&mut g, Verb::Trigger);
+    check_resolution(&g, &[("applied", 0), ("negated", 3), ("applied", 0)]);
+    assert_eq!(g.view(1).resolution[0].link, original);
+    assert_eq!(original.to, 1);
     assert_eq!(g.p[0].field[1].unwrap().piece.id, host.id);
     assert_eq!(g.p[0].hand.len(), 1);
 }
@@ -245,8 +394,62 @@ fn clean_only_draws_when_target_was_destroyed() {
     let count = g.p[0].deck.len();
     go(&mut g, Verb::Cast);
     go(&mut g, Verb::Trigger);
+    check_resolution(&g, &[("lost", 2), ("applied", 0)]);
     assert_eq!(g.p[0].deck.len(), count);
     assert!(g.p[1].traps[0].is_none());
+}
+
+#[test]
+fn responding_with_a_targeted_card_costs_its_slot_even_if_countered() {
+    let mut g = game();
+    g.p[0].hand.push(sk(Skill::Clean));
+    set(&mut g, 0, 0, pc("CP20"));
+    set(&mut g, 1, 3, pc("TN15"));
+    go(&mut g, Verb::Cast);
+    go(&mut g, Verb::Trigger);
+    go(&mut g, Verb::Trigger);
+    check_resolution(&g, &[("lost", 2), ("negated", 3), ("applied", 0)]);
+    check_cancel_log(&g, &[(2, "Bị chặn"), (1, "Mất mục tiêu")]);
+    assert_eq!(g.p[0].lp, LIFE);
+    assert!(g.p[1].traps[3].is_none());
+}
+
+#[test]
+fn resolution_separates_game_end_from_an_actual_negation() {
+    let mut g = game();
+    g.p[0].lp = 600;
+    g.p[0].hand.push(pc("PK4"));
+    g.p[1].hand.push(pc("N14")); // Surprise deals damage without negating.
+    go(&mut g, Verb::Summon);
+    go(&mut g, Verb::Hand);
+    assert_eq!(g.winner(), 1);
+    check_resolution(&g, &[("ended", 0), ("applied", 0)]);
+    check_cancel_log(&g, &[(1, "Chưa xử lý")]);
+    let hand = &g.view(0).resolution[1].link;
+    assert_eq!(
+        (hand.verb, hand.from, hand.to, hand.target),
+        (Verb::Hand, HIDDEN, HIDDEN, HIDDEN)
+    );
+
+    let mut g = game();
+    g.p[0].lp = 500;
+    g.p[0].field[0] = Some(fighter(pc("PK4"), 1200));
+    set(&mut g, 1, 0, sk(Skill::Reflect));
+    go(&mut g, Verb::Battle);
+    go(&mut g, Verb::Attack);
+    go(&mut g, Verb::Trigger);
+    assert_eq!(g.winner(), 1);
+    check_resolution(&g, &[("negated", 2), ("applied", 0)]);
+    check_cancel_log(&g, &[(1, "Bị chặn")]);
+
+    let mut g = game();
+    g.p[0].deck.clear();
+    g.p[0].hand = vec![sk(Skill::Filter), pc("PK4")];
+    set(&mut g, 1, 1, sk(Skill::Nope));
+    go(&mut g, Verb::Cast);
+    go(&mut g, Verb::Pass);
+    ended_on_empty_deck(&g, 0);
+    check_resolution(&g, &[("applied", 0)]);
 }
 
 #[test]
@@ -447,7 +650,16 @@ fn merge_gains_its_support_bonus_after_host_arrives() {
     g.p[0].extra.push(host);
     g.p[0].hand = vec![themed(host.card()), spell, pc("PK4")];
     let action = select(&g, |a| a.verb == Verb::Merge);
+    let mut denied = g.clone();
+    set(&mut denied, 1, 0, sk(Skill::Nope));
+    denied.play(action).unwrap();
+    assert!(cost_notes(&denied, 0).is_empty());
+    go(&mut denied, Verb::Trigger);
+    assert!(cost_notes(&denied, 0).is_empty());
+    assert_eq!(denied.p[0].hand, [themed(host.card()), pc("PK4")]);
+    assert_eq!(denied.p[0].extra, [host]);
     g.play(action).unwrap();
+    assert!(cost_notes(&g, 0).is_empty());
     assert_eq!(g.p[1].lp, LIFE - 300);
     assert_eq!(g.p[0].field[action.to as usize].unwrap().piece.id, host.id);
     assert!(g.p[0].grave.iter().any(|v| v.id == spell.id));
@@ -561,13 +773,62 @@ fn check_private_zones(p: &SideView) {
     }
 }
 
+fn check_stat_mods(g: &Game, v: &View, other: &View) {
+    for (s, side) in v.sides.iter().enumerate() {
+        for (i, u) in side.units.iter().enumerate() {
+            let rival = &other.sides[s].units[i];
+            assert_eq!(u.mods, rival.mods);
+            assert_eq!(u.spent, rival.spent);
+            assert_eq!(u.pierce, rival.pierce);
+            if u.empty() || u.hidden {
+                assert!(u.mods.is_empty() && !u.spent && !u.pierce);
+                continue;
+            }
+            let c = card(u.id as Id);
+            let (mut atk, mut def) = (c.atk, c.def);
+            for (n, m) in u.mods.iter().enumerate() {
+                assert_ne!((m.atk, m.def), (0, 0));
+                assert!(u.mods[..n].iter().all(|old| old.id != m.id));
+                assert!(
+                    m.id == -1
+                        || m.id >= 0
+                            && (side.ground == m.id
+                                || side.units.iter().any(|a| !a.hidden && a.id == m.id)
+                                || side.supports.iter().any(|t| !t.hidden && t.id == m.id))
+                );
+                assert!(!c.is_link() || m.def == 0);
+                atk += m.atk;
+                def += m.def;
+            }
+            assert_eq!((atk, def), (u.atk, u.def), "{}", c.code);
+            assert_eq!((u.atk, u.def), g.stats(s, i));
+        }
+    }
+}
+
 fn check_fog(g: &Game, v: &View) {
     let foe = 1 - v.actor;
     let waiting = g.view(foe);
+    check_stat_mods(g, v, &waiting);
     check_private_zones(&v.sides[foe]);
     check_private_zones(&waiting.sides[v.actor]);
     assert!(waiting.actions.is_empty());
     assert_eq!(waiting.chain, v.chain);
+    assert_eq!(waiting.resolution, v.resolution);
+    assert!(v.chain.is_empty() || v.resolution.is_empty());
+    for (i, item) in v.resolution.iter().enumerate() {
+        let n = i + 1;
+        assert!(item.cause == 0 || (n < item.cause && item.cause <= v.resolution.len()));
+        match item.outcome {
+            "negated" => {
+                assert_eq!(item.cause, n + 1);
+                assert_eq!(v.resolution[n].outcome, "applied");
+            }
+            "applied" | "ended" => assert_eq!(item.cause, 0),
+            "lost" => assert_eq!(i, 0),
+            _ => panic!("unexpected chain outcome"),
+        }
+    }
     assert_eq!(waiting.cues, v.cues);
     for cue in &v.cues {
         if !cue.paid.is_empty() {
@@ -593,7 +854,11 @@ fn check_fog(g: &Game, v: &View) {
 }
 
 fn random_deck(rng: &mut Rng, base: &Deck) -> Deck {
-    let mut order: Vec<_> = catalog().cards.iter().filter(|c| c.limit > 0).collect();
+    let mut order: Vec<_> = catalog()
+        .cards
+        .iter()
+        .filter(|c| c.limit > 0 && !c.held)
+        .collect();
     rng.shuffle(&mut order);
     let pick = |extra: bool, n| {
         order
@@ -642,6 +907,7 @@ fn legal_games_conserve_every_copy_and_replay_exactly() {
                 .collect::<Vec<_>>()
         });
         let mut g = Game::start(pair, seed, round % 2).unwrap();
+        let mut reviewed_chain = false;
         loop {
             for (s, ids) in expected.iter().enumerate() {
                 check_pieces(&g, s, ids)
@@ -662,7 +928,21 @@ fn legal_games_conserve_every_copy_and_replay_exactly() {
             let k = rng.roll(v.actions.len() as u64) as usize - 1;
             let a = v.actions[k];
             assert_ne!(v.source(a), HIDDEN);
-            g.play(a).unwrap()
+            g.play(a).unwrap();
+            if v.chain.is_empty() || g.intent.is_some() {
+                assert!(g.resolution.is_empty());
+            } else {
+                let added = usize::from(a.verb != Verb::Pass);
+                assert_eq!(g.resolution.len(), v.chain.len() + added);
+                for (live, settled) in v.chain.iter().zip(&g.resolution) {
+                    assert_eq!(live, &settled.link);
+                }
+                if !reviewed_chain {
+                    let reviewed = Game::replay(g.tape()).unwrap();
+                    assert_eq!(reviewed.resolution, g.resolution);
+                    reviewed_chain = true;
+                }
+            }
         }
         let copy = Game::replay(g.tape()).unwrap();
         for s in 0..2 {
@@ -759,6 +1039,7 @@ fn a_counter_spell_can_stop_a_quick_response_before_its_target_moves() {
     go(&mut g, Verb::Trigger);
     assert_eq!(g.actor(), 0);
     go(&mut g, Verb::Trigger);
+    check_resolution(&g, &[("applied", 0), ("negated", 3), ("applied", 0)]);
     assert_eq!(g.p[1].lp, LIFE - 1100);
     assert_eq!(g.p[0].field[2].unwrap().attacks, 1);
     assert_eq!(g.p[0].hand.len(), 1);
@@ -778,8 +1059,12 @@ fn payment_requires_more_than_the_price_and_is_spent_before_response() {
         g.p[0].lp += 1;
         go(&mut g, Verb::Cast);
         assert_eq!(g.p[0].lp, 1);
+        check_lp_cue(&g, 0, cost, &format!("Trả {cost} LP"));
+        assert!(!g.view(1).sides[0].units[0].pierce);
         go(&mut g, Verb::Trigger);
         assert_eq!(g.p[0].lp, 1);
+        assert!(g.events().iter().all(|e| !e.text.starts_with("Trả ")));
+        assert!(!g.view(0).sides[0].units[0].pierce);
         assert!(g.p[1].banished.is_empty());
         assert_eq!(g.stats(0, 0).0, 700);
     }
@@ -793,10 +1078,24 @@ fn payment_requires_more_than_the_price_and_is_spent_before_response() {
             assert_eq!(has(&g, Verb::Trigger), excess == 1);
             if excess == 1 {
                 go(&mut g, Verb::Trigger);
+                check_lp_cue(&g, 1, cost, &format!("Trả {cost} LP"));
+                assert!(cost_notes(&g, 0).is_empty());
                 assert_eq!(g.p[1].lp, 1)
             }
         }
     }
+}
+
+#[test]
+fn free_spell_keeps_ordinary_damage_and_logs_no_activation_fee() {
+    let mut g = game();
+    g.p[0].hand.push(sk(Skill::Ping));
+    g.p[1].lp = 200;
+    go(&mut g, Verb::Cast);
+    check_lp_cue(&g, 1, 200, "−200 LP");
+    assert!(g.events().iter().all(|e| !e.text.starts_with("Trả ")));
+    assert!(cost_notes(&g, 0).is_empty());
+    assert_eq!(g.events().last().unwrap().kind, "finish");
 }
 
 #[test]
@@ -814,6 +1113,10 @@ fn hand_counter_keeps_hand_positions_private_and_filter_pays_before_it() {
     let reply = &g.view(0).chain[1];
     assert_eq!((reply.verb, reply.from), (Verb::Hand, HIDDEN));
     go(&mut g, Verb::Pass);
+    check_resolution(&g, &[("negated", 2), ("applied", 0)]);
+    let settled = g.view(0).resolution;
+    assert_eq!(settled[0].link, *root);
+    assert_eq!(settled[1].link, *reply);
     assert_eq!(g.p[0].grave.len(), 2);
     assert_eq!(g.p[0].hand.len(), 1);
     assert_eq!(g.p[0].deck.len(), 18);
@@ -1040,6 +1343,128 @@ fn synchro_needs_exactly_one_tuner_and_levels_not_ranks() {
 }
 
 #[test]
+fn stat_mods_combine_public_sources_and_bot_sees_the_same_board() {
+    let mut g = game();
+    g.p[1].hand.push(pc("MM-03"));
+    set(&mut g, 1, 0, pc("AH-14"));
+    g.p[0].field[0] = Some(Unit {
+        focus: 250,
+        ..Unit::new(pc("MM-12"), false)
+    });
+    g.p[0].field[1] = Some(Unit::new(pc("MM-E1"), false));
+    g.p[0].ground = Some(pc("MM-15"));
+    for (i, code, bound) in [(0, "MM-14", -1), (1, "LK-15", 0)] {
+        set(&mut g, 0, i, pc(code));
+        let t = g.p[0].traps[i].as_mut().unwrap();
+        t.face = true;
+        t.bound = bound;
+    }
+    let mut view = g.view(0);
+    check_stat_mods(&g, &view, &g.view(1));
+    let mods = &view.sides[0].units[0].mods;
+    assert_eq!(mods.len(), 5);
+    for (code, atk, def) in [
+        ("MM-12", 550, 0), // Focus + Kin
+        ("MM-E1", 600, 0), // Rally + Leader
+        ("MM-15", 300, 0),
+        ("MM-14", 0, 250),
+        ("LK-15", 350, 0),
+    ] {
+        assert!(mods.contains(&StatMod {
+            id: pc(code).id as i32,
+            atk,
+            def
+        }));
+    }
+    for u in view.sides.iter_mut().flat_map(|p| &mut p.units) {
+        u.mods.clear();
+    }
+    assert_eq!(g.view_for_bot(), view);
+}
+
+#[test]
+fn stat_mods_report_counts_without_identifying_hidden_cards() {
+    let mut g = game();
+    g.p[0].hand = vec![pc("PK4"), pc("MM-01")];
+    g.p[0].field[0] = Some(Unit::new(pc("RL-E1"), false));
+    g.p[0].field[1] = Some(Unit {
+        hidden: true,
+        boost: 900,
+        ..Unit::new(pc("MM-11"), true)
+    });
+    set(&mut g, 0, 0, pc("AH-14"));
+    for seat in 0..2 {
+        let v = g.view(seat);
+        let units = &v.sides[0].units;
+        assert_eq!(
+            units[0].mods,
+            [StatMod {
+                id: pc("RL-E1").id as i32,
+                atk: 650, // Trend + Backbeat
+                def: 0,
+            }]
+        );
+        assert!(units[1].mods.is_empty());
+        assert_eq!(
+            units[1].id,
+            if seat == 0 {
+                pc("MM-11").id as i32
+            } else {
+                HIDDEN
+            }
+        );
+        let json = serde_json::to_value(units).unwrap();
+        assert_eq!(json[0]["mods"][0]["atk"], 650);
+        assert!(json[1].get("mods").is_none() && json[2].get("mods").is_none());
+        assert!(json
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|u| u.get("spent").is_none()));
+    }
+}
+
+#[test]
+fn stat_mods_cover_swaps_zero_floor_and_ignore_link_defense() {
+    let mut g = game();
+    g.phase = Phase::Battle;
+    g.p[0].field[0] = Some(Unit {
+        flip: true,
+        atk: -1200,
+        def: -2100,
+        attacks: 1,
+        ..Unit::new(pc("BR-01"), false)
+    });
+    g.p[1].field[5] = Some(Unit::new(pc("AH-E2"), false));
+    set(&mut g, 1, 0, pc("AH-14"));
+    g.p[1].traps[0].as_mut().unwrap().face = true;
+    let v = g.view(0);
+    check_stat_mods(&g, &v, &g.view(1));
+    let unit = &v.sides[0].units[0];
+    assert_eq!((unit.atk, unit.def), (0, 0));
+    assert!(unit.mods.contains(&StatMod {
+        id: -1,
+        atk: -1000,
+        def: -1000
+    }));
+    assert!(unit.mods.contains(&StatMod {
+        id: unit.id,
+        atk: -600,
+        def: 0
+    }));
+    let link = &v.sides[1].units[5];
+    assert_eq!(link.def, 0);
+    assert_eq!(
+        link.mods,
+        [StatMod {
+            id: link.id,
+            atk: 250,
+            def: 0
+        }]
+    );
+}
+
+#[test]
 fn xyz_overlays_each_copy_and_releases_remaining_materials_when_bounced() {
     let mut g = game();
     let a = pc("GI4");
@@ -1070,13 +1495,21 @@ fn xyz_overlays_each_copy_and_releases_remaining_materials_when_bounced() {
         ]
     );
     let base = g.stats(0, 0).0;
+    assert!(!v.sides[0].units[0].spent);
     go(&mut g, Verb::Detach);
     assert_eq!(g.stats(0, 0).0, base + 500);
+    for viewer in 0..2 {
+        let u = &g.view(viewer).sides[0].units[0];
+        assert!(u.spent && !u.used);
+        assert_eq!(serde_json::to_value(u).unwrap()["spent"], true);
+    }
     assert!(!has(&g, Verb::Detach));
     let mut next = g.clone();
     go(&mut next, Verb::End);
+    assert!(next.view(1).sides[0].units[0].spent);
     go(&mut next, Verb::End);
     assert_eq!(next.stats(0, 0).0, base);
+    assert!(!next.view(0).sides[0].units[0].spent);
     assert!(has(&next, Verb::Detach));
     go(&mut g, Verb::Cast);
     assert!(g.p[0].overlay[0].is_empty() && g.p[0].field[0].is_none());
@@ -1105,6 +1538,14 @@ fn link_arrows_mirror_by_seat_and_use_surviving_monsters_only() {
         g.play(choices[0]).unwrap();
         let k = dest[0] as usize;
         assert_eq!(g.stats(s, k), (pc("AH-E1").card().atk + 300, 0));
+        assert_eq!(
+            g.view(s).sides[s].units[k].mods,
+            [StatMod {
+                id: pc("CW-E2").id as i32,
+                atk: 300,
+                def: 0
+            }]
+        );
         assert!(!has(&g, Verb::Turn));
     }
     let mut g = game();
@@ -1219,6 +1660,91 @@ fn guard_protects_the_team_and_double_counts_the_second_hit_only() {
     }
     assert!(!has(&g, Verb::Attack));
     assert!(g.p[1].field[1].is_none() && g.p[1].field[0].is_some());
+}
+
+#[test]
+fn piercing_is_private_while_set_and_public_after_flip() {
+    let mut g = game();
+    g.p[0].hand.push(pc("5B5"));
+    g.play(select(&g, |a| {
+        a.verb == Verb::Summon && a.guard && a.to == 0
+    }))
+    .unwrap();
+    for viewer in 0..2 {
+        let u = &g.view(viewer).sides[0].units[0];
+        assert!(u.hidden && !u.pierce);
+        assert!(serde_json::to_value(u).unwrap().get("pierce").is_none());
+    }
+    go(&mut g, Verb::End);
+    go(&mut g, Verb::End);
+    go(&mut g, Verb::Flip);
+    for viewer in 0..2 {
+        let u = &g.view(viewer).sides[0].units[0];
+        assert!(!u.hidden && u.pierce);
+        assert_eq!(serde_json::to_value(u).unwrap()["pierce"], true);
+    }
+}
+
+#[test]
+fn eclipse_hides_an_active_piercing_spell_and_spent_xyz_effect() {
+    let mut g = game();
+    g.p[0].field[0] = Some(Unit::new(pc("MN-E5"), false));
+    g.p[0].overlay[0].push(pc("GI4"));
+    g.p[0].hand.push(pc("Q10"));
+    set(&mut g, 1, 0, pc("PN4"));
+    go(&mut g, Verb::Detach);
+    go(&mut g, Verb::Cast);
+    go(&mut g, Verb::Battle);
+    go(&mut g, Verb::Attack);
+    let before = &g.view(1).sides[0].units[0];
+    assert!(before.spent && before.pierce && !before.mods.is_empty());
+    go(&mut g, Verb::Trigger);
+    let actual = g.p[0].field[0].unwrap();
+    assert!(actual.hidden && actual.used && actual.pierce && actual.boost > 0);
+    for viewer in 0..2 {
+        let u = &g.view(viewer).sides[0].units[0];
+        assert!(u.hidden && !u.spent && !u.pierce && u.mods.is_empty());
+        let json = serde_json::to_value(u).unwrap();
+        for key in ["mods", "spent", "pierce"] {
+            assert!(json.get(key).is_none());
+        }
+    }
+}
+
+#[test]
+fn piercing_matches_damage_when_muted_and_resets_at_end_of_turn() {
+    for (attacker, spell) in [("5B5", None), ("PK4", Some("BD3")), ("PK4", Some("Q10"))] {
+        let mut g = game();
+        g.p[0].field[0] = Some(fighter(pc(attacker), 1800));
+        g.p[1].field[0] = Some(Unit {
+            def: 1000,
+            ..Unit::new(pc("PK4"), true)
+        });
+        set(&mut g, 1, 0, pc("PT28")); // Block mutes the skill, not a spell already applied.
+        if let Some(code) = spell {
+            g.p[0].hand.push(pc(code));
+            assert!(!g.view(0).sides[0].units[0].pierce);
+            go(&mut g, Verb::Cast);
+        }
+        for viewer in 0..2 {
+            assert!(g.view(viewer).sides[0].units[0].pierce);
+        }
+        go(&mut g, Verb::Battle);
+        go(&mut g, Verb::Attack);
+        go(&mut g, Verb::Trigger);
+        for viewer in 0..2 {
+            let u = &g.view(viewer).sides[0].units[0];
+            assert!(u.muted && u.atk > 1000);
+            assert_eq!(u.pierce, spell.is_some());
+            assert_eq!(g.p[1].lp, LIFE - if u.pierce { u.atk - 1000 } else { 0 });
+        }
+        go(&mut g, Verb::End);
+        for viewer in 0..2 {
+            let u = &g.view(viewer).sides[0].units[0];
+            assert!(!u.muted);
+            assert_eq!(u.pierce, spell.is_none());
+        }
+    }
 }
 
 #[test]
@@ -1479,15 +2005,71 @@ fn every_quick_spell_can_answer_a_real_attack_and_respects_target_protection() {
 }
 
 #[test]
+fn material_count_is_public_only_for_sets_or_stopped_direct_summons() {
+    for s in 0..2 {
+        for (verb, count) in [(Verb::Summon, 1), (Verb::Fuse, 2)] {
+            let mut g = game();
+            g.active = s;
+            set(&mut g, 1 - s, 0, sk(Skill::Deny));
+            if verb == Verb::Summon {
+                g.p[s].hand.push(pc("BR-07"));
+                g.p[s].field[0] = Some(Unit {
+                    hidden: true,
+                    ..Unit::new(pc("PK4"), true)
+                });
+                let mut face_down = g.clone();
+                let a = select(&face_down, |a| a.verb == verb && a.guard);
+                face_down.play(a).unwrap();
+                assert_eq!(cost_notes(&face_down, s), ["Đã dùng 1 nguyên liệu."]);
+                assert!(face_down
+                    .events()
+                    .iter()
+                    .all(|c| c.id == HIDDEN && c.paid.is_empty()));
+                assert_eq!(
+                    face_down.view(1 - s).sides[s].units[a.to as usize].id,
+                    HIDDEN
+                );
+            } else {
+                g.p[s].extra.push(pc("MN-E5"));
+                g.p[s].field[0] = Some(Unit::new(pc("MM-03"), false));
+                g.p[s].field[1] = Some(Unit::new(pc("BR-03"), false));
+            }
+            go(&mut g, verb);
+            assert!(cost_notes(&g, s).is_empty());
+            assert!(g.p[s].units().next().is_none());
+            let mut accepted = g.clone();
+            go(&mut accepted, Verb::Pass);
+            assert!(cost_notes(&accepted, s).is_empty());
+            let arrival = accepted
+                .events()
+                .iter()
+                .find(|c| c.entry == Some(verb))
+                .unwrap();
+            assert_eq!(arrival.paid.len(), count);
+            go(&mut g, Verb::Trigger);
+            let summary = format!("Đã dùng {count} nguyên liệu.");
+            assert_eq!(cost_notes(&g, s), [summary.as_str()]);
+            assert!(g.events().iter().all(|c| c.paid.is_empty()));
+            assert!(g.events().iter().any(|c| c.kind == "cancel"));
+        }
+    }
+}
+
+#[test]
 fn special_summons_require_their_route_and_keep_paid_costs_even_when_intercepted() {
     let mut g = game();
     g.p[0].hand = vec![pc("BR-01"), pc("BR-01")];
     assert!(!has(&g, Verb::Special));
-    g.p[0].grave = vec![pc("BR-03"), pc("BR-03")];
+    g.p[0].grave = vec![pc("BR-04"), pc("BR-03")];
     set(&mut g, 1, 2, sk(Skill::Intercept));
-    go(&mut g, Verb::Special);
+    let action = select(&g, |a| a.verb == Verb::Special && a.a == 1);
+    g.play(action).unwrap();
     assert_eq!(g.p[0].banished.len(), 1);
+    assert_eq!(g.p[0].banished[0].id, pc("BR-03").id);
+    let expected = format!("Loại {} khỏi mộ để gọi đặc biệt.", pc("BR-03").card().name);
+    assert_eq!(cost_notes(&g, 0), [expected.as_str()]);
     go(&mut g, Verb::Trigger);
+    assert!(cost_notes(&g, 0).is_empty());
     assert_eq!(g.p[0].grave.last().unwrap().id, pc("BR-01").id);
     assert!(!has(&g, Verb::Special) && has(&g, Verb::Summon));
 
@@ -1496,6 +2078,7 @@ fn special_summons_require_their_route_and_keep_paid_costs_even_when_intercepted
     assert!(!has(&g, Verb::Special));
     g.p[1].field[2] = Some(fighter(pc("PK4"), 500));
     assert_eq!(go(&mut g, Verb::Special).from, 0);
+    assert!(cost_notes(&g, 0).is_empty());
     assert_eq!(go(&mut g, Verb::Special).from, 0);
     assert!(!has(&g, Verb::Special));
     assert_eq!(g.p[0].normal, 1);
@@ -1602,6 +2185,8 @@ fn exhaustion_during_a_chain_closes_it_without_resolving_earlier_links() {
     go(&mut g, Verb::Trigger);
     go(&mut g, Verb::Trigger);
     ended_on_empty_deck(&g, 0);
+    check_resolution(&g, &[("ended", 0), ("ended", 0), ("applied", 0)]);
+    check_cancel_log(&g, &[]);
     assert_eq!(
         g.p[0].grave.len(),
         2,
@@ -1751,6 +2336,7 @@ fn set_cards_become_public_only_when_they_are_activated_or_flipped_on_either_sid
         assert!(!opponent.cues[0].text.contains(&pc("AH-02").card().name));
         let face_down = select(&g, |a| a.verb == Verb::Summon && a.guard && a.to == 2);
         g.play(face_down).unwrap();
+        assert!(cost_notes(&g, s).is_empty());
         let opponent = g.view(rival);
         assert_eq!(opponent.sides[s].units[2].id, HIDDEN);
         assert_eq!(opponent.cues[0].id, HIDDEN);
@@ -1839,6 +2425,12 @@ fn changing_private_hand_indices_never_changes_a_public_chain_or_cue() {
         assert_eq!(view.chain[1].from, HIDDEN);
         assert_eq!(view.cues[0].slot, HIDDEN);
         assert_eq!(view.cues[0].id, pc("AH-02").id as i32);
+        go(&mut g, Verb::Pass);
+        go(&mut other, Verb::Pass);
+        assert_eq!(g.view(s), other.view(s));
+        for (item, live) in g.view(s).resolution.iter().zip(view.chain) {
+            assert_eq!(item.link, live);
+        }
     }
 }
 
@@ -1882,6 +2474,7 @@ fn a_reentered_copy_at_the_same_slot_is_a_new_attack_source_or_target() {
         assert_ne!(next.piece.visit, prior.visit);
         g.p[replaced].field[0] = Some(next);
         go(&mut g, Verb::Pass);
+        check_resolution(&g, &[("lost", 0)]);
         assert!(g
             .events()
             .iter()
@@ -2228,9 +2821,37 @@ fn every_settable_support_answers_only_its_printed_windows_for_either_player() {
                         assert!(has(&g, Trigger), "{} could afford cost", c.code);
                         g.p[seat].lp = LIFE;
                     }
+                    let live = g.view(seat).chain;
                     let chosen = go(&mut g, Trigger);
                     assert_eq!(chosen.from, 1);
                     assert!(g.intent.is_none(), "unresolved {}", c.code);
+                    let closed = g.view(seat).resolution;
+                    assert_eq!(closed.len(), live.len() + 1);
+                    assert!(closed.iter().map(|r| &r.link).take(live.len()).eq(&live));
+                    let last = &closed.last().unwrap().link;
+                    assert_eq!(
+                        (last.side, last.id, last.verb, last.from),
+                        (seat, id as i32, Trigger, 1)
+                    );
+                    if reply.is_some() {
+                        check_resolution(&g, &[("applied", 0), ("negated", 3), ("applied", 0)]);
+                        check_cancel_log(&g, &[(2, "Bị chặn")]);
+                    } else {
+                        let outcome = match c.skill {
+                            Skill::Jam | Skill::Eclipse | Skill::Wind | Skill::Return => {
+                                ("lost", 2)
+                            }
+                            Skill::Clap | Skill::Surprise | Skill::Shrink => ("applied", 0),
+                            _ if c.kind == Kind::Spell => ("applied", 0),
+                            _ => ("negated", 2),
+                        };
+                        check_resolution(&g, &[outcome, ("applied", 0)]);
+                        match outcome.0 {
+                            "lost" => check_cancel_log(&g, &[(1, "Mất mục tiêu")]),
+                            "negated" => check_cancel_log(&g, &[(1, "Bị chặn")]),
+                            _ => check_cancel_log(&g, &[]),
+                        }
+                    }
                     assert_eq!(
                         g.p[seat].traps[1].is_some(),
                         c.style == "continuous",
@@ -2251,6 +2872,12 @@ fn every_settable_support_answers_only_its_printed_windows_for_either_player() {
                     );
                     if hand_ok {
                         go(&mut h, Hand);
+                        let result = h.view(active).resolution;
+                        let last = &result.last().unwrap().link;
+                        assert_eq!(
+                            (last.verb, last.from, last.to, last.target),
+                            (Hand, HIDDEN, HIDDEN, HIDDEN)
+                        );
                         from_hand.insert(id);
                     }
                 }
@@ -2308,6 +2935,7 @@ fn press_b_cancels_pokemon_evolution_at_the_spell_window_only() {
             find(|c| c.code != "PK14" && c.skill == Skill::Intercept),
         );
         go(&mut g, Verb::Ritual);
+        assert!(cost_notes(&g, s).is_empty());
         let view = g.view(1 - s);
         assert_eq!(view.chain[0].id, pc("PK13").id as i32);
         assert!(view.cues.iter().all(|e| e.paid.is_empty()));
@@ -2322,6 +2950,9 @@ fn press_b_cancels_pokemon_evolution_at_the_spell_window_only() {
         go(&mut other, Verb::Pass);
         assert!(other.p[s].units().any(|(_, u)| u.piece.id == pc("PK5").id));
         let stop = go(&mut g, Verb::Trigger);
+        check_resolution(&g, &[("negated", 2), ("applied", 0)]);
+        assert_eq!(g.view(1 - s).resolution[0].link, view.chain[0]);
+        assert!(cost_notes(&g, s).is_empty());
         assert_eq!(stop.from, 2);
         assert_eq!(g.p[s].hand, vec![pc("PK5"), pc("PK4")]);
         assert_eq!(g.p[s].grave, vec![pc("PK13")]);

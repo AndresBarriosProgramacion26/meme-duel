@@ -4,39 +4,1744 @@
     "input": "4d12c45d04a90e0aa93f787388f15d181d8da53dab2c01ae98e1e9a1e39735ff",
     "image": "e2b99bef186859898653f46857e9da4c16313ae717ed888785d94112b3afc777"
   },
+  "absolute-freaky": {
+    "code": "CKG8",
+    "input": "0f37069b29bc3abc868d4b33d5e4f7463819c37b23cfa9bfba51810fb81cadf1",
+    "image": "dec4269605a661b2f79af7e64212fea03412785b3420205dfd49e6868b7cb6fe"
+  },
+  "admin-abuse": {
+    "code": "MC21",
+    "input": "a82bae767226d276051ec31f93a83d26005b07b07d448385b8ae64960e915e90",
+    "image": "a8270a4926614d0ccdb882d234de330906a21731550c5e254f50aa0c648020c5"
+  },
   "ae-minh-cu-the-thoi": {
     "code": "AE-E4",
     "input": "75b2897e3815275a344fc1769ffaca655d409302bffad37f59fff1bea01e972f",
     "image": "8ba9950558555f17a94f2f7ddd732aabdcb94b60c9be9dfff13fc65adfacfb1f"
+  },
+  "ae-minh-cu-the-thoi-he-he": {
+    "code": "AE-03",
+    "input": "fb3331883b52e9113445c0c8b4a60038451d9910d2a73fdb3cdb239aabdb2d35",
+    "image": "13e52bcee8b399074f8ed7d6d9dc7c1ed09f9ed74972633a6f9da1dcfa5e8ba4"
+  },
+  "ai-hoi": {
+    "code": "AH-01",
+    "input": "d512c3ae8327b62dc9b7986602c85d5b6670798e616e1d411c9475737c9edef5",
+    "image": "30d62633bed33f29cdf0bc7a1f4fc57845513cfdb78bdf1a1bdd0b0db99eb068"
+  },
+  "ai-hoi-bo-truong": {
+    "code": "AH-E3",
+    "input": "3229e5c5529165774b8536b5e80a4d558c6502ecd5c9c2788b8d4251bf1ebfd9",
+    "image": "e3bb1e0603c3652fc892df44db60c90bc507e5bf9e11f59937c284f3b4e537db"
+  },
+  "all-chat-toxic": {
+    "code": "LL7",
+    "input": "ef4c4f7e68d3202485a0974b83d2b063ab761a8a97a003de0777b946fa3b46d5",
+    "image": "5df70cd7eaea1d8b65aa2df357e0a6db73b4190f335ffef9ffbf5f221258b89e"
+  },
+  "an-thit-duong-tang": {
+    "code": "CN4",
+    "input": "1a7d9beb5a2342a293ddcd57574f095474438165ad4a74a6a2f78b46d65adbd9",
+    "image": "bc69d01ce4abc68ed983ed7049154416ebfc22a7e3a2bc8cc30d5f5f0de6af7b"
+  },
+  "an-trai-ac-quy-la-mat-kha-nang-boi": {
+    "code": "OP16",
+    "input": "480f30db9ddf58ce9b3351777e3c448cc6e87942515a53d3e10e8b923464b952",
+    "image": "77762232e330678c97ca2c2c309d68ae7afc3931d4f17948cb8b016faefd0d44"
+  },
+  "argenti-tang-hoa-hong": {
+    "code": "HY27",
+    "input": "359a7f9aafbc146ce9f7f7296b67823ac7a36d5c80c8a978271f2e23bea59192",
+    "image": "faa14223f8098f5a892af3b1b062457584a5ef3825509d6de7613889d6954e66"
+  },
+  "arrivederci": {
+    "code": "JJ13",
+    "input": "3fe26f75e27f32f43b75597bdc4bc7278f8c89fa0ec537ac12700fe49d838eda",
+    "image": "bd9a7a020faaeec6564bc830dffb38710355d329a67f4c96738aaecaccac9d1e"
+  },
+  "ash-mai-mai-10-tuoi": {
+    "code": "PK3",
+    "input": "c2bc6d6b82f6960c72eadda694166b1f8e8b857f94b24f933b7f4e0ef8264a09",
+    "image": "48e130d8c8d90b43dc258e1d92bd39909438d541dd99fd0175bd6669e2859f71"
+  },
+  "avengers-tap-ket": {
+    "code": "CP35",
+    "input": "9cff4bd3c545b7b60b2b3a20b0553e2ca40647e1924fb3324969dad07fcf10a9",
+    "image": "c7072d646a2ff9b485ced8a1a4cc2a18356b8f094c9ad697cb965fbfac8a3afb"
+  },
+  "ballerina-cappuccina": {
+    "code": "BR-04",
+    "input": "05315c9c3c3e7bb3c6d61c0035bfba7e3f4b7134d4b4ff621ce50e1fb9a30545",
+    "image": "d14ffa1f483ef6e31116a1ec68bd02ee0fe819213cb19d2221be073bccaeebdb"
+  },
+  "bam-b-huy-tien-hoa": {
+    "code": "PK14",
+    "input": "3ed4be4b32aa2b311d636423a41223f2fc7ff69461bfc911113cade73e19381c",
+    "image": "0df8d795baf3c5167c73d02d9907c3b7ef6f3b610d2507a287fb1212fdb02305"
+  },
+  "ban-be-xa-giao": {
+    "code": "TL-E2",
+    "input": "4f211a66661e00232c56a3de61991b682bde7882871d503c2a3b3b0ae8333f19",
+    "image": "aab8fccb3f25f120b7886a6701f2d3a040e070ed4ed09b7d8cadf73ce11a12e8"
   },
   "ban-cung-phong-cung-chin-roi": {
     "code": "SV-07",
     "input": "fa1b0302f1a9d0d084557cc68b06ec3609f810ea43769b95e9bab7eb841ea58c",
     "image": "630ce5a8c1ba5283aebbb88fda3e52e21705883c4f1710cb5815d5d541f3774d"
   },
+  "ban-da-doan-dung": {
+    "code": "CE1-CKG3",
+    "input": "9334a7922543c75161406484d23bd66953176fb08d2c5759a1ec0189deb4b353",
+    "image": "9216d1f1b2e4fd12e5d1daf8c996c01a282fb67324b417f6baefb6bf32a6295d"
+  },
+  "banana": {
+    "code": "CP31",
+    "input": "f1de5ec0fbb068fe9a306034643715112f21c7a73320e236db9e2edded2da0f4",
+    "image": "7827e40144df7dbb51d22106384360d60f00e0428a622888467cd38069c24b68"
+  },
+  "banh-mi-kep-pho-mai-le-hoi-vip": {
+    "code": "RP2",
+    "input": "5a60b299eb278df6c24c04d820fbad72fc4e290ede4ae76dffd40ce17600d338",
+    "image": "c6e79c57722a97d526f1f270bdf8ec8d7f4b493437af4e4969632de510b7bf9f"
+  },
+  "bao-thu": {
+    "code": "CK-05",
+    "input": "53580972265e205d67f590805daba5820f8d1792872334523b57628b64ee89ff",
+    "image": "305815c85a73aa4ff4ecb039d288d4a89932e0e6b9f24a45f6fc8b498725f28c"
+  },
+  "bao-ve-do-an": {
+    "code": "SV-11",
+    "input": "ccb3501021bb6b07347763eb23fa2458ce1131c674915afaaffee6b4f29c46d5",
+    "image": "f4fc3a9c24d9256fcc77718d8be4c85b6e9a39349d66997292352481c106cb73"
+  },
+  "be-ngoan-dich-thuc-khong-bao-gio-doi-intro": {
+    "code": "CKG9",
+    "input": "4f4413f529eca26b9e6854146de42b54e5ecb18301cac6216b0735523fd1681a",
+    "image": "be133615f875e42c41bb33ac8fbbec4fdd532ee34af107c468ce52f64fea4a3a"
+  },
+  "big-chungus": {
+    "code": "CP12",
+    "input": "71fc26de91306685fd361b742f0f0a7dd70f743bf476b1e1c333c5cb532c52ad",
+    "image": "3c357d88a948a22e259e44ba869981bd65efa356eb50143d2ea6fa92407a1c1e"
+  },
+  "binh-luan-cuoi-dau-ruot": {
+    "code": "BD14",
+    "input": "59304bd8c64a3f343e0533bdea88d506fa65fabf4e0d04a4fe0d069305e8c50b",
+    "image": "218c20d4504bcd792cb1729fdb3c74262193707d183bd36475b42299086101bd"
+  },
+  "binks-sake": {
+    "code": "OP25",
+    "input": "3962fc120b726d132f08e528b99dc97018ea5ea6d3159c11dae82b133ac48ba0",
+    "image": "ce7bcdd81edb110eed7509d44aa1a2afa4509680b72825b4e06d210567d76afd"
+  },
+  "block": {
+    "code": "AH-15",
+    "input": "41fe18e70fb82e01bd08a14b2f36d3c4faa7ac1b760aae7cb2a5f64294648678",
+    "image": "aa8ff47bb2d8f167905143836a010e9135dcae3b177b5ac622e559475b13748b"
+  },
+  "bo-ba-ngoc-nghech": {
+    "code": "VC-E3",
+    "input": "b23b24f0cd83e440e750e8cc262b13c9d72c0d3e2221a081c814649280f0face",
+    "image": "43287cc5edec43cfe20c318c28e9534dbbd8adc2f65f1db38dd2a732336a6be4"
+  },
+  "bo-truong-tra-loi": {
+    "code": "AH-03",
+    "input": "0ee47ad5b529e7b526c65c29981ea6e5f52ca08a53e1b8b1a75d42a9fd11c7bf",
+    "image": "2caa3b18d18cc3fb0ff6f055839461641c38629aaf72cb9d8ca2cf0a12067b4c"
+  },
+  "boc-phot": {
+    "code": "CK-10",
+    "input": "7889f29376aaa986c393d0643d2deb1c72b8bf06ae32cea632b0d92fa4a299d4",
+    "image": "5625d0a930e03b572fc02631adfda455d81dda05755f2671fd612a0c7e2896e4"
+  },
+  "bombardiro-crocodilo": {
+    "code": "BR-02",
+    "input": "297d2c7efec555cb5778a67745c8e3884607cab599aaf20b094f7c1140d1eea6",
+    "image": "c9bf4c33e46d6f0898a73e3155c0b9f677708351e2665edbdcf94fec40148103"
+  },
+  "bombombini-gusini": {
+    "code": "BR-21",
+    "input": "e2569403df30e23744b318ec1ee9bb766be3d82614d99a608fcbc278a7363265",
+    "image": "42689015e3da9b323f8b9e1f9633f9f7425a9d5178f08abd012335b81e860ec4"
+  },
+  "bot-bien-che-nhao": {
+    "code": "CP2",
+    "input": "89771da2bd6ce3c1266b8293496bf199e7c5935b7ca0d84429bc93eab6aa100e",
+    "image": "edfc9dfe4c2156026a7d3088534d42fed9c02f59efec8b22ad69efca76d5a318"
+  },
+  "brainrot-lay-lan": {
+    "code": "BR-19",
+    "input": "f44442b381be31a2470f27425e1a8ff8d88c7d348f0d39ce2def79d994227965",
+    "image": "eccc2d4fe73d9f5e95db610c4d713404ab6035cda824cded3475d80223e65d9b"
+  },
+  "brainrot-tien-hoa": {
+    "code": "CE1-BR6",
+    "input": "533189c553008bf81b4f5c6ea8f7fcbf094ed90226c347ff2e1dd6e922aca630",
+    "image": "3be0029012a47aa424e1eab35ac5a3be3f3db76dd891d585795a068b776db755"
+  },
+  "buggy-song-sot-truoc-ba-do-doc": {
+    "code": "OP12",
+    "input": "08bf927b04db8eff578710f70720655ecb3b7b9e3535a8934349e4978506b847",
+    "image": "327176f867b661735a57adc464bfeeb9f1fbf96f941d8a23239c27c8e5fdccb1"
+  },
+  "bung-tay": {
+    "code": "CP8",
+    "input": "39f5297668f57744467f7508e34b085a482b1496fecd9c8b96d1f5f7529a9dea",
+    "image": "7137e657f8f466fec5fe07af7fb150988e8f59eb388c55fe1cc51d26d0284397"
+  },
+  "ca-khia": {
+    "code": "CK-11",
+    "input": "c8571ade6012bfd7636bf502ed2f3cf5e25c2f89a3617b9b0477d6ef1749311a",
+    "image": "edfc9dfe4c2156026a7d3088534d42fed9c02f59efec8b22ad69efca76d5a318"
+  },
+  "cam-chu-l-ve": {
+    "code": "PN10",
+    "input": "dc3f257f7661bc2efc42d4981c2cc6585ca49195b3c457dc6181c66bc1fd6155",
+    "image": "29430238be9d225ca1afa50334bbc88bd1e66e69623185372b682fade02e5124"
+  },
+  "cam-on-vi-da-yeu-thuong-em": {
+    "code": "OP11",
+    "input": "ce4d315681ef4c46edb3208734527025626d41a8f3e3526dd12ad904da828af4",
+    "image": "1b2bd623ed0809261296d08e2b18a969ad117293ddc522a1cc0ea3aa96ef36d4"
+  },
+  "can-bang-hoan-hao": {
+    "code": "CP9",
+    "input": "ff7d865f91b0bc2bf86c7975b8b2f751da2b5fedd129b2b07f7efc9102ec5beb",
+    "image": "edcb4d39cc3596bf016d83606f33cfe317768e07e4895cb7c9bfc5dc48293fcd"
+  },
+  "can-cu-thi-bu-sieng-nang": {
+    "code": "RP1",
+    "input": "2d906984c9e9218ae8240bead25625a0d9cab066bef8097ed972f84ccfd500f0",
+    "image": "dffb8cd3606e43bebd87d82d1ba943cbeb5231cc5395a29201c200a60a1dfc38"
+  },
+  "cappuccino-assassino": {
+    "code": "BR-05",
+    "input": "a1f83e01d1cf21c9a359488eb588d138e151131e9a6256fb3aede721bab69363",
+    "image": "ff240e0a3287fd2f60af384b2bfb14cf218883de33b47c24372f3121cc51167c"
+  },
+  "captain-teemo-reporting-for-duty": {
+    "code": "LL2",
+    "input": "5b8e9d3a19a6b5675602740abcc13ad78a0077453285380d39ee892813d12452",
+    "image": "127736ef4735e3e252bc58176b50a23af38a45de2c3c1ccf3fed0b0ccaaeee1f"
+  },
+  "cham-zn": {
+    "code": "TG-03",
+    "input": "1d1ffc1bdbce150adfe24b2ef1eff746ae08ddb84afc3e17145f16e4e3c9ab2f",
+    "image": "dec5b5b9349060cd4c2b1d264f096306ce3f1e0d10d6768d3f07aaf33d29eab9"
+  },
+  "cham-zn-cuoi-tuan": {
+    "code": "TG-E2",
+    "input": "e0e1b343784ac676c1094cb572ba92ff964f274b07c43a71ad37cdb760ade91a",
+    "image": "7ab45f49ecae5f69be92cfc8d3a5d6466a91a52d452b886ff8dec1f4c5c8e8c2"
+  },
+  "chan-tinh-co-nhieu-lop": {
+    "code": "CP11",
+    "input": "49eb3f635677368324ab749553f6cc1e4bd3e2fdbbb22c9aecfed914c159762b",
+    "image": "4579801c1cf608ab781cd1fc7416937eb0ddfe5b87ad6c1b5d482fde3c04fc09"
+  },
+  "chay-kieu-naruto": {
+    "code": "CP25",
+    "input": "9746d6210c165621f3913d34a608a128a5b59998f89b64e87be5bd8ad1f8571e",
+    "image": "b355bcbda393ca6a437b2b5ef516725b2ba8d9ee19e31f33485ee826a76120ab"
+  },
+  "cheems": {
+    "code": "Q16",
+    "input": "b8fdb66bb244aed4c389e5d3ca4543cdaa24e905db6a5ec470f0e3a76d90a97f",
+    "image": "25fc3eea530167eba60e0dd9ce9648851e02e0c2669afc9b3f7c827def4b7c2a"
+  },
+  "chet-chum": {
+    "code": "TG-07",
+    "input": "6b7e72cc8af1e7c98c7be5ab7f2f70e22bd426bb35168582001d6b303c7537a1",
+    "image": "4feac490fb20b68b17b9b3c383f7cbb75083024fd468c451ad8cc5236cd44c6f"
+  },
+  "chet-vi-cat-roi": {
+    "code": "MN8",
+    "input": "281d9d20de80e6a5a98c0d98ec640e9bdb96a2ce4473605135416efdded1a3f3",
+    "image": "44196b3570a703cc99738780aba8963d30d6af1bec1894dfee5682dc634986df"
+  },
+  "chi-can-khong-boc-vao-damwon": {
+    "code": "GS8",
+    "input": "d283ca02cce854f12fce6b28430ca867240c92351e505a9cb871a9be24ced2d7",
+    "image": "678258e5b431e9752be2805bb388e7a531e179924d8f897bf0cb5e62e0de3404"
+  },
+  "chi-dau-do-va-anh-dau-xanh": {
+    "code": "TB-E3",
+    "input": "ec3f62f755a1113139247252223af5492b97e839558d1d37efcb1ad79ba45215",
+    "image": "0e8b292eff6b5d9ce6d1c9f9d1c6a37b23bce00daaf36b6885f7f1be37d9334b"
+  },
+  "chiikawa-khoc": {
+    "code": "CW1",
+    "input": "0f7081ffc3d394254acb644f7b5987eef2345a56bc86ad1d1584697644fce9d8",
+    "image": "e990b75a67cf23a10f60d5ad1d56ac59acba5bc50291caa9dd07674a8e630586"
+  },
+  "chill-guy": {
+    "code": "AE-07",
+    "input": "6702e31b42221f2ff7e9b6a10ea35e19aaede868121d30550897a09000980f1b",
+    "image": "86cdf03fc25cceaa32a1213ccf72c96e8fdedac9380cc52fc07f42a3a2fbd103"
+  },
+  "chon-sai-nen-van-minh": {
+    "code": "LK-08",
+    "input": "3af7cf1a6a4943750779bcf7f390e1ea2bfae5fd311948eb60467ebe192ec19f",
+    "image": "4cc82b895cc0b5b6e36e9532615a687250109c2b937407a961a13d7852a9379c"
+  },
+  "chung-toi-don-gian-la-phan-giai": {
+    "code": "RL28",
+    "input": "37bbd8d091e6fd1fb4415c2db25ff49c805ea7f47c76faf452c51ffe24856b2f",
+    "image": "69a4f2fa10a0bab3c748c0c044923edd575aee879caff6d5792057c185e58afd"
+  },
+  "ckg-mat-chat": {
+    "code": "CKG-E4",
+    "input": "c8ef270af085f6baa3ffd8c5de7c2f7da0c92ecc1487072dbb2fccaf803e6245",
+    "image": "b37eddc85e73d15ad749b8867c3ace64a2ce90d5716f50cb5f357b84129cfd6e"
+  },
+  "co-oi-cho-em-chep-kip": {
+    "code": "CE1-SV4",
+    "input": "52813e6b473634f9361f21692ab5258693aff02fe491bda8fd82f6140f97152e",
+    "image": "95245ea5d583f0e984b0d3a141793b04a2c497af0374f4d895a658934457a77f"
+  },
+  "coffin-dance": {
+    "code": "Q12",
+    "input": "880e77f67b0cdc7055ec29cc94dea18fbaab11e4ef300ebd5a6b1ff4f7012b25",
+    "image": "4cce3c1267ece2f3c268febce0d584df50140422fe4ffb125f603615bea44cf1"
+  },
+  "comet": {
+    "code": "VT8",
+    "input": "6486ce5426ac6ba9f836e4ebf2102adcf8a673a623be0b7f59bbde42514c674b",
+    "image": "ed2b417601c150748cc5f45361331a1a3bac960d422b541bc421202f4159e687"
+  },
+  "con-cai-nit": {
+    "code": "CK-02",
+    "input": "c19289f332e845f04c43776715c1ccbdb89587b13b879993e66b653aa5d35b6d",
+    "image": "de40818c30f358a0b0555a9c1dcd70a59510d2114fb402158850cbdaa72e22b4"
+  },
+  "con-cai-nit-toi-thuong": {
+    "code": "CK-E2",
+    "input": "92253c80b4d163ad8b39de2307269c920b6f4429c5bef74eb581a91d560a0869",
+    "image": "b042177f25f39178607542a56597964d2a6a80db6ceb2bfb662f4a51d528fa4d"
+  },
+  "con-lang-nghe-toi-lam-gi": {
+    "code": "NG7",
+    "input": "0aa0c554fbfabba4d7fb6745cf142359cfb8ba4eb32e93e5bf65632c8535988a",
+    "image": "be256fab5ef192dcf1c1e300120fe6f5a83a01371cd5faaaeb3e3bc9b17a5eec"
+  },
+  "counter-terrorists-win": {
+    "code": "CS-E2",
+    "input": "9af620a15ea65c660107cc6d435b8890047f3a1dc0820f45d272ba9f865d7bd8",
+    "image": "5517395e2be98c9a3f1efb08a3c6b4305c7a54fca230a386980bc8761fda9b55"
+  },
+  "cu-lua": {
+    "code": "LK-E1",
+    "input": "361ee71996a439bea74a98a50ae23bae87e8b6da94ec07a7aa2979ec0b7981fe",
+    "image": "a27e993b5f7ac1b9521409a9aad6f226dd41afbb01bf7efd5e6fda0832842b5e"
+  },
+  "cuoi-thang-het-tien": {
+    "code": "TG-06",
+    "input": "f6ed6b499d3b10a210000881b28a628933e7fc87a72616094d7b1edf34f3283e",
+    "image": "bd24a89a9ad4cc24e5f8b8abdcb5e1017a6468ef21747b172e6e4f8acb49d11d"
+  },
+  "da-xoa-herobrine": {
+    "code": "MC7",
+    "input": "590d990e7bd9af9b5d4c25b267d0a5fccb8eb61b98bd49a93f529b4546461ab6",
+    "image": "c3382c4b6d43508fe8ab60b8fdf6df8fb33dcfb5422e3510306508e71793c605"
+  },
+  "dai-bang-hoi-keu-that": {
+    "code": "US3",
+    "input": "3b5557ec82d89e4d9f7ec423ea1c0caac5e10846593aa43812111daf70b6b1dd",
+    "image": "a401528eb46e268f01ea0d7e58316f801baa10d9d68e5f82ebb5e15a5189f238"
+  },
+  "dai-bang-tu-do": {
+    "code": "US-E1",
+    "input": "48d890b1badb6652af5e874647a53e545c9b6c2c1c5985dc56a5b4203c25f5a7",
+    "image": "59de6fb15be70797fecc0855aa8fbee71f3130898bc3e68e700b6e29e18a546a"
+  },
+  "dam-lam-dau-con-ha-cho-chua-luon": {
+    "code": "PT16",
+    "input": "382fd3101869beff25267124720b261272ad6bccc86cb828003655a8046389a1",
+    "image": "cc1743d494dfac6b06e9cdaffd75ba7f06736748221bb6fcaae1e8686bc60316"
+  },
+  "dam-tang-gia-de-nghi-lam-choi-gta-6": {
+    "code": "TN4",
+    "input": "e0c6c3108cb0459dc595454eed5c5894f186bf64e2dad0151c1022a677f9d673",
+    "image": "fccbce92972e99080d5f2c05781bc0e4e65d8d37b795e08c1a6a4d67aed42039"
+  },
+  "dang-soan-tin": {
+    "code": "AH-07",
+    "input": "30b2a113374b8d7d6fb057124353d9a97e4a3cf856ab88fd7952723f72d48fd8",
+    "image": "cc47e90d6c35d5ab3bf6e55dfb3740d8a7012e06f98f8fc1adae22d3db48c2a7"
+  },
+  "dattebayo": {
+    "code": "NR1",
+    "input": "dce18f64ed3ae5b94300e38ba810b41e2924ca346046524011d79208ca22a214",
+    "image": "de0f53d4a8feb0148ea3c3096aafa59feffb62b455b2d428ca382e9000569539"
+  },
+  "dem-so-nguyen-to-de-binh-tinh": {
+    "code": "JJ28",
+    "input": "6d57eb39aba0f72d7bd1ed7cc4dbbcd46bd00d4305c1d79d9129898d61d4ab7b",
+    "image": "9f7a8ebff548c3657d0809896273b62982580820add6c208c59a4f22e7a11ed9"
+  },
+  "di-danh-bac-thoi": {
+    "code": "HY9",
+    "input": "5ab32751fa59d8f67fc037dcf07ade94b6d446d0800c1a21775ddec79e114c8a",
+    "image": "0d7fb94bb027a6190a8f748b47bf1c189fb3f17e2c1cf6d6a9c7aa08574cd060"
+  },
+  "di-hoc-ho": {
+    "code": "SV-04",
+    "input": "4cf04e04c86c501d69d384bb99b6412860357b679941f13a2ef340991ff29f07",
+    "image": "92e29301b386a02950abc2c7bacd145d8473e8034f9c5ed7a3a768b1c93d80b4"
+  },
+  "di-hoc-muon-bi-ghi-ten": {
+    "code": "CE1-SV3",
+    "input": "c925e6dbcc9cc2b92ae13ff7fbafcf61db2e10ea8c057e4f387b9b9facd6526e",
+    "image": "2f1c67bc41fea2e6b4944e30e2f368c094738f83ef2bca13a3faf8fd174829b8"
+  },
+  "dien-thoai-cuc-gach-bat-tu": {
+    "code": "PN5",
+    "input": "b7ff3f58e125fde6e5a974396a65817aa2718d9a5110c89d0fd61dbe9a528ebf",
+    "image": "3b1a7b899441a151de5b4ceaf83f6edb9e730f66cba1df01f8a0e4501389aece"
+  },
+  "dinh-noc-kich-tran-bay-phap-phoi": {
+    "code": "CK-15",
+    "input": "4aede326d50ee11a994e43f2a9d036102b286c5d1c48d68f732727519b9e90b2",
+    "image": "6b8f766a179bc96f29cd15ae683d9d0a83c46318d82d2db2df8b2b7c33ec89a9"
+  },
+  "ditto-bien-hinh": {
+    "code": "PK18",
+    "input": "2d0842b8c7d04b31afbbe8106e33c22745cc70a3c3cd5700fe5dbbb492d50923",
+    "image": "992f5e2fc486964e88dcf999f5e2b7a747d4d4b02170e6b638ed92a9322c38ec"
+  },
+  "do-an-nhom-mot-nguoi-ganh": {
+    "code": "CE1-SV-E1",
+    "input": "b477d997ed4457cba36669924dc6ef28c0d122e15512efb5c1664085e890b5df",
+    "image": "b0d508ce556b95427e5237aa32fd2d17fbca2d5c31d7ebb6472627591008dd8c"
+  },
+  "do-doran": {
+    "code": "LL11",
+    "input": "b3b4a3f30c429f511de6bfa262c7a2721dbf97410a4447ee4c53ff23c678faee",
+    "image": "70f118d59f81b402d17ac77405ba03ae069e2aeda072251b75bb720e63df04b0"
+  },
+  "dojyaaa-n": {
+    "code": "JJ27",
+    "input": "ca322fb206fecb079c1534a99911f637cfc4db57c8e79b7f82b928270921d4ff",
+    "image": "efd56248f1e939a49b011373637fa62be2e2b55fc0bd5fca9d7268559a8dcdbe"
+  },
+  "dua-tien-day": {
+    "code": "CKG1",
+    "input": "28ea0f6e8e0f63efd840f3f73d505c60c190929e80b0aa6540fe25250d9768eb",
+    "image": "4d3094969c931b1099f1334581f24007868ab5c49d479e7d94917eecadb4cdfa"
+  },
+  "dung-bao-gio-dao-thang-xuong": {
+    "code": "MC10",
+    "input": "a6afdd77eacaa6e152fb6765ae10efe96ceb9ad442621800db491c1ad1fb690d",
+    "image": "a9267f96baa25f9e5b428eebab846d8780526dd2ed360fffd727a1b0226ee2c1"
+  },
+  "dung-chuoi-de-so-sanh": {
+    "code": "US5",
+    "input": "0da611452669df07705c43671295270e4365b93e23561ce12ec2d73e3a8ea0f7",
+    "image": "f3715b94c7425b0ac06ae09c5e16af3d06a75863bfa936a79dc7ee7200c1daa5"
+  },
+  "dung-co-dung-vao-hoc-tro-cua-toi": {
+    "code": "BD7",
+    "input": "6e5a297918b0b6b9977a7039f340a623d8c3f06663c63dc29c57bb7f7895499d",
+    "image": "e173c0cb6a24021beee4b60af09b1dc753a7e928d0f2d28da674a8c5d42b91e6"
+  },
+  "dung-hinh-tranh-viet-vi": {
+    "code": "BD4",
+    "input": "2ffc9aa77fbada13f25335f2a68a80d7e647122c1fb53606b6ad32c15c62ef88",
+    "image": "5762cf1da4d21c5e342b7c65b78288fbdfa5dce34a2f75c9d78a9b95d5a84f12"
+  },
   "eco-round": {
     "code": "CS12",
     "input": "d2736c770c3dd99705f4df59033524309646e4d5a3b27c60ebb503ec07dd26c2",
     "image": "882356692ef3d7435aa56b1dc0b5bba0576e6401c77849c247bf2a9a43337a01"
+  },
+  "eevee": {
+    "code": "PK22",
+    "input": "82ba4f6c0c1949cc53d14cdad550467ebd80363e25ea1a38a78b81696e46aba3",
+    "image": "fc3630dec3d7a2140625f95865375a774fa6e1cf27c9b50b04c6d069abb8b017"
+  },
+  "el-plan": {
+    "code": "F1-28",
+    "input": "9e62e3f873056e538088dab76f904e2c684646e1ff99ee70e3c8b52b8f9b2949",
+    "image": "5d7fe03d47d27d43a98b6071213b1092a95bb3c7f39aca2fdc3ded161deb59f3"
+  },
+  "et-o-et": {
+    "code": "CK-13",
+    "input": "467702395e06847f09e191866c947237fd0a1c4ccd0731e613477a04a38ddb46",
+    "image": "4da7b2961c8bd2b161552828e2c98375c3bed789461b5a955eba59d7a30ee25b"
+  },
+  "event-cay-rank-xuyen-dem": {
+    "code": "PJ19",
+    "input": "d2bfc33f7ad67a93607abae16470b716431c70493f6400ab74c76cdac2637b6b",
+    "image": "c8053d9c4bdbc0b1a3fff09ea9d86e77ef46feeae2aa43d73ec9c39912aaca92"
+  },
+  "feels-good-man": {
+    "code": "CP13",
+    "input": "714f14afd39cb2cb948c8d2e16ed51cbb8a0d207ee2e716ce85c8a0fef04de6e",
+    "image": "7a7f547defa86f717e723a09aac8c8bbc2f3a6ba9a3e70012e7dc639945e7ed3"
+  },
+  "ff-15": {
+    "code": "LL5",
+    "input": "7c0b5b6ddb4562bae77ed7a94d2c37d050771a9a002afe5697226aa97bc03e4e",
+    "image": "e4f1971a085909a30c6191c89e3e0576fdcf598b6ad1a903f1c59bb424b0218e"
+  },
+  "firefly-sam": {
+    "code": "HY-E3",
+    "input": "bfa3ae57cde4c42c7b99c1a17e3ca115496fecb4346f2d0583392ce68af76e10",
+    "image": "a273f65bff6d03fc93c98f157d5f45c3484e70b82efd6656f82f91b9b145e43c"
+  },
+  "forgive-me-sasuke-maybe-some-other-time": {
+    "code": "NR5",
+    "input": "7c5e92a0b3c34f447613ba5882ef1dc6abf887c9b72e088a69d70c37c751a351",
+    "image": "17b7544897727928832034a4df5d13b8cd5eda59995ded4abaa6d7a32f8aa416"
+  },
+  "freedom": {
+    "code": "US9",
+    "input": "ecc6cd6375d8f022cc7d1d7ebcc7acf1c8ed52fe7db7435d46f1e4ad38a078fa",
+    "image": "53a3652f09a3b1e13f5b13897dd243842b48c2bdab9f999cf4fb160f74a54395"
+  },
+  "frigo-camelo": {
+    "code": "BR-10",
+    "input": "8abd6287277145662aa89938d4e184a31df2791ae864c7c0f404f696fa148718",
+    "image": "ea8dda7263e70761a57e788ffeb263b5bcca86eb54f257e153369475bf7254a9"
+  },
+  "ga-dung-nham": {
+    "code": "MC13",
+    "input": "5b9a9db071f717b26fd25b0b5874be5c6f69cd42bdc12f3ff3caf8811c387b6b",
+    "image": "ec3b61c6be38d0ad8d79340abaa2e58a475ae538eea225007d7d77fe4420f56f"
+  },
+  "gau-truc-mat-nguoi": {
+    "code": "DD1",
+    "input": "78787c2fb78bb398c82a5d78887b642b2e28402e0314bda9d1db72bafad8007d",
+    "image": "5ef1ab49f09a888851eb3ee98a93d310d2163880c818fd1b602440a35e5487a1"
+  },
+  "gay-ong-dap-lung-ong": {
+    "code": "LK-07",
+    "input": "7869a63679de6a056c58690f2a8830c286693cb4e33afd7ae765abf24aebc91d",
+    "image": "1218959d2a6f9ebcacc775f1d59729aaf0b89f82f570d757cfd52929af71bd45"
+  },
+  "gay-som": {
+    "code": "LK-12",
+    "input": "90acf2f2e0cc739baf2e3282515133d111c89c52cf5e1ddc4bad9aa827bbdf6d",
+    "image": "39ab625388914b2226612e10804fb836a9ec8720973c1c1f0004ada424b3683c"
+  },
+  "gear-5-nika-cuoi-ha-ha-ha": {
+    "code": "OP-E3",
+    "input": "b8d088aa49faadc61dbc27c7af04ef8309bc3f99c8d1dbbaa98db6b9e18d09d2",
+    "image": "c176fd737425d695308bfd5d7736db66f5e85a515285fb0ef47626fe91611f25"
+  },
+  "get-go": {
+    "code": "CK-04",
+    "input": "7021ad344426a17af6ffbcdb87aaa891e092a0760a7571aead6a7c300470cb9c",
+    "image": "b51e6ba9401ac1a635cfb806b18fa1db37b606685db8aeed657d5296b01dbb07"
+  },
+  "ghe-phoi-nang-ben-duong-dua": {
+    "code": "F1-14",
+    "input": "7c9d8d00038891cd69e7974a284a7f14985181e02286dded9eba98df4eae6c35",
+    "image": "b072cb28be118003ef93993ca9266895552477c156132eb204f0d8682cc24671"
+  },
+  "gia-quan-bang-me-goi-ve-an-com": {
+    "code": "DD14",
+    "input": "a08f60c9d9dae2c6fd0f597d15845d818aa63fb5882d2ac9d9a10e4fcbdd0fcd",
+    "image": "75d2241aec63ec4dc807af0f4d0e59596fba60756ceece77c3a11b28706f00a9"
+  },
+  "god-usopp": {
+    "code": "OP18",
+    "input": "54099d42afe7f8dcf68e4b93d1f5023d3eaeb85ff6ad824e2b74d063dc579d57",
+    "image": "5f537efadd8bbe5d513f4d819c60d8043ddf7591d2cbfaf63ecccf27f5d0cd39"
+  },
+  "goi-hoi": {
+    "code": "AE-02",
+    "input": "3e17d6dfbac121502eb453afc59799e474d4a28b2b9eeef2237351d2f22dfbf9",
+    "image": "e3f30f1e9f66f79efa30ca399717f67403a8500c3d4215195df317f970b7a41b"
+  },
+  "gp2-engine-gp2": {
+    "code": "F1-13",
+    "input": "67ee891e51eafc5f2828c9659e47482821a75d5b39ef5aaa9745af979942a8ef",
+    "image": "c46981aabea6ec326140c85b50010e806bd8923ee5862706a8b215b6d249f414"
+  },
+  "grimace-shake": {
+    "code": "US-E3",
+    "input": "8b8821baf655ffdf9ee6bd4166aeb3b88144349e1c688bc75d5447a8017e009e",
+    "image": "be5b93a664e0db900ae3dec1055d8508d7604f714e2585d069b905d2b0edf628"
+  },
+  "group-anti-fan": {
+    "code": "CK-17",
+    "input": "9f21e986697786c0a083c3254f9256b1b247a750244f99263ae9f75ce9bd3862",
+    "image": "2734288e75afd3b53179e012cb0a4f9b0df7effe383a2519983fb26be0ff306b"
+  },
+  "grow-a-garden": {
+    "code": "MC19",
+    "input": "f00f2c7290bcf2924cadad86ab67395b26f543fbfdfd518b891c6f68a8894e89",
+    "image": "d50ed9a74701dcb99f5c9bc6d791d159bd6433807ed629692493b14edf0a58c7"
+  },
+  "gyarados-noi-gian": {
+    "code": "PK5",
+    "input": "ee9e8db07eeeb46e12d16a6a3ef78e3f7a3a6b47cd9488e979d547703a07b532",
+    "image": "0cc5e95f10359ff0aff3dafd7b255120e0a098bd9e26221573c34a6371fc0d49"
+  },
+  "hachiware-om-dan-hat": {
+    "code": "CW3",
+    "input": "39e876d1ebaff6a04081674792dfc7aa7994533c1c418fa653ac24f7a3a9419d",
+    "image": "0a4ccf8980d971c65a2bd3d640eb6e6545e1521b3149c7ec7bc7098c0f10669b"
+  },
+  "hachune-miku": {
+    "code": "VC13",
+    "input": "fc92f5a53f9a2fb7b315475ca181ce810f3988289a154a472f285556aca00f3a",
+    "image": "b0a54e6caf855cb664fa5f9e9ce67397258867669c80ade22fc70ca556421c80"
+  },
+  "ham-to-ban-kho-ga": {
+    "code": "MX10",
+    "input": "2f8f540a8e4d75f0300aa59440d502286638c0992e69372ba115d6eaad598870",
+    "image": "63f8cea0d78bb92697cd28a71a3f5c8d78a2ddcd01456b40f9cc78695ca39eb3"
+  },
+  "han-la-tin": {
+    "code": "CE1-CKG2",
+    "input": "060cfb5efe7a5b6083be89442081bebdd2a4c66ec6f0e7acb0fda105c6c494b6",
+    "image": "6cb519350962c9406a1dfd36f9cf54cba12c56142d02ade1b9aaf9cf45b32b66"
+  },
+  "happy-happy-happy": {
+    "code": "CE1-MM2",
+    "input": "760fc305fee86b4ff15354a1ee8fb8e2224a42d27a927ace647986889a6da016",
+    "image": "76c8e305b7ffc24bd83b3731981a354684b263cf891d1a45f775eb016a906528"
+  },
+  "hieu-roi-dung-noi-nua": {
+    "code": "PT10",
+    "input": "470f2e2f69a5fc734182fcaba3450a5e7a9656d7199cc5e3243884ae7f0f50ef",
+    "image": "0b866747e9b2a97ae77682b8e9fb847c0308119698eb396b6b8c1988f6083c28"
+  },
+  "hinh-phat-cho-ke-thau-dem-xem": {
+    "code": "RL20",
+    "input": "2fc43df46d79b1a754ae8c990b47f91123420a4f7d0f01ff27f9641b1371e1ac",
+    "image": "5cd2047dc1046155144866be550b28af2a4cc9aad82ba004f4a34f62c7ff9f93"
+  },
+  "ho-ten-tho-tho-ten-ho": {
+    "code": "TB20",
+    "input": "5bdffce01e733fd70c2695be380de8f75a66afdb67614eee8c5a6878ed934e37",
+    "image": "baafec2f6491261bb34deaeeb6fa19f0115e3bdf9063e228131c08098be307d4"
+  },
+  "hoang-thuong": {
+    "code": "MM-E1",
+    "input": "68677e513f7768b3f07cccbed38b4cdb21c4619e6e6eed9cef0b3268a2998cdc",
+    "image": "0a6a960d80d26f45a6e7dd3dbabd1cf9ad96d36bc503a97475c8169ef340fffb"
+  },
+  "hoc-lai": {
+    "code": "SV-13",
+    "input": "3bd09c2c039d47bb017760b8e7f49b57cdf1b28b706d6b462bbbc64052f7e57f",
+    "image": "82c0c7fe9a480bb7fd2f06d59bc622a6ac8484565afa8ddb0e178574d1f1655f"
+  },
+  "hoc-nhom-toan-buon-chuyen": {
+    "code": "SV-08",
+    "input": "8416151f9f7fecc177c94e4c835356c09a640740782e80d7181a5abb4e92c624",
+    "image": "f21ed3d364e6ffa826802a1b5eb6128d2fcbebcadbb359b35da99f981f321e52"
+  },
+  "hoi-cham": {
+    "code": "AH-04",
+    "input": "4ef81b6fd3e8b61d40dcb484dfa09220f2f0c4cf64f337b41e47945f7d3cbaac",
+    "image": "14fb07e6bc49d1c35a4fdc0c7677a0d23dfbd319854dd309572b364488431fe5"
+  },
+  "hoi-dong-brainrot": {
+    "code": "BR-E4",
+    "input": "4e1bfdb15abcdbccd06d66140053ebcddf6b32eb4d44653d406b3dae12a8f2ef",
+    "image": "473f1a256bd8fb74f4c3242c3c8e20e7e7d816e074d1775157170be87d817a69"
+  },
+  "hoi-lam-the": {
+    "code": "AH-19",
+    "input": "9280bb7e205982e0308e29ac6166d37ed50304f5f19856b3961cba20b9480bfb",
+    "image": "201ac6ff392ccf897bd367774d06d25eb56e7c25942897f5f64aa8a5e90c1d34"
+  },
+  "hon-me-sau-bua-toi-le-ta-on": {
+    "code": "TN9",
+    "input": "46c1dd32061a817e79f8e23a6eec51a47372366b1cfd72a8eb6ee9aa5b96589d",
+    "image": "3554350318ee28593c8942ad69b195707ffbdb82c0ced131f6a52cc6e4a9269c"
+  },
+  "hop-cac-tong": {
+    "code": "MM-15",
+    "input": "a0edeab29fe0d1dc58cc393ed1d0dcc22fd7660e6a8e75720cc02984164f00dd",
+    "image": "db7a2815de14d6a637e5ade58fb2abbf3501681b620482b732326e7d0f28f0ed"
+  },
+  "hu-hon-chim-en": {
+    "code": "LK-04",
+    "input": "4c7f233652fdf49c2cecb0455d19dc1e9052c33bfd2b22fb906428a6ea809d41",
+    "image": "dff30ed9ee96313a3c2bdb394f988a0fe800f31ec602a430e930beaab32258ee"
+  },
+  "huss-huss-huss": {
+    "code": "TN2",
+    "input": "17046453e57993e365220fd4cc70cc8d2632dca8382b605a1a905c525b75e98b",
+    "image": "cca888328c0ec33bbf32ce314d96c1e9733a85b2854603a78821620600aa0a4d"
+  },
+  "i-got-so-mad": {
+    "code": "TN6",
+    "input": "c41067dffeb952d14c888a290980c652a2bd7e66fbe618e8aca25ddd7806af48",
+    "image": "a8ca7b1f16f666985b7d34796330fda2c7a625e898ee874259b79bb9a8847c17"
+  },
+  "i-have-two-sides": {
+    "code": "CKG11",
+    "input": "4606ac161b6f63ae29cd1d73ad692c2eec1741e1a218840bf1afc6b129a65cb4",
+    "image": "fc698ec9949e02d1481cfec49bb93f77abfa875e3eeea069db6f0747d463cc34"
+  },
+  "ievan-polkka": {
+    "code": "VC2",
+    "input": "3da325d81d3a1e5dd87eb8e5f290714d50333e20a93145745c62763dbb961768",
+    "image": "feb0a725b09532fe3998db06809c95c79553c846b09b8e19618439a1ee7c2300"
+  },
+  "ight-imma-head-out": {
+    "code": "Q3",
+    "input": "318fd6b96d87591421a34fa8020ba4c48492602476ed0269f31e67a0d6e7e9a3",
+    "image": "cfb030f9b4a70d56d983ddd3b0ed2494015545faafba153c924781caf4ea56b9"
+  },
+  "im-lang-khong-phai-toi-hien-ma-la-ban-chua-du-tu-cach-de-lam": {
+    "code": "PT24",
+    "input": "df4633de1c04ee80fb229003547422ca47bbf2a9bbd086ec4b059d42a1378420",
+    "image": "84dababe5123d1541d69f73be3f923ff2bef9bf61cb7765fc27267506a85a3dd"
+  },
+  "im-lang-la-vang": {
+    "code": "AH-20",
+    "input": "1d477f6e9a7196c2c698ca55b66e73716e777ba43281a02eb1b4d44dc5ee359a",
+    "image": "816b05754a80f39d3de08cd645bbc969d74af4fd59b449bc8d4d87637af49b7b"
+  },
+  "it-s-super-effective": {
+    "code": "PK6",
+    "input": "c5c2e34eb9d2bcebeb978ca1a62940c7a6f3d9e73dd2a0557a78e38fd985d27f",
+    "image": "dee3afa5997e06fd7db36917279779e74ef6f1fe506da610843229eb3a910c82"
+  },
+  "jojo-pose": {
+    "code": "JJ17",
+    "input": "9a3f54089ab8dc6f6bf879ea4bf8c0efe5e85e5b4132237475ed6f5f7e41a0e3",
+    "image": "338f5c0772cab5c89596ff69ea818c713b1f9d3757e410136bfd1f98dfbe1ecc"
+  },
+  "just-be-friends": {
+    "code": "VC31",
+    "input": "bfcb7642c496eaecda61828526e4ed68a75e5d3b28ab17a60c8eca01a70614a9",
+    "image": "732f80cbb08874885773d4ac73431196a496f18e4b07609e051b58cfe308b373"
+  },
+  "kafka-tho-san-stellaron": {
+    "code": "HY-E1",
+    "input": "e2e45eca0fe0138a41136dbb66e6eb8b0af8dc05a1d57442130e83cb01239a60",
+    "image": "fd8e9f5c5f90244a4835444e95d8770900c3f5e918bc8100eb277b5b2cf65fd8"
+  },
+  "kagamine-rin": {
+    "code": "VC4",
+    "input": "1e69d1e85fd53f7ae1920f8e7bb44682822a06bef9907c09a5940671a0ac320d",
+    "image": "8ace32f2df9e3f0e1dc653f8ac400d449f9785ab1b1ee0aacadc4c765ec9c6e0"
+  },
+  "kaito-va-que-kem": {
+    "code": "VC8",
+    "input": "5afa23bdb66171e1016cda2dd09f796983a8a0ace109727a8f2a3dfc00891875",
+    "image": "5d3fb9c98f038833eeac7a447d261dcc7ddd82efd2e7e605857e7fa6b9729d95"
+  },
+  "kanade-khong-ngu": {
+    "code": "PJ11",
+    "input": "a033bcb546ca18853cc52cd80c42f65d3d723c4e22aad13098e137c5968aa316",
+    "image": "ba624be3bd29263395abcf6f965305f5a0a47ba19dc5823d0baabc142fc5c8ff"
+  },
+  "katarina-mains": {
+    "code": "LL21",
+    "input": "32254f61dc73227c1164b0d6e03de62da3be68177f47336af5512da25bd844ec",
+    "image": "bc20de1a05c4f06f0b8e837cc1622464677a49d53f7df8f1a1b1b8859a0310fd"
+  },
+  "ke-dien-nao-da-lam-ra-nhung": {
+    "code": "RL18",
+    "input": "7f0800b19d8156cb634a0faf3aecb6c229895e8150211aef796a76818aaae099",
+    "image": "d5bb4ecfc3712628dc592dd5b90df312593fddac758a8a325d48833f6f156094"
+  },
+  "ke-gia-mao-chui-ong-thong-gio": {
+    "code": "CP19",
+    "input": "85760696ef42bab8afe86260e32564b444e04094275e111ec71168462705bcb8",
+    "image": "2c90148383966c7c16db0da562d371313c20e27a34ea4ea1511a3a569def4a27"
+  },
+  "khau-nghiep": {
+    "code": "CK-12",
+    "input": "7bcb3881234f925f295ac317ebbc1b753ab8b6dbc0c096401c908a7fff9996c0",
+    "image": "23c857393a890370b0ac26d1dee7d7d831cea0949495e99f57cfcf610e86b031"
+  },
+  "khi-chuoi-sieu-cap": {
+    "code": "BR-E5",
+    "input": "1f61f7d351012a7aca128b1d46d113c2865d542c33af7bd63a98dcafcbedb5f0",
+    "image": "9d00f01c20396a5556b83347efc6ac83337c49cb99c7bc0656f331e1c3783e35"
+  },
+  "khuc-go-mua-ba-le": {
+    "code": "BR-E2",
+    "input": "e958e83a8e1bea6081b702a8ad31fb01747d5cb4855eb6aa0c603afaac80f19e",
+    "image": "0d389e188ac570e1642b58caf06d064323116017061ce143e570d5638f65dcb7"
+  },
+  "khum-quan-tam": {
+    "code": "AH-06",
+    "input": "6b4375354a86480049872b5348881b4a9979ab8d99c1138adf35b08de2536d0e",
+    "image": "21272300850bfd7617599f5180426e0826e8db5b00161a22d33215cdc66bd770"
+  },
+  "kiana-vung-gay-bong-chay": {
+    "code": "HY19",
+    "input": "5f6d2f595fda0d2d001090680747ff2e719c373fe422654e7a0c3508b7008d0f",
+    "image": "0e030eb76e675f9855cf7cbc90a2a41944758ff2b2ce1d914aedd20c1995100b"
+  },
+  "killer-queen-daisan-no-bakudan-bites-the-dust": {
+    "code": "JJ-E4",
+    "input": "0b572b4a52bde8a13457f1e0285d1edbe00b2cd502b71e70e23d497ffc2e4e72",
+    "image": "9f7086e9bdbb01688aec09e6ee105be4d0bb9f583422a3ac41884f743cb6a88d"
+  },
+  "kurimanju-puhaa": {
+    "code": "CW8",
+    "input": "5a0942788929ed8b0f2aa51cbab75a6f73495fda5e2eccde0c59c1e925baadb2",
+    "image": "87025baa31a61c2ba9aaf9546a9a7af4e7767d4dbcdf58bdae8ed5617c3b673d"
+  },
+  "lai-that-bai-roi": {
+    "code": "CP40",
+    "input": "bbce7391c8d10f68df9c199f9110c0a4460942f1249136cf07b06f3d331d765a",
+    "image": "428b3356957be9c8c3902c32ee6b01ae2dac55cc66695bb7c2bd1fba45fc6446"
+  },
+  "lam-on-dung-lam-vay": {
+    "code": "PT9",
+    "input": "d4f41ad21279679ddef63b4baac31aca0e36414ef30cb41718eb405e4af26765",
+    "image": "62a242bb2b91f87bd7adb4cbc258f06f3e253fcd7e93e9ec34c4dc75ef1cfb10"
+  },
+  "lat-keo-vuong": {
+    "code": "LK-E4",
+    "input": "898581e0ee21b23698214ed464f68302cea7ff318152c179a3b0f864863ad01e",
+    "image": "f10177885756a71bffdd8883de6bd716009e6229ac1e176bf30fba0b7e91ba40"
+  },
+  "leave-me-alone-i-know-what-i-m-doing": {
+    "code": "F1-10",
+    "input": "0cbc15b1c199cf86409c1cd0617f82b7d03722e7bc572bb1188d3a9f659c095b",
+    "image": "d7a44a4229297c0bd60b2da57c9a334c7b3fe136cd262c465dda7bd18cfd8d19"
+  },
+  "lee-sin-da-nguoc": {
+    "code": "LL18",
+    "input": "916683fe160fcdaae86e822024b988fb8c69b49cfd33e54aba7099ec6e808951",
+    "image": "251d4edbbd67b0228729cfae3a9b0f417ab0cb9839820a914f242ed198cfef2b"
+  },
+  "let-sanji-cook": {
+    "code": "OP7",
+    "input": "b864514d603ceae8b0c7e9e3630cd16bc6dc5c3d8ef7e7e66dc64ef8a6466e0c",
+    "image": "d6cac8fdd0e699cf3dfe094e04832a4f9b1d4f3bd1db3f4e45a6518b4bc1c2fc"
+  },
+  "livestream-flex": {
+    "code": "CK-14",
+    "input": "2878ea7a4d4ff79b2dbf8e29ad40a109aea2029399dc67f1e212fd9d7d2615cb",
+    "image": "0cc0aca51e96509a380828798fa6de3d160c88bb207cf9d3e7e9e95081919e27"
+  },
+  "loi-the-dia-hinh": {
+    "code": "PN27",
+    "input": "c842b9c031db0b9c86e6cf7775a6f2820b35e5d96830105100b009488505bad7",
+    "image": "ef611b0a2029daf69adbaebf0aa1a3aa96222b66bb745ee5b1cbc2d97107b840"
+  },
+  "lop-truong": {
+    "code": "CE1-SV-E2",
+    "input": "7ead05f64226b86c5a0a14afa05fc471a717887a3d084284f4a3baaf8c1186b7",
+    "image": "c042abef252265a27ff703e856d4371c1cf7dd25687d53728893d5283ddf347b"
+  },
+  "lui-vao-bui-cay": {
+    "code": "CP44",
+    "input": "6b7a9f4463f1ce1f54f3eaf1e8993b4c76fc7e9c8467a01ee3846b6db01ea3e2",
+    "image": "bb408be0603503b67a8c30a6847b18b2b13ee061821fffd9572615ecb9b15926"
+  },
+  "luon-leo": {
+    "code": "LK-13",
+    "input": "faec17f6d26805faf5eb25feac1b5ad3089aa9f4e1945b2f50e4281c55bc5fd8",
+    "image": "00b9ec54a9f875ed97080a28cb6042ab8fd178545e6c237181179e1b25e2d549"
+  },
+  "mai-dinh": {
+    "code": "CK-18",
+    "input": "0148193624610093504fdc2dacd4a47c97b746ca8b8c88a5d9da82a0b0f0e69e",
+    "image": "2622e0797eb1a8babf98922f8da4fd601cb3cc6a282365f3dc12e93868738bb2"
+  },
+  "matryoshka": {
+    "code": "VC26",
+    "input": "150cd60b4baa9876a93f40dd3d44f96b500b263f212a256db62aba47bd228499",
+    "image": "85d6849d193d9f575ac6279fa50b853b1982d3d02227eacce7d26e7c891c7f19"
+  },
+  "may-toi-so-roi-a": {
+    "code": "MX5",
+    "input": "a482ebbd3f2d4dc724fe8c220fd6ba629f7c49e630fd1f041d6d0e5f9f7978cd",
+    "image": "c98717be26bccef8f884bf6b465ce2c3bd95f6c24c283a70992211b4573d8f99"
+  },
+  "may-vua-noi-gi-ve-toc-tao": {
+    "code": "JJ31",
+    "input": "07cd2ca9e5386ef1130092695bac1e8c738dd6867b0e69ad79f7b97501852f92",
+    "image": "2d5e05c05aac104a5c78a88d772b5523c25f768b91cdeeb02f405a3f54eb6dbb"
+  },
+  "meltdown": {
+    "code": "VC27",
+    "input": "4741ab6ee184833ed8d35c7842abb5debc7783fad972853470a28270a257a7e0",
+    "image": "25c4f8c2317b9c7decb1c7da4dda402563de6115859fa68b9c8ae66490a862e5"
+  },
+  "meme-ma-se-khien-cho-kenh-ban": {
+    "code": "RL25",
+    "input": "e0ef6a17a3c3c80412db411c2dcd9547673377607a6c08dec233ff38981af8a5",
+    "image": "3463b68a805efa2a40a8ca216072a4bcff474606da47c0c459e9cd586b50ea60"
+  },
+  "meme-nay-se-lam-ban-thung-thung": {
+    "code": "RL3",
+    "input": "1b34d487817e39d9ec2bef484a771ada89d12a3853519c42af07d9767f19972a",
+    "image": "31f6f47ad1458294faf8d08ee265f7da8723bb3b019914948f65f727252b5475"
+  },
+  "meme-tiktok-ma-ban-se-thay-o": {
+    "code": "RL-E2",
+    "input": "23367028d58d6d1d19fd00abaccd234456f14cccaf854394231964ec45a7abbc",
+    "image": "a47ff3073324fe931d75e883e6d20f3aa6f0c273f11690a7279f2578030b876c"
+  },
+  "meo-bi-quat": {
+    "code": "MM-04",
+    "input": "a0456c63f72d5b8b57ddf2b1f6d7e60d60176d2e37de893215e6c6b1ae35dc9f",
+    "image": "90777d0fe86cd72464e8f084d6775d67e8db42f152d2cc405aa7cc51de05228e"
+  },
+  "meo-brainrot-lai": {
+    "code": "LC1",
+    "input": "9dd0475adbacbe585de2f73e79cf424354eda0e263a1767e8c1b7acedbb995d3",
+    "image": "13af6d3cb9184ec27db17b7d2166e5acc81b79686288c71101d0ed1aa3ca9e7a"
+  },
+  "meo-cau-vong-banh-quy": {
+    "code": "CP17",
+    "input": "db959c13f14d4fbbe989937bdda149236bb98c6dc91fe2199bcc342ab48eb5d4",
+    "image": "f37ae8d8a6ffbe5313ad02f6ade317951da0018c68d37a141c1d5c3fb71576c5"
+  },
+  "meo-chat-long": {
+    "code": "MM-09",
+    "input": "4755931da16dd15d27bb6b45044bb48934866222b608cc3c906fcd53eccefe3d",
+    "image": "1d980679e714e9f128d55ef703b0e4870c855ad07eaed28cc4765c8483803ab4"
+  },
+  "meo-den-di-ngang-duong": {
+    "code": "CE1-MM5",
+    "input": "85e6838df5a00e3b65bba4b7b35b10e7de01b7c8e31c1ed44f91c4cbe78b54de",
+    "image": "45eb02f51d0ed14fd52104da2322da0a4919a52439e422e8b1fe0bc5716a3e21"
+  },
+  "meo-luom": {
+    "code": "CE1-MM3",
+    "input": "e119437ba14ad7acabfd8d51b6080f27ab8a9750d89d119f1a630cdd7aa640d2",
+    "image": "b607ae1065fa2ff2ac6ef405067b4fa0a9227be2811fb96115fd4c2950b8ca2b"
+  },
+  "meo-nhin-cham-cham": {
+    "code": "MM-19",
+    "input": "a95d641aff71854ebde5f94d922c98aa7dacf11e7138e869d87b7f9170a0432c",
+    "image": "a2a6152ee848fce1a2bdfc6d68a0b25e561798bf812c2738cd88f4a4a7cd2658"
+  },
+  "meo-o-banh-mi": {
+    "code": "CE1-MM4",
+    "input": "fa02a3aa1f32a2f8247e63cad3b0be02773de30ade0b2ea1be3dd75eb0d715bd",
+    "image": "f31761923c14b78771723ee3789f9c43078744d046f448fe8d7d3b6d9c6d1f7d"
+  },
+  "meo-thinh-kinh": {
+    "code": "PT4",
+    "input": "fef50b1209676547ff7c325c0351658b015789fa74a770b03fb679fee64b6594",
+    "image": "3c58e8756d8dd259d07bb0a8b91d47982117286dd6fb1538ff0f297f8b5bad7d"
+  },
+  "meo-tom-cuoi-nham-hiem": {
+    "code": "CP18",
+    "input": "f886afc6dcb16b56c8446d7474062cfb77d10a6c97726c17c872eec4663e9e9e",
+    "image": "1cfc8f4a4540debcb6b46aa427b0f4046094a0af2362d2fc28691c7333377ffd"
+  },
+  "meo-xoay-u-i-a": {
+    "code": "MM-02",
+    "input": "34c8170f3357db0af93bc367f739bb4fc38ac9bbed9072a7fe4e32c7840df229",
+    "image": "42b7214839909d50b8777a1dcee4fbe9234056c01df82a2cf3f77199251ecb95"
+  },
+  "mesmerizer": {
+    "code": "VC20",
+    "input": "d905a6eab96396aabbe0c506c571352f825267d3ec5a124e6920a99de30458ac",
+    "image": "f3f9734a5e8cc71603854c66302627578fe321a69f18d1856518e2e8bfd5c8a7"
+  },
+  "miku-trong-fortnite": {
+    "code": "VC30",
+    "input": "694821707ead537d365e4c26b5d6bcec20ba38649781f9414bdc5d1e9c63f200",
+    "image": "c362de330c62554b83890012f5304e8999603474718f5dd8cd5c63c13257aac5"
+  },
+  "miku-xoay-hanh-la": {
+    "code": "VC1",
+    "input": "6b190cde27c6a230bbe576c4d721717e49f98409fb83af36ce4d6b2da608d29e",
+    "image": "fb59d4a51b52a325bbc7812db558a7892ad64ecb446b0a2d7d0bdb5e368f95b9"
+  },
+  "minh-wumbo-ban-wumbo": {
+    "code": "CP4",
+    "input": "bde0de947fff4ce8f4af2cadc9cda3ad339d67b5b63f8ff5eaaa405f7f31219d",
+    "image": "3a50b9511446b73528e47ff07cbd03b15530ffe35370060b4128059e1993d8e7"
+  },
+  "mission-failed": {
+    "code": "Q5",
+    "input": "25847ae7ebd3f8b0bbb9917f277ace9243885f12abc91af3f2cabdd4b7e6b386",
+    "image": "0ad989e013c40d5ee98a5ffd608f202b9b3c3c0f56709c2868dff51e848a50d8"
+  },
+  "mo-case-knife-pls": {
+    "code": "CS15",
+    "input": "94e71d8f04b7e2f28c655b97476150916a766c503ea040a07e69eb1473aa83f9",
+    "image": "713d506c7c5e658667201b1dc9271a80fef800af4936c18ace1021df733732bd"
+  },
+  "mogu-mogu": {
+    "code": "CE1-VT3",
+    "input": "d7379d9f332addd43ccd0b5f83312de565567098d2cdfceb7c123f74d5f498fd",
+    "image": "b42f3d2a4f311a9371c7df9a1b3c17d4aa8c54bfbce3d9b078a259c55701dc49"
+  },
+  "moi-thu-deu-to-hon-o-texas": {
+    "code": "US12",
+    "input": "63d1a54876be02aebd54faaac8adb5ea24f0d3bf5ca3b741814ff0dc4d9074ae",
+    "image": "2efd20c5f36cf2a0cd44cd3bbab17f12ae30735fe17ebf111cf7d42b5d7fb04a"
+  },
+  "momonga-doi-duoc-khen": {
+    "code": "CW6",
+    "input": "882ffeeda6e1294e3a3195968c344e0d1706d06b2d028237d0c53f6ed29a8294",
+    "image": "cec57ae5b3bb7fecc51dd737923a31b43e93ddedb3333934da695e41d4290e6b"
+  },
+  "mon-an-yeu-thich-cua-toi-la-banh-mi-phap-an-voi": {
+    "code": "VC11",
+    "input": "ed3ad30fd837b4b3eae39a586cc84339a275c0c197bb4f3530bcd7aeb0594aa8",
+    "image": "0f206bab3ce64889642524ddb9dee50857b8f5e54af6c93490ad101af79fe34b"
+  },
+  "mot-phat-deagle": {
+    "code": "CS4",
+    "input": "9dfb2015ddc080a9c3c9c7f3cd0a084fbd0767dd014a5861f27e46b4770f5274",
+    "image": "5677775f3e8ec11d4d980e2e6028eccf8687ad1fe46f81d2925918ecc0f66ace"
+  },
+  "mr-bean-chep-bai": {
+    "code": "CP30",
+    "input": "2badfa30a3654988d6f43e3722ac83458d946a566e4ae4ab9875bad01e246175",
+    "image": "b2e71cea4ecb17d5c2f541e6aa7d3c20abd5381012aa6c067f231c1576686c0e"
+  },
+  "mua-mat-di": {
+    "code": "LL17",
+    "input": "a7e3d4d0b0437c20a029c201949466d514e461c541f706b80715a6f30637c37b",
+    "image": "d33fa762102f76e3b9bbe3bda6092b91e67fde14354a6366c609f9e75bd2d13d"
+  },
+  "muda-muda-muda": {
+    "code": "JJ10",
+    "input": "444ecd032faebe07f0edc186922ca790fdbf9c39312f93f0141e03fb81c10c0e",
+    "image": "ffeb2d61e01c17cd8e968f7c9907378cb42720e8c9eab25dab595bb554a0aaa3"
+  },
+  "multi-21": {
+    "code": "F1-25",
+    "input": "1b4fce0a6cc462a65aa6493d91fc87276b412cc2df403bf7faea25861906b91b",
+    "image": "d22a098a4e1e64169be6a730b6030538a8812489db5ba23ca2aaea16c5beae6f"
+  },
+  "muon-bung-chay": {
+    "code": "TB6",
+    "input": "7e7924969a1dbe5961c784af90b145cfd89bed06019a59b2298e1dc18206fdea",
+    "image": "e0f7427fb079a16f3994c413e18a850942759d3a295576d511ed307cb3eb1cd2"
+  },
+  "muon-diem-cao-thi": {
+    "code": "NG6",
+    "input": "c91aeede9c11e1d8a017b6b7b19486fdb733141703c422ab8f49c5b91ce7f84d",
+    "image": "be256fab5ef192dcf1c1e300120fe6f5a83a01371cd5faaaeb3e3bc9b17a5eec"
+  },
+  "murica": {
+    "code": "US1",
+    "input": "90e68d9f0047a899fdbf64a506382b3a8f2f5df43619a22a0989ac020bcdfe48",
+    "image": "464831dcb6819f2176080ee494b9e844cb0117c2806d7b2b66ddeb11566ab1ff"
+  },
+  "my-name-is-yoshikage-kira": {
+    "code": "JJ24",
+    "input": "279333d716a0528066e4605c09c3de992003a6b710aab1585efe34a86353a8c0",
+    "image": "b71dcde0635230dac7e2028c0c0e34cea219e95da0dc38906df5a02420b0038c"
+  },
+  "nah-i-d-win": {
+    "code": "CP42",
+    "input": "785fa773b7e7fd814a690af8437a02ea2bf79c7dd8d3f6d10395aa3039851c46",
+    "image": "1eee4eb61cab139912f1db23a7e44a5ef25c98161354d76ba4762cfd7b0b2b1c"
+  },
+  "nani": {
+    "code": "N14",
+    "input": "e76618f3f4a0780eae25b064f8f0f55692cf66a116cf7189447ce38804b6f138",
+    "image": "4a7c59958c82fc502b5e946a39ac7912b6291a8e76e7a00d09d81e80e7ccede0"
+  },
+  "naruto-run-dung-chuan": {
+    "code": "NR21",
+    "input": "bb1ece101fc4d52ae002035f44bd147c6a834e970997798306a48c4a5a4b62d3",
+    "image": "7b76e2a3136334ec1940b4475c5e41fd314ef2e7eb7851c592c9061c8a75b7c6"
+  },
+  "narutooo": {
+    "code": "NR10",
+    "input": "4a45023dc64af2338b33b9a0c84eda5daf8f892ec14361f7e557b4e2d185adae",
+    "image": "8b4023a73cd6beb506cfb0928bcde71bfae3af70a6efdc5aa3e5b9defbeaabab"
+  },
+  "neuro-sama": {
+    "code": "VT18",
+    "input": "da626262e7079561ca3e35cbe7fb64d0235b7861fb24f68a5b26b636a45068e2",
+    "image": "ebf47022cef18b71c09695065b6af5b1537ee701f10deb6b403ef7f1ad64916e"
+  },
+  "neuvillette-buon-thi-troi-mua": {
+    "code": "GI12",
+    "input": "5e95629c513d34b45c32f35c1284d50410325b873ac3fc33642f06dd8dcbd813",
+    "image": "d62e07a504079959805c9f7e209b298c8db999d38ae6fd9f04b23b89dfa42998"
+  },
+  "nghe-loi-tho-kiep-nay-coi-nhu-bo": {
+    "code": "TB2",
+    "input": "d384acde4a0c49bea3eff9d486d1c7a7601cd81be2d74e97baeaa3cc9037c971",
+    "image": "08d6872b9a0bc82de0426e5bb666071290783d03ddb6252d9d98692936ea81c2"
+  },
+  "nghe-noi-ma-va-ca-mo-hoi": {
+    "code": "PT29",
+    "input": "69f2af0c9137f6e3ed76e123a58781e495623b1616a1796bf088cc38290532b5",
+    "image": "674f5cc22a3b5d0702cb314384dd76d57132e59a476c31ce2807a576fa917168"
+  },
+  "nghi-viec": {
+    "code": "TG-20",
+    "input": "d8417fe63033a4ce02cbbddfa6f5ada749303c9d754c6b86709d786146c2d308",
+    "image": "5a81874980d5a247c1c376c4afc4a0985057bbd854d1fc2d6dac637d38a6552b"
+  },
+  "nguoi-choi-genshin-vs-nguoi-choi-hsr": {
+    "code": "HY22",
+    "input": "68efe1cfc3b6c205cfdd68b96aacf988d1966d2a534413fd2e78f5eb1c9bc96d",
+    "image": "637fa6f39c0c763f449302800c24efc023fd839514be79142e3db19e77f2c164"
+  },
+  "nguoi-da-chet-roi": {
+    "code": "N13",
+    "input": "8cf2b87eacaa61951786af185b7e7478bbd3a741f3ee16314052877290a64e84",
+    "image": "4a7c59958c82fc502b5e946a39ac7912b6291a8e76e7a00d09d81e80e7ccede0"
+  },
+  "nguoi-nhen-chi-tay-nhau": {
+    "code": "CP21",
+    "input": "44bc88f93b19cdf00ffd297b54c6cc9024131ee5a10c6b69bed56cdab760c723",
+    "image": "014743f09fa01d7d3caa33a561d0d2ce9861ce317c20a8ccffda0fa3556e1131"
+  },
+  "nhung-khoanh-khac-cu-nhung-kim-cuong": {
+    "code": "RL27",
+    "input": "d89f6fae34f4a97d3b0f9ff86f454a712c1630347f6a9e640686e5a85fcdff79",
+    "image": "a940e5f6b42ac019edf1c76db827b48504f2a630d7a5937cc49da747590bb2e1"
   },
   "nhung-meme-den-tu-nam-2030": {
     "code": "RL-E1",
     "input": "26e1fdc1b9ab72bd7da75d7f7e6bba4d72ce1e8047965f76110e608acf6a3fc5",
     "image": "9a619c5e711fe0f2e440aa85300295061616bf1d57329e8e23aae7802c5091e5"
   },
+  "nhung-meme-nang-nhat-internet": {
+    "code": "RL-E3",
+    "input": "24a267c3c9bf1e4e2b64dd0faffc376f69d425ed6fcc53aa5fa9e83d94d3a95a",
+    "image": "aa47fbb1d19e1e8dc61c7c6692d1bbfcaaa12ac01409f3828e9ef4421fa3551a"
+  },
+  "nigerundayo": {
+    "code": "JJ4",
+    "input": "9558eb1b8bc1aff1be278d3438f450fa31a6290a0df277d6e14330256e4c32ee",
+    "image": "3371ad3be5f838e8fc3fed4cca4372f772554e6ad1046b078a3647b2d3a16967"
+  },
+  "ninja-defuse": {
+    "code": "CS18",
+    "input": "a9f14430e4bd68d820a14ed1699d20b0a6d958fe017051afe2d6d43a52f4fbef",
+    "image": "0806c646d0ee2e480f34672b64a99d944ef7ec46cad869ba6de9e538721390df"
+  },
+  "no-michael-no-that-was-so-not-right": {
+    "code": "F1-23",
+    "input": "ebfa8b8768b08e4568032ea3235211ab9b7777a275224b421c7228d5ff2b6114",
+    "image": "76a4a0e041c7c1f8092b0486190ef0db16f8fa577a15863e831c33683db08581"
+  },
+  "noi-it-hieu-nhieu": {
+    "code": "CK-20",
+    "input": "1687e77917d4970920fc8ea362826e999283285e12713bea56404d5e6d4d5888",
+    "image": "fdee661fee48f717d644e5c61644167f8fcf18a98091fab2fbfcc94d2a47ea08"
+  },
+  "noi-quyen": {
+    "code": "DD20",
+    "input": "ca21d8efe45501fd1f5b02b42f0cc69f64eb993eb4cf52115a70f97f21443f7d",
+    "image": "d926f80c3baf067c4983292e6c66e4bc5461ece169f26b2c8eb5579ff0a147bd"
+  },
+  "not-stonks": {
+    "code": "Q19",
+    "input": "4721743a6a55fb6398c89a4a0d9c09cf89c6fc974a702adc2506e75a54ca93fd",
+    "image": "ddc12bb2d3e175d2cc04e7410d93da16c1443b0202da6df8378cb17efb2bf043"
+  },
+  "nuoc-mat-msi-2019": {
+    "code": "GS14",
+    "input": "8c8d2ce5e01419fae945e5135ec41b8cd5d4ba9cf566ffbc8c7fbbd6609ed151",
+    "image": "68c2def352e3e830788cdc27048d5c7a13c93ef926a63783e4a64338f1de7d80"
+  },
+  "nuoc-ngoai-co-ma-ca-rong-viet-nam-co-ma-ca-meo": {
+    "code": "PT17",
+    "input": "d08ae0a19714ecf876d420b68e3ddfe983fffb61f3e338a664a6bd57da87ad3b",
+    "image": "4eb57c6188e31646c56921f2dc33e7a51e4722f571ef07f2ab00c6bc5546b72f"
+  },
+  "oh-you-re-approaching-me": {
+    "code": "JJ3",
+    "input": "03a99a57f77bceaa580329eafcc3813c9be2f8633997258b533a76feb7ccb414",
+    "image": "b43c196a089035db639f29c492f2d73f2b9be3d10d43a77e9a94e9f986862302"
+  },
+  "oi-khong": {
+    "code": "CP48",
+    "input": "ac6dbf0fbda45995352fce809abbeb169c554fc2fca429cfe115992f4542759a",
+    "image": "c99958b0329658af5054c2c20a396094dee5dedd67d3ac2c112ffa1f1826c920"
+  },
+  "ok-lets-go": {
+    "code": "CS5",
+    "input": "db6930b8a11c135f9b8ba3af946db0c91fc225cb95ba9499a443c525f6a6bcd1",
+    "image": "1d5cb75958a4db902f2dacbabcfe4e6ceab572c76a09bbd5b413c7c35e61515c"
+  },
+  "ora-ora-ora": {
+    "code": "JJ9",
+    "input": "62434f2b61fad63f4bf83d0ff585155ece00bd34cda157fa88f629b6cb6daf5d",
+    "image": "56c5cc310bdae5ba6a9fe9f3791be169a51a114c488a52844a5ffbfdb73c9b50"
+  },
+  "orangutini-ananassini": {
+    "code": "CE1-BR2",
+    "input": "d9644bca64b7fce7c72c44489605ba7113ca5a1c2c08b28857793d6845df6b88",
+    "image": "28452ab388af1343328d337cc9d39d911070726efff8ede8ea01bbb3692142a7"
+  },
+  "peanuts-peanuts": {
+    "code": "CE1-VT2",
+    "input": "4833a2a2369a8b7b8a06d82e756100ef3749c945d7043a03ed54b7e6f08579eb",
+    "image": "9a652c2b1505413b351d7483d852f27ad1c103471d412a27382f79d8b418c218"
+  },
+  "peko-peko": {
+    "code": "VT1",
+    "input": "e7fc245bd0fbbc9a929ad43e04dba8fb7ad0c6b12732e8fa799bb80a608b9af0",
+    "image": "516c6d98d88cc7e871fb168f7593a79cd9da2ecb9f73807505a816adce346f6d"
+  },
+  "pelu-nha-tien-tri": {
+    "code": "GS7",
+    "input": "7346be77265d42c84133d219eaa87b511eb868e2dcb916fe021de7a5aacbf20e",
+    "image": "7f52b3a0545f9953c9e398198ad53bb96782a3b259f5f3344c8dc7d693360cfc"
+  },
+  "penta-kill": {
+    "code": "LL19",
+    "input": "b7f37a589035bfcb8538fc5f8421cf316285922062a7e4097ae759ed1aac9493",
+    "image": "180ab56a57c8a1f49356d104027b16b3388fe488330acf3dca9c4d01d0fef195"
+  },
+  "pha-phong-roi": {
+    "code": "DD26",
+    "input": "3644d7f5197dc023605595f46eacd8fba5432909cdbe92fe67178a48d4fb2af2",
+    "image": "ffa09dfacd9db891ba8c440a1d47ab285fcd71a022258af689865365ac8469d9"
+  },
+  "phan-doi": {
+    "code": "CP20",
+    "input": "5fc61fa3625664b01280344abdc26dcc056656f43242b58ad54e1e301dea821a",
+    "image": "2c223fe31b30c9eef092a7deef773220cbf50da02eaab9053faa20326577e100"
+  },
   "phien-cho-dong": {
     "code": "TL-10",
     "input": "39b2779932c142e3afc6a03154352698b62a59b5dfb730b71e33755c7ae9c3b4",
     "image": "56f7d5ce5d6cb2dc5658b8b5d3b04f6f92b39dc747ea164bd225c6e741698ca2"
+  },
+  "phong-chat-bi-khoa": {
+    "code": "AH-18",
+    "input": "be11cd1256478aef7e898bd4d33aa0cc241410a5a3d53e99d42cf3866343b3be",
+    "image": "3128b357e6c22fd86429714e2c870d73496537aacf19f56c5cc2fdfe52f65297"
+  },
+  "pikachu-khong-chiu-vao-bong": {
+    "code": "PK1",
+    "input": "f8ad478ebecaf5dd1a76db79398c8f5b18f67f7f1596736ce00d8a4d090a8da1",
+    "image": "7323b6b74a14d8ede4bf6777106b1ec24aa31ad570eb03861e0ae2912485351c"
+  },
+  "pillar-men-thuc-giac": {
+    "code": "JJ20",
+    "input": "e929fd5b662d3e7818577b8e37ce90fdc40e13983d632f41e5e818896edc6cbc",
+    "image": "7b57e4069ebf891584c81d87be295a911bf5a6e56d9d31dae0819c148c5ab939"
+  },
+  "popipo": {
+    "code": "VC29",
+    "input": "527dfbce59e364291213aeb0210923d046680e9cc3e40c325c56a1ae71dcacf6",
+    "image": "352eb132cb0e7b7814668a705703de99a19c2ac330850d25edd211085fa89092"
+  },
+  "qiqi-quen-mat-roi": {
+    "code": "GI23",
+    "input": "8d894b9149f3a05f20fcbe985426ea348c3e9d53ab3cf6717fb8a70fd2346aaa",
+    "image": "9ccb77728cf8dec68c6a666c5b51167cf67456b22da6e208b2ff5f59bdf59ea4"
+  },
+  "qua-du-reels-cho-ngay-hom-nay": {
+    "code": "RL16",
+    "input": "ac526f90e174fb7f9c9d49a11226b37ee3ee0f3b9e4900428236fde275720590",
+    "image": "e483d0f9c74d4ac293df79b6fa802d1c14352d171796e30507e7d68c57f1d9ba"
+  },
+  "qua-la-met-moi": {
+    "code": "TG-15",
+    "input": "5e7d0cc735a8cc14895a2a26c5a073c182f6a9cdcb51e085931d6d61c0b5ee46",
+    "image": "f4ebb29b2476ec2b367ee2fc723e588b580edba7d40849f9254b2e88af7f62c4"
+  },
+  "qua-vo-dao-bat-luong-dung-lai-di-qua-khung-khiep": {
+    "code": "CKG12",
+    "input": "22c2932f8c43d645d5b1575ba0370891724b56c32d0773a9965afdb71c566b60",
+    "image": "38d8c1e533ceece116f0121b910ea1d273a160dd27fe6368d91d291d69e68484"
+  },
+  "quay-dau-la-bo": {
+    "code": "LK-16",
+    "input": "28614336f2302ff2ee299962f74d6af55215e1acc6f5b2d953fa453420414189",
+    "image": "bb408be0603503b67a8c30a6847b18b2b13ee061821fffd9572615ecb9b15926"
+  },
+  "rank-bac-doan-ket": {
+    "code": "CS1",
+    "input": "725ade9fd5f7844544f3ac021b0863cc3948df0da107087f6d26d77a53e20ec2",
+    "image": "42daece3da67b1501618827228ce18520e909fba717ff56ef16e3d21a6d0be30"
+  },
+  "ratio": {
+    "code": "Q2",
+    "input": "277351ad1c7122afb0997cde45ba82eacfc04dfe5dbb714c91abeaea619de02c",
+    "image": "02b16bfd63e1747f895c432f5ffb184986137118b0372d7d92d8b95fff6cbf8c"
+  },
+  "rau-den-viet-luan": {
+    "code": "OP13",
+    "input": "8598cf9b9478f6903034e46945e2f6207bf332b86ed0d76f356e8709b1a327f9",
+    "image": "6f539c2d3f5490ee3597df714b8748863cc60215abc75aa3da84f9a7764b6e70"
+  },
+  "remember-november-2026-is-coming": {
+    "code": "TN8",
+    "input": "f0259f1087738ad40872296998cce5126241715458696a6901c72fa0fb932620",
+    "image": "e411d1d7e4d4f301e583dcb4b63aa5e7aa0ef65bf0ebdc6708e9b731eaedd79c"
+  },
+  "report-jungle": {
+    "code": "LL6",
+    "input": "3c4c3507433a38cec7dc914c042ab30f9f7833f5b4a09315a0e69e8583994502",
+    "image": "877105ff6fef78b3cc59e965485b65df3d90cce45992ad39643637aa52946acb"
+  },
+  "rickroll": {
+    "code": "Q6",
+    "input": "e4ed3d98f7d9542d286dd4d838fb1f4b632f41df5caa0c18e7d3a3e60c7c30d7",
+    "image": "c97d8ee4b9c297a3b100a45950f160a0e8e08cc36aae742a324addbf3a67e11d"
+  },
+  "road-roller-da": {
+    "code": "JJ16",
+    "input": "eb38f6979796458cf7012964f9983708592828f6e53eff9bd1523e5886ff65b3",
+    "image": "f74e2a49085a69a6a1ebdf1b57a60e1b28758676d4b23e7e7a6ffdd59404f349"
+  },
+  "rolling-girl": {
+    "code": "VC19",
+    "input": "422391326bc270982abd9119417d75053f82285018a801972199c979d7cd9ed5",
+    "image": "a46220ae9da438564ebf59027a6e6cf7065dc119e34b4310895db53d34f3b4a2"
+  },
+  "sabo-con-song": {
+    "code": "OP-E5",
+    "input": "784f8553331c416ac8e19889f4f5337323d40e3a81ca6583f0b60e4c8c00ec58",
+    "image": "f9f3bb1d735d93b93a9aea58840c378d988680244416b3a52054b2407ac4997d"
+  },
+  "san-khau-lat-keo": {
+    "code": "LK-18",
+    "input": "1166cdc55e24bdbcc0632c2f8d37efc710d7cad9b7d215510ca9d9ff85679528",
+    "image": "73c29abba0fb68c2bc20e68ec57ceec4d8aa156b91e47bf5d8b7f410ad4b6d16"
+  },
+  "sangtraan-dai-ca": {
+    "code": "CKG-E3",
+    "input": "cc2433447351b74d586ddce5e261fa3b8fcccbb9c8c3d660c63f7bf21c24c3ff",
+    "image": "02cf6b29f5be9e870e5e8746fb88f7f8e939a2ce3f6ac8bf61485d84b3b79050"
+  },
+  "sangtraan-phan-xet-ban": {
+    "code": "CKG2",
+    "input": "379bc9b599a2e443607c3a9c81e3f2d6405861d10ad70eee9aaaea7be69fd5bb",
+    "image": "e0a5d0a616c2674848a4e01937fd20e53f268bb18b0b1ff7b81975e77ef89a7e"
+  },
+  "sao-khong-tha-noi-ma-chill": {
+    "code": "OP17",
+    "input": "fd635441d2cdf3fd956a6342a4dbad4b7c58be2948a31bc64863238e10fbdf2d",
+    "image": "8d867d8ae077daf8b037e45d21fc40bf0be9a1aaed0bf58bb0feeb803c30a300"
+  },
+  "seen-9-gio-truoc": {
+    "code": "AH-E1",
+    "input": "4c1144513c22400eff6c53f61e38e5fd7e10c5ab39cc562aece143ea96fe76ae",
+    "image": "fecfdd5bc1058d813ba4bcac198dfc5bf924d5e3865baa983cb226e775b9834a"
+  },
+  "seen-khong-rep": {
+    "code": "AH-02",
+    "input": "c66ef90f2f1fb709ea6947b253ca5ce6bd9244865d9591c26ea12dd75f9d4390",
+    "image": "50dfa7f778d6a0715bc2c1ded1561b26adab8a35cfad265bcd147f5378b694be"
+  },
+  "servant-of-evil": {
+    "code": "VC32",
+    "input": "9a4ae68920c1dc58f8cb2be20e6967dd0730420f801943fd0dd90b952e4483ed",
+    "image": "80255a872ff94878da018a25e3e1df38bca3bce42cca998a7df92d37682715d0"
+  },
+  "server-lau-doi-nhat": {
+    "code": "MN-E4",
+    "input": "6ea5cb43397758e0a04985327e8baae6e18506517d5690ffd226651748260d0f",
+    "image": "834d53216eb3790eaf5162d1352ca49228de4e8bf1eef6d8c2b60683d5a27242"
+  },
+  "server-viet-nam": {
+    "code": "LL14",
+    "input": "e79056dc4b45acc2d5ec984d7faa3d0c43b620842977e38ab077c8924bce5b34",
+    "image": "8232bc967de66380d8492206209817b969996786a9d7e2d9fb6893079ebd8670"
+  },
+  "shuba-shuba": {
+    "code": "VT7",
+    "input": "853abe1cdb2bf4a8da98cbd567af74a527146d8e66a8605d7cd85f5301d7e77b",
+    "image": "9487bb4d867d650d1af5d1f1e5bc41a4f3a1833ce0b654b8334d5bb99da6652d"
+  },
+  "simply-lovely": {
+    "code": "F1-17",
+    "input": "a58d5f2b9756691c3a5895ae8c2c6f3b49b15b94df86ed8a7ed82e0ef263c6ab",
+    "image": "f846e7097f9dbc8d53244a89085211a6b0664c6cdb0ea3866d5c61010537b4dc"
+  },
+  "skeleton-ban-nhu-aimbot": {
+    "code": "MN6",
+    "input": "9a72e27988eac0cc8b664dfaa836cf2473fe5f4ecbee85f471787c2d541f44f2",
+    "image": "a1528b25b001eecaab3185915726d29f0dcd938e5c6841bcb9a555130948fc28"
+  },
+  "skill-issue": {
+    "code": "Q1",
+    "input": "cec644bc35f2b998a4782cc9cb90f644956034f1bd3bebe29ef98ad4b92f5cd7",
+    "image": "2ef13fdef38ccd069abb2286e9f646b97c80944e980cdebc14d3f7a451219166"
+  },
+  "skin-dao-gia-bang-can-nha": {
+    "code": "CS14",
+    "input": "bace256cb171a5ee205626912948468f0603b950739154c74b8a6a2ae37e3e2a",
+    "image": "24e33225411b4aa821f779c4b8e985af3059224c45c5d5e26d53cd2546c463a9"
+  },
+  "smooth-operator": {
+    "code": "F1-15",
+    "input": "5eb624f9ac331142e52992925213e7205f728fa0567ac25843814c74eff59e1c",
+    "image": "89b6932da14e20ad8c9cd02c750c923cfe8cb329edae8e7ce2b4d7f1b6a45e68"
+  },
+  "smurf-o-rank-bac": {
+    "code": "CS7",
+    "input": "4c0c1da826256d52f32bac5931a8ebaad106656bcb99ebb209a4a169147a8d30",
+    "image": "200791ce6dc37bd9ef073d5cb547cbfd77fd5caa834f5c34a5065fb4ef8d2948"
+  },
+  "snorlax-chan-duong": {
+    "code": "PK8",
+    "input": "2f4bcb042413e577609433a88ff5838a040abdc92bbdd41d5c55f3bba0cba56f",
+    "image": "5fbf479b57248fb0135246040f2c7746a6ef69ba842c2633b9607595f43432f2"
+  },
+  "speedrun-any": {
+    "code": "MN15",
+    "input": "f1ec5d33d9521a43f0867f0f166fed7d64657a1f4c12635939ba73542bf2fe27",
+    "image": "a096d48f27f857293ea2074eb843da2d85bf69f5463ed686e86cae5190251a5e"
+  },
+  "speedrunner": {
+    "code": "MN-E5",
+    "input": "ad78dc2f60c8db6e7516b772100d8cdd8442c875f93d1b414a27c533e2bb81b2",
+    "image": "a096d48f27f857293ea2074eb843da2d85bf69f5463ed686e86cae5190251a5e"
+  },
+  "spinbot-360-do": {
+    "code": "CS-E5",
+    "input": "1318ae2165883b0376037ed93f8fdc5024361dbb5af5307d1adac974ee3b7b9c",
+    "image": "af93dfdbaecd693f29f17618b9cb8a9c894fe126986712262a90ba9bf4ad2c0b"
+  },
+  "stonks": {
+    "code": "Q18",
+    "input": "5cb33f53852af3bfaa4996ab4b8ca2a9b1207f855e7e26b80ebc5600317a8d85",
+    "image": "c20358bf8323d09b8608e6f7cacbf77444b9853b2865367d202209a4cf1035f4"
+  },
+  "storm-area-51": {
+    "code": "US17",
+    "input": "32b79f359028a79f62e8a7fa2151eef3fd4b841122dc0f5b256cd516ca065c3d",
+    "image": "8231a61bdb8104e08bf5951e15a77233ccbf96207ec481a2efff5a2f340facd5"
+  },
+  "super": {
+    "code": "OP8",
+    "input": "0fa7a0993695de3ae145a323ac65d60cb32f6e45a99ae10cf7d6ac42ba4330e0",
+    "image": "8c922dd57148506e3543fe8bc49165fb9a161ff1ccc6fabc9b201f7754e6883c"
+  },
+  "superchat-doc-ten": {
+    "code": "VT12",
+    "input": "b04d5b93b891a296a0961575e72034c4f9fd16a8cd1cb114eda7d2be5faa02e2",
+    "image": "2b98896330d8dd5210d460a19e6e00759a6f8bcd6030c570a2e86a261c208741"
+  },
+  "swole-doge": {
+    "code": "Q15",
+    "input": "89a31a6512d22e7c776fecc07539177efee0fdbf430b3a981ffac4d4e6fe0f64",
+    "image": "890a4bda935f9ac124cc21d7ff49d4d979a2d62c6027019fb57fd61972847af2"
+  },
+  "ta-chon-nguoi": {
+    "code": "CP38",
+    "input": "079bd3dfa24ee7bdfeab81ec31c92b09cae9730d43d9467be012533d1f298dcd",
+    "image": "0f77a9f1874e143811eed5a3e21b16752646d9dbdf23365441f4e52bafe0a5ba"
+  },
+  "ta-on-hoang-thuong": {
+    "code": "PT2",
+    "input": "9ae7110e309b92e372c0f92ba596f7661d8659d59068d098b4b7dee3091ba394",
+    "image": "6a74013d9949fce384cf8602243dd84648b08f98d5c5ce2afdeda25b37a5533a"
+  },
+  "ta-se-tro-thanh-hokage": {
+    "code": "NR15",
+    "input": "838e4bb0ac8893bb1b434cd2c2165560ad1cd982c5796c273bbe0d7f3d6f467c",
+    "image": "7714636f7da50688cdecf98b16200d45f5dc8f7ab5c3b20e111872218498d139"
+  },
+  "talk-no-jutsu-dich-thanh-ban": {
+    "code": "NR22",
+    "input": "ac97a5480f1a904f583ad13c815be30963d788a4f01b500b8484f3e7026f5a64",
+    "image": "f1250728ed9c663ed9b5a73a6bf39df609c03d82e1866c876794d770544a4618"
+  },
+  "tam-thai-tu": {
+    "code": "5B23",
+    "input": "cba1df32b358e02cbb2ddecfb513be85e961ad7c8ddb756ddcf8f29158a7e6cc",
+    "image": "b03c2edc4c91c03c5a4c1d00b8dbafcb8f38676be1eb5e00d9416659bddb883b"
+  },
+  "tap-hop-anh-em": {
+    "code": "AE-11",
+    "input": "12ca4ea8c46cccd1234aae53f47b71d8e9578b1e629ddd97ab148af33095742e",
+    "image": "a58dd0c8a841892739a945bbda4eb4307f22e8af1c02e33662b300221e23549b"
+  },
+  "task-failed-successfully": {
+    "code": "Q11",
+    "input": "ada7cb791d77320af2c47aa80f3a5147151c94b200bc9619f2bef2ede5a5d421",
+    "image": "e65a55b3f9f46b2dde1d20ea3c9c1198ce20cb20d639275cdfb31858a21370e6"
+  },
+  "tay-chum-kieu-y": {
+    "code": "BR-17",
+    "input": "c2a5c81ffac6dac15aa88e59d27ca5d548a20c3a6bddd213f4a90feec157b917",
+    "image": "08146f203b1ab90046e06460a52d4da67ebcb7834cb0337dd1435d69ed906ef8"
+  },
+  "ten-ten": {
+    "code": "AE-05",
+    "input": "08102a39253ad45c76c83762c6833f031f4e4e3d41503f055ee104a8cc5c565a",
+    "image": "f0f7ff0f10e47e3aa2f05f8583b8564d9e84d904df223c89f98e5d1cf5942046"
+  },
+  "terrorists-win": {
+    "code": "CS-E3",
+    "input": "eeac9c20efae3cc00a278047fc2fd835792785bc3f22144f2d57918519fd5fff",
+    "image": "567d762d901901aff759e8e6958dda2088b860948cfa386d901d5b196f4debae"
+  },
+  "tha-de-mo-hoi-roi-tren-sach-con-hon-nuoc-mat-roi-tren-bai-th": {
+    "code": "MX19",
+    "input": "3131b1d54e4241c26540cee6d6e55d4bfe47c764c466cfe2246ce00765036110",
+    "image": "8e852e97fd2a5367e773ea294295d99f9a63a221d648eb782e43ada53f5e32bb"
+  },
+  "than-chua-ma-gion": {
+    "code": "CK-09",
+    "input": "28bcfae716ef1275fb1a2031f3c9d49500a4173c7e08767eb0fa588a3ef4472c",
+    "image": "cc8d8984d6112d4bd4f409a73165ccc4dad54b689d3ddea979378c1c329c9806"
+  },
+  "thang-ban-cam-p90-chay-thang": {
+    "code": "CS2",
+    "input": "93026b978070041ea618a70c49baaf740e753610a96cab1a8350cac8b2662338",
+    "image": "1d20ede55973441e6fa368e8d6c30d06e9624aa2b9a50646628afa21d0333855"
+  },
+  "thay-park-xem-trom-var": {
+    "code": "BD8",
+    "input": "66f944ed42affa0b0c3025a293db0dff003ebd4d240b6ee50d459547fe298154",
+    "image": "84eb33923584844754bdee7f47843702cbc6db97b885be17014b4c4c745b73a4"
   },
   "thi": {
     "code": "CK-01",
     "input": "dd89b0518cdd4a0442ebc16081bd7cc5b4bb27efdcc6daa49c0796fad271b08b",
     "image": "b54ef98b5aba7978f250ca4ad564f488c31dd237b5853de1db37839c42df25c2"
   },
+  "thi-chu-ne-ra": {
+    "code": "PT5",
+    "input": "a6bfcaee4857c9a5e716e324f5edf69a0836aaef52d574fdd203ebbe54439a4f",
+    "image": "646227920b410006e57f8740b881a3ccf38ffadc6ae462657d03b3df51fda120"
+  },
+  "thi-max-cap": {
+    "code": "CK-E1",
+    "input": "60762534d80c4b1997db7d10b886afaa173e59a7e3c6c58aa1404b521b9a7b99",
+    "image": "54bea17dcca89cc8b5205994ce310076187d3b4b6129ed5af6abc2b9d5303656"
+  },
+  "thoi-cho-ban-tang-xin": {
+    "code": "PT28",
+    "input": "82739f0ee7ba376dad88b33ad2e2b1bd5065dfbceeac8ef0e3048ce3567ee985",
+    "image": "5b4a8e19ba1f927748714e19ed554ae03f00bcf6831a389678d01b56123b36dd"
+  },
+  "thuc-tinh-de": {
+    "code": "PN20",
+    "input": "ef8963fd121cbfbeb7482f56dd06a203237e8f98d4630dc0fb8bbf246469f6d8",
+    "image": "c20da34ffc6a28222b5353ca42f7eb1f98ddbfb430f03dae901d613eeef3a607"
+  },
+  "tiec-ngu-pyjama": {
+    "code": "CW25",
+    "input": "a7db247de07e3dcc4870ad6a4835ff295bec28cabcfe9db4697b501923ee76ab",
+    "image": "0731975fe828879469fc9275a2e4396aa2d0f19c4074107acffddc4b37c0fc62"
+  },
+  "tiktok-dang-dan-tro-thanh-instagram": {
+    "code": "RL12",
+    "input": "fb062141f231536d9a66ca7573549e7a6105d1bf31ebbe3fc8738da653bb4d00",
+    "image": "6cb42bc3f1d3ce0d3ea4c396a8e77ff2339892cda5a723ee205ced67aae96ec9"
+  },
+  "tiktok-xung-dang-giai-nobel-khoa-hoc": {
+    "code": "RL11",
+    "input": "24e252f546a6359327b4eacd7724304429fed8a2418414f949d88f5ae657883f",
+    "image": "f0bae02a5c25cfc95a0f0f89b18878ab041ccac690587a81c65cc83e4573d011"
+  },
+  "to-be-continued": {
+    "code": "Q4",
+    "input": "6463c2516feed3e3624731b5c3ff4df1fff432e006499aed50d35703a17f5402",
+    "image": "638f7368d2684a113029134d6275ffb17e28ef653edee92c86bf9699e606887d"
+  },
+  "toang-roi": {
+    "code": "TG-01",
+    "input": "0009879f913bbeb4589031ab6365101737930e8d6682bfe61d5813721caa3bef",
+    "image": "f6e1ee43a9d626813706530fe334d71d0dc0cd49e001f59f1a10bfebd374f5fb"
+  },
+  "toc-truong-cosplay-do-doc": {
+    "code": "CE1-MX4",
+    "input": "c7bbf934c4b8b346cc077972f3e18c5ce80058ab2941c5e2d8808acc98c601b5",
+    "image": "55e7371e0e6a75487bcadb97ecbeacdee9567009c8392d9035fb26d98eeceaec"
+  },
+  "toc-truong-hoa-than-tai": {
+    "code": "MX18",
+    "input": "075db46ee4247ca02e45c84d3d610675a4fab8966bf7b190a9712bdaff2ff29e",
+    "image": "eed21b90cda09a1821fbdb118baa365d1466995afc91ff6d64e79f5df14f5aa6"
+  },
+  "toc-truong-tu-ti-voi-hinh-anh": {
+    "code": "CE1-MX5",
+    "input": "a3954fa51cdd03441fe1b6486b626263d3c1b71822e405a37b17f0b57c455264",
+    "image": "365b25f1a39f4bc0a47e3ae579475e4ec5f574b1d59df0f06974aba510aa85ea"
+  },
+  "toi-chi-ra-ngoai-mua-xi-dau": {
+    "code": "DD4",
+    "input": "53351bede4284875bbd1c3f7c88512dbcd9db0923b9e85d4a0b7cc93f89830cf",
+    "image": "d9ef5349f89c69a89a12eaf79339fbbf1299c55be86b9dcfe3d34f15ba706323"
+  },
+  "toi-cong-chuyen": {
+    "code": "LK-05",
+    "input": "7f614ef71882a26ff93986d1fce87e315da1e46a42bcfb39793e1c2358d28acd",
+    "image": "0573a19b78c415e5ded3789bc3450043ddf8aad24df3481e6ab49932b74877f5"
+  },
+  "toi-hoi": {
+    "code": "TL-01",
+    "input": "99a2961c3b8fa1d2567b8deaf38a76ec0c8fc0055786085bb4698051e0894e39",
+    "image": "6eb694859a6ccc063b779a53a88e45bb92d6574126f46a93da4babd645926d13"
+  },
+  "toi-muon-song": {
+    "code": "OP10",
+    "input": "28f2ad15fa67c30ce727c110105c5fad9c3ed6b2dd8d38dd6a09ea7a03106a28",
+    "image": "c0411faf12ce73c2460c3a002b0fd88bb9473332b61fe1252691f178c818c005"
+  },
+  "toi-on": {
+    "code": "TG-02",
+    "input": "70655b248a34ebaa9c58cdae89bf23ee3e38a87a767ffb70938ce87cd21b38fc",
+    "image": "845d6eabdadf8865e8a828c2336c3468d5af99e37b8ef68176232d571492b37b"
+  },
+  "toi-se-tro-thanh-vua-hai-tac": {
+    "code": "OP1",
+    "input": "51c3e683e34ae733cb4ef51ab0c1270ffd0c02e8016ce0a01b78be7457956f45",
+    "image": "a2b10bacd05380eacaed62233d0ff2073465df1733984280479fdaf55ad8ec91"
+  },
+  "toto-dap-ban": {
+    "code": "F1-18",
+    "input": "73020e9133b81d5f978e950d519a7fed8a533d75dd3b4feeea1132c52f9f0c53",
+    "image": "8300f162d9c903e74858f293c81bfc9d7f5cd21525c595de55ad7a02a8022462"
+  },
+  "toya-mat-full-combo": {
+    "code": "PJ6",
+    "input": "929c6467828cbb8d10aad67b63324d8dd63aca8864b57ff324ae1d2b0fb7b979",
+    "image": "c9286914c248886252a797946d7c31544e0ad767ae8a0aca62ddbe7d0c23e184"
+  },
+  "tri-tuong-tuong": {
+    "code": "CP3",
+    "input": "5e0e9aacb1dd786704240bfb9c1c879808541ac63069f58934a5673f85afe278",
+    "image": "6ad9809862788854c8e76d16dd25cb52d0cff85912a73fd3146f44877bbbbeb5"
+  },
+  "tric-trac-baraboom": {
+    "code": "CE1-BR3",
+    "input": "013f56b57298edf26676e86f3e8a940677edeaff716fd69f35d1c940963a8380",
+    "image": "52f9005c1db2c2ec573c630ef7e7dfb68638f3132f69c82daaf3c3388cecf7f1"
+  },
+  "trollface": {
+    "code": "Q9",
+    "input": "b6c248456060133f0963d95eafb3213e4213d6b8a158eeb87ef83abbc751d5db",
+    "image": "eba3263193f4e19b46b97b16d507b36db363ef8da2c1aa371814bca541163016"
+  },
+  "trum-khau-nghiep": {
+    "code": "CK-E4",
+    "input": "4446fec450907653ad8a615f3da7e0ba141a60590bd726e1d622ce3b174923cd",
+    "image": "91100438587739f760fb0240d054ef7123f973167cefaaa8791a6ef02356848f"
+  },
+  "u23-thuong-chau": {
+    "code": "BD-E1",
+    "input": "f3f02ea79e580795edc3afaea5496ceec0041611e56d696b06657b2da177df55",
+    "image": "92c2db211c680da97732465fbc6c889e12c66cfd080ce785e6813afc41d7e0b0"
+  },
+  "udin-din-din-din-dun": {
+    "code": "CE1-BR4",
+    "input": "837257e5b12cf5f4435ca1843ea0023f288db23149c0126cb4bf6470b635b211",
+    "image": "331da1f28f4be5c969878d32f61b62b22572130171cb538df21b0868592037a9"
+  },
+  "uncle-sam-i-want-you": {
+    "code": "US8",
+    "input": "636269dfb20b8e2d9dafaa7bbf70cea6bba9a0540f040b3ab4647dbf326c54d9",
+    "image": "85db96ce8e87dcb80fe896584b014ffb504e3ec7b8ea1b6ce3c7d104ef3a0f25"
+  },
+  "uno-reverse": {
+    "code": "LK-02",
+    "input": "8cdb394b105dbdf168152209e560bde3df904ecd34406c3c5ea03d4166499147",
+    "image": "433169e2a44b0c74953fb843fc22c1978690e953aa5ac1e81e51e19c744a56a0"
+  },
+  "ura-yaha": {
+    "code": "CW4",
+    "input": "c21499168a0f2f911ffa49d591458c521b44b16edb21b15b3cb424b9b6d6bb26",
+    "image": "b2a0c6ecc3077f061ab23c7154ce2822d5a2547c02267d07af38960aa59ce94c"
+  },
+  "usopp-thuyen-truong-cua-8000-quan": {
+    "code": "OP5",
+    "input": "88ec3ae5ab41bc1f3a1ab8c3c0ecedf3a5c1544f1d2a744cdff432709a77b6f0",
+    "image": "1dbb2c9802ee15618b9d5d322b4fb18feee1acb1b4c8401f748c91c6a3c9404d"
+  },
+  "vac-ban": {
+    "code": "CS19",
+    "input": "588f2292907e90faf99174cd0fada73344fe2688e370d5ed9d0a939da04e8371",
+    "image": "6a2b3f69f4898c7091b5796d88feef415372de52f93ed910165d3c44d91e56ce"
+  },
+  "vai-tieng-sau": {
+    "code": "CP47",
+    "input": "39741ac9e2ffceea0c830c4a5affe44065925f9435899db0e6ffebbbf32ad908",
+    "image": "30d8710593d3667a6d3dd45d32438c13f228002a9bd9afbc2e561c392bf190fc"
+  },
+  "van-nay-tui-ganh": {
+    "code": "LK-17",
+    "input": "9f545776572b1f8f53ddaadd80fb7e96810347a408e42598e18ca15104e8a027",
+    "image": "7fb27e2223a3c3f4cf790acea544e410eeeae3521ad702254b3e3ead45d6675b"
+  },
+  "vang-va-xam": {
+    "code": "TB18",
+    "input": "89fac3e78e2c2c8b93915a9497d8e7a3b201e9e4bdb87154fedc12fea4d7492a",
+    "image": "863964468ca673feefeb277c345f896d6abd051eaae3653f70c5324c39c49ea2"
+  },
+  "video-nay-rat-meme-chi-la-toi": {
+    "code": "RL26",
+    "input": "078934ea25f760eb4f55d95f5163ca4c5cf9f549a4268d72b3c04ec496438aa1",
+    "image": "98e8cf567dbc6d9a9705d4ef23285d203ba6f8c9787199e9af25378293d7a8a6"
+  },
+  "vo-tri": {
+    "code": "TG-09",
+    "input": "7a9a54b347ae8970fa93315c48759bbedb7308c2b673bac056cef0997418623d",
+    "image": "f9ed9dc4f02383088d30251c4ecc17a423b0fbc92965ed627783ffdb4d65ba9c"
+  },
+  "what-was-that": {
+    "code": "LL4",
+    "input": "b8744c6fd3cb54f9dbaed95abd7988229295e8b584a9f9b88cea19eef5925232",
+    "image": "ca8c57be0dccba00ca89af0d46e4146e2edbeb72705319108648f5aca911a5b1"
+  },
+  "who-s-that-pokemon": {
+    "code": "PK2",
+    "input": "2e4d095dc88015b9640c7bf436e788c6952b4e3d2181a12014a0f92ffdf8ba5f",
+    "image": "92c969e5ad28922125d8e321dcf9f33368a0755e4a5fc6fa539d78f1329a77ee"
+  },
+  "wubba-lubba-dub-dub": {
+    "code": "CP45",
+    "input": "0dcf0dabdc2bc4f1d1a6ffd4d6bd4a7349ac64e16a80d4bcf686f3bf51eeb75f",
+    "image": "4cc017571896b5a2ee7da8fad67e0b3ee09c8d5fc6d91c31dabc31f03fa48d53"
+  },
+  "xe-lu-song-sinh": {
+    "code": "VC6",
+    "input": "1b830971a6034a025ddeafa6a49815d26ce144e2c294169827631a05a3b23e0c",
+    "image": "dc1ec8926647432b2707a8059427aa77808c315225e8684c97641def45d04be2"
+  },
+  "xeko-khoe-do-choi-moi": {
+    "code": "DO6",
+    "input": "a04da7c0c05f29f5fa381bf1e2eb649cf5da7fb933ba0c63827a5bba9aa59e4d",
+    "image": "dfa9c4405806f0efcc451ee2a203bd0f206024a536ff16fdce2cee72d4e1e853"
+  },
+  "xiu-ngang": {
+    "code": "N15",
+    "input": "7c117a942e0b6cdd747dcbeb11335fdb97ffc44b5e2602a21932c93c991a6416",
+    "image": "f7dfc9cf24cfee3ad2c72a5506dcb8a5a539dcf98f368d2ec93c4455cbfb21b5"
+  },
+  "y-kien-hay-day-nhung": {
+    "code": "AH-12",
+    "input": "28bc8e4327581ab46a1c7ec11ce6c5694149363c67ddb25db5453a97dbc29a8e",
+    "image": "ff3ded136cf23a7db45c2516dbae91870810414e3e465158a755323634ded634"
+  },
+  "yare-yare-star-platinum": {
+    "code": "JJ-E2",
+    "input": "30ac62c8a45ba73ccd34af7bc2c0db617e41a1d0dcc9b59518f2beb9134c2095",
+    "image": "56c5cc310bdae5ba6a9fe9f3791be169a51a114c488a52844a5ffbfdb73c9b50"
+  },
+  "yasuo-0-10-power-spike": {
+    "code": "LL3",
+    "input": "3bf8587154d9860cbaf01c1196880a7c36bc8948433a4cb4642a24b05f8d5f93",
+    "image": "fb888291c94484225f50a5346a683b6f9755e248c6e61654d41906f6d276f449"
+  },
+  "yohohoho-skull-joke": {
+    "code": "OP9",
+    "input": "8de43f392e1af940e0114993f213bbc8c8f8139ef6f15db56f2ef54baef68986",
+    "image": "90fc05fdf8c77b285e9ae8c4993b13cce22adbdc6179e636b8b04f2a79e12ef9"
+  },
+  "za-hando": {
+    "code": "JJ11",
+    "input": "b5cc591730528ba0bdb9a7e518bca46669762c228c33e70326a8dcca3a87d2a1",
+    "image": "16f1065183310338b19d25bfb5051c21921e208a83aa5c24c47e4f1f32a67be3"
+  },
+  "za-warudo": {
+    "code": "JJ-E3",
+    "input": "ee8e98122b4373d2a0474b215b717bb820c9e9f3bbd21079005f7b367254bb23",
+    "image": "ac0d7db6dde7c127fe5b0348611d14f853a4f8ebdccd030c976a5dcdb01b42f5"
+  },
   "zhongli-quen-mang-mora": {
     "code": "GI4",
     "input": "ffc793f2d3fe9d542ffc9c095e3647d4fb596b69ade426d882d9614d4d96e06d",
     "image": "d9d054060094614041f5e85cae33e9a18fb5482ac8dde403bbe14eb3e5b6c938"
+  },
+  "zoro-ngu-trua": {
+    "code": "OP26",
+    "input": "85cde3afdfb06abf73bd5deb4afea167667d4c65449373c03c352ca5f80ea1fd",
+    "image": "d7ac6e0c20f598197f67f0a3d21b568d9188ec31a9b2583888a64a1cbddc5574"
   }
 }

@@ -3,8 +3,11 @@
 import { HELD } from '../src/cards/identity';
 import { fold, printMatcher } from '../src/cards/print-search';
 import { mountNav, h } from './shared';
+import { bindText, originalText } from '../src/i18n/dom';
+import { language, onLanguageChange, word } from '../src/i18n/locale';
+import { phrase } from '../src/i18n/phrases';
 import './catalog.css';
-import { renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
+import { fitCards, renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
 import { RARITIES } from '../src/ui/gacha/catalog';
 import { printRarity } from '../src/ui/card/rarity';
 import { parseCatalog, type CatCard, type CatSystem } from './data/catalog-md';
@@ -48,8 +51,18 @@ function saveUrl(): void {
 const keyOf = (s: string) => s.trim().toUpperCase().replace(/^#/, '').replaceAll('-', '');
 const byCode = new Map(cards.map(c => [keyOf(c.code), c.code]));
 const plain = (c: CatCard) => [c.code, c.name, c.meme, c.text, c.pendulumText, c.flavor].filter(Boolean).join(' ').toLowerCase();
-const exactHay = new Map(cards.map((c) => [c, plain(c)]));
-const foldHay = new Map(cards.map((c) => [c, fold(plain(c))]));
+const exactHay = new Map<CatCard, string>();
+const foldHay = new Map<CatCard, string>();
+function indexCards(): void {
+  for (const c of cards) {
+    const localized = language() === 'vi' ? '' : [kindLabel(c), c.text, c.pendulumText, c.flavor]
+      .map(s => s ? phrase(s) : '').join(' ').toLowerCase();
+    const words = [plain(c), localized].join(' ');
+    exactHay.set(c, words);
+    foldHay.set(c, fold(words));
+  }
+}
+indexCards();
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasDiacritic = (s: string) => fold(s) !== s.toLowerCase();
 
@@ -58,7 +71,8 @@ function queryRe(q: string) {
   const code = byCode.get(keyOf(q));
   const folded = !hasDiacritic(q);
   const needle = (folded ? fold(q) : q.toLowerCase()).trim().replace(/\s+/g, ' ');
-  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded, match: code ? (candidate: string) => candidate === code : printMatcher(q) };
+  const start = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(needle) ? '' : '(^|[^\\p{L}\\p{N}])';
+  return { re: new RegExp(start + escapeRe(needle), 'u'), folded, match: code ? (candidate: string) => candidate === code : printMatcher(q) };
 }
 let currentQuery: ReturnType<typeof queryRe> | null = null;
 
@@ -142,6 +156,8 @@ function sync(): void {
   let shown = 0;
   for (const [c, el] of cardEls) {
     const ok = matches(c);
+    // Một lá ẩn lúc đổi tiếng chưa thể đo chữ. Đo lại khi vừa bỏ lọc.
+    if (ok && el.hidden) fitCards(el);
     el.hidden = !ok;
     if (ok) shown++;
   }
@@ -150,6 +166,11 @@ function sync(): void {
   document.querySelectorAll<HTMLElement>('.sys').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === filter.sys)));
   saveUrl();
 }
+
+onLanguageChange(() => {
+  indexCards();
+  if (filter.q) sync();
+});
 
 let qTimer = 0;
 $<HTMLInputElement>('q').oninput = (e) => {
@@ -168,7 +189,7 @@ const dlg = $<HTMLDialogElement>('detail');
 function openDetail(c: CatCard): void {
   const s = sysByKey.get(c.system);
   const r = rarity(c);
-  $('d-card').replaceChildren(renderCard(c, { size: 'lg' }));
+  $('d-card').replaceChildren(renderCard(c, { size: 'lg', inspect: true }));
   $('d-name').textContent = c.name;
   const stats =
     c.kind !== 'monster' ? '' : c.monsterType === 'link' ? `ATK ${c.atk} · LINK-${c.linkRating}` : `${c.monsterType === 'xyz' ? 'Hạng' : 'Sao'} ${c.rank ?? c.level} · ATK ${c.atk ?? '?'} / DEF ${c.def ?? '?'}`;
@@ -181,15 +202,18 @@ function openDetail(c: CatCard): void {
     }),
   );
   $('d-pend').hidden = !c.pendulumText;
-  $('d-pend').textContent = c.pendulumText ? `Pendulum (Scale ${c.pendulumScale}): ${c.pendulumText}` : '';
+  bindText($('d-pend'), () => c.pendulumText
+    ? `${word('Pendulum')} (${word('Scale')} ${c.pendulumScale}): ${word(c.pendulumText)}` : '');
   $('d-text').textContent = c.text ?? c.flavor ?? '';
+  originalText($('d-text').parentElement!, c.text || c.flavor, c.pendulumText);
   $('d-meme').hidden = !c.meme;
-  $('d-meme').textContent = c.meme ? `Meme gốc: ${c.meme}` : '';
+  bindText($('d-meme'), () => c.meme ? `${word('Meme gốc')}: ${c.meme}` : '');
   $('d-src').innerHTML = `Nguồn: <a target="_blank" rel="noopener"></a>`;
   const a = $('d-src').querySelector('a')!;
   a.href = REPO + c.file;
   a.textContent = c.file;
   dlg.showModal();
+  dlg.querySelector('.d-body')!.scrollTop = 0;
 }
 dlg.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => dlg.close();
 dlg.addEventListener('click', (e) => e.target === dlg && dlg.close()); // bấm ra ngoài để đóng

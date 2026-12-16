@@ -4,6 +4,7 @@ param(
     [string]$Unity = $env:UNITY_EDITOR,
     [string]$Workspace = (Join-Path ([IO.Path]::GetTempPath()) 'MemeDuel-FamiliarCheck'),
     [switch]$Video,
+    [switch]$FloorSweep,
     [string]$FFmpeg,
     [string]$Repo = (Join-Path $PSScriptRoot '..\..\..')
 )
@@ -53,6 +54,7 @@ foreach ($dir in @('ProjectSettings','Packages','Assets\Scripts\Familiars','Asse
                    'Assets\Scripts\Headliner','Assets\Resources\Headliner')) {
     Copy-FamiliarInputs (Join-Path $source $dir) (Join-Path $project $dir) @('*')
 }
+Copy-FamiliarInputs (Join-Path $PSScriptRoot 'probes') (Join-Path $project 'Assets\Scripts\Familiars') @('DuelFamiliar.GroundAudit.cs')
 $studio = Join-Path $project 'Assets\Resources\Studio'
 Copy-FamiliarInputs (Join-Path $Repo 'arena\assets\fonts') $studio @('*.ttf')
 Copy-FamiliarInputs $PSScriptRoot $studio @('*.shader')
@@ -66,6 +68,7 @@ $log = Join-Path $output 'unity.log'
 $flags = @('-batchmode','-quit','-force-d3d11','-projectPath',('"{0}"' -f $project),
            '-logFile',('"{0}"' -f $log),'-executeMethod','MemeDuel.FamiliarDiagnostics.Run',
            '-familiarOutput',('"{0}"' -f $output))
+$flags+=@('-familiarFloor',$(if ($FloorSweep) {'sweep'} else {'standard'}))
 if ($Video) {$flags+=@('-familiarFFmpeg',('"{0}"' -f $FFmpeg))}
 $process = Start-Process -FilePath $Unity -WindowStyle Hidden -ArgumentList $flags -PassThru
 $process.WaitForExit()
@@ -75,8 +78,14 @@ if ($process.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch '
     throw "Unity exited with $($process.ExitCode). See $log"
 }
 
-$expected = @('MemeDuel-4-linh-thu.png','Bo-suu-tap-linh-thu.png','MuopAtlas.png','BitNova.png','YuzuZen.png','QuacNitro.png')
-if ($Video) {$expected+=@('MemeDuel-4-linh-thu.mp4','Bo-suu-tap-linh-thu.mp4')}
+$verified = @(Select-String -LiteralPath $log -Pattern 'Verified familiar ([0-7]) ' |
+    ForEach-Object { $_.Matches[0].Groups[1].Value } | Sort-Object -Unique)
+if (($verified -join ',') -ne '0,1,2,3,4,5,6,7') {
+    throw "Missing familiar checks. Verified IDs = $($verified -join ','). See $log"
+}
+if (!(Select-String -LiteralPath $log -SimpleMatch 'Verified floor clearance')) {throw 'No floor report.'}
+$expected = @('Floor\worst.csv','MemeDuel-8-linh-thu.png','Bo-suu-tap-linh-thu.png','MuopAtlas.png','BitNova.png','YuzuZen.png','QuacNitro.png')
+if ($Video) {$expected+=@('MemeDuel-8-linh-thu.mp4','Bo-suu-tap-linh-thu.mp4')}
 foreach ($name in $expected) {
     $file=Get-Item -LiteralPath (Join-Path $output $name)
     if ($file.Length -lt 1024) {throw "Empty render $name"}

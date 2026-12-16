@@ -109,15 +109,26 @@
 
 /* ---- chi tiết ---- */
 .cat-detail { inline-size: min(calc(var(--md-grid-dialog-max) + var(--md-card-detail)), calc(100% - 2 * var(--md-grid-margin))); --card-lg: var(--md-card-detail); }
-.d-body { display: flex; gap: var(--md-space-16); align-items: flex-start; }
-.d-info { flex: 1; min-width: 0; display: grid; gap: var(--md-space-8); }
+/* Chỉ phần đọc cuộn. Giữ nút đóng trong khung và luôn mở từ đầu lá. */
+.cat-detail[open] { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.d-body {
+  display: flex;
+  gap: var(--md-space-16);
+  align-items: flex-start;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--md-space-16);
+  scrollbar-width: thin;
+  --card-lg: clamp(var(--md-card-catalog), calc((100svh - var(--md-hit-min) - 6 * var(--md-space-16)) * .69), var(--md-card-detail));
+}
+.d-info { flex: 1; min-width: 0; max-inline-size: 100%; overflow-wrap: anywhere; display: grid; gap: var(--md-space-8); }
 .d-info h2 { font: var(--md-font-title); }
 .d-meta { display: flex; flex-wrap: wrap; gap: var(--md-space-4); margin-bottom: var(--md-space-8); }
 .d-meta span { padding: var(--md-space-0) var(--md-space-8); border-radius: var(--md-radius-pill); font-size: var(--md-font-size-caption); border: var(--md-stroke-divider) solid var(--md-color-divider); color: var(--md-color-muted); }
 .d-pend { color: var(--md-color-accent-hover); }
 .d-meme { color: var(--md-color-muted); font-style: italic; }
 .d-src { font-size: var(--md-font-size-caption); color: var(--md-color-muted); }
-.d-actions { display: flex; justify-content: flex-end; margin-top: var(--md-space-12); }
+.d-actions { display: flex; justify-content: flex-end; padding: var(--md-space-8) var(--md-space-16) var(--md-space-16); }
 
 /* ---- dòng parse lỗi ---- */
 .cat-problems { margin-top: var(--md-space-24); padding: var(--md-space-8) var(--md-space-12); border: var(--md-stroke-divider) dashed var(--md-color-danger); border-radius: var(--md-radius-control); font-size: var(--md-font-size-caption); }
@@ -129,11 +140,15 @@
   .cat { --card-md: var(--md-card-catalog-compact); }
   /* 27 hệ xếp 1 cột thì phải cuộn rất lâu mới tới lá: 2 cột gọn, bỏ dòng lối chơi */
   .sys-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--md-space-8); }
-  .sys { padding: var(--md-space-8) var(--md-space-8); }
+  .sys { padding: var(--md-space-8) var(--md-space-8); overflow-wrap: anywhere; }
   .sys-name { font-size: var(--md-font-size-body); }
   .sys-play, .sys-foot i { display: none; }
   .cat-bar { position: static; }
-  .d-body { flex-direction: column; align-items: center; }
+  .d-body {
+    flex-direction: column;
+    align-items: center;
+    --card-lg: min(var(--md-card-detail), calc(100vw - 2 * var(--md-grid-margin) - 3 * var(--md-space-16)));
+  }
   .cat-count { margin-left: 0; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .sys, .cat-card { transition: none; } }

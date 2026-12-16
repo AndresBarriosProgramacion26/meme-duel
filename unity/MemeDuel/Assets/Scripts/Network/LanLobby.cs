@@ -163,7 +163,7 @@ namespace MemeDuel
             Text(R(252,175,440,39),"BỘ CỦA BẠN     /     "+plan.theme.ToUpperInvariant(),15,Mint,Face.Bold);
             Text(R(252,215,445,57),shown.name,32,Ivory,Face.Smash,TextAnchor.MiddleLeft,false,18);
             Para(R(252,281,446,89),plan.plan,17,Ivory,Face.Plain,14);
-            Text(R(252,362,437,36),HeroNames[profile.familiar]+"     /     "+(profile.skin==0?"Toàn cầu":"Phố đèn lồng"),16,Pale,Face.Bold);
+            Text(R(252,362,437,36),DuelFamiliar.Names[profile.familiar]+"     /     "+FieldName(profile.skin),16,Pale,Face.Bold,TextAnchor.MiddleLeft,false,13);
             ReviewCount(shown,R(252,395,248,39),false);
             if(!locked&&Button(R(508,395,190,39),"Xem từng lá",null,true,15))OpenRoster(shown);
             Box(R(84,443,614,1),Thin);

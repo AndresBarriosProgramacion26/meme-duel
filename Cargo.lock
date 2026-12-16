@@ -501,7 +501,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "meme-duel-arena"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "image",
  "meme-duel-core",
@@ -511,14 +511,14 @@ dependencies = [
 
 [[package]]
 name = "meme-duel-clip"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "windows",
 ]
 
 [[package]]
 name = "meme-duel-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -526,7 +526,7 @@ dependencies = [
 
 [[package]]
 name = "meme-duel-lan"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "blake2",
  "getrandom 0.4.4",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "meme-duel-room"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "meme-duel-core",
  "serde",

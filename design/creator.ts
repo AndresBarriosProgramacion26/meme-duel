@@ -1,4 +1,6 @@
 // Mockup Tạo bài. Công thức "độ mạnh" ở đây là GIẢ; bản thật lấy từ src/cards/budget.ts (spec mục 9).
+import { bindText } from '../src/i18n/dom';
+import { format, word } from '../src/i18n/locale';
 import { mountNav, h } from './shared';
 import './screens.css';
 import { renderCard, TAGS, SPELL_SUB, TRAP_SUB, type CardView, type LinkArrow, type MonsterType } from '../src/ui/card';
@@ -114,7 +116,19 @@ function update(): void {
   }
 
   const c = readCard();
-  document.getElementById('preview')!.replaceChildren(renderCard(c, { size: 'lg' }));
+  const preview = renderCard(c, { size: 'lg' });
+  const copy = preview.querySelector('.mc-eff');
+  if (copy && c.text) {
+    const materials = val('materials');
+    const effectsNow = effects.map(e => ({ ...e }));
+    bindText(copy, () => [materials, ...effectsNow.map(e => {
+      const trigger = word(TRIGGERS[e.when]!);
+      const effect = format(ACTIONS[e.what]![0].replace('{n}', '{0}'), e.n);
+      return `${trigger}: ${effect}.`;
+    })].filter(Boolean).join(' '));
+  } else if (copy) copy.setAttribute('translate', 'no');
+  preview.querySelector('.mc-copy--pend')?.setAttribute('translate', 'no');
+  document.getElementById('preview')!.replaceChildren(preview);
 
   const p = Math.round(power(c));
   const pin = document.getElementById('power-pin')!;

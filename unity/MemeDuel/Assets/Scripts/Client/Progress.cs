@@ -56,7 +56,7 @@ namespace MemeDuel
         {
             var t=m.tape;
             if(t?.moves==null||t.decks?.Length!=2||t.decks[0]==null||t.decks[1]==null||
-                t.first!=m.first||m.level<0||m.level>3||m.mine<0||m.mine>3||m.rival<0||m.rival>3||
+                t.first!=m.first||m.level<0||m.level>3||!m.KnownCompanions||
                 m.answer<0||m.answer>2||m.episode< -1||m.episode>=season.episodes.Length)return false;
             if(m.episode>=0){
                 var ep=season.episodes[m.episode];
@@ -218,7 +218,8 @@ namespace MemeDuel
             try{
                 var first=Engine.Resume(initial);
                 match=new MatchFile{episode=match.episode,answer=match.answer,practice=match.practice,
-                    home=match.home,away=match.away,level=match.level,mine=match.mine,rival=match.rival,first=match.first};
+                    home=match.home,away=match.away,level=match.level,mine=match.mine,rival=match.rival,first=match.first,
+                    nearBoard=match.nearBoard,farBoard=match.farBoard};
                 OpenMatch(first,false);
                 SaveGame();
                 if(Training&&Lesson()!=null)Hint();

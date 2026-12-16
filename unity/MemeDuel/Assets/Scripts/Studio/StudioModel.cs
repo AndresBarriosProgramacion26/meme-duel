@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -8,7 +9,7 @@ namespace MemeDuel
 {
     // Shared immutable meshes authored in Blender. Instances have independent tints and pivots.
     // MDA1 is emitted by arena/blender/stage/build_stage.py, already scaled in metres and Y-up.
-    internal static class StudioModel
+    internal static partial class StudioModel
     {
         sealed class Section { public Mesh mesh; public string pivot, finish; public Vector3 origin; public Color color; }
         static readonly Dictionary<string,Section[]> library=new Dictionary<string,Section[]>();
@@ -36,34 +37,59 @@ namespace MemeDuel
             }
         }
         static Vector3 Vec(BinaryReader r) => new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
+        // All MDA1 importers share the coordinate and vertex format. Decorations
+        // can collect by pivot before the immutable meshes are uploaded.
+        delegate void ReadPart(string joint,string finish,Color32 color,Vector3 origin,
+            Vector3[] vertices,Vector3[] normals,int[] triangles);
+        static void Decode(string name,ReadPart receive)
+        {
+            var bytes=Resources.Load<TextAsset>("Studio/"+name);
+            if(bytes==null)throw new FileNotFoundException("Thiếu mesh Blender "+name);
+            try{
+                var data=bytes.bytes;
+                using(var r=new BinaryReader(new MemoryStream(data,false))){
+                    if(new string(r.ReadChars(4))!="MDA1")throw new InvalidDataException(name);
+                    int parts=r.ReadInt32();
+                    for(int n=0;n<parts;n++){
+                        string joint=r.ReadString(),finish=r.ReadString();
+                        var color=new Color32(r.ReadByte(),r.ReadByte(),r.ReadByte(),255);
+                        var origin=Vec(r);
+                        int vc=r.ReadInt32(),ic=r.ReadInt32();
+                        int start=(int)r.BaseStream.Position;
+                        long end=start+(long)vc*24+(long)ic*4;
+                        if(vc<3||ic<3||ic%3!=0||end>data.Length)throw new InvalidDataException(name+" / "+joint);
+                        var v=new Vector3[vc];var norm=new Vector3[vc];var ix=new int[ic];
+                        if(BitConverter.IsLittleEndian){
+                            // MDA1 stores alternating position / normal float3s. Read
+                            // the packed range in place instead of six virtual calls
+                            // for each vertex. The temporary span never escapes.
+                            var packed=MemoryMarshal.Cast<byte,Vector3>(data.AsSpan(start,vc*24));
+                            for(int i=0;i<vc;i++){v[i]=packed[i*2];norm[i]=packed[i*2+1];}
+                            Buffer.BlockCopy(data,start+vc*24,ix,0,ic*4);
+                            r.BaseStream.Position=end;
+                        }else{
+                            for(int i=0;i<vc;i++){v[i]=Vec(r);norm[i]=Vec(r);}
+                            for(int i=0;i<ic;i++)ix[i]=r.ReadInt32();
+                        }
+                        receive(joint,finish,color,origin,v,norm,ix);
+                    }
+                    if(r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException(name);
+                }
+            }finally{Resources.UnloadAsset(bytes);}
+        }
         static Section[] Sections(string name)
         {
             if(library.TryGetValue(name,out var found))return found;
-            var bytes=Resources.Load<TextAsset>("Studio/"+name);
-            if(bytes==null)throw new FileNotFoundException("Thiếu mesh Blender "+name);
-            using(var r=new BinaryReader(new MemoryStream(bytes.bytes,false))){
-                if(new string(r.ReadChars(4))!="MDA1")throw new InvalidDataException(name);
-                var sections=new Section[r.ReadInt32()];
-                for(int n=0;n<sections.Length;n++){
-                    var s=sections[n]=new Section{
-                        pivot=r.ReadString(),finish=r.ReadString(),
-                        color=new Color32(r.ReadByte(),r.ReadByte(),r.ReadByte(),255),origin=Vec(r)
-                    };
-                    int vc=r.ReadInt32(),ic=r.ReadInt32();
-                    var v=new Vector3[vc];var norm=new Vector3[vc];var ix=new int[ic];
-                    for(int i=0;i<vc;i++){ v[i]=Vec(r); norm[i]=Vec(r); }
-                    for(int i=0;i<ic;i++)ix[i]=r.ReadInt32();
-                    s.mesh=new Mesh{name=name+"."+s.pivot+"."+s.finish,
-                        indexFormat=vc>65534?IndexFormat.UInt32:IndexFormat.UInt16,
-                        vertices=v,normals=norm,triangles=ix};
-                    s.mesh.RecalculateBounds();
-                    s.mesh.UploadMeshData(true);
-                }
-                if(r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException(name);
-                Resources.UnloadAsset(bytes);
-                library[name]=sections;
-                return sections;
-            }
+            var sections=new List<Section>();
+            Decode(name,(joint,finish,color,origin,v,norm,ix)=>{
+                var mesh=new Mesh{name=name+"."+joint+"."+finish,
+                    indexFormat=v.Length>65534?IndexFormat.UInt32:IndexFormat.UInt16,
+                    vertices=v,normals=norm,triangles=ix};
+                mesh.RecalculateBounds();
+                mesh.UploadMeshData(true);
+                sections.Add(new Section{pivot=joint,finish=finish,color=color,origin=origin,mesh=mesh});
+            });
+            return library[name]=sections.ToArray();
         }
         internal static Material Paint(string shader,string key,Color color,int mode=0)
         {

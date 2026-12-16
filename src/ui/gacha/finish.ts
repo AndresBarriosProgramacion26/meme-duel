@@ -16,7 +16,8 @@ export function renderFinishCard(card: GachaCard, finish: Finish, size: CardSize
   const inner = document.createElement('div');
   inner.className = 'gc-in';
   // field/hand/detail của khung lá mới; size cũ: sm ↔ field, md ↔ hand, lg ↔ detail
-  inner.append(renderCard(card, { mode: size === 'sm' ? 'field' : size === 'lg' ? 'detail' : 'hand' }));
+  if (size === 'lg') el.classList.add('gc--inspect');
+  inner.append(renderCard(card, { inspect: size === 'lg', mode: size === 'sm' ? 'field' : size === 'lg' ? 'detail' : 'hand' }));
   el.append(inner);
   if (badge) el.insertAdjacentHTML('beforeend', `<b class="gc-badge gc-badge--${card.rarity}">${card.rarity}</b>`);
   return el;
@@ -34,7 +35,7 @@ function setVars(el: HTMLElement, px: number, py: number) {
 export function enableTilt(root: HTMLElement): void {
   root.addEventListener('pointermove', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('.gc');
-    if (!el || el.classList.contains('gc--base') || reduce()) return;
+    if (!el || el.classList.contains('gc--base') || el.classList.contains('gc--inspect') || reduce()) return;
     const r = el.getBoundingClientRect();
     el.classList.add('is-active');
     setVars(el, ((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100);
@@ -56,7 +57,7 @@ export async function enableGyro(): Promise<boolean> {
     if (reduce()) return;
     const px = 50 + Math.max(-1, Math.min(1, (e.gamma ?? 0) / 30)) * 50;
     const py = 50 + Math.max(-1, Math.min(1, ((e.beta ?? 45) - 45) / 30)) * 50;
-    for (const el of document.querySelectorAll<HTMLElement>('.gc:not(.gc--base)')) {
+    for (const el of document.querySelectorAll<HTMLElement>('.gc:not(.gc--base, .gc--inspect)')) {
       el.classList.add('is-active');
       setVars(el, px, py);
     }

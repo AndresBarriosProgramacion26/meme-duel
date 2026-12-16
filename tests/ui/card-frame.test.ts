@@ -25,6 +25,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('khung lá', () => {
+  it('chỉ cho soi thẻ ngửa ở màn chi tiết, giữ kín ID và độ hiếm của lá úp', () => {
+    const ur = { ...monster, id: 'hoang-thuong', rarity: 'UR' as const };
+    const hidden = renderCard(ur, { faceDown: true, inspect: true, mode: 'detail' });
+    expect(hidden.dataset).toEqual({});
+    expect(hidden.innerHTML).not.toContain('hoang-thuong');
+    for (const mode of ['hand', 'field'] as const) {
+      expect(renderCard(ur, { mode, inspect: true }).dataset.stock).toBeUndefined();
+    }
+    expect(renderCard({ ...ur, token: true }, { mode: 'detail', inspect: true }).dataset.stock).toBeUndefined();
+    expect(renderCard(ur, { mode: 'detail' }).dataset.stock).toBeUndefined();
+    expect(renderCard(ur, { mode: 'detail', inspect: true }).dataset.stock).toBe('UR');
+  });
+
   it.each(kinds)('vẽ khung %s và đúng số sao/hạng', (monsterType) => {
     const c = { ...monster, monsterType, rank: 5 };
     const el = renderCard(c);

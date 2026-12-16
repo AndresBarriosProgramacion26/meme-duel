@@ -65,6 +65,13 @@ impl Game {
 pub const EMPTY: i32 = -2;
 pub const HIDDEN: i32 = -1;
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct StatMod {
+    /// Public print ID, or -1 for accumulated changes and the zero floor.
+    pub id: i32,
+    pub atk: i32,
+    pub def: i32,
+}
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct Fighter {
     pub id: i32,
     pub atk: i32,
@@ -72,6 +79,14 @@ pub struct Fighter {
     pub guard: bool,
     pub hidden: bool,
     pub used: bool,
+    /// Xyz effect spent until the owner's next turn, independent of attacks.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spent: bool,
+    /// Effective piercing, including temporary effects granted by spells.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pierce: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub mods: Vec<StatMod>,
     pub shield: bool,
     pub muted: bool,
     pub frozen: bool,
@@ -124,6 +139,45 @@ pub struct LinkView {
     /// when there is a public destination, never a private hand index.
     pub target: i32,
 }
+impl Intent {
+    // Both live and completed chains share exactly the same public projection.
+    pub(super) fn public_links(&self) -> impl Iterator<Item = LinkView> + '_ {
+        let to = if self.piece.skill().aim() == Aim::Discard {
+            HIDDEN
+        } else {
+            self.act.to
+        };
+        let root = LinkView {
+            side: self.actor,
+            id: self.piece.id as i32,
+            verb: self.act.verb,
+            from: self.public_source(),
+            to,
+            target: if to < 0 { HIDDEN } else { self.act.side as i32 },
+        };
+        std::iter::once(root).chain(self.replies.iter().map(|r| LinkView {
+            side: r.side,
+            id: r.piece.id as i32,
+            verb: if r.slot < 0 {
+                Verb::Hand
+            } else {
+                Verb::Trigger
+            },
+            from: r.slot,
+            to: HIDDEN,
+            target: HIDDEN,
+        }))
+    }
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+pub struct ResolvedLink {
+    pub link: LinkView,
+    /// "applied", "negated", "lost" (invalid target or source), or "ended".
+    pub outcome: &'static str,
+    /// One-based position of the responsible link, or 0 if absent or unknown.
+    pub cause: usize,
+}
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct View {
     pub rev: usize,
@@ -136,12 +190,15 @@ pub struct View {
     pub reason: String,
     pub sides: [SideView; 2],
     pub chain: Vec<LinkView>,
+    /// Activation order, only on the revision that settled a public chain.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub resolution: Vec<ResolvedLink>,
     pub actions: Vec<Action>,
     pub cues: Vec<Cue>,
 }
 
 impl Game {
-    fn perspective(&self, s: Seat, viewer: Seat) -> SideView {
+    fn perspective(&self, s: Seat, viewer: Seat, explain: bool) -> SideView {
         let p = &self.p[s];
         let own = s == viewer;
         let ids = |list: &[Piece], show: bool| {
@@ -164,6 +221,9 @@ impl Game {
                     muted: false,
                     frozen: false,
                     used: false,
+                    spent: false,
+                    pierce: false,
+                    mods: vec![],
                     overlay: vec![],
                 };
                 let Some(u) = v else { return blank };
@@ -175,7 +235,25 @@ impl Game {
                         ..blank
                     };
                 }
-                let (atk, def) = if u.hidden { u.base() } else { self.stats(s, i) };
+                let mut mods: Vec<StatMod> = Vec::new();
+                let (atk, def) = if u.hidden {
+                    u.base()
+                } else if !explain {
+                    self.stats(s, i)
+                } else {
+                    self.stats_with(s, i, |id, atk, def| {
+                        if atk == 0 && def == 0 {
+                            return;
+                        }
+                        if let Some(m) = mods.iter_mut().find(|m| m.id == id) {
+                            m.atk += atk;
+                            m.def += def;
+                        } else {
+                            mods.push(StatMod { id, atk, def });
+                        }
+                    })
+                };
+                mods.retain(|m| m.atk != 0 || m.def != 0);
                 Fighter {
                     id: u.piece.id as i32,
                     atk,
@@ -186,6 +264,9 @@ impl Game {
                     muted: u.muted,
                     frozen: u.rooted >= self.turn,
                     used: u.attacks >= if u.skill() == Skill::Double { 2 } else { 1 },
+                    spent: !u.hidden && u.used && u.piece.card().style == "xyz",
+                    pierce: !u.hidden && u.pierces(),
+                    mods,
                     overlay: ids(&p.overlay[i], true),
                 }
             })
@@ -228,36 +309,12 @@ impl Game {
         }
     }
     pub fn view(&self, viewer: Seat) -> View {
-        let mut chain = Vec::new();
-        if let Some(i) = &self.intent {
-            let to = if i.piece.skill().aim() == Aim::Discard {
-                HIDDEN
-            } else {
-                i.act.to
-            };
-            chain.push(LinkView {
-                side: i.actor,
-                id: i.piece.id as i32,
-                verb: i.act.verb,
-                from: i.public_source(),
-                to,
-                target: if to < 0 { HIDDEN } else { i.act.side as i32 },
-            });
-            for r in &i.replies {
-                chain.push(LinkView {
-                    side: r.side,
-                    id: r.piece.id as i32,
-                    verb: if r.slot < 0 {
-                        Verb::Hand
-                    } else {
-                        Verb::Trigger
-                    },
-                    from: r.slot,
-                    to: -1,
-                    target: HIDDEN,
-                })
-            }
-        }
+        self.project(viewer, true)
+    }
+    pub(super) fn view_for_bot(&self) -> View {
+        self.project(self.actor(), false)
+    }
+    fn project(&self, viewer: Seat, explain: bool) -> View {
         View {
             rev: self.revision(),
             turn: self.turn,
@@ -267,8 +324,12 @@ impl Game {
             pendulum: self.pendulum_open,
             winner: self.winner,
             reason: self.reason.clone(),
-            sides: [self.perspective(0, viewer), self.perspective(1, viewer)],
-            chain,
+            sides: [
+                self.perspective(0, viewer, explain),
+                self.perspective(1, viewer, explain),
+            ],
+            chain: self.intent.iter().flat_map(Intent::public_links).collect(),
+            resolution: self.resolution.clone(),
             actions: if self.actor() == viewer {
                 self.actions()
             } else {

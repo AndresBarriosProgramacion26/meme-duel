@@ -538,7 +538,7 @@ pub fn decide_level(v: &View, difficulty: u8) -> Option<usize> {
 }
 impl Game {
     pub fn bot(&mut self, level: u8) -> Result<(), String> {
-        let v = self.view(self.actor());
+        let v = self.view_for_bot();
         let i = decide_level(&v, level).ok_or("Không còn nước đi.")?;
         self.play(v.actions[i])
     }

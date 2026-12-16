@@ -121,10 +121,12 @@ namespace MemeDuel
         public Offering[] paid;
         public int side,slot,id,n,dest,target;
     }
+    [Serializable] internal struct StatMod { public int id,atk,def; }
     [Serializable] internal struct Fighter
     {
         public int id,atk,def;
-        public bool guard,hidden,used,shield,muted,frozen;
+        public bool guard,hidden,used,spent,shield,muted,frozen,pierce;
+        public StatMod[] mods;
         public int[] overlay;
     }
     [Serializable] internal struct Support { public int id,bound; public bool hidden,exposed; }
@@ -137,6 +139,7 @@ namespace MemeDuel
         public Support[] supports;
     }
     [Serializable] internal struct ChainLink { public int side,id,from,to,target; public string verb; }
+    [Serializable] internal struct ResolvedLink { public ChainLink link; public string outcome; public int cause; }
     [Serializable] internal sealed class Board
     {
         public int rev,turn,active,actor,winner;
@@ -144,6 +147,7 @@ namespace MemeDuel
         public bool pendulum;
         public Side[] sides;
         public ChainLink[] chain;
+        public ResolvedLink[] resolution;
         public Move[] actions;
         public Cue[] cues;
         public bool Over => winner!=-2;

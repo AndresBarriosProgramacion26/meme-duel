@@ -1,0 +1,607 @@
+{
+  "lessons": [
+    {
+      "key": "duo",
+      "start": 0,
+      "level": 0,
+      "title": "La tua prima carta",
+      "intro": "Partite con 8000 punti vita (LP) a testa. Portando a 0 gli LP avversari vinci. Scegli una carta dalla mano in basso e poi una delle tue zone mostri.",
+      "question": "Nel primo turno evochi Swole Doge con 1900 ATK. Quanti LP ti restano?",
+      "choices": [
+        "1900 LP",
+        "8000 LP",
+        "6100 LP"
+      ],
+      "feedback": [
+        "1900 è la forza di attacco (ATK) di Swole Doge. Trovi i tuoi LP accanto al tuo compagno.",
+        "Esatto! Evocare Swole Doge non costa LP. Hai ancora tutti gli 8000 LP.",
+        "Hai sottratto l’ATK di Swole Doge dai tuoi LP. Questa evocazione non costa LP."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "Q15",
+          "goal": "Evoca Swole Doge nella seconda zona mostri da sinistra.",
+          "hint": "Scegli Swole Doge, premi “Evocazione Normale” a destra e fai clic sulla zona 2. Un mostro verticale è in Posizione di Attacco.",
+          "result": "Swole Doge ha 1900 ATK. Hai usato l’Evocazione Normale del turno. Avete ancora 8000 LP a testa."
+        },
+        {
+          "verb": "special",
+          "code": "Q16",
+          "goal": "Evoca Cheems tramite Evocazione Speciale nella quarta zona da sinistra.",
+          "hint": "Scegli Cheems, “Evocazione Speciale • Attacco” e poi la zona 4. Swole Doge è dello stesso archetipo ma ha un codice diverso.",
+          "result": "Cheems ha 800 ATK. Ora hai due mostri sul Terreno con una sola Evocazione Normale."
+        }
+      ],
+      "summary": "Di solito puoi fare un’Evocazione Normale o posizionare un mostro coperto una volta per turno. Cheems ha una sua condizione di Evocazione Speciale."
+    },
+    {
+      "key": "chapter1",
+      "start": 0,
+      "level": 0,
+      "title": "Due gatti in un colpo solo",
+      "intro": "Inizi tu. Ricevete cinque carte a testa e ne pescate una all’inizio del vostro turno. Riunisci due gatti, usali per evocare un mostro più forte e proteggilo.",
+      "question": "Perché Hoàng Thượng non può attaccare nel primo turno?",
+      "choices": [
+        "Ha uno scudo",
+        "L’avversario non ha mostri",
+        "Nel primo turno manca la fase di battaglia"
+      ],
+      "feedback": [
+        "Lo scudo impedisce una distruzione. Un mostro con lo scudo può attaccare.",
+        "Quando puoi entrare nella fase di battaglia, se l’avversario non ha mostri puoi attaccare direttamente.",
+        "Esatto! Nel primo turno puoi pescare, evocare e attivare Magie. La fase di battaglia è disponibile dal secondo turno."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Evoca Mèo “Hả?” (MM-01) al centro per chiamare un altro gatto.",
+          "hint": "Scegli Mèo “Hả?” in fondo alla mano, poi “Evocazione Normale” e la zona 3. Porta in campo il primo alleato valido nella tua mano.",
+          "result": "Peschi una carta. Mèo Xoay Vòng Vòng entra in orizzontale, in Difesa, senza il solito tiro di dado."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Usa i due gatti per evocare Hoàng Thượng (MM-E1) dall’Extra Deck al centro.",
+          "hint": "Premi “Apri Extra Deck”, scegli Hoàng Thượng e “Synchro • Attacco”. Seleziona i gatti in 1 e 3 nell’ordine che vuoi, poi la zona 3.",
+          "result": "Un Tuner di Livello 2 e un mostro di Livello 4 danno un Livello 6. Hoàng Thượng entra con 2300 ATK."
+        },
+        {
+          "verb": "cast",
+          "code": "MM-15",
+          "goal": "Proteggi Hoàng Thượng con la Magia Hộp Các-tông (MM-15).",
+          "hint": "Scegli Hộp Các-tông in mano, premi “Attiva Magia” e seleziona Hoàng Thượng al centro per dargli uno scudo.",
+          "result": "Hoàng Thượng sale a 2600 ATK. Lo scudo impedisce una distruzione. Puoi ancora perdere LP in battaglia."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Termina il primo turno con lo scudo attivo.",
+          "hint": "Premi “Termina turno”. Nel primo turno non si combatte. Lascia il mostro protetto per il turno avversario.",
+          "result": "Inizia il secondo turno. Tocca all’avversario. Hai Hoàng Thượng con lo scudo e quattro carte in mano."
+        }
+      ],
+      "summary": "Per un’Evocazione Synchro servono un solo Tuner e almeno un altro mostro. La somma dei Livelli dei Materiali scoperti deve dare il Livello desiderato."
+    },
+    {
+      "key": "chapter1",
+      "start": 18,
+      "level": 0,
+      "title": "Apri la strada",
+      "intro": "Nel terzo turno due dei tuoi tre gatti possono attaccare. L’avversario ha un solo mostro con 800 ATK. Battilo per aprire la strada a un attacco diretto.",
+      "question": "Con 2200 ATK sconfiggi un mostro con 800 ATK in Posizione di Attacco. Quanti LP perde l’avversario?",
+      "choices": [
+        "1400 LP",
+        "2200 LP",
+        "800 LP"
+      ],
+      "feedback": [
+        "Esatto! Entrambi sono in Attacco. Sottrai 800 da 2200 per ottenere 1400 danni.",
+        "Un attacco diretto infliggerebbe 2200 danni. Qui devi sottrarre gli 800 ATK dell’altro mostro.",
+        "800 è l’ATK dell’altro mostro. L’avversario perde la differenza fra i valori di ATK."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Inizia la fase di battaglia del terzo turno.",
+          "hint": "Premi “Inizia la battaglia” a destra. Hoàng Thượng al centro non può attaccare in questo turno. Gli altri due gatti sì.",
+          "result": "Comincia la battaglia. L’avversario ha Left on Read nella zona condivisa di sinistra."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-10",
+          "goal": "Sconfiggi Left on Read con Mèo Ngồi Lên Laptop (MM-10).",
+          "hint": "Scegli Mèo Ngồi Lên Laptop in zona 4, “Attacca” e Left on Read nella zona condivisa a sinistra. Tieni da parte il gatto da 3200 ATK.",
+          "result": "2200 ATK superano 800 ATK. Left on Read viene distrutto. L’avversario passa da 8000 a 6600 LP."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E1",
+          "goal": "Attacca direttamente con Hoàng Thượng nella zona condivisa di destra.",
+          "hint": "Scegli Hoàng Thượng a destra, premi “Attacco diretto” e clicca sul compagno avversario. Non ci sono più mostri a bloccare la via.",
+          "result": "Tutti i 3200 ATK diventano danni. All’avversario restano 3400 LP."
+        },
+        {
+          "verb": "encore",
+          "code": "",
+          "goal": "Esci dalla battaglia e controlla cosa puoi fare prima di terminare il turno.",
+          "hint": "Premi “Fase Principale 2”. I due gatti disponibili hanno già attaccato. Puoi prepararti al turno successivo.",
+          "result": "Sei nella Fase Principale 2. Puoi ancora giocare le carte valide, ma in questo turno non puoi tornare in battaglia."
+        },
+        {
+          "verb": "end",
+          "code": "",
+          "goal": "Lascia tutti e tre i gatti sul Terreno e passa il turno.",
+          "hint": "Premi “Termina turno”. Hai già usato l’Evocazione Normale e puoi tenere le due carte che ti restano in mano.",
+          "result": "L’avversario inizia il quarto turno. Tu hai 7700 LP, l’avversario 3400."
+        }
+      ],
+      "summary": "Se entrambi i mostri sono in Attacco, confronta gli ATK. Quando l’avversario resta senza mostri, attacca direttamente con uno che non ha ancora attaccato."
+    },
+    {
+      "key": "reflect",
+      "start": 7,
+      "level": 0,
+      "title": "Una Trappola dalla mano",
+      "intro": "L’avversario ti attacca direttamente con 2400 ATK. Guarda le tue zone mostri e leggi l’effetto Sorpresa di Uno Reverse.",
+      "question": "Quando l’avversario attacca nel suo turno, cosa ti permette di usare Uno Reverse dalla mano?",
+      "choices": [
+        "Hai esattamente sei carte in mano",
+        "Non controlli mostri",
+        "Hai ancora 8000 LP"
+      ],
+      "feedback": [
+        "Il numero di carte in mano non conta. Osserva le tue zone mostri all’inizio dell’attacco.",
+        "Esatto! Se non controlli mostri, Sorpresa ti permette di rispondere all’attacco con questa Trappola dalla mano.",
+        "Puoi usarla anche dopo aver perso LP. Conta solo se controlli un mostro."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "hand",
+          "code": "LK-02",
+          "goal": "Blocca l’attacco con Uno Reverse (LK-02) dalla mano.",
+          "hint": "Scegli Uno Reverse e premi “Rispondi dalla mano”. È il turno dell’avversario e non controlli mostri.",
+          "result": "Attacco bloccato. L’avversario perde 1200 LP, metà dell’ATK del mostro attaccante. Conservi tutti gli 8000 LP."
+        }
+      ],
+      "summary": "Una Trappola posizionata deve aspettare un altro turno. Controlla quando Sorpresa ti fa rispondere dalla mano. Uno Reverse riflette fino a 1200 danni."
+    },
+    {
+      "key": "final",
+      "start": 37,
+      "level": 0,
+      "title": "Il colpo decisivo",
+      "intro": "L’avversario ha 2900 LP e nessun mostro. Hai la mano vuota, ma sul Terreno ci sono ancora mostri che possono attaccare. Trova il colpo che chiude il duello.",
+      "question": "Il tuo attacco diretto con 3200 ATK va a segno. Quanti dei 2900 LP restano all’avversario?",
+      "choices": [
+        "300 LP",
+        "−300 LP",
+        "0 LP"
+      ],
+      "feedback": [
+        "300 è l’ATK in eccesso. Non è la quantità di LP rimasta all’avversario.",
+        "Puoi sottrarre solo gli LP rimasti. Il contatore si ferma a zero.",
+        "Esatto! Il colpo toglie gli ultimi 2900 LP e vinci il duello."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "attack",
+          "code": "LC1",
+          "goal": "Vinci con I Had Fun Once. It Was Awful. (LC1) nella zona condivisa di sinistra.",
+          "hint": "Scegli LC1 a sinistra, premi “Attacco diretto” e clicca sul compagno avversario. 3200 ATK bastano per gli ultimi 2900 LP.",
+          "result": "L’avversario scende a 0 LP. Hai vinto a mano vuota con un mostro già sul Terreno."
+        }
+      ],
+      "summary": "Prima di terminare il turno, confronta gli LP avversari con l’ATK dei mostri che possono ancora attaccare. Puoi vincere anche a mano vuota."
+    },
+    {
+      "key": "meo",
+      "start": 0,
+      "level": 1,
+      "title": "Riunisci di nuovo i gatti",
+      "intro": "Hai gli stessi due gatti in un ordine diverso. Cercali per nome, evoca Hoàng Thượng e usa un mostro nel Cimitero per chiamare un altro gatto.",
+      "question": "Perché Mèo Chất Lỏng ha 1500 ATK accanto a Hoàng Thượng?",
+      "choices": [
+        "Riceve due bonus da 300 ATK",
+        "Ogni Evocazione Speciale aggiunge 600 ATK",
+        "Acquisisce l’ATK del mostro bandito"
+      ],
+      "feedback": [
+        "Esatto! Hoàng Thượng dà 300 ATK agli altri tuoi mostri scoperti e altri 300 a quelli del suo stesso archetipo.",
+        "L’Evocazione Speciale lo porta sul Terreno. Due effetti di Hoàng Thượng alzano il suo ATK da 900 a 1500.",
+        "Bandire il mostro serve a pagare l’evocazione. Mèo Chất Lỏng non copia l’ATK del mostro bandito."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "MM-01",
+          "goal": "Trova Mèo “Hả?” (MM-01) ed evocalo al centro per avere due Materiali.",
+          "hint": "Ora Mèo “Hả?” è la terza carta. Scegli “Evocazione Normale” e la zona 3. Chiama il primo alleato in mano che soddisfa i requisiti.",
+          "result": "Mèo Xoay Vòng Vòng entra in zona 1 in Difesa. Entrambi i gatti sono scoperti e possono fare da Materiali Synchro."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Evoca Hoàng Thượng al centro e lascia libera la zona alla sua destra.",
+          "hint": "Premi “Apri Extra Deck”, scegli Hoàng Thượng e “Synchro • Attacco”. Seleziona i gatti di Livello 2 e 4 e poi la zona 3.",
+          "result": "Hoàng Thượng è sul Terreno. I due Materiali sono ora nel Cimitero, pronti per Mèo Chất Lỏng."
+        },
+        {
+          "verb": "special",
+          "code": "MM-09",
+          "goal": "Bandisci Mèo Xoay Vòng Vòng per evocare Mèo Chất Lỏng (MM-09) in zona 4.",
+          "hint": "Scegli Mèo Chất Lỏng, “Evocazione Speciale • Attacco” e la zona 4. Il gioco bandisce automaticamente Mèo Xoay Vòng Vòng dal Cimitero.",
+          "result": "Mèo Xoay Vòng Vòng è bandito. Hoàng Thượng porta l’ATK di Mèo Chất Lỏng da 900 a 1500."
+        }
+      ],
+      "summary": "Controlla il Cimitero dopo aver combinato i mostri. Un Materiale appena usato può permetterti di evocare un alleato dalla mano con un’Evocazione Speciale."
+    },
+    {
+      "key": "xyz",
+      "start": 4,
+      "level": 1,
+      "title": "Sotto un Mostro Xyz",
+      "intro": "L’avversario ha due mostri e tu nessuno. Sovrapponi dei mostri scoperti per un’Evocazione Xyz. I Mostri Xyz hanno un Rango al posto del Livello.",
+      "question": "Quali Materiali richiede Đồ Án Nhóm Một Người Gánh?",
+      "choices": [
+        "Due mostri i cui Livelli sommano 3",
+        "Due mostri scoperti di Livello 3",
+        "Un mostro di Livello 6"
+      ],
+      "feedback": [
+        "Si sommano i Livelli per un’Evocazione Synchro. Qui ogni Materiale deve essere di Livello 3.",
+        "Esatto! Sovrapponi due mostri di Livello 3 per evocare questo Mostro Xyz di Rango 3.",
+        "Con un solo mostro di Livello 6, sia il numero che il Livello sono sbagliati. Servono due mostri di Livello 3."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "special",
+          "code": "PT26",
+          "goal": "Evoca Sì Trét (PT26) in zona 2 prima di usare l’Evocazione Normale.",
+          "hint": "Seleziona Sì Trét, “Evocazione Speciale • Attacco” e la zona 2. Questa mossa è possibile perché solo l’avversario controlla mostri.",
+          "result": "Sì Trét ha 800 ATK. Il mostro nemico più forte non può attaccare il prossimo turno. Hai ancora l’Evocazione Normale."
+        },
+        {
+          "verb": "summon",
+          "code": "PT20",
+          "goal": "Evoca Kiến Thức Kì Quái Này Đã Được Tiếp Thu (PT20) in zona 4.",
+          "hint": "Scegli PT20 dalla mano, “Evocazione Normale” e la zona 4. È di Livello 3 come Sì Trét.",
+          "result": "Peschi una carta. Hai due mostri di Livello 3 scoperti e puoi sovrapporli."
+        },
+        {
+          "verb": "fuse",
+          "code": "CE1-SV-E1",
+          "goal": "Evoca Đồ Án Nhóm Một Người Gánh (CE1-SV-E1) al centro con un’Evocazione Xyz.",
+          "hint": "Premi “Apri Extra Deck”, scegli Đồ Án Nhóm Một Người Gánh e “Xyz • Attacco”. Seleziona Sì Trét e PT20, poi la zona 3.",
+          "result": "Il tuo Mostro Xyz ha 2950 ATK. Guadagna 500 perché è solo e altri 500 perché l’avversario ha più mostri."
+        }
+      ],
+      "summary": "I Materiali restano sotto il Mostro Xyz. Una volta per turno, nella tua Fase Principale, puoi staccarne uno per guadagnare 500 ATK fino a fine turno."
+    },
+    {
+      "key": "link",
+      "start": 0,
+      "level": 1,
+      "title": "Link e zone condivise",
+      "intro": "Le due metà del Terreno sono separate da due zone condivise. Puoi occuparne una. Metti un Mostro Link in modo che le frecce puntino verso le tue altre zone.",
+      "question": "Perché in questo caso Boy and Girl Texting deve andare in una zona condivisa?",
+      "choices": [
+        "Le tue cinque zone principali sono piene",
+        "L’Extra Deck richiede sempre una zona condivisa",
+        "Nessuna freccia punta alle tue zone principali"
+      ],
+      "feedback": [
+        "Ci sono zone principali vuote. Per evocare lì un Mostro Link serve anche una tua freccia Link che punti alla zona.",
+        "Fusione, Synchro e Xyz possono occupare una zona principale. I Mostri Link seguono regole di posizionamento specifiche.",
+        "Esatto! Nessuna delle tue frecce Link punta a una zona principale. Inizia con una zona condivisa."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "AH-04",
+          "goal": "Evoca Hỏi chấm (AH-04) nella zona 2 per avere due mostri scoperti.",
+          "hint": "Scegli Hỏi chấm, “Evocazione Normale” e la zona 2. Il suo effetto porta sul Terreno un alleato dalla mano in Posizione di Difesa.",
+          "result": "Cười Mỉm Và Im Lặng entra in zona 1. I due mostri hanno Livelli diversi, ma vanno bene per questa Evocazione Link."
+        },
+        {
+          "verb": "fuse",
+          "code": "AH-E2",
+          "goal": "Evoca Boy and Girl Texting (AH-E2) tramite Link nella zona condivisa di sinistra.",
+          "hint": "Premi “Apri Extra Deck”, scegli Boy and Girl Texting e “Link • Attacco”. Seleziona i due mostri e poi la zona condivisa a sinistra.",
+          "result": "Il tuo mostro Link 2 ha 1650 ATK. Le frecce puntano in diagonale verso il basso, alle tue zone 1 e 3."
+        }
+      ],
+      "summary": "I Mostri Link restano in Attacco. Le frecce aprono zone per altri Link e danno 300 ATK agli alleati scoperti che indicano."
+    },
+    {
+      "key": "ritual",
+      "start": 0,
+      "level": 1,
+      "title": "Il Rituale di Magikarp",
+      "intro": "Devi avere in mano la Magia Rituale e il Mostro Rituale corrispondenti. Usa Tiến Hoá per far evolvere Magikarp da 0 ATK a un mostro con 2800 ATK.",
+      "question": "Quale mostro devi offrire come Tributo con Tiến Hoá per evocare Magikarp Hóa Gyarados?",
+      "choices": [
+        "Magikarp Dùng Splash!",
+        "Qualsiasi mostro di Livello 7",
+        "Due mostri i cui Livelli sommano 7"
+      ],
+      "feedback": [
+        "Esatto! Tiến Hoá richiede Magikarp. Puoi offrirlo come Tributo dalla mano o dal Terreno.",
+        "Il mostro da evocare è di Livello 7, ma Tiến Hoá richiede proprio Magikarp come Tributo.",
+        "Non basta la somma dei Livelli. Leggi il nome del mostro indicato nelle condizioni del Rituale."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "PK4",
+          "goal": "Porta Magikarp Dùng Splash! (PK4) nella zona mostri 2.",
+          "hint": "Scegli Magikarp Dùng Splash!, “Evocazione Normale” e la zona 2. Stavolta lo offrirai come Tributo dal Terreno.",
+          "result": "Magikarp ha 0 ATK. Qui conta il nome. È proprio il mostro richiesto per il Rituale."
+        },
+        {
+          "verb": "ritual",
+          "code": "PK5",
+          "goal": "Usa Tiến Hoá per evocare Magikarp Hóa Gyarados (PK5) tramite Rituale al centro.",
+          "hint": "Scegli Magikarp Hóa Gyarados e “Rituale • Attacco”. Seleziona Tiến Hoá (PK13) dalla mano, Magikarp in zona 2 e infine la zona 3.",
+          "result": "Gyarados ha 2800 ATK. La retrovia avversaria è vuota, quindi il suo ingresso costa 300 LP all’avversario."
+        }
+      ],
+      "summary": "Tiến Hoá permette di offrire Magikarp dalla mano per risparmiare l’Evocazione Normale. Se la Magia viene annullata, conservi il Materiale."
+    },
+    {
+      "key": "fusion",
+      "start": 3,
+      "level": 1,
+      "title": "Fusione di quattro mostri",
+      "intro": "Hai quattro mostri scoperti, uno dei quali in Difesa. Leggi i requisiti di Italian Brainrot nell’Extra Deck prima di combinarli.",
+      "question": "Puoi usare il mostro in Difesa per questa Evocazione tramite Fusione diretta?",
+      "choices": [
+        "No, deve prima attaccare",
+        "Sì, è scoperto e soddisfa i requisiti",
+        "Sì, anche se è coperto"
+      ],
+      "feedback": [
+        "Non deve attaccare prima. È importante che sia scoperto sul Terreno.",
+        "Esatto! Va bene anche in Difesa. Dei quattro mostri scoperti, almeno uno deve essere dello stesso archetipo del Mostro Fusione.",
+        "Un mostro coperto non è valido per questa Fusione diretta. Servono quattro mostri scoperti."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "fuse",
+          "code": "BR-E4",
+          "goal": "Fondi tutti e quattro i tuoi mostri per evocare Italian Brainrot (BR-E4) al centro.",
+          "hint": "Premi “Apri Extra Deck”, Italian Brainrot e “Fusione • Attacco”. Scegli i mostri in 1, 2, 4 e 5 in qualsiasi ordine, poi la zona 3.",
+          "result": "Italian Brainrot ha 3500 ATK. Evoca Boneca Ambalabu dal Deck in Posizione di Difesa nella zona 1."
+        }
+      ],
+      "summary": "La Fusione diretta usa mostri scoperti sul tuo Terreno. Una Magia Fusione ammette anche quelli in mano. Occorrono sempre tutti i Materiali indicati."
+    },
+    {
+      "key": "pendulum",
+      "start": 0,
+      "level": 2,
+      "title": "Due Scale, una serie",
+      "intro": "Alcuni mostri possono fare da Scale alle due estremità della retrovia. Con entrambe le Scale in gioco puoi iniziare una serie di Evocazioni Pendulum.",
+      "question": "Quali Livelli puoi evocare tramite Pendulum con le Scale 1 e 8?",
+      "choices": [
+        "Dal Livello 1 al Livello 8",
+        "Solo i Livelli 1 e 8",
+        "Dal Livello 2 al Livello 7"
+      ],
+      "feedback": [
+        "Gli estremi non contano. I Livelli 1 e 8 restano entrambi fuori dall’intervallo.",
+        "Le due Scale fissano i limiti. Scegli Livelli compresi fra i due valori.",
+        "Esatto! I Livelli maggiori di 1 e minori di 8 vanno dal 2 al 7."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "scale",
+          "code": "DD3",
+          "goal": "Usa Tôi Là Ai? Tôi Đang Ở Đâu? (DD3) come Scala di sinistra.",
+          "hint": "Scegli DD3 in mano, premi “Posiziona Scala” e clicca sulla zona 1 della retrovia. Controlla la Scala separatamente dal Livello.",
+          "result": "Hai la Scala 1 a sinistra. Ne serve un’altra a destra per stabilire l’intervallo."
+        },
+        {
+          "verb": "scale",
+          "code": "DD4",
+          "goal": "Metti Đi Ngang Bán Xì Dầu (DD4) all’estremità destra della retrovia.",
+          "hint": "Scegli DD4, premi “Posiziona Scala” e clicca sulla zona 5 della retrovia. Il mostro è di Livello 1 ma ha una Scala di 8.",
+          "result": "Le Scale 1 e 8 sono pronte. In questa serie puoi evocare mostri dal Livello 2 al 7."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD5",
+          "goal": "Evoca tramite Pendulum il primo Nằm Thẳng (DD5) in mano in Attacco in zona 2.",
+          "hint": "Scegli la copia di Nằm Thẳng più a sinistra, “Pendulum • Attacco” e la zona 2. Il suo Livello 3 è tra le due Scale.",
+          "result": "Nằm Thẳng ha uno scudo e 0 ATK. Lo scudo impedisce una distruzione, ma puoi ancora subire danni da combattimento."
+        },
+        {
+          "verb": "pendulum",
+          "code": "DD21",
+          "goal": "Continua la serie evocando Người Làm Công (DD21) in zona 4.",
+          "hint": "Scegli Người Làm Công, “Pendulum • Attacco” e la zona 4. Anche il Livello 4 rientra nell’intervallo.",
+          "result": "Người Làm Công entra con 1500 ATK. Hai evocato due mostri nella stessa serie e hai ancora l’Evocazione Normale."
+        }
+      ],
+      "summary": "Evoca un mostro alla volta. Quando hai finito, premi “Fine Evocazione Pendulum”. In duello valuta di giocare Nằm Thẳng in Difesa con i suoi 2100 DEF."
+    },
+    {
+      "key": "chain",
+      "start": 17,
+      "level": 2,
+      "title": "Il terzo anello",
+      "intro": "Evochi Tralalero Tralala. L’avversario risponde con Philomena Cunk Hỏi. Se l’effetto si risolve, perdi 600 LP e lui pesca una carta. Puoi rispondere.",
+      "question": "Se entrambi vi fermate al terzo anello della Catena, quale carta si risolve per prima?",
+      "choices": [
+        "La carta del terzo anello",
+        "Quella che ha aperto la Catena",
+        "Quella con il costo più alto"
+      ],
+      "feedback": [
+        "Esatto! La Catena si risolve dall’ultima carta alla prima. Il terzo anello si risolve prima del secondo.",
+        "La prima carta deve attendere le risposte. Una risposta può annullare la carta che la precede.",
+        "Il costo può decidere se puoi giocare una carta. La sua posizione nella Catena determina quando si risolve."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "trigger",
+          "code": "BR-17",
+          "goal": "Rispondi a Philomena Cunk Hỏi con Tay Chụm Kiểu Ý (BR-17).",
+          "hint": "Scegli la Trappola coperta nella zona 3 della retrovia e premi “Rispondi dal Terreno”. Può annullare l’ultima carta avversaria.",
+          "result": "Tay Chụm Kiểu Ý è il terzo anello. L’avversario può ancora rispondere. L’esito delle due Trappole resta aperto."
+        }
+      ],
+      "summary": "Leggi la Catena dalla carta più recente alla prima. Anche dopo che una carta entra nella Catena, il suo effetto può essere annullato prima che si risolva."
+    },
+    {
+      "key": "trieu-dinh",
+      "start": 0,
+      "level": 2,
+      "title": "Stesso gatto, nuovi alleati",
+      "intro": "Giochi con il Deck Triều Đình. Hoàng Thượng è sempre di Livello 6, ma non hai in mano la solita coppia di Mèo Meme. Provane un’altra.",
+      "question": "Tra Usagi e Mèo Thỉnh Kinh, chi è il Tuner?",
+      "choices": [
+        "Usagi",
+        "Mèo Thỉnh Kinh",
+        "Sono entrambi Tuner"
+      ],
+      "feedback": [
+        "Usagi chiama un alleato. È Mèo Thỉnh Kinh ad avere la dicitura Tuner.",
+        "Esatto! Mèo Thỉnh Kinh è un Tuner di Livello 3. Con Usagi di Livello 3 arrivi a 6.",
+        "Per l’Evocazione Synchro serve un solo Tuner. I Livelli sono uguali, ma solo Mèo Thỉnh Kinh è un Tuner."
+      ],
+      "answer": 1,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "CW4",
+          "goal": "Evoca Usagi (CW4) al centro per chiamare Mèo Thỉnh Kinh.",
+          "hint": "Scegli Usagi, “Evocazione Normale” e la zona 3. Mèo Thỉnh Kinh è il primo alleato in mano che soddisfa i requisiti.",
+          "result": "Usagi chiama Mèo Thỉnh Kinh in zona 1 in Difesa. Ottieni anche un’altra Evocazione Normale per questo turno."
+        },
+        {
+          "verb": "fuse",
+          "code": "MM-E1",
+          "goal": "Usa i due mostri di Livello 3 per evocare Hoàng Thượng tramite Synchro al centro.",
+          "hint": "Premi “Apri Extra Deck”, scegli Hoàng Thượng e “Synchro • Attacco”. Seleziona Mèo Thỉnh Kinh e Usagi sul Terreno, poi la zona 3.",
+          "result": "Hoàng Thượng entra con Livello 6 e 2300 ATK. Stavolta hai combinato due Livelli 3 al posto dei Livelli 2 e 4."
+        }
+      ],
+      "summary": "Controlla la dicitura Tuner e la somma dei Livelli. Due mostri dello stesso Livello possono fare da Materiali Synchro se soddisfano i requisiti."
+    },
+    {
+      "key": "chapter8",
+      "start": 30,
+      "level": 2,
+      "title": "Tre colpi, due bersagli",
+      "intro": "L’avversario ha 6800 LP. Cứu ha uno scudo e 1100 ATK. Il frammento X6 ha solo 500 ATK. Assegna i tre attacchi per far contare anche il gatto più piccolo.",
+      "question": "Cosa succede se Chonky Cat con 3050 ATK attacca Cứu con 1100 ATK e uno scudo?",
+      "choices": [
+        "Lo scudo protegge il mostro e gli LP",
+        "Cứu è distrutto e l’avversario perde 1950 LP",
+        "Cứu perde lo scudo, l’avversario perde 1950 LP"
+      ],
+      "feedback": [
+        "Lo scudo evita al mostro una distruzione. L’avversario subisce comunque la differenza di ATK come danno.",
+        "Il calcolo degli LP è giusto. Stavolta lo scudo si rompe e Cứu resta sul Terreno.",
+        "Esatto! La differenza è di 1950 ATK. Lo scudo si rompe e Cứu resta sul Terreno, quindi un altro mostro può attaccarlo."
+      ],
+      "answer": 2,
+      "turns": [
+        {
+          "verb": "turn",
+          "code": "MM-09",
+          "goal": "Sposta Mèo Chất Lỏng (MM-09) dalla Posizione di Difesa a quella di Attacco.",
+          "hint": "Scegli Mèo Chất Lỏng in orizzontale nella zona 4 e premi “Passa in Attacco”. Anche 900 ATK bastano per battere X6.",
+          "result": "Mèo Chất Lỏng si gira in verticale con 900 ATK. Riserva i due gatti più forti al mostro con lo scudo."
+        },
+        {
+          "verb": "battle",
+          "code": "",
+          "goal": "Inizia la fase di battaglia con tutti e tre i gatti in Attacco.",
+          "hint": "Premi “Inizia la battaglia”. Manda i due più forti contro Cứu in zona 2 e tieni Mèo Chất Lỏng per X6.",
+          "result": "La battaglia inizia. Metti in conto un colpo per rompere lo scudo e uno per battere Cứu."
+        },
+        {
+          "verb": "attack",
+          "code": "CE1-MM-E1",
+          "goal": "Rompi lo scudo di Cứu con Chonky Cat (CE1-MM-E1).",
+          "hint": "Scegli Chonky Cat nella zona condivisa a sinistra, “Attacca” e Cứu nella zona 2 avversaria. Lo scudo non ferma i danni da combattimento.",
+          "result": "L’avversario perde 1950 LP e gliene restano 4850. Cứu rimane sul Terreno senza scudo."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-E4",
+          "goal": "Sconfiggi Cứu con Mèo To Đùng (MM-E4) ora che ha perso lo scudo.",
+          "hint": "Scegli Mèo To Đùng al centro, “Attacca” e Cứu nella zona 2 avversaria. Sottrai 1100 da 2750 per calcolare i danni.",
+          "result": "Cứu viene distrutto. L’avversario perde altri 1650 LP e ne conserva 3200."
+        },
+        {
+          "verb": "attack",
+          "code": "MM-09",
+          "goal": "Manda Mèo Chất Lỏng contro X6 nella zona 4 avversaria.",
+          "hint": "Scegli Mèo Chất Lỏng in zona 4, “Attacca” e X6 con 500 ATK. Un frammento nel Cimitero non conta per il Sigillo.",
+          "result": "X6 va al Cimitero. L’avversario perde 400 LP e gliene restano 2800. I tre attacchi infliggono 4000 danni in tutto."
+        }
+      ],
+      "summary": "Due mostri diversi possono attaccare lo stesso bersaglio se sopravvive al primo colpo. Anche un attaccante piccolo può eliminare un frammento decisivo."
+    },
+    {
+      "key": "seal",
+      "start": 0,
+      "level": 2,
+      "title": "Sei frammenti del Sigillo",
+      "intro": "Puoi vincere anche con il Sigillo. Cerca i codici da X1 a X6 in mano e sul tuo Terreno. Ogni frammento evocato può cercarne un altro nel Deck.",
+      "question": "Quale combinazione completa il Sigillo e ti fa vincere?",
+      "choices": [
+        "Quattro codici in mano e gli altri due scoperti",
+        "Sei carte in mano con soli cinque codici diversi",
+        "Cinque codici in mano e l’ultimo coperto"
+      ],
+      "feedback": [
+        "Esatto! Fra la mano e i mostri scoperti sul tuo Terreno hai tutti e sei i codici diversi.",
+        "Ogni codice conta una volta sola. Con un doppione fra le sei carte ti manca ancora un altro frammento.",
+        "Un frammento coperto non conta ancora. Deve essere nella tua mano o scoperto sul tuo Terreno."
+      ],
+      "answer": 0,
+      "turns": [
+        {
+          "verb": "summon",
+          "code": "X4",
+          "goal": "Evoca Chân Phải của Vũ Công Người Brazil (X4) in zona 2.",
+          "hint": "Scegli la gamba destra, X4, poi “Evocazione Normale” e la zona 2. Il frammento conta anche se si trova scoperto sul tuo Terreno.",
+          "result": "X4 aggiunge X2 dal Deck alla mano. Compreso X4 sul Terreno, ora hai cinque codici diversi."
+        },
+        {
+          "verb": "cast",
+          "code": "TG-16",
+          "goal": "Gioca Lương về (TG-16) per ottenere un’altra Evocazione Normale.",
+          "hint": "Scegli Lương về in mano e premi “Attiva Magia”. Hai già usato la tua prima Evocazione Normale per X4.",
+          "result": "Peschi una carta e ottieni un’altra Evocazione Normale. Per completare il Sigillo manca solo X6."
+        },
+        {
+          "verb": "summon",
+          "code": "X3",
+          "goal": "Evoca Tay Trái của Vũ Công Người Brazil (X3) in zona 4.",
+          "hint": "Scegli il braccio sinistro, X3, poi “Evocazione Normale” e la zona 4. Anche questo frammento può cercarne un altro nel Deck.",
+          "result": "X3 trova X6. Hai X3 e X4 scoperti, con X1, X2, X5 e X6 in mano. Tutti e sei i codici sono presenti. Hai vinto!"
+        }
+      ],
+      "summary": "Riunisci i sei codici diversi fra le carte in mano e i mostri scoperti sul tuo Terreno. Hai vinto al primo turno con entrambi ancora a 8000 LP."
+    }
+  ]
+}

@@ -13,10 +13,96 @@ namespace MemeDuel
     {
         readonly List<string> lanTrace=new List<string>();
         int lanResumed,lanCommands;
+        int lanLastTurn,lanTurnChanges,lanAwayReplies;
         // In the two-player audit, briefly stop the guest from polling a
         // real transport. Its native worker stays online throughout.
         bool holdRoomInbox;
         string auditRoomClipboard;
+        static void CheckTurnOwner(Board view,int owner,int actor)
+        {
+            Verify(view.active==owner&&view.actor==actor,"LAN turn owner and decision seat");
+            Verify(OwnerLabel(view.active)==(owner==0?"LƯỢT CỦA BẠN":"LƯỢT ĐỐI THỦ"),
+                "LAN turn label follows the owner, including while responding");
+        }
+        void CheckShortRoomTurns()
+        {
+            // A shuffled deck can win before turn three. Exercise both handoffs
+            // on a separate projection without advancing the room or offline game.
+            var raw=new Board{
+                sides=roomSeat==0?Board.sides:new[]{Board.sides[1],Board.sides[0]},
+                actions=Array.Empty<Move>(),chain=Array.Empty<ChainLink>(),cues=Array.Empty<Cue>()
+            };
+            var probe=new Packet{state=raw,hint=-1,source=Array.Empty<int>(),via=Array.Empty<int>()};
+            for(int n=0;n<3;n++){
+                raw.turn=n+1;
+                raw.active=raw.actor=n%2;
+                int expected=n%2==roomSeat?0:1;
+                CheckTurnOwner(RoomPerspective.ForTable(probe,roomSeat).state,expected,expected);
+            }
+        }
+        void CheckRoomResolution()
+        {
+            // A full chain is not guaranteed in a shuffled duel. Project a set Ritual
+            // spell, a set counter and a hand response without touching either player.
+            var raw=new Board{
+                sides=roomSeat==0?Board.sides:new[]{Board.sides[1],Board.sides[0]},
+                actions=Array.Empty<Move>(),chain=Array.Empty<ChainLink>(),cues=Array.Empty<Cue>(),winner=-2
+            };
+            var probe=new Packet{state=raw,hint=-1,source=Array.Empty<int>(),via=Array.Empty<int>()};
+            Board Project()=>RoomPerspective.ForTable(probe,roomSeat).state;
+            void Reject(string reason)
+            {
+                try{Project();}
+                catch(InvalidDataException){return;}
+                throw new InvalidOperationException("LAN accepted "+reason);
+            }
+            var ritual=new ChainLink{side=0,verb="ritual",id=db.Id("PK13"),from=1,to=4,target=0};
+            var counter=new ChainLink{side=1,verb="trigger",id=db.Id("PK14"),from=4,to=-1,target=-1};
+            var hand=new ChainLink{side=0,verb="hand",id=db.Id("AH-02"),from=-1,to=-1,target=-1};
+            raw.chain=new[]{ritual,counter,hand};
+            var pending=Project();
+            Verify(pending.resolution==null,"LAN pending chain has no result");
+            raw.chain=Array.Empty<ChainLink>();
+            var settled=raw.resolution=new[]{
+                new ResolvedLink{link=ritual,outcome="applied"},
+                new ResolvedLink{link=counter,outcome="negated",cause=3},
+                new ResolvedLink{link=hand,outcome="applied"}
+            };
+            var shown=Project().resolution;
+            Verify(shown?.Length==3&&!ReferenceEquals(shown,settled)&&settled[0].link.Equals(ritual)
+                &&settled[1].link.Equals(counter)&&settled[2].link.Equals(hand),"LAN immutable resolved links");
+            for(int i=0;i<3;i++)
+                Verify(shown[i].link.Equals(pending.chain[i])&&shown[i].outcome==settled[i].outcome
+                    &&shown[i].cause==settled[i].cause,"LAN matching live and completed links");
+            Verify(shown[0].link.side==roomSeat&&shown[0].link.target==roomSeat
+                &&shown[0].link.from==(roomSeat==0?1:3)&&shown[0].link.to==(roomSeat==0?4:0)
+                &&shown[1].link.side==1-roomSeat&&shown[1].link.from==(roomSeat==0?4:0)
+                &&shown[1].cause==3&&shown[2].link.from==-1&&shown[2].link.target==-1,"LAN ritual and hidden hand response");
+            settled[0]=new ResolvedLink{link=new ChainLink{side=0,id=db.Id("AH-E1"),verb="attack",from=5,to=1,target=1},
+                outcome="lost",cause=3};
+            var lost=Project().resolution[0];
+            Verify(lost.cause==3&&lost.link.from==(roomSeat==0?5:6)&&lost.link.to==(roomSeat==0?1:3)
+                &&lost.link.target==1-roomSeat,"LAN lost target keeps public coordinates and nonadjacent cause");
+            // Clean can lose the target that left its own slot to respond, even
+            // though the third link subsequently negates that response.
+            settled[0]=new ResolvedLink{link=new ChainLink{side=0,id=db.Id("CS17"),verb="cast",from=-1,to=3,target=1},
+                outcome="lost",cause=2};
+            settled[1].link.id=db.Id("TN15");settled[1].link.from=3;
+            settled[2].link=new ChainLink{side=0,id=db.Id("CP20"),verb="trigger",from=0,to=-1,target=-1};
+            var paid=Project().resolution;
+            Verify(paid[0].cause==2&&paid[1].cause==3&&paid[0].link.to==paid[1].link.from
+                &&paid[0].link.to==(roomSeat==0?3:1),"LAN lost target can point to a negated response");
+            settled[0].cause=1;Reject("self-referential cause");
+            settled[0].cause=4;Reject("out-of-range cause");
+            settled[2].link=hand;
+            settled[0]=new ResolvedLink{link=new ChainLink{side=0,id=db.Id("CS12"),verb="cast",from=-1,to=-1,target=-1},
+                outcome="ended"};
+            Verify(Project().resolution[0].link.to==-1,"LAN concealed discard");
+            settled[0].link.to=2;settled[0].link.target=0;Reject("private discard index");
+            settled[0].link.to=-1;settled[0].link.target=-1;
+            settled[2].link.from=1;Reject("private hand response index");
+            settled[2].link=hand;settled[0].outcome="unknown";Reject("unknown outcome");
+        }
         void CheckRoomFrame(LanTransport.Event e,string digest)
         {
             if(scenario!="lan")return;
@@ -24,8 +110,46 @@ namespace MemeDuel
             var b=e.packet.state;
             Verify(roomRound==e.round&&Board.rev==b.rev&&roomCheck.EndsWith(PublicPosition.Short(digest),StringComparison.Ordinal),
                 "room comparison refers to the displayed frame");
+            Verify(stage.FieldSkin(0)==(e.seat==0?e.homeSkin:e.awaySkin)&&
+                stage.FieldSkin(1)==(e.seat==0?e.awaySkin:e.homeSkin),"LAN halves follow each seat, including on reconnect");
+            Verify(companions[0]==(e.seat==0?e.homeFamiliar:e.awayFamiliar)&&
+                companions[1]==(e.seat==0?e.awayFamiliar:e.homeFamiliar),"LAN companions follow each seat, including on reconnect");
+            ConfirmSeat(0,e.seat==0?e.homeSkin:e.awaySkin,e.seat==0?e.homeFamiliar:e.awayFamiliar);
+            ConfirmSeat(1,e.seat==0?e.awaySkin:e.homeSkin,e.seat==0?e.awayFamiliar:e.homeFamiliar);
+            int owner=e.first^((b.turn-1)&1);
+            Verify(b.turn>=1&&Board.turn==b.turn&&b.active==owner,"LAN opening seat alternates each turn");
+            CheckTurnOwner(Board,owner==e.seat?0:1,b.actor==e.seat?0:1);
+            bool localDecision=!b.Over&&b.actor==e.seat;
+            Verify((Board.actions.Length>0)==localDecision&&human==(localDecision&&RoomInput),
+                "LAN only the decision seat receives controls");
+            if(RoomSurrender(b))
+                Verify((b.resolution?.Length??0)==0&&(Board.resolution?.Length??0)==0,
+                    "LAN surrender cannot replay the last resolved chain");
+            if(b.resolution?.Length>0){
+                Verify(Board.chain.Length==0&&Board.resolution?.Length==b.resolution.Length,
+                    "LAN completed chain replaces the response window");
+                for(int i=0;i<b.resolution.Length;i++){
+                    var raw=b.resolution[i];var shown=Board.resolution[i];
+                    Verify(shown.link.id==raw.link.id&&shown.link.side==(raw.link.side^roomSeat)
+                        &&shown.link.target==(raw.link.target<0?-1:raw.link.target^roomSeat)
+                        &&shown.outcome==raw.outcome&&shown.cause==raw.cause,"LAN completed chain keeps activation order");
+                }
+            }
+            if(!b.Over){
+                int links=Board.chain.Length;
+                Verify(Board.actor==(links==0?Board.active:1-Board.chain[links-1].side),
+                    "LAN priority belongs to the other side after a chain link");
+                if(links>0&&localDecision)
+                    Verify(Verb("pass")>=0&&(Verb("trigger")>=0||Verb("hand")>=0),"LAN legal response and pass");
+            }
             string line=FormattableString.Invariant($"{e.round} {b.rev} {digest}");
-            if(lanTrace.Count==0||lanTrace[lanTrace.Count-1]!=line)lanTrace.Add(line);
+            if(lanTrace.Count==0||lanTrace[lanTrace.Count-1]!=line){
+                lanTrace.Add(line);
+                if(e.round!=1)return;
+                if(lanLastTurn>0&&b.turn==lanLastTurn+1)lanTurnChanges++;
+                lanLastTurn=b.turn;
+                if(localDecision&&Board.active==1)lanAwayReplies++;
+            }
         }
         IEnumerator NetworkWait(Func<bool> ready,string label,float limit=40)
         {
@@ -312,6 +436,7 @@ namespace MemeDuel
                 yield return NetworkWait(()=>File.Exists(finished),"reconnect journal checked");
                 yield break;
             }
+            yield return ConfirmCosmeticOnly(false);
             string beforeMenu=roomDigest;
             Pop(Overlay.Pause);
             yield return Drawn;Snap("position-code");
@@ -320,15 +445,17 @@ namespace MemeDuel
             int count=File.Exists(sent+2)?2:1;
             yield return NetworkWait(()=>frames.Count>=count,"receive before disconnect");
             Verify(Board.rev==0&&frames.Count==count,"menu keeps old board");
-            var expected=new List<string>(history);
+            var expected=history.ConvertAll(e=>(e.label,e.resolution));
             foreach(var e in frames){
                 var position=RoomPerspective.ForTable(e.packet,roomSeat).state;
                 foreach(var cue in position.cues){
                     var label=cue.text;
                     if(string.IsNullOrWhiteSpace(label))
                         label=cue.kind=="attack"?db.Name(cue.id)+" tấn công":cue.id>=0?db.Name(cue.id):null;
-                    if(!string.IsNullOrEmpty(label))expected.Add(label);
+                    if(!string.IsNullOrEmpty(label))expected.Add((label,null));
                 }
+                if(position.resolution?.Length>0)
+                    expected.Add((position.resolution.Length>1?"Đã giải chuỗi":"Đã xử lý 1 mắt xích",position.resolution));
             }
             Verify(lan.SimulateDrop(),"disconnect queued moves");
             yield return NetworkWait(()=>catchUpFrames==count,"resume before leaving menu");
@@ -336,18 +463,28 @@ namespace MemeDuel
             Snap("queued-position");
             yield return Press("TRỞ LẠI BÀN");
             yield return NetworkWait(()=>frames.Count==0&&lanResumed>0,"replay queued moves");
-            Verify(Board.rev==count&&history.Count==expected.Count&&historyTeam.Count==history.Count&&roomDigest!=beforeMenu,"keep full journal");
+            Verify(Board.rev==count&&history.Count==expected.Count&&roomDigest!=beforeMenu,"keep full journal");
             Pop(Overlay.Pause);yield return Drawn;Snap("resumed-position");ClosePopup();
-            for(int i=0;i<expected.Count;i++)Verify(history[i]==expected[i],"one copy of each public cue");
+            for(int i=0;i<expected.Count;i++){
+                var entry=history[i];var links=expected[i].resolution;
+                Verify(entry.label==expected[i].label,"one copy of each public cue");
+                if(links==null){
+                    Verify(entry.resolution==null&&(entry.side==LinkEvent||entry.side==TieEvent||(uint)entry.side<2),"public cue owner");
+                    continue;
+                }
+                Verify(entry.side==ChainEvent&&entry.resolution?.Length==links.Length,"one copy of each settled chain");
+                for(int j=0;j<links.Length;j++)
+                    Verify(entry.resolution[j].Equals(links[j]),"reconnected chain retains all public links");
+            }
             Debug.Log("LAN journal • kept "+count+" actions • "+history.Count+" labels");
             if(!Board.Over){
                 Pop(Overlay.Log);yield return Drawn;Snap("resumed-journal");ClosePopup();
             }
             File.WriteAllText(finished,"ok");
         }
-        IEnumerator CheckRoomReturn()
+        IEnumerator CheckRoomReturn(int skin,int companion)
         {
-            int initial=roomDeck,stock=profile.home,skin=profile.skin,pet=profile.familiar;
+            int initial=roomDeck,stock=profile.home;
             bool prefer=profile.preferVerified;
             int other=stock/6*6;
             if(other==stock)other++;
@@ -365,15 +502,17 @@ namespace MemeDuel
             Verify(page==Place.Home&&inviteField==""&&invitePreview==null&&roomProblem==null,
                 "second Escape returns home and forgets the invite");
             yield return Press("Linh thú");
-            yield return Press(skin==0?"Phố đèn lồng":"Toàn cầu");
-            int companion=(pet+1)%4;
+            if(companion>=4)yield return Press("Bộ sân");
             yield return Press(DuelStage.Names[companion]);
             yield return Press("CHỌN "+DuelStage.Names[companion].ToUpperInvariant());
+            Verify(profile.familiar==companion&&profile.skin==0,"a companion leaves the selected half intact");
+            yield return Press(FieldName(skin));
             Back();yield return Drawn;
             yield return Press("ĐẤU VỚI BẠN");
             Verify(!roomHost&&roomFirst==1&&roomDeck==other&&networkPage==other/6,"guest, opener and LAN deck retained");
-            Verify(profile.familiar==companion&&profile.skin==1-skin&&manualIP==""&&inviteField=="","fresh address after wardrobe");
+            Verify(profile.familiar==companion&&profile.skin==skin&&manualIP==""&&inviteField=="","independent choices and fresh address after wardrobe");
             Verify(profile.home==stock&&profile.preferVerified==prefer,"offline choices untouched");
+            Snap("room-appearance");
             yield return Press("Tạo phòng");
             Verify(roomFirst==1,"host still knows who starts");
             yield return Press("Ngẫu nhiên");
@@ -383,7 +522,7 @@ namespace MemeDuel
             Verify(roomDeck==other,"remember manual stock pick");
             yield return Press("Chọn "+db.decks[stock].name);
             yield return Press(FullArtLabel);
-            profile.skin=skin;profile.familiar=pet;toastEnd=0;Apply();SaveProfile();
+            toastEnd=0;
             int normal=db.PlayIndex("meo"),full=db.PlayIndex("verified-meo");
             Verify(db.PlayDeck(normal).name==db.PlayDeck(full).name,"ambiguous display name");
             string host=RoomDeckLabels(true,normal,full),guest=RoomDeckLabels(false,normal,full);
@@ -416,14 +555,14 @@ namespace MemeDuel
             // Model the first snapshot after a lost rematch opening, without touching the wire or current board.
             var first=new Board{rev=3,winner=-2,cues=new[]{new Cue{side=1,text="Nước mới nhất"}}};
             BeginHistory(first);
-            Verify(history.Count==2&&historyTeam[0]==LinkEvent&&history[0].Contains("thiếu 2 nước")&&
-                history[1]=="Nước mới nhất"&&historyTeam[1]==1,"opening gap precedes latest cue");
+            Verify(history.Count==2&&history[0].side==LinkEvent&&history[0].label.Contains("thiếu 2 nước")&&
+                history[1].label=="Nước mới nhất"&&history[1].side==1,"opening gap precedes latest cue");
             first.rev=1;BeginHistory(first);
-            Verify(history.Count==1&&historyTeam[0]==1,"first decision has no gap");
+            Verify(history.Count==1&&history[0].side==1,"first decision has no gap");
             first.rev=3;first.winner=0;first.reason="Đầu hàng";first.cues=Array.Empty<Cue>();
             BeginHistory(first);
-            Verify(history.Count==2&&historyTeam[0]==LinkEvent&&history[0].Contains("thiếu 3 nước")&&
-                history[1]=="Xin thua ván này."&&historyTeam[1]==1,"surrender carries no previous decision");
+            Verify(history.Count==2&&history[0].side==LinkEvent&&history[0].label.Contains("thiếu 3 nước")&&
+                history[1].label=="Xin thua ván này."&&history[1].side==1,"surrender carries no previous decision");
             BeginHistory(Board);
         }
         void CheckInterruptedOrders()
@@ -444,7 +583,13 @@ namespace MemeDuel
             string root=role=="guest"?Path.GetDirectoryName(audit):audit;
             string note=external?Option("-duelLink"):Path.Combine(root,"room.once");
             profile.home=db.Preset(host?"meo":"ai-hoi");profile.away=db.Preset("meo");
-            profile.skin=host?0:1;profile.familiar=host?1:3;
+            // Deliberately cross the orbit and reef companions. Each player chooses both
+            // from the wardrobe before joining. Keep the Linux example on its original IDs.
+            int ownSkin=external?1:host?3:2,otherSkin=external?1:host?2:3;
+            int ownPet=external?3:host?6:7,otherPet=external?2:host?7:6;
+            bool ExpectedStyles()=>stage.FieldSkin(0)==ownSkin&&stage.FieldSkin(1)==otherSkin&&
+                companions[0]==ownPet&&companions[1]==otherPet;
+            profile.skin=profile.familiar=0;
             profile.shortEffects=true;profile.reduced=true;
             // A real local game and its replay must survive hosting and joining.
             seedForTest=3419;StartGame(-1,true);EndDeal();Hint();Do(picked);Home();
@@ -468,7 +613,7 @@ namespace MemeDuel
             Verify(db.IsCurated(roomDeck)&&roomDeck==db.decks.Length+pickHome&&networkPage==0,"reviewed first network match");
             Snap("first-lobby");
             manualIP=typed;ApplyRoomAddresses(local,false);
-            yield return CheckRoomReturn();
+            yield return CheckRoomReturn(ownSkin,ownPet);
             bool full=Option("-duelPicks")=="verified";
             if(!full)yield return Press(StockLabel);
             if(full){
@@ -560,20 +705,29 @@ namespace MemeDuel
                 }finally{holdRoomInbox=false;}
             }
             yield return NetworkWait(()=>NetworkMatch,"seats");
+            CheckRoomResolution();
             if(!host&&!external)Verify(!recovering&&!RoomInterrupted,"first state clears join retry");
             if(host&&File.Exists(note)&&ReadInvite(note)==sentInvite)File.Delete(note);
             Verify(page==Place.Arena&&roomRound==1&&roomSeat==(host?0:1),"role");
             Verify(inviteField==""&&roomCode==null&&roomInvite==null,"clear used invitation");
-            Verify(stage.FieldSkin(0)==profile.skin&&companions[0]==profile.familiar,"my field");
-            if(external)Verify(stage.FieldSkin(1)==1&&companions[1]==2,"Linux field");
-            else{
-                Verify(stage.FieldSkin(1)==(host?1:0)&&companions[1]==(host?3:1),"other field");
-                Verify(match.first==(host?0:1),"initial order");
-            }
+            Verify(ExpectedStyles(),"both fields and independently selected companions");
+            if(!external)Verify(match.first==(host?0:1),"initial order");
             Verify(openedWith==roomDeck,"accepted deck choice");
             Snap("dealt");
             if(!external&&!Board.Over){
                 CheckFirstRoomHistory();
+                Pop(Overlay.Pause);yield return Drawn;
+                yield return Press("Xem bộ của bạn");
+                Verify(overlay==Overlay.Roster&&roster==db.PlayDeck(openedWith)&&members.Count>0,"local starting list for this seat");
+                Snap("room-starting-list");
+                yield return Press("Quay lại");
+                Verify(overlay==Overlay.Pause,"return from starting list to room");
+                yield return Press("TRỞ LẠI BÀN");
+                OpenStatus();yield return Drawn;
+                Verify(overlay==Overlay.Status&&statusUnits.Count==0&&activeRules.Count==0,"empty opening on own side");
+                yield return Press("ĐỐI THỦ");
+                Verify(statusSeat==1&&statusUnits.Count==0&&activeRules.Count==0,"no private information in field effects");
+                yield return Press("Về bàn đấu");
                 yield return PendingRoomActions(host,root);
             }
             bool drop=false,photo=false;
@@ -607,9 +761,10 @@ namespace MemeDuel
                         }
                         ClosePopup();
                         yield return NetworkWait(()=>lanResumed>previous,"resume");
+                        Verify(ExpectedStyles(),"resume keeps both fields and companions");
                         if(missing){
                             Verify(Board.rev==before&&sentMove==null&&!orderSent&&interrupted.order==RoomOrder.None&&
-                                history[history.Count-1]==ChooseAgain&&historyTeam[history.Count-1]==LinkEvent&&
+                                history[history.Count-1].label==ChooseAgain&&history[history.Count-1].side==LinkEvent&&
                                 toast==ChooseAgain,"unconfirmed move can be reselected but never replayed");
                             yield return Drawn;Snap("move-not-received");
                         }
@@ -626,6 +781,10 @@ namespace MemeDuel
                 yield return Drawn;
             }
             Verify(Board.Over&&Board.winner>=-1,"terminal position");
+            if(Board.turn<3)CheckShortRoomTurns();
+            else Verify(lanTurnChanges>=2,"LAN observed at least two changes of turn");
+            Debug.Log("LAN round 1 • seat "+roomSeat+" • live turn changes "+lanTurnChanges+
+                " • replies on rival turn "+lanAwayReplies+(Board.turn<3?" • short game projection checked":""));
             if(host){
                 yield return NetworkWait(()=>!ReceiptMissing,"guest read round one");
                 Verify(roomReceipt==(roomRound,Board.rev,Board.winner),"natural result confirmed");
@@ -640,6 +799,7 @@ namespace MemeDuel
                 // In the curated run both seats stay with reviewed artwork.
                 if(!full&&!host)yield return Press("Sang "+FullArtLabel);
                 int nextPick=roomDeck;
+                Verify(StartingList==db.PlayDeck(openedWith),"changing a vote keeps the finished round deck");
                 Verify(db.IsCurated(nextPick)==(full||!host),"rematch group before voting");
                 // Host votes first. The guest votes without reading that vote,
                 // then receives the opponent's ready frame ahead of its own.
@@ -666,8 +826,9 @@ namespace MemeDuel
                 yield return NetworkWait(()=>roomRound==2,"rematch");
                 if(dealing)EndDeal();
                 Verify(match.first==(host?1:0)&&Board.rev==0&&roomDeck==nextPick,"swap and use submitted deck");
+                Verify(StartingList==db.PlayDeck(nextPick),"starting list follows the new round");
                 Verify(!orderSent&&!ResultKnown&&!ReceiptMissing,"clear previous outcome");
-                Verify(stage.FieldSkin(0)==profile.skin&&stage.FieldSkin(1)==(host?1:0),"retain skin");
+                Verify(ExpectedStyles(),"rematch keeps both fields and companions");
                 yield return NetworkWait(()=>!dealing&&!stage.Busy,"ready after deal");
                 Snap("again");
                 int hostDeck=db.PlayIndex(full?"verified-meo":"sinh-vien");
@@ -722,7 +883,7 @@ namespace MemeDuel
                 yield return NetworkWait(()=>showResult,"surrender");
                 Verify(Board.winner==(host?1:0)&&Board.reason=="Đầu hàng","surrender mirrors");
                 yield return NetworkWait(()=>frames.Count==0&&!recovering,"finish queued handshake");
-                Verify(history.FindAll(line=>line=="Xin thua ván này.").Count==1,"exactly one surrender cue");
+                Verify(history.FindAll(line=>line.label=="Xin thua ván này.").Count==1,"exactly one surrender cue");
                 Snap("surrender");
                 string mark=Path.Combine(audit,"result.checked");
                 File.WriteAllText(mark,"ok");
