@@ -55,10 +55,32 @@ namespace MemeDuel
                 Para(R(1317,start+35,242,89),reasonHint,16,Ivory,Face.Plain,12);
                 Text(R(1317,697,242,27),"Enter để xác nhận",14,Mint,Face.Bold);
             }
+            bool quick=canPlay&&hasChoice&&selectedId>=0&&picked>=0&&methods.Count>1&&!isHint;
+            if(quick){
+                Border(R(1301,580,274,155),Panel,Thin,10);
+                Text(R(1317,590,238,23),"CHỌN CÁCH RA BÀI",13,Sky,Face.Bold);
+                int first=moveGroup/2*2;
+                for(int j=0;j<2&&first+j<methods.Count;j++){
+                    int n=first+j;
+                    var caption=VerbLabel(methods[n].choices[0]);
+                    var spot=R(1314,622+50*j,248,41);
+                    bool active=moveGroup==n;
+                    Border(spot,active?C(0x163e4a):Hot(spot)?Card:Night,active?Mint:Thin,7,active?2:1);
+                    Mid(Inset(spot,3),caption,15,active?Mint:Ivory,Face.Bold,12);
+                    if(Hit(spot,"Đổi cách "+n)){SetMethod(n);return;}
+                }
+                if(methods.Count>2&&Button(R(1500,588,62,27),"Tiếp",null,true,13)){
+                    SetMethod((first+2)%methods.Count);return;
+                }
+            }else if(canPlay&&Board.actor==0&&!isHint&&profile.coach&&Board.chain.Length==0&&Board.phase!="discard"){
+                Border(R(1301,587,274,81),Fade,Thin,9);
+                Text(R(1316,593,245,25),Board.phase=="battle"?"KÉO ĐỂ TẤN CÔNG":"KÉO THẢ LÁ BÀI",14,Mint,Face.Bold);
+                Para(R(1316,621,243,44),Board.phase=="battle"?"Kéo quái của bạn đến mục tiêu.":"Kéo lá vào ô sáng. Lăn chuột hoặc nhấn R để đổi cách.",15,Pale,Face.Plain,12);
+            }
             if(Button(R(1301,745,274,52),"Gợi ý nước đi   [H]",null,canPlay,16))Hint();
             if(Button(R(1301,811,133,46),"Bộ phụ",null,true,15))OpenPile(0,Zone.Extra);
             if(Button(R(1445,811,130,46),"Khu loại",null,true,15))OpenPile(0,Zone.Out);
-            if(Board.active==0&&Board.phase=="main"&&!(isHint&&!string.IsNullOrEmpty(reasonHint))){
+            if(!quick&&Board.active==0&&Board.phase=="main"&&!(isHint&&!string.IsNullOrEmpty(reasonHint))){
                 Box(R(1301,688,274,39),Fade,8);
                 Mid(R(1308,691,260,33),Board.sides[0].normal>0?"Còn "+Board.sides[0].normal+" lần gọi thường":"Đã dùng lượt gọi thường",15,Ivory);
             }
@@ -84,10 +106,10 @@ namespace MemeDuel
                     "Hai thang đã sẵn sàng. Chọn quái trên tay hoặc thang ngửa trong bộ phụ rồi chọn Con lắc.";
             }
             else if(Board.phase=="discard"){a="Dọn tay";b="Chọn từng lá để bỏ xuống mộ. Bạn được giữ tối đa 6 lá.";}
-            else if(Board.phase=="battle"){a="Chọn quái";b="Chọn quái ở thế công. Khi linh thú đối thủ sáng viền, bấm vào linh thú để đánh trực tiếp.";}
+            else if(Board.phase=="battle"){a="Chọn quái";b="Kéo quái sang mục tiêu. Khi được đánh trực tiếp, kéo tới linh thú dưới thanh LP đối thủ.";}
             else if(Verb("fuse")>=0||Verb("merge")>=0){
                 a="Có thể ghép bài";b="Mở bộ phụ để xem quái đủ nguyên liệu. Chọn cách ghép và ô hạ xuống.";
-            }else if(first){a="Mở màn";b="Chọn lá sáng ở tay, rồi bấm vào ô đích. Bạn được đặt bẫy ngay. Từ lượt 2 mới có thể đánh.";}
+            }else if(first){a="Mở màn";b="Kéo lá từ tay vào ô sáng. Bạn được đặt bẫy ngay. Từ lượt 2 mới có thể đánh.";}
             else{a=Board.phase=="encore"?"Chính 2":"Đến lượt bạn";b="Viền sáng cho biết có thể dùng lá. Bấm phải để đọc kỹ. Phím H gợi ý một nước đi.";}
             Border(R(23,203,269,222),C(0x081330,.94f),Thin,12);
             Racing(43,230,13,Mint);
@@ -101,7 +123,7 @@ namespace MemeDuel
             Border(R(21,154,278,339),Panel,Team(a.side),12);
             Mid(R(34,163,252,37),human?"Đến lượt phản ứng":"Đang nối chuỗi",19,Sun,Face.Smash);
             Text(R(37,204,243,49),db.Name(a.id),20,Ivory,Face.Bold,TextAnchor.UpperLeft,true,14);
-            if(a.id>=0)Para(R(37,256,243,110),db.cards[a.id].text,16,Pale,Face.Plain,11);
+            if(a.id>=0)SummaryText(R(37,256,243,110),db.cards[a.id].text,14,Pale);
             Text(R(37,367,243,60),OpeningAction(),15,Sun,Face.Bold,TextAnchor.MiddleLeft,true,11);
             if(human){
                 int response=Array.FindIndex(Board.actions,t=>t.verb!="pass");
@@ -152,7 +174,7 @@ namespace MemeDuel
             Text(R(107,234,174,23),c.Kind+" • "+c.role,13,shade,Face.Bold,TextAnchor.MiddleLeft,false,11);
             if(Button(R(107,261,174,31),"Chi tiết",null,true,14))Inspect(selectedId);
             if(picked<0){
-                Para(R(35,305,246,112),c.text,16,Pale,Face.Plain,11);
+                SummaryText(R(35,305,246,112),c.text,14,Pale);
                 Para(R(35,423,246,59),Board.actor==0?"Chưa có nước hợp lệ cho lá này trong pha hiện tại.":"Chờ tới lượt của bạn.",15,Sun,Face.Bold);
                 return;
             }
@@ -176,7 +198,7 @@ namespace MemeDuel
             }else if(Board.actions[picked].verb=="pendulum"){
                 Mid(R(33,344,251,24),PendulumWindow(),16,Mint);
                 Mid(R(33,368,251,23),"Quái đã chọn    /    Cấp "+c.level,14,Pale);
-            }else Text(R(33,341,251,53),c.text,14,Pale,Face.Plain,TextAnchor.MiddleLeft,true,11);
+            }else SummaryText(R(33,341,251,52),c.text,13,Pale);
             var targets=Targets();
             int m=targets.Count;
             if(m>1){
@@ -187,7 +209,9 @@ namespace MemeDuel
             string target=TargetText(picked);
             if(m>1)target=(targets.IndexOf(picked)+1)+"/"+m+"  "+TargetText(picked);
             Text(R(m>1?70:33,394,m>1?176:250,41),target,14,Sun,Face.Bold,TextAnchor.MiddleCenter,true,10);
-            if(Button(R(33,438,250,43),VerbLabel(picked),Sun,canPlay,17,true))Do(picked);
+            var command=R(33,438,250,43);
+            if(canPlay&&methods.Count>0&&HoldCard(command,selectedZone,selectedSide,selectedIndex,selectedId,false,true))return;
+            if(Button(command,VerbLabel(picked),Sun,canPlay,17,true))Do(picked);
         }
         void ReplayControls()
         {

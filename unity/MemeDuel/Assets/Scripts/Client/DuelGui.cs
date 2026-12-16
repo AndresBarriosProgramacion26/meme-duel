@@ -92,6 +92,27 @@ namespace MemeDuel
             GUI.Label(r,copy,style);
             GUI.color=Color.white;
         }
+        // Narrow summaries have an adjacent detail action. Keep complete lines
+        // visible and signal an excerpt instead of cutting the first or last row.
+        public static void SummaryText(Rect r,string text,int px,Color color)
+        {
+            if(Event.current.type!=EventType.Repaint||string.IsNullOrEmpty(text))return;
+            var style=TextStyle(px,Face.Plain,TextAnchor.MiddleLeft,true);
+            copy.text=text;
+            if(style.CalcHeight(copy,r.width)>r.height-2){
+                int lo=0,hi=text.Length;
+                while(hi-lo>1){
+                    int n=(lo+hi)/2;
+                    copy.text=text.Substring(0,n)+"…";
+                    if(style.CalcHeight(copy,r.width)<=r.height-2)lo=n;else hi=n;
+                }
+                int edge=text.LastIndexOf(' ',lo);
+                if(edge>lo*2/3)lo=edge;
+                if(lo>0&&char.IsHighSurrogate(text[lo-1]))lo--;
+                text=text.Substring(0,lo).TrimEnd()+"…";
+            }
+            Text(r,text,px,color,Face.Plain,TextAnchor.MiddleLeft,true);
+        }
         public static void Mid(Rect r,string text,int px,Color c,Face f=Face.Bold,int min=0)=>Text(r,text,px,c,f,TextAnchor.MiddleCenter,false,min);
         public static void Right(Rect r,string text,int px,Color c,Face f=Face.Bold,int min=0)=>Text(r,text,px,c,f,TextAnchor.MiddleRight,false,min);
         public static void Para(Rect r,string text,int px,Color c,Face f=Face.Plain,int min=0)=>Text(r,text,px,c,f,TextAnchor.UpperLeft,true,min);
@@ -148,6 +169,7 @@ namespace MemeDuel
         }
         public static bool Inside=>Mouse.x>=0&&Mouse.y>=0&&Mouse.x<Size.x&&Mouse.y<Size.y;
         public static bool Hot(Rect r)=>!Block&&Inside&&r.Contains(Mouse);
+        public static void ConsumePointer()=>Consumed=true;
         public static bool Hit(Rect r,string note=null,bool quiet=false,int button=0)
         {
             if(note!=null && !Block && Event.current.type==EventType.Repaint)Inspected?.Invoke(note,r);

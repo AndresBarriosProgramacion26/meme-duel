@@ -782,10 +782,10 @@ namespace MemeDuel
             }
             if (notice != null && Time.unscaledTime < noticeUntil)
             {
-                float width = Mathf.Clamp(Width(notice, 16, Face.Bold) + 62, 330, 1000);
-                var r = R(800 - width / 2, 24, width, 48);
+                // Keep undo and all adjacent header actions live and fully visible.
+                var r = isEditor && modal == Window.None ? R(568, 14, 337, 60) : R(97, 12, affinity >= 0 ? 258 : 363, 63);
                 Border(r, Ink, warning ? Warning : Mint, 10, 2);
-                Mid(Inset(r, 7), notice, 16, Ivory, Face.Bold, 12);
+                Text(Inset(r, 6), notice, 16, Ivory, Face.Bold, TextAnchor.MiddleCenter, true, 11);
             }
         }
 

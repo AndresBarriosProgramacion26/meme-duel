@@ -9,7 +9,7 @@ namespace MemeDuel
     internal sealed partial class DuelClient
     {
         // Each row references an already legal move. Filtering costs changes the
-        // proposed payment, never the match. Only the ordinary confirmation plays it.
+        // proposed payment. A drop reserves its target until the cost is confirmed.
         readonly List<int> materialOptions=new List<int>(),ingredients=new List<int>();
         int selectedPayment,optionPage,ingredientPage,chainPage;
         ulong requiredCards;
@@ -27,6 +27,7 @@ namespace MemeDuel
             var m=methods[moveGroup];
             ulong available=0;
             for(int j=0;j<m.payment.Count;j++){
+                if(WaitingForPayment&&!m.payment[j].Exists(action=>SameDrop(action,payDestination)))continue;
                 ulong mask=Board.actions[m.payment[j][0]].material;
                 if((mask&requiredCards)!=requiredCards)continue;
                 materialOptions.Add(j);available|=mask;
@@ -112,9 +113,14 @@ namespace MemeDuel
                 if(Button(r,text,n==selectedPayment?Mint:(Color?)null,true,14))selectedPayment=n;
             }
             if(Button(R(490,751,207,54),"Quay lại")){ClosePopup();return;}
-            Text(R(721,741,380,73),"Bạn vẫn có thể đổi ô trên bàn trước khi xác nhận.",15,Pale,Face.Plain,TextAnchor.MiddleLeft,true,13);
+            Text(R(721,741,380,73),WaitingForPayment?"Xác nhận nhóm này sẽ trả chi phí và ra bài ở ô vừa thả.":"Bạn vẫn có thể đổi ô trên bàn trước khi xác nhận.",15,Pale,Face.Plain,TextAnchor.MiddleLeft,true,13);
             if(Button(R(1111,748,359,61),"DÙNG NHÓM NÀY",Sun,true,19,true)){
-                SetPayment(selectedPayment);ClosePopup();
+                if(WaitingForPayment){
+                    int index=PaymentTarget(selectedPayment);
+                    if(!SameDrop(index,payDestination))return;
+                    ClosePopup();
+                    if(index>=0)Do(index);
+                }else{SetPayment(selectedPayment);ClosePopup();}
             }
         }
         string OpeningAction()

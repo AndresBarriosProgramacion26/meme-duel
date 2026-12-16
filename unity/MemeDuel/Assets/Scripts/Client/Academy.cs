@@ -27,7 +27,7 @@ namespace MemeDuel
         StudyPart studyPart;
         int studyPick,studyStep,studyAction,quizChoice=-1;
         ulong studyPaid;
-        bool studyHint,studyExtra,studySummary;
+        bool studyHint,studyExtra,studySummary,studyPlaced;
         string studyMistake;
         Moment studyLine;
         StudyLesson CurrentStudy=>book.lessons[studyPick];
@@ -128,7 +128,7 @@ namespace MemeDuel
         void ResetStudyChoice()
         {
             studyPart=Source(Intended)==Zone.None?StudyPart.Method:StudyPart.Card;
-            studyExtra=false;studyMistake=null;studyPaid=0;
+            studyExtra=false;studyMistake=null;studyPaid=0;studyPlaced=false;
         }
         void PickStudyMethod()
         {
@@ -139,7 +139,7 @@ namespace MemeDuel
         void StudyMaterials()
         {
             if(studyPaid!=Intended.material)studyPart=StudyPart.Material;
-            else if(Aim(studyAction)!=Target.None)studyPart=StudyPart.Destination;
+            else if(!studyPlaced&&Aim(studyAction)!=Target.None)studyPart=StudyPart.Destination;
             else ResolveStudy();
         }
         void ResolveStudy()

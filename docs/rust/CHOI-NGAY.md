@@ -6,6 +6,8 @@ Giải nén toàn bộ thư mục vào một chỗ bạn có quyền ghi, chẳn
 
 - **Hướng dẫn chơi → Cơ bản → Lá đầu tiên**. [15 bài hướng dẫn](HUONG-DAN-CHOI.md) có câu hỏi và 39 bước thực hành trên bàn. Nhấn **H** để xem vị trí cần bấm và **Esc** để trở về danh sách.
 
+- **Ra bài** bằng cách bấm lá rồi chọn lệnh, hoặc giữ chuột kéo lá vào ô sáng. Có thể bấm chọn thế rồi kéo nút lệnh vàng đến ô muốn đặt. Khi kéo, dùng **R** để đổi cách nếu có nhiều lựa chọn. Chuột phải hoặc **Esc** để hủy.
+
 - **Đấu tự do → 4 bộ đủ ảnh**. Thử Mèo Meme đấu với Ai Hỏi, chọn độ khó Chiến thuật. Bốn bộ này đã được đối chiếu cả hình và nguồn. Một số lá trong nhóm 35 bộ mẫu còn chờ ảnh.
 - **Đấu tự do → 35 bộ mẫu → Học cách đánh**. Mở Bộ Tộc Mixi để tập gọi đồng đội theo thứ tự, hoặc chọn Chicken Gang để thử ghép ba quái cấp 2. Mọi mặt bài hiện trong 35 đường hướng dẫn đã được đối chiếu. Tự đổi nước, xem bộ phụ hoặc chơi tiếp có thể gặp những lá còn chờ ảnh.
 - **Chơi cốt truyện**. Lấy bộ Mèo Meme ở chương đầu. Nhấn **H** để xem cách đánh rồi **Enter** để đi nước gợi ý. Thử đổi nước khi bạn muốn.

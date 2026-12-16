@@ -137,6 +137,7 @@ namespace MemeDuel
         }
         void Change(Place next)
         {
+            CancelCarry();EndDragPayment();
             EndDeal();
             if(page==Place.Arena&&next!=Place.Arena&&arenaNotice)toastEnd=0;
             if(page==Place.ClipRoom&&next!=Place.ClipRoom)CloseClipRoom();
@@ -155,7 +156,7 @@ namespace MemeDuel
         bool arenaNotice,toastOnResult;
         bool HasToast=>toastEnd>Time.unscaledTime&&!string.IsNullOrEmpty(toast);
         // The room header carries the version both players must be able to compare.
-        float ToastTop=>page==Place.Rooms?826:38;
+        float ToastTop=>page==Place.Rooms?826:page==Place.Setup?840:page==Place.Arena?75:38;
         void Tell(string msg,float life=3.6f,bool overResult=false)
         {
             arenaNotice=false;toastOnResult=overResult;toast=msg;toastEnd=Time.unscaledTime+life;
@@ -212,6 +213,7 @@ namespace MemeDuel
         {
             if(isAudit)return;
             if(Input.GetKeyDown(KeyCode.F11))ToggleScreen();
+            if(CarryKeys())return;
             if(Input.GetKeyDown(KeyCode.Escape)){Back();return;}
             if(overlay!=Overlay.None)return;
             if(page==Place.Academy||page==Place.Guided){StudyKeys();return;}
@@ -273,6 +275,7 @@ namespace MemeDuel
         }
         void ClosePopup()
         {
+            if(overlay==Overlay.Materials)EndDragPayment();
             if(overlay==Overlay.ConfirmQuit&&interruptQuit){RestoreMenu();return;}
             if(overlay==Overlay.Options)SaveProfile();
             if(overlay==Overlay.Inspect&&seeSource){seeSource=false;return;}
@@ -290,9 +293,11 @@ namespace MemeDuel
             Begin();
             var previous=page;
             try{
+                TrackCarry();
                 bool popup=overlay!=Overlay.None;
-                G.Block=popup||RoomInterrupted;
-                switch(page){
+                G.Block=popup||RoomInterrupted||Carrying;
+                if(Carrying)CarryBoard();
+                else switch(page){
                     case Place.Home:Landing();break;
                     case Place.Academy:StudyMenu();break;
                     case Place.Guided:StudyBoard();break;
@@ -308,12 +313,13 @@ namespace MemeDuel
                     case Place.Framing:DrawFraming();break;
                 }
                 G.Block=false;
+                DrawReturningCard();
                 if(previous==Place.Arena&&page==Place.Arena&&NetworkMatch&&!popup){
                     if(RoomInterrupted)BrokenLink();else NetworkBanner();
                 }
                 if(previous==page && popup && overlay!=Overlay.None)Popup();
                 bool covering=overlay==Overlay.Training||page==Place.Arena&&overlay==Overlay.None&&(dealing||stage.Spotlight||stage.FullOverlay||(showResult&&!toastOnResult));
-                if(!covering&&!RoomInterrupted&&HasToast){
+                if(!covering&&!RoomInterrupted&&!Carrying&&HasToast){
                     float width=Mathf.Clamp(Width(toast,17,Face.Bold)+66,420,1290);
                     Border(R(800-width/2,ToastTop,width,53),Ink,Mint,12,2);
                     Mid(R(817-width/2,ToastTop,width-34,53),toast,17,Ivory,Face.Bold,12);

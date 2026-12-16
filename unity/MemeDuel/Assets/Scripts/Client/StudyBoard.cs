@@ -124,11 +124,14 @@ namespace MemeDuel
                     studyExtra=!studyExtra;studyMistake=null;return true;
                 }
             }else if(method){
-                if(Button(R(1312,496,250,52),VerbLabel(studyAction),StudyColor,true,17)){PickStudyMethod();return true;}
+                var action=R(1312,496,250,52);
+                if(src!=Zone.None&&HoldCard(action,src,0,m.from,packet.source[studyAction],false,true))return true;
+                if(Button(action,VerbLabel(studyAction),StudyColor,true,17)){PickStudyMethod();return true;}
             }else{
                 string detail=src==Zone.None?"":db.Name(packet.source[studyAction]);
                 if(studyPart==StudyPart.Spell)detail=db.Name(Board.sides[0].hand[m.via]);
                 if(studyPart==StudyPart.Material)detail=studyHint?Cost(studyAction):"Chọn từng lá trên sân";
+                if(studyPart==StudyPart.Card&&(!extra||studyExtra))detail+="\nBấm lá hoặc kéo đến đích";
                 if(studyPart==StudyPart.Destination&&studyHint)
                     detail=Aim(studyAction)==Target.Direct?"Ngay dưới LP đối thủ":StudyTag(Aim(studyAction)==Target.Support?Zone.Back:Zone.Unit,m.to);
                 Para(R(1313,495,246,67),detail,18,Sky,Face.Bold,14);
@@ -146,22 +149,24 @@ namespace MemeDuel
             var zone=studyExtra?Zone.Extra:Zone.Hand;
             var ids=studyExtra?Board.sides[0].extra:Board.sides[0].hand;
             if(ids.Length==0)return false;
-            float pitch=Math.Min(116f,928f/ids.Length);
-            float w=pitch-7,h=w*1.4f;
+            float pitch=Math.Min(90f,906f/ids.Length);
+            float w=Math.Min(79,pitch-7),h=w*Prints.FaceH/Prints.FaceW;
             float x=800-ids.Length*pitch*.5f;
             for(int i=0;i<ids.Length;i++){
+                if(zone==Zone.Hand&&HiddenByDrag(i))continue;
                 bool wanted=StudyWants(zone,0,i);
                 bool lit=wanted&&studyHint;
-                var r=R(x+i*pitch+3,885-h,w,h);
-                if(lit)r.y-=14;
+                var r=R(x+i*pitch+(pitch-w)/2,886-h,w,h);
+                if(lit&&!profile.reduced)r.y-=1;
                 bool over=Hot(r);
-                if(lit||over)Border(Inset(r,-4),Ink,lit?Mint:Sky,9,3);
+                if(lit||over)Border(Inset(r,-4),Ink,lit?Mint:Sky,9,2.5f);
                 prints.DrawFace(r,ids[i],6);
                 if(studyExtra||over||lit){
-                    var tag=R(r.center.x-Math.Min(59,pitch*.5f),r.y-25,Math.Min(118,pitch),24);
+                    var tag=R(r.center.x-Math.Min(50,pitch*.49f),r.yMax-26,Math.Min(100,pitch-2),24);
                     Box(tag,lit?Mint:Panel,5);
                     Mid(tag,db.cards[ids[i]].original.code,15,lit?Ink:Ivory,Face.Bold,10);
                 }
+                if(!result&&HoldCard(r,zone,0,i,ids[i]))return true;
                 if(Hit(r,null,false,1)){Inspect(ids[i]);return true;}
                 if(!result&&Hit(r,"Chọn "+zone+" "+i)){StudyTap(zone,0,i);return true;}
             }
@@ -189,13 +194,6 @@ namespace MemeDuel
                 bool lit=studyHint&&wanted;
                 bool over=Hot(r)&&!result;
                 stage.Light(s,lit||paid,over);
-                if(s.zone==Zone.Unit&&s.occupied){
-                    var u=Board.sides[s.side].units[s.index];
-                    var stat=R(r.center.x-52,r.yMax-15,104,24);
-                    Box(stat,Ink,5);
-                    string power=u.hidden?"THỦ ÚP":u.atk+" / "+(db.cards[u.id].style=="link"?"L"+db.cards[u.id].level:u.def.ToString());
-                    Mid(stat,power,16,u.hidden?Pale:u.guard?Sky:Sun,Face.Count,11);
-                }
                 if(lit||over||paid){
                     var c=paid?Sun:lit?Mint:Sky;
                     Box(R(r.x,r.y,4,r.height),c,2);Box(R(r.xMax-4,r.y,4,r.height),c,2);
@@ -204,7 +202,15 @@ namespace MemeDuel
                     Box(tag,c,5);
                     Mid(tag,paid?"ĐÃ CHỌN":s.zone==Zone.Extra?"BỘ PHỤ":StudyTag(s.zone,s.index),14,Ink);
                 }
+                if(s.zone==Zone.Unit&&s.occupied){
+                    var u=Board.sides[s.side].units[s.index];
+                    var stat=R(r.center.x-52,r.yMax-19,104,24);
+                    Box(stat,Ink,5);
+                    string power=u.hidden?"THỦ ÚP":u.atk+" / "+(db.cards[u.id].style=="link"?"L"+db.cards[u.id].level:u.def.ToString());
+                    Mid(stat,power,16,u.hidden?Pale:u.guard?Sky:Sun,Face.Count,11);
+                }
                 if(s.occupied&&s.id>=0&&s.zone!=Zone.Extra&&(s.side==0||!s.concealed)&&Hit(r,null,false,1)){Inspect(s.id);return;}
+                if(!result&&s.occupied&&s.zone!=Zone.Extra&&HoldCard(r,s.zone,s.side,s.index,s.id))return;
                 if(!result&&Hit(r,"Ô "+s.zone+" "+s.side+" "+s.index)){
                     if(openPile){studyExtra=true;studyMistake=null;}
                     else StudyTap(s.zone,s.side,s.index);
