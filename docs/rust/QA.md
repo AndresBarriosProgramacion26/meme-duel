@@ -27,6 +27,7 @@ Ghi rõ bản Windows, vai trò, Wi-Fi hay mạng dây, bước cuối, lượt,
 | --- | --- | --- |
 | Tên, ảnh hoặc ghi công | Tìm mã, tên cũ có dấu và không dấu, tên meme quốc tế. Đối chiếu hồ sơ gốc. | `node --test scripts/arena/review.test.mjs`, `node scripts/arena/sources.mjs --check`, `node scripts/arena/check-guide.mjs` và cảnh `framing` |
 | Lệnh, bộ, luật thắng | `cargo test --locked -p meme-duel-core` | Kiểm toàn workspace, phát lại các ván cũ, chạy `album`, `practice` và `long` |
+| Bộ mẫu và độ khó | `node --test scripts/arena/balance-book.test.mjs scripts/arena/balance-replay.test.mjs` | [Chạy lại 17 lịch trên Rust](DOI-CHIEU-BOT.md) và ghi riêng các cặp có thay đổi |
 | Studio | `node studio/test/packet.mjs` | [Dựng hai gói](../../studio/README.md), thử nhập, xuất và mô phỏng trên Chromium, Firefox, WebKit |
 | Ảnh chờ và gói đóng góp | `python -B -X utf8 scripts/arena/inbox/test_ingest.py` | `node scripts/arena/inbox/test.mjs --timing` gồm thử mã thời gian với FFmpeg |
 | Kho bài | `firstopen` thử ngay từ khung sảnh đầu tiên, `click` thử các nút | [Ba lần đo sau khi ở sảnh](HIEU-NANG-KHO.md) và `node --test scripts/arena/performance.test.mjs` |

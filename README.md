@@ -21,6 +21,8 @@ Tiếng Việt · [English](README.en.md) · [Chơi ngay](docs/rust/CHOI-NGAY.md
 
 **Nhánh `rust/arena`** có **929 lá đang chơi**, gồm 511 quái, 276 phép và 142 bẫy. Bốn mã tạm rút vẫn giữ trong [kho 933 hồ sơ](arena/data/meme-review.json) để tra cứu và đọc lại ván cũ. [Ảnh hưởng của lần thay bộ](docs/rust/CAN-BANG-TAM-RUT.md) đã được đo trên 30.720 cặp ván. Có 35 bộ mẫu, [4 bộ đủ ảnh đã đối chiếu](docs/rust/BON-BO.md), 8 tập truyện và 3 độ khó. Trong **Kho bài**, gõ tên meme hoặc mã lá rồi mở **Gốc meme** để xem nguồn. Có thể đấu với máy hoặc thử LAN. Đã thử hai tiến trình Windows và ghép máy chủ Linux trong WSL với bản chơi Windows trên cùng máy. Chưa xác nhận trên hai máy vật lý. Một số lá chờ đúng ảnh, vẫn xem được luật và sử dụng được trong trận.
 
+Xem [bảng đối chiếu 35 bộ](docs/rust/DOI-CHIEU-BOT.md) để biết mỗi mức máy chơi tốt với bộ nào và cách một lá hỗ trợ thay đổi tỉ lệ gom đủ sáu mảnh. Dùng `node scripts/arena/balance-book.mjs` rồi mở `arena/out/guide/Can-bang.html` để lọc từng đối thủ mà không cần dựng game.
+
 ### Nhận đúng sáu mảnh
 
 Gõ **Kẻ Nhảy Múa** hoặc **Vũ Công Người Brazil** để thấy X1–X6. Đây là cùng sáu lá. Gõ **Ricardo Milos** để xem thêm lá Trang Bị US18. Chỉ sáu mã X, tính trên tay và ngửa trên sân của bạn, mới [hợp thành Phong Ấn](docs/rust/PHONG-AN.md). Lá úp, bản trùng và US18 không cộng thêm mảnh.

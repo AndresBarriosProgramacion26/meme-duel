@@ -12,6 +12,8 @@ The `rust/arena` branch includes **929 playable cards**, 35 starter decks, [four
 
 Open **Doi-chieu-meme.html** next to the Windows player to compare a card with its [meme references](arena/data/meme-review.json). The page tracks the identity of the meme and the quality of the picture match separately. Use **Xem triệu hồi → Clip X1 của bạn** in the Windows player to [preview and cue your own X1 MP4](docs/rust/CLIP-X1.md) for one session. Open **Gom-anh.html** for numbered replacements or to prepare one ZIP. Neither page submits files to a server.
 
+Run `node scripts/arena/balance-book.mjs` and open `arena/out/guide/Can-bang.html` for the [35-deck comparison](docs/rust/DOI-CHIEU-BOT.md). Filter by opponent, compare bot levels or inspect how a one-card swap affects the six-piece win rate. The offline viewer and notes are in Vietnamese.
+
 ### Find the original six pieces
 
 Search **Kẻ Nhảy Múa** or **Vũ Công Người Brazil** to see X1–X6 under their current names. **Ricardo Milos** also finds the equipment card US18. Only distinct X1–X6 codes in your hand and face up on your field count towards the win. Open **Xem triệu hồi → Xem Phá Phong Ấn** to review the ending with all six original prints.

@@ -1,5 +1,7 @@
 # Ba đối thủ trong Meme Duel
 
+Xem [kết quả ngày 16/12 trên 35 bộ](DOI-CHIEU-BOT.md) sau khi đổi danh sách chơi và điều chỉnh cách Tập sự phản ứng. Các phép đo dưới đây dành cho bản ngày 15/12.
+
 **Bộ mẫu v2.1 · Luật v2 · Đo ngày 15/12/2026.** Khi gặp Chiến thuật, Cao thủ giành **64,02% điểm**, Tập sự giành **33,80% điểm**. Các bot lần lượt cầm đủ 35 bộ mẫu, theo cùng cách chia bài và cùng bắt đầu với 8.000 LP. Một trận thắng được 1 điểm, hòa được 0,5 và thua được 0.
 
 | Mã Rust | Tên trong game | Máy ưu tiên gì |

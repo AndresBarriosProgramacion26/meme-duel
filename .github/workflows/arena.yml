@@ -61,7 +61,8 @@ jobs:
       - run: node scripts/arena/export.mjs --check
       - run: node scripts/arena/sources.mjs --inputs-only
       - run: node scripts/arena/web-frames.mjs
-      - run: node --test scripts/arena/review.test.mjs scripts/arena/performance.test.mjs
+      - run: node --test scripts/arena/review.test.mjs scripts/arena/performance.test.mjs scripts/arena/balance-book.test.mjs scripts/arena/balance-replay.test.mjs
+      - run: node scripts/arena/balance-book.mjs
       - run: node experiments/rooms/cost/verify.mjs
       - run: node --test scripts/images/*.test.mjs
       - run: npm run typecheck

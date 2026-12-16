@@ -1,5 +1,7 @@
 # Phong Ấn và cơ hội gom đủ sáu mảnh
 
+**Đối chiếu ngày 16/12** sau khi tạm rút bốn mã và cập nhật Tập sự nằm ở [bảng 34 đối thủ](DOI-CHIEU-BOT.md). Các con số dưới đây được giữ để so với bản cũ.
+
 **Bộ mẫu v2.1 · Luật v2 · Đo ngày 15/12/2026.** Gặp đủ 34 đối thủ ở mức Chiến thuật, Phong Ấn thắng nhờ gom đủ sáu mảnh trong **48,49%** tổng số ván, tăng từ **42,93%**. Tỉ lệ thắng bằng mọi cách tăng từ **48,12% lên 51,03%**. Mỗi phương án được kiểm trên cùng 34.816 ván.
 
 Lần đo này diễn ra trước khi tạm rút bốn mã. Phong Ấn giữ nguyên danh sách sau lần đó. Năm bộ đối thủ có thay đổi được đo riêng trong [kiểm tra sau tạm rút](CAN-BANG-TAM-RUT.md).

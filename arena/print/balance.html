@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Đối chiếu bộ bài · Meme Duel</title>
+<style>
+:root{--ink:#f6f7ff;--muted:#b6c0da;--bg:#090f22;--panel:#111c37;--line:#354465;--mint:#64f9ce;--sun:#ffdb52;--rose:#ff9da2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{width:min(1200px,92%);margin:auto}
+header,footer,.line,.tabs,.rail,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.line,.rail{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+header a:first-child{font-weight:900;font-size:1.4rem;font-style:italic;letter-spacing:-.05em;text-decoration:none;color:var(--ink)}
+header span,.focus{color:var(--sun)}
+header b,summary{font-size:.91rem}
+header b{color:var(--muted)}
+a{color:var(--mint);text-underline-offset:.22em}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+button,input,select{border:1px solid #596989;border-radius:9px;background:#111c37;font:inherit;font-weight:600;min-height:46px;color:inherit;max-width:100%;padding:10px 14px}
+select,input{width:100%;font-size:1rem}
+input::placeholder{color:#b6c0da}
+button,select,summary{cursor:pointer}
+button:hover,select:hover,input:hover{border-color:var(--mint)}
+button:disabled{cursor:default;color:var(--muted);border-color:var(--line)}
+button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--bg)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.1rem,4.2vw,3.65rem);line-height:1.1;letter-spacing:-.042em;text-wrap:balance;margin:17px 0 10px}
+h2{font-size:clamp(1.25rem,3vw,1.65rem);line-height:1.28;letter-spacing:-.02em}
+p,small,footer{color:var(--muted)}
+small{font-size:.88rem}
+p+p{margin-top:8px}
+p{max-width:80ch}
+.hero{padding:30px 0 24px}
+.tabs{gap:8px}
+#intro{font-size:1.06rem}
+.brief{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:0 0 20px}
+label{display:flex;flex-direction:column;gap:5px;font-size:.88rem;color:var(--muted);font-weight:650;min-width:0}
+label input,label select,summary{color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0 12px}
+.stat{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px 21px;min-width:0}
+.stat strong{display:block;font-size:clamp(1.7rem,3.3vw,2.5rem);letter-spacing:-.036em;line-height:1.25;margin:5px 0}
+.stat:first-child strong,.new{color:var(--mint)}
+.stat:nth-child(2) strong,.old{color:var(--sun)}
+.stat b{display:block;font-size:.94rem}
+details{margin:14px 0;padding:12px 0}
+summary{font-weight:700;color:var(--mint);width:fit-content}
+details p{margin-top:9px;font-size:.93rem}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) auto;align-items:end;gap:14px;margin-top:18px}
+#field{padding:23px 0 12px;border-top:1px solid var(--line)}
+#total{font-size:.94rem;font-weight:700}
+#total,#caption{color:var(--muted)}
+#caption{display:block;margin-top:6px;overflow-wrap:anywhere}
+.legend{gap:8px 24px;font-size:.92rem;margin:22px 0 13px}
+.legend span{display:inline-flex;align-items:center;gap:8px;font-weight:650}
+.dot,.square{display:inline-block;width:11px;height:11px;background:var(--mint);border-radius:50%;flex:none}
+.square{background:var(--sun);border-radius:2px}
+#axis,.entry{display:grid;grid-template-columns:minmax(158px,1.2fr) minmax(164px,2fr) minmax(132px,.9fr) minmax(132px,.9fr) minmax(98px,.7fr);gap:18px;align-items:center}
+#axis{color:var(--muted);font-size:.82rem;padding:7px 16px 9px;background:var(--bg);position:sticky;top:0;z-index:1}
+.scale{display:flex;justify-content:space-between}
+#entries{list-style:none;padding:0;margin:0}
+.entry{border-top:1px solid var(--line);padding:13px 16px}
+.entry:nth-child(odd){background:#101a33}
+.entry:hover{background:#192748}
+.entry h3{font-size:1.06rem;line-height:1.3}
+.entry b{display:block;letter-spacing:-.01em;font-size:1.13rem}
+.entry small{display:block;font-size:.8rem;line-height:1.35}
+.entry .chart{height:34px;position:relative;background:linear-gradient(transparent 47%,#48577a 47% 53%,transparent 53%)}
+.chart:before,.chart:after,.chart strong{content:"";display:block;position:absolute;top:24%;height:52%;width:1px;background:#5f7092;left:25%}
+.chart:after{left:75%}
+.chart strong{top:0;height:100%;left:50%;background:#93a2bf}
+.chart .dot,.chart .square{position:absolute;transform:translate(-50%,-50%);top:50%;height:12px;width:12px}
+.chart .dot{box-shadow:0 0 0 2px var(--panel)}
+.chart .square{height:17px;width:17px}
+.chart .join{position:absolute;top:calc(50% - 2px);height:4px;background:white}
+.positive{color:var(--mint)}
+.negative{color:var(--rose)}
+.touch{display:none}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:26px}
+footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:.88rem}
+#reset{margin-top:14px}
+.jump{font-size:.92rem;font-weight:700;text-decoration:none;white-space:nowrap}
+@media(min-width:901px){
+ header{padding:13px 0}
+ .hero{padding:20px 0 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+ h1{grid-row:1;grid-column:1;margin:0;font-size:clamp(2rem,3vw,3rem)}
+ #intro{grid-column:1/-1;font-size:1rem;max-width:115ch}
+ .tabs{grid-row:1;grid-column:2}
+ .brief{margin:0}
+ .metrics{margin:15px 0 9px}
+ .stat{padding:11px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 7px}
+ .stat strong{grid-row:1/3;grid-column:2;font-size:clamp(1.45rem,2.4vw,2.15rem);margin:0}
+ .stat b,.stat small{font-size:.86rem}
+ details{margin:5px 0 9px;padding:4px 0}
+ #field{padding-top:13px}
+ .tools{margin-top:10px}
+ .legend{margin:12px 0 2px}
+ .entry{padding:10px 16px}
+}
+@media(max-width:900px){
+ #axis{display:none}
+ .entry{grid-template-columns:1.1fr repeat(3,1fr);gap:13px;padding:18px}
+ .entry .chart{grid-row:2;grid-column:1/-1;height:25px}
+ .touch{display:block;font-size:.78rem;color:var(--muted)}
+ .stat{padding:14px}
+ .metrics{gap:8px}
+ .entry h3{font-size:1rem}
+ .tools{grid-template-columns:1fr 1fr}
+ .tools button{grid-column:1/-1;justify-self:start}
+}
+@media(max-width:630px){
+ .hero{padding:20px 0}
+ header{gap:2px 16px;padding:14px 0}
+ header b,small{font-size:.82rem}
+ .tabs{display:grid;grid-template-columns:1fr 1fr}
+ .tabs button{font-size:.92rem;padding:10px 4px}
+ .metrics,.brief,.tools{grid-template-columns:1fr;gap:9px}
+ .stat{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
+ .stat b{font-size:.89rem}
+ .stat strong{grid-row:1/3;grid-column:2;margin:0;font-size:1.52rem}
+ .stat small{font-size:.79rem}
+ select{font-size:.9rem;padding:11px 6px}
+ .tools button{width:100%}
+ .entry{grid-template-columns:1fr 1fr auto;gap:8px;padding:16px 12px}
+ .entry h3{grid-column:1/-1}
+ .entry b{font-size:1rem}
+ .touch,.entry small{font-size:.75rem}
+ .legend{gap:6px 15px}
+ .entry .chart{margin:0 6px}
+}
+@media(max-width:400px){
+ .stat{padding:12px 10px}
+ .stat strong{font-size:1.3rem}
+ .entry{padding:14px 7px;gap:5px}
+ .entry b{font-size:.92rem}
+ header b{order:3;width:100%}
+ .entry small{font-size:.72rem}
+ select{font-size:.85rem}
+}
+</style>
+</head>
+<body>
+<header><a href="#top" aria-label="Meme Duel, đầu trang">MEME <span>DUEL</span></a><b>Đối chiếu bộ bài &nbsp; / &nbsp; 16.12.2026</b><a class="jump" href="#field">Xem từng bộ ↓</a></header>
+<main id="top">
+<section class="hero" aria-labelledby="title">
+ <div class="tabs" role="group" aria-label="Bảng so sánh">
+  <button type="button" id="seal" aria-pressed="true">Sáu mảnh Phong Ấn</button>
+  <button type="button" id="bot" aria-pressed="false">35 bộ mẫu</button>
+ </div>
+ <h1 id="title">Phong Ấn đấu với ai?</h1>
+ <p id="intro"></p>
+</section>
+<section aria-label="Kết quả toàn bộ lịch đấu">
+ <div class="brief">
+  <label>Lịch đấu<select id="schedule"></select></label>
+  <label>Chỉ số<select id="mode"></select></label>
+ </div>
+ <div class="metrics" id="metrics"></div>
+ <small id="caption"></small>
+ <details><summary>Cách đọc kết quả</summary><div id="explain"></div></details>
+</section>
+<section id="field" aria-labelledby="table">
+ <div class="line"><h2 id="table">34 đối thủ của Phong Ấn</h2><div role="status" id="total"></div></div>
+ <div class="tools">
+  <label for="search">Tìm bộ bài<input id="search" type="search" autocomplete="off" placeholder="Tên bộ, có thể gõ không dấu"></label>
+  <label>Sắp xếp<select id="sort"></select></label>
+  <button id="export" type="button" title="Tải số liệu gốc của các hàng đang hiện">Tải bảng CSV</button>
+ </div>
+ <div class="legend" id="legend"></div>
+ <div id="axis" aria-hidden="true"><span id="idheader"></span><div class="scale"><span>0%</span><span>50%</span><span>100%</span></div><span id="colA"></span><span id="colB"></span><span id="colD"></span></div>
+ <ul id="entries"></ul>
+ <div id="empty" class="empty" hidden><p>Không tìm thấy bộ bài nào phù hợp.</p><button type="button" id="reset">Xóa từ khóa</button></div>
+</section>
+</main>
+<footer><span>Luật Rust v2 · Kết quả do máy đấu, chưa đo với người chơi.</span><a href="#top">Về đầu trang ↑</a></footer>
+<script>
+'use strict';
+const data=/*DATA*/null;
+
+const $=id=>document.getElementById(id);
+const integer=n=>n.toLocaleString('vi-VN');
+const number=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>number(n)+'%';
+const sign=n=>(n>.0001?'+':n<-.0001?'−':'')+number(Math.abs(n));
+const ratio=(n,total)=>100*n/total;
+const level=['','Chiến thuật','Cao thủ','Tập sự'];
+const variants={'TG-03':'Chằm Zn','N15':'Fainting Goats',default:'Thông thường',summon:'Thử gọi quái',set:'Thử úp bài'};
+const strip=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d').replace(/[^\p{L}\p{N}]/gu,'');
+const component=(tag,parent,text,cls)=>{
+    const el=document.createElement(tag);
+    if(text!=null)el.textContent=text;
+    if(cls)el.className=cls;
+    parent.append(el);
+    return el;
+};
+const text=(id,value)=>{$(id).textContent=value};
+const empty=id=>{$(id).replaceChildren();return $(id)};
+const options=(id,choices,select)=>{
+    const list=empty(id);
+    for(const [key,display] of choices)list.add(new Option(display,key));
+    list.value=select;
+};
+const card=(label,value,sub)=>{
+    const stat=component('div',$('metrics'),null,'stat');
+    component('b',stat,label);component('strong',stat,value);component('small',stat,sub);
+};
+let section='seal',model,shown;
+const tabState={seal:{schedule:0,mode:'wins',sort:'asc',query:''},bot:{schedule:0,mode:'score',sort:'desc',query:''}};
+const sealLabel=(s,i)=>{
+    const type=s.variant_b==='set'?'Úp bài':s.variant_b==='summon'?'Gọi quái':i===0?'Mẫu mới':i===1?'Mẫu gốc':'Đổi Tuner';
+    return `${level[s.level]} · ${type} · ${integer(s.games_per_variant)} ván/cặp`;
+};
+const botLabel=s=>`${level[s.level]} × ${level[s.opponent_level]} · ${s.rounds} vòng`;
+const describe=(...sentences)=>{empty('explain');for(const line of sentences)component('p',$('explain'),line)};
+function tab(key){
+    section=key;
+    const seal=key==='seal',state=tabState[key];
+    for(const id of ['seal','bot'])$(id).setAttribute('aria-pressed',String(id===key));
+    text('title',seal?'Phong Ấn đấu với ai?':'Khi máy đổi bộ bài');
+    text('table',seal?'34 đối thủ của Phong Ấn':'Kết quả từng bộ');
+    text('idheader',seal?'Đối thủ':'Bộ bài');
+    options('schedule',data[key].map((s,i)=>[i,seal?sealLabel(s,i):botLabel(s)]),state.schedule);
+    options('mode',seal?[['wins','Thắng bằng mọi cách'],['seals','Thắng nhờ đủ sáu mảnh']]:
+        [['score','Điểm khi cầm từng bộ'],['gap','So với mức 50%'] ],state.mode);
+    $('search').value=state.query;
+    refresh();
+}
+function sealSummary(s,metric){
+    const complete=metric==='seals',alter=s.variant_a==='default';
+    const current=variants[s.variant_b],control=variants[s.variant_a];
+    const rows=s.entries.map(r=>{
+        const a=r[metric+'_a'],b=r[metric+'_b'],n=s.games_per_variant;
+        return {key:r.opponent,primary:ratio(b,n),reference:ratio(a,n),delta:ratio(b-a,n),
+            detail:integer(b)+' / '+integer(n),vs:integer(a)+' / '+integer(n),raw:r};
+    });
+    const total=rows.length*s.games_per_variant;
+    const sum=key=>s.entries.reduce((n,r)=>n+r[metric+'_'+key],0);
+    const a=sum('a'),b=sum('b');
+    text('intro',alter?'Tập sự có thể phản ứng ra sao khi đối thủ để lộ mảnh Phong Ấn? Hai cách đánh dưới đây dùng cùng bộ có N15.':
+        'Phong Ấn thay Chằm Zn (TG-03) bằng Fainting Goats (N15) ở vị trí 38. Xem một lần đổi lá ảnh hưởng thế nào đến từng cặp đấu.');
+    card(current,pct(ratio(b,total)),integer(b)+(complete?' ván đủ sáu':' ván thắng'));
+    card(control,pct(ratio(a,total)),integer(a)+(complete?' ván đủ sáu':' ván thắng'));
+    card('Chênh lệch',sign(ratio(b-a,total)),'điểm phần trăm');
+    text('caption',`Tính trên cả 34 đối thủ · ${integer(total)} ván mỗi phương án · ${level[s.level]} đấu cùng cấp · Phong Ấn ở ghế ${s.seat} · Mốc xào ${s.offset}`);
+    describe(complete?'Mỗi tỉ lệ lấy số ván kết thúc vì đủ sáu mã X1–X6 chia cho tất cả các ván, gồm cả thua và hòa.':
+        'Tính mọi ván Phong Ấn thắng, kể cả khi đối thủ hết LP hoặc cạn bộ. Tỉ lệ bằng số ván thắng chia cho tổng số ván.',
+        'Mỗi lượt xào được chơi lại sau khi đổi bên đi trước. Số ghế xác định chỗ ngồi của Phong Ấn. Các lịch đổi ghế cũng đổi mốc xào.',
+        alter?'Khi thấy mảnh ngửa phía bên kia, máy thử một nước hợp lệ trước pha chiến đấu. Hai lịch gọi quái và úp bài dùng lại cùng nhóm đối chứng. Đây là các phương án thử nghiệm.':
+        'Với cùng một lượt xào, hai phương án chỉ khác lá ở vị trí 38. Chằm Zn có thể tự gọi bằng cách loại một quái trong mộ, kể cả một mảnh cần tìm lại.',
+        'Lọc tên chỉ thay đổi các hàng bên dưới. Số ở đầu trang luôn tính trên toàn bộ lịch. Mỗi chênh lệch được tính trước khi làm tròn.');
+    return {rows,current,control,a:s.variant_b==='N15'?'N15':'Đánh thử',b:alter?'Gốc':'TG-03',sort:'Tỉ lệ',d:'Thay đổi'};
+}
+function botSummary(s,metric){
+    const same=s.level===s.opponent_level,half=metric==='gap';
+    const current=level[s.level],control=level[s.opponent_level];
+    const rows=s.entries.map(r=>{
+        const points=r.wins+r.draws/2,primary=ratio(points,r.games);
+        const reference=half||same?50:r.opponent_on_this_deck_pct;
+        return {key:r.deck,primary,reference,delta:primary-reference,
+            detail:integer(points)+' / '+integer(r.games),vs:half||same?'Mốc so sánh':'Cùng bộ',raw:r};
+    });
+    const nominal=half||same;
+    const balanced=rows.filter(r=>r.primary>=40&&r.primary<=60).length;
+    text('intro',same?`Cả hai bên ở mức ${current}. Mỗi bộ gặp đủ 34 bộ còn lại. Hai bên luân phiên đi trước.`:
+        `Mỗi bộ được cả ${current} và ${control} cầm. So điểm của hai mức khi chơi chính bộ đó, cùng thứ tự xào và lượt đi đầu.`);
+    if(same)card('Bộ đạt từ 40 đến 60%',balanced+' / 35','ở mức '+current);
+    else card('Điểm của '+current,pct(s.score_pct),'khi gặp '+control);
+    card('Khi đi trước',pct(s.first_pct),current);
+    card('Khi đi sau',pct(s.second_pct),current);
+    text('caption',`${s.rounds} vòng · 595 cặp bộ · ${integer(s.entries[0].games)} ván mỗi bộ cho mức đang xem · ${integer(same?s.games/2:s.games)} ván${same?' sau khi bỏ lượt lặp cùng cấp':''} · Mốc xào ${s.offset}`);
+    describe('Thắng được 1 điểm, hòa được nửa điểm, thua được 0. Tỉ lệ điểm bằng số điểm chia cho số ván. Hàng đầu hiển thị điểm của máy khi chính nó đi trước hoặc đi sau.',
+        same?'Hai bên dùng chung cách đánh. Đổi hai máy cho nhau sẽ lặp lại cùng ván. Vì thế điểm toàn lịch luôn là 50%. Khoảng 40 đến 60% chỉ giúp tìm nhanh các bộ lệch nhiều khi máy chơi.':
+        'Mỗi lượt xào được dùng cho hai thứ tự đi trước. Trong mỗi thứ tự, hai mức đổi bộ cho nhau. Cột đối chứng cho biết mức kia đạt bao nhiêu điểm khi cầm cùng bộ.',
+        nominal?'Ô vuông vàng đánh dấu mốc 50%. Chênh lệch tính theo điểm phần trăm.':
+        'Ô vuông vàng là điểm của mức đối chứng. Hai tỉ lệ trong cùng một hàng đều tính trên đủ 34 đối thủ và không nhất thiết cộng thành 100%.',
+        'Lọc tên không tác động đến số tổng ở đầu trang. Kết quả có thể khác khi người chơi tự quyết định từng nước.');
+    return {rows,current,control:nominal?'Mốc 50%':control,a:current,b:nominal?'Mốc':control,sort:'Điểm',d:nominal?'So với mốc':'Chênh lệch'};
+}
+function refresh(){
+    const state=tabState[section];
+    const s=data[section][Number($('schedule').value)];
+    state.schedule=Number($('schedule').value);
+    if(section==='bot'){
+        const same=s.level===s.opponent_level;
+        $('mode').options[0].text=same?'Điểm từng bộ so với 50%':'So hai mức trên cùng bộ';
+        $('mode').disabled=same;
+        if(same)$('mode').value='score';
+    }
+    state.mode=$('mode').value;
+    empty('metrics');
+    model=section==='seal'?sealSummary(s,state.mode):botSummary(s,state.mode);
+    const {current,control,a,b,d,sort}=model;
+    text('colA',a);text('colB',b);text('colD',d);
+    options('sort',[['asc',sort+' thấp nhất'],['desc',sort+' cao nhất'],['best','Chênh lệch cao nhất'],['worst','Chênh lệch thấp nhất'],['alpha','Tên bộ từ A đến Z']],state.sort);
+    const legend=empty('legend');
+    for(const [name,cls,shape] of [[current,'new','dot'],[control,'old','square']]){
+        const label=component('span',legend,null,cls);
+        component('i',label,null,shape);
+        label.append(name);
+    }
+    component('small',legend,'Chênh lệch tính theo điểm phần trăm.');
+    filter();
+}
+
+function plot(li,r){
+    const track=component('div',li,null,'chart');
+    track.setAttribute('aria-hidden','true');
+    component('strong',track);
+    const join=component('i',track,null,'join');
+    join.style.left=Math.min(r.primary,r.reference)+'%';
+    join.style.width=Math.abs(r.delta)+'%';
+    component('i',track,null,'square').style.left=r.reference+'%';
+    component('i',track,null,'dot').style.left=r.primary+'%';
+}
+function filter(){
+    const state=tabState[section],sort=state.sort=$('sort').value;
+    state.query=$('search').value;
+    const needle=strip(state.query);
+    const {rows,a,b,d}=model;
+    const factor={asc:1,desc:-1,best:-1,worst:1,alpha:0}[sort];
+    const key=['best','worst'].includes(sort)?'delta':'primary';
+    const named=id=>data.names[id];
+    shown=rows.filter(r=>strip(named(r.key)).includes(needle)||strip(r.key).includes(needle))
+        .sort((x,y)=>factor*(x[key]-y[key])||named(x.key).localeCompare(named(y.key),'vi'));
+    const list=empty('entries');
+    text('total',`Hiện ${shown.length} / ${rows.length} ${section==='seal'?'đối thủ':'bộ'}`);
+    $('empty').hidden=shown.length>0;
+    $('export').disabled=shown.length===0;
+    const fragment=document.createDocumentFragment();
+    for(const r of shown){
+        const li=component('li',fragment,null,'entry');
+        li.dataset.deck=r.key;
+        component('h3',li,named(r.key));
+        plot(li,r);
+        for(const [label,val,detail,cls] of [[a,pct(r.primary),r.detail,'new'],[b,pct(r.reference),r.vs,'old'],[d,sign(r.delta),'điểm %',r.delta<0?'negative':r.delta>0?'positive':'']]){
+            const box=component('div',li);
+            component('span',box,label,'touch');
+            component('b',box,val,cls);
+            component('small',box,detail);
+        }
+    }
+    list.append(fragment);
+}
+function download(){
+    if(!shown.length)return;
+    const rows=shown.map(r=>r.raw);
+    const header=Object.keys(rows[0]);
+    // Only validated ASCII IDs and numeric values from the bundled files.
+    const csv=[header,...rows.map(r=>header.map(k=>r[k]))].map(r=>r.join(',')).join('\r\n')+'\r\n';
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a'),r=rows[0];
+    link.href=url;
+    link.download=[section==='seal'?'phong-an':'bo-mau',r.offset,r.level,r.variant_b??r.opponent_level].join('-')+'.csv';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+for(const key of ['seal','bot'])$(key).onclick=()=>tab(key);
+$('search').oninput=filter;
+$('sort').onchange=filter;
+$('mode').onchange=$('schedule').onchange=refresh;
+$('export').onclick=download;
+$('reset').onclick=()=>{$('search').value='';filter();$('search').focus()};
+tab(location.hash==='#bo-mau'?'bot':'seal');
+</script>
+</body>
+</html>

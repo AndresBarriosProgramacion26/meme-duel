@@ -18,7 +18,7 @@ Mục tiêu gần nhất là hai người chưa từng chơi có thể mở cùn
 
 ### 1 · Một trận trên hai máy
 
-Dùng [phiếu thử hai máy](QA.md#thử-trên-hai-máy-riêng) trước khi nghĩ đến máy chủ Internet. Nếu không vào được phòng, ghi lại vai trò, câu báo, mã phiên bản và bước cuối cùng đã thấy. Nếu bàn khác nhau, so lượt, pha và mã bàn sau khi hiệu ứng kết thúc. Giữ lại kết quả kể cả khi một chiều kết nối thất bại.
+Xem [tiêu chí duyệt từng gói](REFRAME-DUYET.md) để ghi rõ phần đã kiểm bằng máy và phần chờ người chơi xác nhận. Dùng [phiếu thử hai máy](QA.md#thử-trên-hai-máy-riêng) trước khi nghĩ đến máy chủ Internet. Nếu không vào được phòng, ghi lại vai trò, câu báo, mã phiên bản và bước cuối cùng đã thấy. Nếu bàn khác nhau, so lượt, pha và mã bàn sau khi hiệu ứng kết thúc. Giữ lại kết quả kể cả khi một chiều kết nối thất bại.
 
 Có thể khép việc này khi hai máy thật đổi vai chủ và khách được, đi hết ván, cùng thấy kết quả, nối lại sau một lần gián đoạn và tái đấu với bộ khác. Không đưa mã mời vào báo cáo.
 
