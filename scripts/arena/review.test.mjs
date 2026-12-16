@@ -64,6 +64,14 @@ test('the six seals refer to the same meme and two specific frames', () => {
     assert.ok(row.sources.includes('https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s'))
   }
 })
+test('the player-selected Dancin reference belongs to X1 alone', () => {
+  const clip = 'https://www.youtube.com/watch?v=S45D56BgOxI'
+  const linked = Object.keys(reviews).filter(code => reviews[code].sources.includes(clip))
+  assert.deepEqual(linked, ['X1'])
+  const local = identityTable().find(row => row.code === 'X1')
+  assert.equal(local.refs, reviews.X1.sources.length)
+  assert.match(local.note, /người chơi chọn.*Dancin.*tham chiếu/i)
+})
 test('retired and pending records cannot silently restore a printed asset', () => {
   const card = {code:'T1',name:'Test'}
   const plan = {T1:{mode:'pending'}}

@@ -2,6 +2,8 @@
 
 **Vũ Công Người Brazil** là tên hiển thị của bộ sáu mảnh Kẻ Nhảy Múa. Mặt X1 có khăn đỏ, 1.300 ATK, 1.800 DEF. X2 đến X6 vẫn mang các mảnh của cùng meme. Giữ nguyên mã lưu và bản in. Đối chiếu [cảnh gọi bài của Arisu ở giây 22](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=22s) và [lúc ra đòn ở giây 35](https://www.youtube.com/watch?v=zIGbnt-3HIg&t=35s). Ở [phút 5 của Flex Air](https://www.youtube.com/watch?v=pyo1KyCpa0Y&t=301s), nụ cười, cảnh người xem, nhịp nhảy rồi phản ứng dồn dập tạo thành trò đùa.
 
+Người chơi chọn [Ricardo Milos - Dancin \[Official Video\]](https://www.youtube.com/watch?v=S45D56BgOxI) làm video tham chiếu cho X1. Tên video theo trang YouTube. Chưa xác định bản đăng đầu tiên. Game chỉ phát tệp MP4 có sẵn trên máy.
+
 Để xem ngay trong bản Windows, bấm **Xem triệu hồi → Xem Phá Phong Ấn** ở ô có mặt X1. Ván mẫu sẽ đi thẳng tới cảnh thắng. Để dùng một đoạn phim thật, làm theo các bước bên dưới.
 
 ## Căn trực tiếp trong bản Windows

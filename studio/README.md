@@ -10,7 +10,7 @@ Mặc định kho mở 929 lá đang chơi. Chọn **Tạm rút** hoặc nhập 
 
 Gõ **Kẻ Nhảy Múa** hoặc `ke nhay mua` để tìm sáu mảnh Phong Ấn từ X1 đến X6. Gõ cả tên cũ, chẳng hạn **Tay Phải của Kẻ Nhảy Múa**, để chọn riêng X2. Trong **Đề xuất**, mở **Hồ sơ cũ và ghi công ảnh** để xem tên in trước đây.
 
-Tìm **Ricardo Milos** sẽ thấy thêm phép trang bị US18. Trong mục **Đề xuất**, thẻ nguồn ghi riêng tình trạng câu đùa và độ khớp hình. Bấm vào hai mốc **Arisu** và **Flex Air** để đối chiếu. Bộ lọc **Khớp cả hai** yêu cầu có nguồn nhận diện lẫn hình khớp. Xem [quy ước nguồn](../docs/rust/NGUON-MEME.md) khi góp ảnh.
+Tìm **Ricardo Milos** sẽ thấy thêm phép trang bị US18. Trong mục **Đề xuất**, thẻ nguồn ghi riêng tình trạng câu đùa và độ khớp hình. Bấm vào hai mốc **Arisu** và **Flex Air** để đối chiếu. Riêng X1 có thêm liên kết **Dancin · Tham chiếu X1**. Bạn có thể [căn đoạn MP4 của mình trong game](../docs/rust/CLIP-X1.md). Bộ lọc **Khớp cả hai** yêu cầu có nguồn nhận diện lẫn hình khớp. Xem [quy ước nguồn](../docs/rust/NGUON-MEME.md) khi góp ảnh.
 
 ## Thử sửa một lá
 

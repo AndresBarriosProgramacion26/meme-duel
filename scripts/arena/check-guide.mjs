@@ -171,6 +171,7 @@ try{
         const refs=await page.locator('#refs a').evaluateAll(items=>items.map(a=>a.href));
         assert.ok(refs.some(l=>l.endsWith('zIGbnt-3HIg&t=22s')));
         assert.ok(refs.some(l=>l.endsWith('pyo1KyCpa0Y&t=301s')));
+        assert.match(await page.locator('#refs a[href$="S45D56BgOxI"]').textContent(),/Dancin · Tham chiếu X1/);
         const face=await page.locator('#print').boundingBox();
         assert.ok(face && face.y<630 && (w<1020 || face.x>230),'Chi tiết lọt xuống dưới danh sách');
         const printedCodes=()=>page.locator('#result button').evaluateAll(els=>els.map(e=>e.dataset.code));

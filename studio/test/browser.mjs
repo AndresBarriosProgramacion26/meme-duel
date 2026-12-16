@@ -165,6 +165,7 @@ try {
     assert.match(await q('#record details').textContent(),/Tên in cũ · Kẻ Nhảy Múa Bị Phong Ấn/);
     assert.equal(await q('#record .sources a[href*="t=301s"]').count(),1);
     assert.equal(await q('#record .sources a[href*="t=22s"]').count(),1);
+    assert.match(await q('#record .sources a[href$="S45D56BgOxI"]').textContent(),/Dancin · Tham chiếu X1/);
     assert.equal(await q('#name').inputValue(),'Vũ Công Người Brazil');
     for (const key of ['atk','frame','new','run']) assert(await q('#'+key).isDisabled());
     await click('#send');
