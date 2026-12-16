@@ -56,7 +56,9 @@ namespace MemeDuel
             var original=PlayerSettings.GetAdditionalCompilerArguments(target);
             var flags=new System.Collections.Generic.List<string>(original);
             var source=Path.GetFullPath("../..").Replace(",",",,").Replace("=","==");
-            flags.Add("-pathmap:" + source + "=/game");
+            // Unity writes additional arguments into a Roslyn response file.
+            // Keep the entire mapping together when the checkout contains spaces.
+            flags.Add("-pathmap:\"" + source + "=/game\"");
             try
             {
                 PlayerSettings.SetAdditionalCompilerArguments(target,flags.ToArray());
