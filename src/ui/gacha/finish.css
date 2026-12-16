@@ -21,33 +21,7 @@
 .gc.is-active .gc-in { transition: transform var(--md-time-press) var(--md-ease-linear); }
 .gc .mc { display: block; }
 
-/* Viền nằm sau mặt in, phần sát lá biểu thị độ hiếm, phần ngoài biểu thị finish. */
-.gc .mc::before {
-  --band: calc(var(--md-stroke-divider) * 0);
-  --trim: clamp(var(--md-stroke-divider), var(--u), var(--md-stroke-focus));
-  --spread: calc(var(--band) + var(--trim));
-  content: '';
-  position: absolute;
-  z-index: calc(var(--md-layer-base) - 1);
-  inset: calc(-1 * var(--spread));
-  padding: var(--trim, var(--md-space-0));
-  border-radius: calc(var(--md-radius-card-frame-border-radius) + var(--spread));
-  background: var(--grade, none) content-box, var(--foil, var(--md-color-page)) border-box;
-  pointer-events: none;
-}
-.gc--base .mc::before { --trim: calc(var(--md-stroke-divider) * 0); }
-.gc--base:is([data-rarity="N"], [data-rarity="R"]) .mc::before { content: none; }
-.gc[data-rarity="SR"] .mc::before {
-  --band: clamp(var(--md-stroke-icon-small), var(--u), var(--md-space-4));
-  --grade: repeating-linear-gradient(125deg, transparent 0 var(--md-space-4), var(--blue) var(--md-space-4) calc(var(--md-space-4) + var(--md-stroke-divider))) content-box,
-    linear-gradient(145deg, var(--silver), var(--blue) 24%, var(--md-color-text) 43%, var(--md-color-info) 66%, var(--blue) 82%, var(--silver));
-}
-.gc[data-rarity="UR"] .mc::before {
-  --band: clamp(var(--md-stroke-focus), calc(1.3 * var(--u)), var(--md-space-4));
-  --grade: conic-gradient(from 24deg, var(--gold), var(--md-color-text), var(--bronze), var(--gold) 27%,
-    var(--md-color-opponent), var(--gold) 43%, var(--md-color-card-scale-color), var(--bronze), var(--gold) 69%,
-    var(--md-color-accent), var(--md-color-text), var(--gold) 87%, var(--bronze), var(--gold));
-}
+.gc:not(.gc--base) .mc::before { --trim: clamp(var(--md-stroke-divider), var(--u), var(--md-stroke-focus)); }
 .gc--glossy { --foil: linear-gradient(145deg, var(--md-color-text), var(--md-color-info), var(--md-color-text)); }
 .gc--royal { --foil: repeating-linear-gradient(135deg, var(--blue), var(--md-color-opponent), var(--md-color-text), var(--blue) var(--md-space-12)); }
 .gc--gold { --foil: linear-gradient(calc(128deg + var(--rx) * 4deg), var(--bronze), var(--gold), var(--md-color-text), var(--gold), var(--bronze)); }

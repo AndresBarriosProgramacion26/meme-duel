@@ -65,13 +65,16 @@
   inline-size: var(--card-md);
   max-inline-size: 100%;
   min-block-size: var(--md-hit-min);
-  padding: 0;
+  /* Chừa chỗ vẽ viền trong vùng được phép vẽ, kể cả trên WebKit. */
+  box-sizing: content-box;
+  padding: var(--md-space-4);
+  margin: calc(-1 * var(--md-space-4));
   border: 0;
   background: none;
   cursor: pointer;
   border-radius: var(--md-radius-control);
   color: var(--md-color-text);
-  content-visibility: auto; /* 400+ lá: chỉ vẽ phần đang thấy */
+  content-visibility: auto;
   contain-intrinsic-size: auto var(--card-md) auto calc(var(--card-md) * 86 / 59 + var(--md-space-48));
   transition: transform var(--md-time-feedback);
 }

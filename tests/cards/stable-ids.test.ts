@@ -9,6 +9,9 @@ import manifest from '../../public/cards/_candidates/index.json';
 import { expect, it } from 'vitest';
 import { parseCatalog } from '../../design/data/catalog-md';
 import { buildCatalog } from '../../src/ui/gacha/catalog';
+import { printRarity } from '../../src/ui/card/rarity';
+import baseScores from '../../docs/balance/scores-v1.md?raw';
+import expansionScores from '../../docs/balance/scores-expansion.md?raw';
 import { claimStarter, craft, dismantle, dismantleExtras, fresh, openPack, PACKS, packsFor, parseSave, starterDeck } from '../../src/ui/gacha/gacha';
 import { deckLimit, ownedCopies } from '../../src/ui/gacha/owned';
 import { createGame, DeckError } from '../../src/engine/setup';
@@ -19,10 +22,16 @@ const files = Object.entries(source).map(([file, md]) => ({ file, set: file, md 
 const library = parseCatalog(files).cards;
 const packs = buildCatalog(files);
 
+it('độ hiếm công khai theo cùng bảng điểm với gói bài và Rust', () => {
+  const scored = buildCatalog(files, [baseScores, expansionScores]);
+  for (const {id, rarity} of scored) expect(printRarity(id), id).toBe(HELD.has(id) ? 'N' : rarity);
+});
+
 it('đồng nhất từng ID giữa kho, bộ sưu tập, bộ mẫu và engine', () => {
   const ids = Object.keys(CARD_DB).sort();
   expect(library.map(c => c.id).sort()).toEqual(ids);
   expect(packs.map(c => c.id).sort()).toEqual(ids);
+  expect(new Map(library.map(c=>[c.id,c.code]))).toEqual(new Map(packs.map(c=>[c.id,c.code])));
   const found = new Set(packs.map(c => c.id));
   for (const { list } of DECKS) expect([...list.main, ...list.extra].every(id => found.has(id))).toBe(true);
 });
