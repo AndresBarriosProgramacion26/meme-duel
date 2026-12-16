@@ -283,7 +283,7 @@ namespace MemeDuel
             switch(s.zone){
                 case Zone.Unit:
                     var u=p.units[j];id=u.id;s.guard=u.guard;s.concealed=u.hidden;count=u.overlay.Length;
-                    layers=Math.Min(count,3);break;
+                    layers=s.concealed?0:Math.Min(count,3);break;
                 case Zone.Back:
                     var t=p.supports[j];id=t.id;s.concealed=t.hidden;s.shown=t.exposed;break;
                 case Zone.Ground:id=p.ground;break;
@@ -311,7 +311,7 @@ namespace MemeDuel
                 Tint(renderer,Swatch.C(n%2==0?0x8391b5:0xd7e0eb),prints.Get(overlay?p.units[j].overlay[n]:-1));
             }
             Light(s,false,false);
-            if(s.occupied)Tint(s.face,Color.white,prints.Get(s.concealed?-1:id));
+            if(s.occupied)prints.TintFace(s.face,s.concealed?-1:id);
         }
         public void Tick(float dt)
         {
@@ -335,10 +335,9 @@ namespace MemeDuel
                 cove.SetPropertyBlock(coveLight);
             }
             foreach(var s in slots)if(s.occupied){
-                var tex=prints.Get(s.concealed?-1:s.id);
                 var target=s.at+Vector3.up*(s.lift+(s.pointed?.12f:0));
                 s.face.transform.localPosition=Vector3.Lerp(s.face.transform.localPosition,target,reduced?1:1-Mathf.Exp(-dt*16));
-                Tint(s.face,Color.white,tex,s.glowing&&!reduced?.5f+.49f*Mathf.Sin(clock*3):0);
+                prints.TintFace(s.face,s.concealed?-1:s.id);
             }
             if(!reduced)for(int i=0;i<2;i++)dockMeters[i].Rotate(0,(1-2*i)*dt*19,0);
             Motion(dt);

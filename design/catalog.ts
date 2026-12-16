@@ -5,7 +5,8 @@ import { fold, printMatcher } from '../src/cards/print-search';
 import { mountNav, h } from './shared';
 import './catalog.css';
 import { renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
-import { buildCatalog, RARITIES, type Rarity } from '../src/ui/gacha/catalog';
+import { RARITIES } from '../src/ui/gacha/catalog';
+import { printRarity } from '../src/ui/card/rarity';
 import { parseCatalog, type CatCard, type CatSystem } from './data/catalog-md';
 import { loadCardImages, withImage } from './data/card-images';
 
@@ -24,13 +25,8 @@ const files = Object.entries(mdFiles)
 const { systems, cards: allPrints, problems, overridden } = parseCatalog(files);
 const cards = allPrints.filter(c => !HELD.has(c.id));
 
-// Độ hiếm theo ID cố định. Hai phiên bản Sahur trùng tên nhưng khác lá.
-const rarityById = new Map<string, Rarity>();
-for (const g of buildCatalog(files.map((f) => ({ set: f.file, md: f.md })))) rarityById.set(g.id, g.rarity);
-
-
 const sysByKey = new Map(systems.map((s) => [s.key, s]));
-const rarity = (c: CatCard) => rarityById.get(c.id);
+const rarity = (c: CatCard) => printRarity(c.id);
 const REPO = 'https://github.com/JameSteven404/meme-duel/blob/main/';
 const shortFile = (f: string) => f.replace(/^docs\/(cards\/)?/, '').replace(/\.md$/, '');
 
@@ -49,7 +45,9 @@ function saveUrl(): void {
 }
 
 // ---- tìm kiếm ----
-const plain = (c: CatCard) => [c.name, c.meme, c.text, c.pendulumText, c.flavor].filter(Boolean).join(' ').toLowerCase();
+const keyOf = (s: string) => s.trim().toUpperCase().replace(/^#/, '').replaceAll('-', '');
+const byCode = new Map(cards.map(c => [keyOf(c.code), c.code]));
+const plain = (c: CatCard) => [c.code, c.name, c.meme, c.text, c.pendulumText, c.flavor].filter(Boolean).join(' ').toLowerCase();
 const exactHay = new Map(cards.map((c) => [c, plain(c)]));
 const foldHay = new Map(cards.map((c) => [c, fold(plain(c))]));
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -57,9 +55,10 @@ const hasDiacritic = (s: string) => fold(s) !== s.toLowerCase();
 
 /** Khớp cả cụm, tính từ đầu một từ. Gõ có dấu → so có dấu ("hỏi" không ra "hồi"); gõ không dấu → so không dấu. */
 function queryRe(q: string) {
+  const code = byCode.get(keyOf(q));
   const folded = !hasDiacritic(q);
   const needle = (folded ? fold(q) : q.toLowerCase()).trim().replace(/\s+/g, ' ');
-  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded, match: printMatcher(q) };
+  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded, match: code ? (candidate: string) => candidate === code : printMatcher(q) };
 }
 let currentQuery: ReturnType<typeof queryRe> | null = null;
 
@@ -112,8 +111,7 @@ $('systems').replaceChildren(...systems.map(sysCard));
 const fSys = $<HTMLSelectElement>('f-sys');
 for (const s of systems) fSys.append(new Option(s.name, s.key));
 const fRar = $<HTMLSelectElement>('f-rar');
-if (rarityById.size) for (const r of RARITIES) fRar.append(new Option(r, r));
-else fRar.hidden = true;
+for (const r of RARITIES) fRar.append(new Option(r, r));
 
 // ---- lưới lá: vẽ một lần, lọc bằng hidden (nhanh hơn vẽ lại 800 lá) ----
 const cardEls = new Map<CatCard, HTMLElement>();

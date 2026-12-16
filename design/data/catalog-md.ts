@@ -3,6 +3,7 @@
 // "## 1. Mini-hệ TÚI THẦN KỲ (Doraemon) — tag `doraemon`"; bảng có thể thêm cột "Hệ" / "Nối" / "Meme gốc (…)".
 // Bộ đọc cố chịu được các kiểu đó; dòng nào không đọc được thì ghi vào `problems` để báo, không bỏ im lặng.
 import type { CardView, LinkArrow } from '../../src/ui/card';
+import { printedCode } from '../../src/ui/gacha/catalog';
 import { splitEffect } from './card-text';
 import { catalogIdentity, printedTitle } from '../../src/cards/identity';
 import { isHidden } from '../../src/cards/hidden';
@@ -147,6 +148,7 @@ export function parseCatalog(files: { file: string; md: string }[]): Catalog {
 
   for (const { file, md } of files) {
     const lines = md.split(/\r?\n/);
+    let heading = '';
     let section: string | null = null; // khoá hệ của mục hiện tại; null = mục không phải hệ
     let cols: string[] | null = null;
     let before = 0;
@@ -155,6 +157,7 @@ export function parseCatalog(files: { file: string; md: string }[]): Catalog {
     lines.forEach((line, i) => {
       if (line.startsWith('## ')) {
         cols = null;
+        heading = line;
         const h = systemHeading(line);
         if (!h) {
           section = /trung lập|liên kết/i.test(line) ? neutral(file) : null;
@@ -195,7 +198,7 @@ export function parseCatalog(files: { file: string; md: string }[]): Catalog {
       const id = cardId(name, clean(cells[0]!));
       const card: CatCard = {
         id,
-        code: clean(cells[0]!),
+        code: printedCode(clean(cells[0]!), heading),
         file,
         system,
         name: printedTitle(id, name),

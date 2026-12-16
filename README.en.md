@@ -1,12 +1,16 @@
 # Meme Duel
 
-[Tiếng Việt](README.md) · English · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Roadmap](docs/rust/LO-TRINH.md) · [Verification](docs/rust/QA.md)
+<!-- languages -->
+[Tiếng Việt](README.md) · **English** · [日本語](docs/i18n/ja/README.md) · [한국어](docs/i18n/ko/README.md) · [简体中文](docs/i18n/zh-Hans/README.md) · [繁體中文](docs/i18n/zh-Hant/README.md) · [Español (Latinoamérica)](docs/i18n/es-419/README.md) · [Português (Brasil)](docs/i18n/pt-BR/README.md) · [Français](docs/i18n/fr/README.md) · [Deutsch](docs/i18n/de/README.md) · [Italiano](docs/i18n/it/README.md)
+<!-- /languages -->
+
+[Try the web prototype](https://jamesteven404.github.io/meme-duel/home.html) · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Roadmap](docs/rust/LO-TRINH.md) · [Verification](docs/rust/QA.md)
 
 Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summon Hoàng Thượng and buff the rest of the team. Meme Duel is a Vietnamese-language community card game built around global Internet jokes.
 
 ## Try it
 
-The `rust/arena` branch includes **929 playable cards**, 35 starter decks, [four additional decks with verified local artwork](docs/rust/BON-BO.md), three AI difficulties and eight story episodes. The collection has one legal replay for every card, including entries awaiting art. The reference index keeps four retired codes alongside the active set, for a total of 933 records. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Search by original meme name in **Kho bài → Gốc meme** to see why a match was made. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
+The `main` branch includes **929 playable cards**, 35 starter decks, [four additional decks with verified local artwork](docs/rust/BON-BO.md), three AI difficulties and eight story episodes. The collection has one legal replay for every card, including entries awaiting art. The reference index keeps four retired codes alongside the active set, for a total of 933 records. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Search by original meme name in **Kho bài → Gốc meme** to see why a match was made. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
 
 **Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
 

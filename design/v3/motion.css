@@ -122,11 +122,6 @@
   border: var(--md-stroke-focus) solid var(--motion-tint, var(--md-color-surface));
   box-shadow: var(--md-shadow-raised);
 }
-.motion-sheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 25%, var(--motion-tint, var(--md-color-surface)) 50%, transparent 75%);
-}
 .motion-scrim { inset: 0; background: var(--md-color-scrim); }
 .motion-plaque, .motion-chain {
   color: var(--md-color-text);

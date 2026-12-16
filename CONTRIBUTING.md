@@ -1,6 +1,10 @@
 # Đóng góp cho Meme Duel
 
-Tiếng Việt · [English](CONTRIBUTING.en.md) · [Chơi thử](README.md) · [Luật](docs/rust/LUAT.md)
+<!-- languages -->
+**Tiếng Việt** · [English](CONTRIBUTING.en.md) · [日本語](docs/i18n/ja/CONTRIBUTING.md) · [한국어](docs/i18n/ko/CONTRIBUTING.md) · [简体中文](docs/i18n/zh-Hans/CONTRIBUTING.md) · [繁體中文](docs/i18n/zh-Hant/CONTRIBUTING.md) · [Español (Latinoamérica)](docs/i18n/es-419/CONTRIBUTING.md) · [Português (Brasil)](docs/i18n/pt-BR/CONTRIBUTING.md) · [Français](docs/i18n/fr/CONTRIBUTING.md) · [Deutsch](docs/i18n/de/CONTRIBUTING.md) · [Italiano](docs/i18n/it/CONTRIBUTING.md)
+<!-- /languages -->
+
+[Chơi thử](README.md) · [Luật](docs/rust/LUAT.md)
 
 Bạn có thể góp một câu thoại, chỉ ra một lá quá mạnh hoặc thử hẳn một cơ chế mới. Nếu chưa quen Git, hãy [mở đề xuất](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md). Dùng mã lá in trên thẻ để mọi người tìm đúng phiên bản.
 
@@ -35,7 +39,7 @@ Ví dụ về đề xuất có thể xét ngay
 
 ## Làm việc với mã nguồn
 
-Tạo nhánh từ `rust/arena` cho bản Windows. Bản web cũ trên `main` có hệ luật riêng. Hãy chọn đúng nhánh đích khi mở PR. Mỗi PR nên giải quyết một thay đổi có thể thử và hoàn tác độc lập.
+Tạo nhánh từ bản `main` mới nhất và chọn `main` làm nhánh đích khi mở PR. Bản thử trên web có hệ luật riêng. Mỗi PR nên giải quyết một thay đổi có thể thử và hoàn tác độc lập.
 
 | Muốn sửa | Đọc và kiểm tra |
 |---|---|
@@ -70,6 +74,8 @@ Giữ `.meta` của Unity cùng tệp nguồn. Tạo lại tệp sinh tự độ
 ## Tự kiểm trước khi gửi
 
 [Chọn phép thử theo phần mình vừa sửa](docs/rust/QA.md). Nếu đổi ảnh hoặc điều kiện lọc kho, đo cả lần mở ngay từ sảnh và lần mở sau khi đọc menu. Nếu sửa mạng, thử hai vai chủ, khách và một lần nối lại. Trong báo cáo, tách kết quả hai tiến trình trên cùng máy khỏi thử nghiệm hai máy riêng.
+
+Khi sửa bản dịch, giữ nguyên nhãn nút tiếng Việt kèm lời giải thích và các lệnh trong bản tiếng Anh. Kiểm tra liên kết bằng `node scripts/arena/community-docs.mjs`. Thêm `--write` để cập nhật thanh chọn ngôn ngữ sau khi thêm một bản dịch.
 
 ## Báo lỗi và đánh giá
 

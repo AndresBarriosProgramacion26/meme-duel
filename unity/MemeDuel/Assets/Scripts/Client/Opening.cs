@@ -48,7 +48,7 @@ namespace MemeDuel
                     var m=GUI.matrix;
                     G.Rotate(Mathf.Lerp(mine?-26:211,HandLayout.Angle(s,n,j),u),at);
                     Box(Inset(rect,-2),Team(s),7);
-                    Picture(rect,prints.Get(mine&&raw>.5f?hand[j]:-1),null,6);
+                    prints.DrawFace(rect,mine&&raw>.5f?hand[j]:-1,6);
                     GUI.matrix=m;
                 }
             }

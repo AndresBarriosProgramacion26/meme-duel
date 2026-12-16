@@ -1,5 +1,7 @@
 import './fonts.css';
 import './card.css';
+import './rim.css';
+import { printRarity } from './rarity';
 import type { CardView, RenderOpts } from './types';
 import { ATTRIBUTES, MONSTER_TYPES, SPELL_SUB, TAGS, TRAP_SUB, frameOf } from './labels';
 import { scheduleCardFit } from './fit';
@@ -155,7 +157,6 @@ export function renderCard(c: CardView, o: RenderOpts = {}): HTMLElement {
   if (o.selected) cls.push('is-selected');
   if (o.targetable) cls.push('is-targetable');
   if (o.negated && !o.faceDown) cls.push('is-negated');
-  el.dataset.id = c.id;
   el.lang = 'vi';
 
   if (o.faceDown) {
@@ -165,6 +166,10 @@ export function renderCard(c: CardView, o: RenderOpts = {}): HTMLElement {
     return el;
   }
 
+  // No hidden identifiers or rarity attributes on the shared back.
+  el.dataset.id = c.id;
+  const grade = 'rarity' in c ? c.rarity : printRarity(c.id);
+  if (!c.token && (grade === 'SR' || grade === 'UR')) el.dataset.rim = grade;
   cls.push('mc--' + frameOf(c));
   if (c.pendulum) cls.push('mc--pend');
   if (size === 'sm') el.title = c.name;

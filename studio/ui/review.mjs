@@ -46,7 +46,8 @@ export function sourceRecord(c,packet) {
     if (!c.held && e.ticket) root.append(para(e.ticket+' · '+e.need));
     const detail=node('div',null,'sources');
     for (const [n,url] of r.sources.entries()) {
-        const frame=url.endsWith('&t=301s')?'Flex Air · 05∶01':url.endsWith('&t=22s')?'Arisu · 00∶22':'';
+        const frame=url==='https://www.youtube.com/watch?v=S45D56BgOxI'?'Dancin · Tham chiếu X1':
+            url.endsWith('&t=301s')?'Flex Air · 05∶01':url.endsWith('&t=22s')?'Arisu · 00∶22':'';
         detail.append(link(url,frame||'Nguồn '+(n+1)+' · '+new URL(url).hostname.replace(/^www\./,'')));
     }
     root.append(detail);

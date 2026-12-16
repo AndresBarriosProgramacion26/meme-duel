@@ -96,7 +96,7 @@ namespace MemeDuel
                 float x=800+spacing*(i-(line.codes.Length-1)*.5f);
                 var face=R(x-.5f*width,576-height,width,height);
                 if(Hot(face))Border(R(face.x-4,face.y-4,width+8,height+8),Panel,Mint,11,3);
-                Picture(face,prints.Get(id),null,7);
+                prints.DrawFace(face,id,7);
                 bool verified=prints.Matched(id);
                 Mid(R(x-spacing*.5f,585,spacing,34),line.codes[i]+(verified?"":prints.PrivateArt(id)?"  ·  Ảnh riêng":"  ·  Chưa rõ"),16,verified?Mint:Sun,Face.Bold);
                 if(Hit(face,"Đọc "+line.codes[i])){Inspect(id);return;}

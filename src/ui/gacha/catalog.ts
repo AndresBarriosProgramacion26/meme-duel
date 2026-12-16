@@ -113,6 +113,13 @@ function typeAndStats(loai: string, stats: string): Partial<CardView> | null {
 
 type Raw = Omit<GachaCard, 'rarity' | 'why'>;
 
+/** Mã hàng trong bộ gốc dùng số thứ tự theo hệ. Giữ mã có sẵn của các bản mở rộng. */
+export function printedCode(code: string, section: string): string {
+  if (!/^[ER]?\d+$/.test(code)) return code;
+  const prefix = (ARCH[tagsIn(section)[0] ?? ''] ?? ARCH['trung-lap']!).code;
+  return prefix + '-' + code.padStart(2, '0');
+}
+
 /** Đọc 1 file Markdown. `set` = tên đợt (vd. "v1", "exp-01"). */
 export function parseCardMarkdown(md: string, set: string): Raw[] {
   const out: Raw[] = [];
@@ -150,11 +157,7 @@ export function parseCardMarkdown(md: string, set: string): Raw[] {
     if (!tags.length) tags.push('trung-lap');
     const main = tags.find((x) => x !== 'trung-lap') ?? tags[0]!;
     const a = ARCH[main] ?? secAttr ?? ARCH['trung-lap']!;
-    let code = clean(cells[0]!);
-    if (/^[ER]?\d+$/.test(code)) {
-      const pre = (ARCH[tagsIn(section)[0] ?? ''] ?? ARCH['trung-lap']!).code;
-      code = `${pre}-${/^\d$/.test(code) ? '0' + code : code}`;
-    }
+    const code = printedCode(clean(cells[0]!), section);
     const eff = clean(get('Hiệu ứng'));
     const card: Raw = {
       id: slug(name),

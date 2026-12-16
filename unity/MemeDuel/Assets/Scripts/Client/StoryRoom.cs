@@ -55,7 +55,7 @@ namespace MemeDuel
             Text(R(793,590,424,40),"Bộ của bạn  •  "+own,16,Mint,Face.Bold,TextAnchor.MiddleLeft,false,13);
             var art=R(1273,296,208,335);
             var original=GUI.matrix;
-            G.Rotate(4,art.center);Picture(art,prints.Get(cardId),null,10);
+            G.Rotate(4,art.center);prints.DrawFace(art,cardId,10);
             GUI.matrix=original;
             if(Hit(art,"Lá của tập"))Inspect(cardId);
             if(Button(R(753,688,794,65),"VÀO TẬP "+(chaptersPick+1),Sun,true,23,true))BeginLines(chaptersPick,0);

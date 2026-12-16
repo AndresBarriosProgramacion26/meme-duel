@@ -59,6 +59,30 @@ try {
     await page.goto(url+'catalog.html');
     await page.locator('article.cat-card').first().waitFor({state:'attached'});
     assert.equal(await page.locator('article.cat-card').count(), available);
+    // Match each front to the exported card, even when the display name is shared.
+    const faces = page.locator('article.cat-card:not([hidden]) > .mc');
+    const grades = await faces.evaluateAll(items => items.map(el => [el.dataset.id, el.dataset.rim || '']));
+    assert.equal(grades.length, available);
+    const expected = json('arena/data/source.json').cards.filter(c=>!c.held);
+    assert.deepEqual(new Map(grades), new Map(expected.map(c=>[c.id,['SR','UR'].includes(c.rarity) ? c.rarity : ''])));
+    for (const rarity of ['N','R','SR','UR']) {
+      await page.selectOption('#f-rar',rarity);
+      const ids = await faces.evaluateAll(items => items.map(el => el.dataset.id));
+      assert.deepEqual(ids.sort(),expected.filter(c=>c.rarity===rarity).map(c=>c.id).sort());
+      const band = await faces.first().evaluate(el => {
+        const style = getComputedStyle(el, '::before');
+        return style.backgroundImage !== 'none' && parseFloat(style.left)<0;
+      });
+      assert.equal(band,rarity==='SR'||rarity==='UR',rarity+' border');
+    }
+    await page.selectOption('#f-rar','');
+    for (const q of ['TL-02','#tl02']) {
+      await page.fill('#q',q);
+      await page.waitForFunction(() => document.querySelectorAll('article.cat-card:not([hidden])').length===1);
+      assert.equal(await faces.getAttribute('data-id'),'mat-cuoi');
+      assert.match(await faces.locator('.mc-setno').textContent(),/TL-02/);
+    }
+    await page.locator('#reset').click();
     const checkDD1 = async detail => {
       const text = await detail.innerText();
       assert.match(text, /熊猫头表情包/u);

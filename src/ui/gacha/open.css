@@ -114,15 +114,6 @@
   transform: rotate(90deg);
   text-shadow: var(--md-shadow-raised);
 }
-.cb--SR { --cb-1: var(--md-color-warning); --cb-2: var(--md-color-outline); --cb-ring: var(--md-color-text); box-shadow: var(--md-shadow-none); }
-.cb--SR::after { color: var(--md-color-subtle); }
-.cb--UR { --cb-1: var(--md-color-subtle); --cb-2: var(--md-color-raised); --cb-ring: var(--md-color-text); box-shadow: var(--md-shadow-none); }
-.cb--UR::before {
-  content: ''; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(115deg, transparent 30%, var(--md-color-text) 50%, transparent 70%) 0 0 / 250% 100%;
-  mix-blend-mode: overlay;
-  animation: gp-sheen-1 var(--md-time-event) var(--md-ease-linear) infinite;
-}
 @keyframes gp-sheen-1 { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 
 /* ───────── Màn mở pack ───────── */
@@ -167,28 +158,15 @@
 .gf-back, .gf-front { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .gf-front { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; }
 .gf.is-flipped .gf-in { transform: rotateY(180deg); }
-.gf--UR .gf-in { transition-duration: var(--md-time-event); }
-.gf.is-charging .gf-back { animation: gf-shake var(--md-time-feedback) var(--md-ease-linear) infinite; }
-.gf.is-spin .gf-front { animation: gf-spin var(--md-time-event) var(--md-ease-enter); }
-@keyframes gf-shake { 25% { transform: translate(var(--md-stroke-divider),calc(-1 * var(--md-stroke-divider))) rotate(-1deg); } 75% { transform: translate(calc(-1 * var(--md-stroke-divider)),var(--md-stroke-divider)) rotate(1deg); } }
-@keyframes gf-spin { from { transform: rotateY(180deg); } to { transform: rotateY(540deg); } }
 .gf-new {
   position: absolute; left: 50%; bottom: calc(-1 * calc(var(--md-space-4) * 2.5)); z-index: var(--md-layer-board);
   transform: translateX(-50%);
   padding: 0 var(--md-space-8); border-radius: var(--md-radius-pill);
   font: var(--md-font-caption);
-  background: var(--me, var(--md-color-accent-pressed)); color: var(--md-color-text);
+  background: var(--me, var(--md-color-accent-pressed)); color: var(--md-color-on-accent);
   opacity: 0; transition: opacity var(--md-time-reveal) var(--md-time-reveal);
 }
 .gf.is-flipped .gf-new { opacity: 1; }
-.gf-burst { /* tia sáng khi UR lộ mặt */
-  position: absolute; left: 50%; top: 50%; width: 260%; aspect-ratio: 1; pointer-events: none;
-  transform: translate(-50%,-50%) scale(.2);
-  background: repeating-conic-gradient(from 0deg, var(--md-color-text) 0 4deg, transparent 4deg 18deg);
-  -webkit-mask: radial-gradient(closest-side, var(--md-color-page) 20%, transparent);
-          mask: radial-gradient(closest-side, var(--md-color-page) 20%, transparent);
-  opacity: 0; z-index: var(--md-layer-base);
-}
 
 /* Bìa gói bằng ảnh meme: khung nghiêng, viền vàng, vệt foil chạy qua */
 .gp-art {
@@ -216,8 +194,6 @@
 
 /* Lá chưa lật nhấc lên khi rê chuột */
 .gf:not(.is-flipped):hover .gf-in { transform: translateY(calc(-1 * calc(var(--md-space-4) * 1.5))); }
-.gf--SR:not(.is-flipped) .gf-back { animation: gf-glow var(--md-time-event) var(--md-ease-enter) infinite; }
-@keyframes gf-glow { 50% { filter: brightness(1.18) var(--md-shadow-fx-glow); } }
 
 /* UR: lá phóng to ra giữa màn */
 .go-spot {
@@ -235,7 +211,8 @@
   background: repeating-conic-gradient(from 0deg, var(--md-color-opponent) 0 6deg, transparent 6deg 18deg);
   -webkit-mask: radial-gradient(closest-side, var(--md-color-page) 10%, transparent 70%);
           mask: radial-gradient(closest-side, var(--md-color-page) 10%, transparent 70%);
-  animation: go-rays var(--md-time-event) var(--md-ease-linear) infinite;
+  opacity: .18;
+  animation: go-rays var(--md-time-event) var(--md-ease-enter);
   pointer-events: none;
 }
 .go-spot-card { position: relative; animation: go-pop var(--md-time-event) var(--md-ease-enter); filter: none; }
@@ -247,13 +224,13 @@
 .go-spot .go-hint { position: relative; margin: 0; }
 @keyframes go-in { from { opacity: 0; } }
 @keyframes go-pop { from { transform: scale(.3) rotate(-12deg); opacity: 0; } 60% { opacity: 1; } }
-@keyframes go-rays { to { rotate: 360deg; } }
+@keyframes go-rays { from { rotate: -12deg; opacity: .35; } }
 
 @container style(--md-grid-columns: 4) {
   .go { --card-md: clamp(var(--md-space-64), min(27vw, 17vh), calc(var(--md-space-16) * 7.5)); }
-  .go-grid { gap: var(--md-space-12) var(--md-space-8); grid-template-columns: repeat(3, auto); }
+  .go-grid { gap: var(--md-space-16) var(--md-space-12); grid-template-columns: repeat(3, auto); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gp-body, .gp-top, .gp::before, .cb--UR::before, .gp-art i, .go-stage .gp, .go-rays, .gf-back, .go-spot, .go-spot-card { animation: none !important; }
+  .gp-body, .gp-top, .gp::before, .gp-art i, .go-stage .gp, .go-rays, .go-spot, .go-spot-card { animation: none !important; }
   .gf-in { transition-duration: var(--md-time-instant) !important; }
 }

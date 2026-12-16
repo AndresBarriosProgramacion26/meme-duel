@@ -101,6 +101,19 @@ describe('khung lá', () => {
 });
 
 describe('trạng thái, cách hiển thị và ảnh', () => {
+  it('chỉ gắn viền theo ID công khai trên sân, trên tay và khi phóng to', () => {
+    for (const mode of ['field','hand','detail'] as const) {
+      for (const [id, rim] of [['mat-cuoi','UR'],['tay-phai-cua-ke-nhay-mua','SR'],['mau',undefined]] as const) {
+        const c = { ...monster, id };
+        const front = renderCard(c, { mode });
+        expect(front.dataset.rim).toBe(rim);
+        expect(front.dataset.id).toBe(id);
+        expect(renderCard(c, { mode, faceDown: true }).dataset).toEqual({});
+        expect(renderCard({ ...c, token: true }, { mode }).dataset.rim).toBeUndefined();
+      }
+    }
+  });
+
   it('chỉ vẽ mặt sau và nhãn lá úp', () => {
     const el = renderCard({ ...monster, image: '/secret.webp' }, { faceDown: true, position: 'def', negated: true });
     expect(el.className).toBe('mc mc--md mc--def mc--back');

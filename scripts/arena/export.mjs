@@ -58,6 +58,12 @@ try {
     for (const id of [...deck.main,...deck.extra]) assert(CARD_DB[id] && !HELD.has(id), id);
   }
   const out = 'arena/data/source.json';
+  // Small lookup for public faces. Common cards need no entry, and a held id never gets a rim.
+  const ranksFile = 'src/cards/web-rarity.json';
+  const ranks = Object.fromEntries(['R','SR','UR'].map(rank=>[
+    rank,entries.filter(c=>!c.held && c.rarity===rank).map(c=>c.id)
+  ]));
+  const ranksDoc = JSON.stringify(ranks,null,2)+'\n';
   const webFile = 'src/cards/pending-art.json';
   const pending = entries.filter(c=>illustration[c.code]?.mode === 'pending');
   const publishedFile = 'src/cards/web-pictures.json';
@@ -67,12 +73,14 @@ try {
   const webDoc = JSON.stringify(Object.fromEntries(pending.map(c=>[c.id,c.code])),null,2)+'\n';
   const doc = JSON.stringify({ version: 1, aliases: RENAMED_IDS, systems, cards: entries, decks }, null, 2)+'\n';
   if (process.argv.includes('--check')) {
+    assert.equal(ranksDoc, read(ranksFile).replace(/\r\n/g,'\n'), 'Chạy node scripts/arena/export.mjs để đồng bộ độ hiếm.');
     assert.equal(publishedDoc === read(publishedFile).replace(/\r\n/g,'\n'), true, 'Chạy node scripts/arena/export.mjs để đồng bộ danh sách ảnh web.');
     assert.equal(webDoc === read(webFile).replace(/\r\n/g,'\n'),true,'Chạy node scripts/arena/export.mjs để đồng bộ các lá chờ ảnh.');
     assert.equal(doc === read(out).replace(/\r\n/g,'\n'), true, 'Chạy node scripts/arena/export.mjs để đồng bộ kho Rust.');
   } else {
     mkdirSync(join(root, 'arena/data'), {recursive:true});
     writeFileSync(join(root,out), doc);
+    if (!existsSync(join(root,ranksFile)) || read(ranksFile).replace(/\r\n/g,'\n') !== ranksDoc) writeFileSync(join(root,ranksFile),ranksDoc);
     if (!existsSync(join(root,publishedFile)) || read(publishedFile).replace(/\r\n/g,'\n') !== publishedDoc) writeFileSync(join(root,publishedFile),publishedDoc);
     if (!existsSync(join(root,webFile)) || read(webFile).replace(/\r\n/g,'\n') !== webDoc) writeFileSync(join(root,webFile),webDoc);
   }

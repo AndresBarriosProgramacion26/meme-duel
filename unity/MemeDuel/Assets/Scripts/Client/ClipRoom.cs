@@ -104,7 +104,7 @@ namespace MemeDuel
                     var save=GUI.matrix;
                     G.Rotate(7*u,rect.center);
                     Box(Inset(rect,-3),Ink,13);
-                    Picture(rect,prints.Get(id),null,10);
+                    prints.DrawFace(rect,id,10);
                     privateArt|=prints.PrivateArt(id);
                     GUI.matrix=save;
                 }

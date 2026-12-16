@@ -764,7 +764,7 @@ export const playFlipFx = top(async (cardEl: HTMLElement, opts: { reveal?: () =>
 export type ActivateType = 'spell' | 'quickplay' | 'trap' | 'counter' | 'monster';
 const ACT_COLOR: Record<ActivateType, string> = { spell: themeColor('success'), quickplay: themeColor('success'), trap: themeColor('danger'), counter: themeColor('danger'), monster: themeColor('warning') };
 
-/** Kích hoạt Phép/Bẫy (hoặc hiệu ứng quái: type 'monster'): lá nhô lên to, tia sáng màu loại sau lưng, sáng quét qua mặt lá. */
+/** Kích hoạt Phép/Bẫy hoặc hiệu ứng quái. Giữ nguyên màu bản in và đặt các tia bên ngoài lá. */
 export const playActivateFx = top(async (cardEl: HTMLElement, opts: { type?: ActivateType } = {}): Promise<void> => {
   if (!cfg.enabled) return;
   const c = ACT_COLOR[opts.type ?? (/mc--trap/.test(cardEl.className) ? 'trap' : /mc--spell/.test(cardEl.className) ? 'spell' : 'monster')];
@@ -774,20 +774,15 @@ export const playActivateFx = top(async (cardEl: HTMLElement, opts: { type?: Act
   const K = 1.9, up = -u * 0.45;
   const lp = { x: p.x, y: p.y + up };
   const lift = play(cardEl, [
-    { scale: 1, translate: '0 0', zIndex: 5, filter: 'brightness(1)' },
-    { scale: K * 1.06, translate: `0 ${measuredLength(up)}`, zIndex: 5, filter: 'brightness(1.5)', offset: 0.2 },
-    { scale: K, translate: `0 ${measuredLength(up)}`, zIndex: 5, filter: 'brightness(1)', offset: 0.3 },
+    { scale: 1, translate: '0 0', zIndex: 5 },
+    { scale: K * 1.06, translate: `0 ${measuredLength(up)}`, zIndex: 5, offset: 0.2 },
+    { scale: K, translate: `0 ${measuredLength(up)}`, zIndex: 5, offset: 0.3 },
     { scale: K, translate: `0 ${measuredLength(up)}`, zIndex: 5, offset: 0.78 },
     { scale: 1, translate: '0 0', zIndex: 5 }], 1000, { fill: 'none', easing: motionEase('enter') });
-  const rays = put(lp, '<div class="fx-rays-s"></div>', `--s:${measuredLength(u * 6)};--c:${c}`);
-  void fling(rays, [{ scale: 0.2, opacity: 0, rotate: '0deg' }, { scale: 1, opacity: 1, rotate: '30deg', offset: 0.3 }, { scale: 1.1, opacity: 0, rotate: '70deg' }], 950);
+  const size = Math.hypot(r.width, r.height) * K * 1.6;
+  const rays = put(lp, '<div class="fx-rays-s fx-rays-edge"></div>', `--s:${measuredLength(size)};--c:${c}`);
+  void fling(rays, [{ opacity: 0, rotate: '0deg' }, { opacity: .8, rotate: '22deg', offset: .3 }, { scale: 1.1, opacity: 0, rotate: '48deg' }], 950);
   await wait(200);
-  const vars = `--w:${measuredLength(r.width * K)};--h:${measuredLength(r.height * K)};--c:${c};--t:calc(${T(460) / motionTime('event-reference')} * var(--md-time-event))`;
-  void fling(put(lp, '<div class="fx-glow"></div>', vars), [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], 620);
-  void fling(put(lp, '<div class="fx-shine"></div>', vars), [{ opacity: 1 }, { opacity: 1 }], 500);
-  ring(lp, u * 4.2, c, 640);
-  ring(lp, u * 2.6, themeColor('text'), 480, 120);
-  particles(lp, { n: 36, colors: [c, themeColor('text')], speed: 360, shape: 'spark', life: 0.6, size: 3 });
   memeText(lp, MEME.activate);
   await lift;
 });
@@ -1127,7 +1122,7 @@ export const playDetachFx = top(async (hostEl: HTMLElement, opts: { count?: numb
 });
 
 /**
- * Rút bài: mặt sau lá bay vòng cung từ Deck, lật giữa không trung rồi lá thật hiện ra ở chỗ trên tay kèm vệt sáng.
+ * Rút bài: mặt sau lá bay vòng cung từ Deck, lật giữa không trung rồi hiện lá thật trên tay.
  * UI thêm lá vào tay trước rồi gọi. `faceDown` (đối thủ rút): lá trên tay là mặt sau, chỉ bay không lật.
  * Nhiều lá lệch nhau 130 ms.
  */
@@ -1162,9 +1157,8 @@ export const playDrawFx = top(async (deckEl: HTMLElement, cards: HTMLElement | H
       { translate: `${measuredLength(dx)} ${measuredLength(dy)}`, scale: 1, rotate: '0deg', opacity: 1 },
     ], FLY, { delay, easing: motionEase('enter') });
     c.style.opacity = '';
-    void fling(put(t, '<div class="fx-shine"></div>', `--w:${measuredLength(r.width)};--h:${measuredLength(r.height)};--t:calc(${T(380) / motionTime('event-reference')} * var(--md-time-event))`), [{ opacity: 1 }, { opacity: 1 }], 400);
     particles(t, { n: 8, colors: [themeColor('text'), themeColor('warning')], speed: 120, shape: 'star', life: 0.4 });
-    await play(c, [{ rotate: 'y -90deg', scale: 1.15, filter: 'brightness(1.8)' }, { rotate: 'y 0deg', scale: 1, filter: 'brightness(1)' }], FLIP, { easing: motionEase('enter'), fill: 'none' });
+    await play(c, [{ rotate: 'y -90deg', scale: 1.15 }, { rotate: 'y 0deg', scale: 1 }], FLIP, { easing: motionEase('enter'), fill: 'none' });
   }));
   if (cfg.meme) memeText(center(list[0]!), MEME.draw, 32);
 });

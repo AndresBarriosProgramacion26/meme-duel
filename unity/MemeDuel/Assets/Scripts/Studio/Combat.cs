@@ -81,7 +81,7 @@ namespace MemeDuel
             }
         }
         static float Throb(float p,float on,float top,float off)=>Ease(on,top,p)*(1-Ease(top,off,p));
-        void PlaceActing(Station s,int id,Vector3 point,Quaternion rotation,float shine=0,float size=1)
+        void PlaceActing(Station s,int id,Vector3 point,Quaternion rotation,float size=1)
         {
             // Fade out the rectangular contact shadow as the card leaves
             // the table. A full black rectangle at the source reads as a hole.
@@ -91,7 +91,7 @@ namespace MemeDuel
             tr.SetLocalPositionAndRotation(point,rotation);
             tr.localScale=new Vector3(W*size,1,D*size);
             s.face.enabled=size>.01f;
-            if(s.face.enabled)Tint(s.face,Color.white,prints.Get(id<0?-1:id),shine);
+            if(s.face.enabled)prints.TintFace(s.face,id);
         }
         void StrikeMotion(float p)
         {
@@ -103,7 +103,7 @@ namespace MemeDuel
             float raise=bend*.36f+jab*.52f;
             var angle=Quaternion.AngleAxis(-14*bend+7*tip,strikeSide)*Quaternion.Euler(0,Shot.side==0?0:180,0);
             var here=src+strikeUnit*(-.38f*bend+.54f*jab)+Vector3.up*raise;
-            PlaceActing(attacker,Shot.id,here,angle,Mathf.Clamp01(.44f*bend+.96f*jab));
+            PlaceActing(attacker,Shot.id,here,angle);
             if(defender!=null){
                 var u=previousView.sides[Shot.dest].units[Shot.target];
                 float roll=u.hidden?Ease(.20f,.43f,p):1;
@@ -113,7 +113,7 @@ namespace MemeDuel
                     rot=rot*Quaternion.Euler(0,0,roll<.5f?180*roll:-180*(1-roll));
                 }
                 var at=dst+strikeUnit*.21f*bounce+Vector3.up*(.25f*bounce+.65f*Sin(roll*Mathf.PI));
-                PlaceActing(defender,roll<.5f?-1:faceDefender,at,Quaternion.AngleAxis(-10*bounce,strikeSide)*rot,.76f*tip);
+                PlaceActing(defender,roll<.5f?-1:faceDefender,at,Quaternion.AngleAxis(-10*bounce,strikeSide)*rot);
             }
             float fly=Ease(.25f,.505f,p),fade=1-Ease(.50f,.73f,p);
             float energy=Ease(.16f,.30f,p)*fade;
@@ -163,7 +163,7 @@ namespace MemeDuel
                     yaw+=(e.zone.index%2==0?12:-12)*collapse;
                 }
                 var rot=Quaternion.Euler(-11*t,yaw,13*t);
-                PlaceActing(e.zone,id,pos+Vector3.up*height,rot,Throb(t,0,.16f,.83f),1-collapse);
+                PlaceActing(e.zone,id,pos+Vector3.up*height,rot,1-collapse);
                 foreach(var piece in e.zone.stack)piece.enabled=false;
             }
         }

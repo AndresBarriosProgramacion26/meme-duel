@@ -149,7 +149,7 @@ namespace MemeDuel
             var example=CoverCard(selected,d);
             Border(R(727,143,821,391),Panel,Thin,16);
             var face=R(751,166,215,346);
-            Picture(face,prints.Get(example),null,11);
+            prints.DrawFace(face,example,11);
             if(Hit(face,"Chi tiết chủ lực"))Inspect(example);
             float x=1000;
             var accent=settingsAway?Rose:Mint;

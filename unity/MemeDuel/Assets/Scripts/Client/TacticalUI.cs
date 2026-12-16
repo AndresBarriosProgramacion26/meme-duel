@@ -126,7 +126,7 @@ namespace MemeDuel
         {
             var display=R(58,155,196,196f*Prints.FaceH/Prints.FaceW);
             Box(Inset(display,-5),Ink,11);
-            Picture(display,prints.Get(id),null,8);
+            prints.DrawFace(display,id,8);
             Mid(R(16,474,280,24),"Chuột phải để xem lớn",14,Pale);
         }
         static Rect MethodArrow(int sign)=>R(sign>0?249:33,302,35,35);
@@ -146,7 +146,7 @@ namespace MemeDuel
             }
             var c=db.cards[selectedId];
             var card=R(34,196,60,96);
-            Picture(card,prints.Get(selectedId),null,5);
+            prints.DrawFace(card,selectedId,5);
             if(Hit(card,"Phóng to"))Inspect(selectedId);
             Text(R(107,193,174,45),c.Name,17,Ivory,Face.Bold,TextAnchor.UpperLeft,true,12);
             Text(R(107,234,174,23),c.Kind+" • "+c.role,13,shade,Face.Bold,TextAnchor.MiddleLeft,false,11);

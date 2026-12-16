@@ -278,7 +278,7 @@ namespace MemeDuel
             var c=Shot.kind=="spell"?Mint:Rose;
             float y=401+(1-a)*65;
             Box(R(0,0,1600,900),C(0x040721,.53f*a));
-            FlatPrint(Shot.id,FaceRect(new Vector2(800,y),329+57*a),6*(1-a),a,c,.9f*a);
+            FlatPrint(Shot.id,FaceRect(new Vector2(800,y),329+57*a),6*(1-a),a,c,.9f*a,p);
             Box(R(531,y+215,538,60),Alpha(Ink,.97f*a),9);
             Mid(R(547,y+217,506,53),kind+"    /    "+db.Name(Shot.id),20,Alpha(c,a),Face.Bold,13);
         }

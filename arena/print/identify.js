@@ -97,6 +97,7 @@ const targetLink=(url,title)=>{
 function linked(url,i,seal) {
   const u=new URL(url)
   if(seal && u.hostname==='www.youtube.com') {
+    if(u.searchParams.get('v')==='S45D56BgOxI')return String(i+1).padStart(2,'0')+'　Dancin · Tham chiếu X1'
     if(u.searchParams.get('v')==='zIGbnt-3HIg')return '01　Arisu · 00:22 · Cảnh gọi bài'
     if(u.searchParams.get('v')==='pyo1KyCpa0Y')return '02　Flex Air · 05:01 · Cảnh vũ công'
   }

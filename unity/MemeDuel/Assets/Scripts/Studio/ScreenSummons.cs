@@ -22,6 +22,7 @@ namespace MemeDuel
         public bool PortraitOnScreen{get;private set;}
         public void DisposeView()
         {
+            prints.ReleaseFinishes();
             if(printSignal)Object.Destroy(printSignal);
             if(hitInk)Object.Destroy(hitInk);
             if(paper){paper.Release();Object.Destroy(paper);}
@@ -72,7 +73,7 @@ namespace MemeDuel
 
         // All card faces come from the persistent library and keep the same printed aspect.
         static Rect FaceRect(Vector2 pos,float height)=>Central(pos,height*Prints.FaceW/Prints.FaceH,height);
-        void FlatPrint(int id,Rect rect,float rotation,float alpha,Color edge,float aura=0)
+        void FlatPrint(int id,Rect rect,float rotation,float alpha,Color edge,float aura=0,float reveal=-1)
         {
             if(rect.width<.01f||alpha<=.001f)return;
             var old=GUI.matrix;
@@ -86,8 +87,39 @@ namespace MemeDuel
                 Box(Inset(rect,-8*turn),Alpha(edge,aura*.29f*alpha),r+7);
                 Box(Inset(rect,-3*turn),Alpha(Color.Lerp(edge,Color.white,.73f),aura*alpha),r+2);
             }
-            Picture(rect,prints.Get(id),Alpha(Color.white,alpha),r);
+            prints.DrawFace(rect,id,r,alpha);
+            JewelBeat(id,rect,reveal,alpha);
             GUI.matrix=old;
+        }
+        // One short beat beyond the corners. The centre stays clear even on a small card.
+        void JewelBeat(int id,Rect rect,float progress,float opacity)
+        {
+            if(reduced||progress<=0||progress>=1||rect.width<50||opacity<.01f)return;
+            int grade=prints.Finish(id);
+            if(grade==0)return;
+            float unit=Mathf.Clamp(rect.width/240f,.55f,1.46f);
+            for(int n=0;n<2*grade;n++){
+                float u=(progress-.068f*n)/.78f;
+                if(u<=0||u>=1)continue;
+                float pulse=Sin(Mathf.PI*u);
+                float size=unit*(grade==1?12:16)*pulse;
+                float a=opacity*pulse;
+                float sx=(n==1||n==2)?1:-1;
+                float sy=(n&1)==0?-1:1;
+                float gap=(5+27*u*u)*unit;
+                var p=new Vector2(rect.center.x+sx*(rect.width*.5f+gap),rect.center.y+sy*(rect.height*.5f+gap*.72f));
+                var key=grade==1?Sky:(n==0||n==1?Sun:Mint);
+                Diamond(p.x,p.y,size*1.56f,Alpha(key,.17f*a));
+                Diamond(p.x,p.y,size*.79f,Alpha(key,.97f*a));
+                Stroke(p-Vector2.up*size*1.7f,p+Vector2.up*size*1.7f,Alpha(Ivory,a),1.65f*unit);
+                Stroke(p-Vector2.right*size,p+Vector2.right*size,Alpha(Ivory,a),1.4f*unit);
+                Diamond(p.x,p.y,size*.39f,Alpha(Color.white,a));
+                if(grade==2){
+                    float dust=unit*(20+45*u);
+                    Diamond(p.x+sx*dust*.46f,p.y-sy*dust,size*.42f,Alpha(key,a));
+                    Diamond(p.x-sx*dust*.95f,p.y+sy*dust*.64f,size*.25f,Alpha(Ivory,a));
+                }
+            }
         }
         void Prism(Vector2 pos,float radius,Color key,float alpha,float rotation)
         {
@@ -307,7 +339,7 @@ namespace MemeDuel
             var card=Central(pos,width*scale,squeeze*scale);
             int face=zone.concealed||flip&&f<.5f?-1:zone.id;
             if(order==0)ShownId=face;
-            FlatPrint(face,card,rotation,alpha,hue,tail*(big?1:.51f));
+            FlatPrint(face,card,rotation,alpha,hue,tail*(big?1:.51f),big?-1:p);
         }
         // The small portrait folds into the print where the normal flight starts.
         // Clamp the rise on the opponent's half, below the buttons and above its slot.
@@ -326,6 +358,7 @@ namespace MemeDuel
             var center=anchor-new Vector2(0,19*Sin(u*Mathf.PI));
             bool painted=false;
             ShowPortrait(Central(center,size,size),u,alpha,ref painted);
+            if(painted)JewelBeat(Shot.id,Central(center,size*.68f,size*.63f),u,alpha);
             PortraitOnScreen=painted;
         }
         public void DrawPrints()
@@ -339,6 +372,7 @@ namespace MemeDuel
                 var point=Bounds(destination).center;
                 Signal(SinceContact,point,1,true);
                 Stardust(point,SinceContact/.54f,force,121+force*185,true);
+                if(!destination.concealed)JewelBeat(destination.id,Bounds(destination),SinceContact/.47f,1);
                 return;
             }
             float t=Elapsed;
@@ -369,7 +403,7 @@ namespace MemeDuel
                         float h=enter*(602+beat*31+Sin((t-1.4f)*2.7f)*5);
                         var card=FaceRect(here,h*(.83f+.17f*k));
                         float angle=-(1-enter)*47+1.1f*Sin((t-1.3f)*3);
-                        FlatPrint(Shot.id,card,angle,Mathf.Min(1,k*1.12f),hue,.79f+.19f*Cos(6*t));
+                        FlatPrint(Shot.id,card,angle,Mathf.Min(1,k*1.12f),hue,.79f+.19f*Cos(6*t),Mathf.InverseLerp(1.14f,1.69f,t));
                         ShownId=Shot.id;
                     }else ShownId=-1;
                 }

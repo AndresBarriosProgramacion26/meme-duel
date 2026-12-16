@@ -174,20 +174,11 @@ export async function activate(run: MotionRun, card: CardView, at: Pose) {
   run.mark('activate');
   const color = card.kind === 'spell' ? 'accent' : 'opponent';
   const node = flyer(run, card, at);
-  const sheen = document.createElement('span');
-  sheen.className = 'motion-sheen';
-  tint(sheen, color);
-  node.append(sheen);
   await Promise.all([
     run.play(node, [
       { transform: 'scale(1)' },
       { transform: 'scale(1.38) translateY(-12%)', offset: .42 },
       { transform: 'scale(1)' },
-    ], { time: 'reveal', ease: 'linear' }),
-    run.play(sheen, [
-      { transform: 'translateX(-110%) skewX(-22deg)', opacity: 0 },
-      { transform: 'translateX(15%) skewX(-22deg)', opacity: .9, offset: .42 },
-      { transform: 'translateX(110%) skewX(-22deg)', opacity: 0 },
     ], { time: 'reveal', ease: 'linear' }),
     pulse(run, at, at.width * 2.4, color, 8),
   ]);
