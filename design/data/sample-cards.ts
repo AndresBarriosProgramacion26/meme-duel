@@ -18,7 +18,7 @@ export const CARDS: CardView[] = [
   { id: 'toang-roi', name: 'Toang rồi', kind: 'monster', monsterType: 'effect', tuner: true, level: 2, atk: 800, def: 400, ...TG, tags: ['toang'], text: 'Khi lá này vào mộ: bốc 1 lá.' },
   { id: 'mat-cuoi', name: 'Mặt cười :)', kind: 'monster', monsterType: 'effect', tuner: true, level: 1, atk: 300, def: 300, ...NT, tags: ['mat-cuoi'], text: 'Khi được triệu hồi: thêm 1 lá nhắc tới :) từ bộ lên tay.' },
   { id: 'cheems', name: 'Cheems', kind: 'monster', monsterType: 'effect', level: 3, atk: 500, def: 500, ...AE, tags: ['hoi-ae'], text: 'Khi bị phá: triệu hồi đặc biệt 1 "Swole Doge" từ bộ. "Bonk."' },
-  { id: 'phong-an-dau', name: 'Kẻ Nhảy Múa Bị Phong Ấn', kind: 'monster', monsterType: 'effect', level: 3, atk: 1000, def: 1000, attribute: 'divine', race: 'Dân Mạng', tags: [], text: 'Nếu bạn có lá này cùng "Tay Phải", "Tay Trái", "Chân Phải", "Chân Trái" của Kẻ Nhảy Múa trên tay: bạn thắng ván đấu.' },
+  { id: 'phong-an-dau', name: 'Vũ Công Người Brazil', kind: 'monster', monsterType: 'effect', level: 3, atk: 1000, def: 1000, attribute: 'divine', race: 'Dân Mạng', tags: [], text: 'Nếu bạn có lá này cùng "Tay Phải", "Tay Trái", "Chân Phải", "Chân Trái", "Phần Giữa" của Vũ Công Người Brazil trên tay: bạn thắng ván đấu.' },
 
   // ---- Pendulum ----
   { id: 'quay-xe', name: 'Quay xe', kind: 'monster', monsterType: 'effect', pendulum: true, pendulumScale: 2, level: 4, atk: 1500, def: 1500, ...LK, tags: ['lat-keo'], pendulumText: '1 lần/lượt: nếu LP bạn thấp hơn đối thủ, chọn 1 quái ngửa và hoán đổi ATK/DEF gốc của nó cho tới hết lượt.', text: 'Khi bị phá: đặt lá này vào ô Pendulum.' },

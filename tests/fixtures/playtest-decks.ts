@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { parseCatalog, type CatCard } from '../../design/data/catalog-md';
+import { HELD } from '../../src/cards/identity';
 import type { CardDef } from '../../src/cards/schema';
 import { validateCard } from '../../src/cards/validate';
 import { nextRandom, shuffle } from '../../src/engine/rng';
@@ -38,7 +39,7 @@ const extraLinks = ['thang-ngot', 'kagamine-rin'].map(id => {
   if (!c) throw new Error(`Thiếu lá liên kết Wrapped ${id}`);
   return c;
 });
-const live = Object.values(CARD_DB);
+const live = Object.values(CARD_DB).filter(c => !HELD.has(c.id));
 const neutral = [...live, ...statCards.filter(c => !Object.hasOwn(CARD_DB, c.id))]
   .filter(c => c.tags.includes('trung-lap') && !isExtraDeckMonster(c));
 const copies = (cards: CardDef[]) => cards.flatMap(c => Array<string>(c.limit ?? 3).fill(c.id));

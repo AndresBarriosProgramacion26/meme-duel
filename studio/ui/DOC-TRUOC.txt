@@ -1,0 +1,12 @@
+Meme Duel Studio • Xưởng thẻ bài
+
+Giải nén toàn bộ thư mục, mở Meme-Duel-Studio.html bằng Chrome, Firefox hoặc Edge bản mới. Máy cần hỗ trợ WebAssembly. Làm việc ngoại tuyến. Bản gọn cho cộng đồng dùng ô ảnh trống. Bản cục bộ tìm hình trong thư mục art đi kèm.
+
+Chọn MM-01, tăng công, mở Đấu thử. Giữ nguyên mã xáo khi đổi một thông số để tìm các ván có kết quả khác nhau. Mỗi đề xuất chỉ thay một mã mẫu ở bên thử. Đối thủ luôn dùng bộ gốc. Lượt dùng lá ít hay khác biệt nhỏ đều cần thử thêm trước khi kết luận.
+
+Để làm lá mới, tìm mẫu có cơ chế gần nhất, bấm Đề xuất lá mới và ghi tên meme thật. Cần liên kết công khai đến một ví dụ sử dụng lại meme. Kiểm tra người tạo và quyền dùng cho từng ảnh. Ảnh vuông mặc định là 600 × 600. Giữ tệp ảnh gốc riêng. Nếu đổi ảnh, hãy kèm đúng tệp khi gửi riêng cho người duyệt và kiểm tra EXIF trước khi gửi. Không đăng ảnh hay video chưa rõ quyền lên kho mã.
+
+Lưu nháp (Ctrl + S) tải tệp JSON để mở lại. Xuất đề xuất tạo tệp JSON dùng cho xét duyệt. Studio không tự gửi dữ liệu, ghi vào trò chơi hay cấp quyền duyệt. Người phụ trách phát triển sẽ thử lại và cân bằng trước khi đưa vào game.
+
+Xem tài liệu ở studio/README.md trong mã nguồn. Mục Đề xuất hiển thị nguồn theo từng mã. Giấy phép mã nguồn AGPL-3.0-only, chữ và tài liệu trong thư mục licenses. Ảnh có ghi công riêng.
+https://github.com/JameSteven404/meme-duel

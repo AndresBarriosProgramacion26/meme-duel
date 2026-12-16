@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "studio": "node studio/build.mjs",
+    "studio:review": "node studio/review.mjs",
+    "build": "tsc --noEmit && vite build && vite build --config vite.pages.config.ts --base /design/ --outDir ../dist/design && node scripts/arena/check-pages.mjs dist/design",
+    "build:pages": "vite build --config vite.pages.config.ts && node scripts/arena/check-pages.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "design-lint": "node scripts/design-lint/run.mjs",

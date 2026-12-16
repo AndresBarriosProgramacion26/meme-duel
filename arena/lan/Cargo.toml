@@ -1,0 +1,25 @@
+[package]
+name = "meme-duel-lan"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+meme-duel-room = { path = "../room" }
+meme-duel-core = { path = "../core" }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+snow = { version = "0.10.3", default-features = false, features = [
+    "std", "default-resolver", "use-curve25519", "use-chacha20poly1305", "use-blake2", "use-getrandom",
+] }
+getrandom = "0.4"
+polling = "3.12"
+blake2 = "0.11"
+zeroize = "1.8"
+
+[dev-dependencies]
+sha2 = "0.11"

@@ -251,12 +251,12 @@ Mỗi lá mang tag của hệ tương ứng nên dùng chung combo với các l�
 
 | # | Tên | Loại | Chỉ số | Hiệu ứng |
 |---|---|---|---|---|
-| X1 | Kẻ Nhảy Múa Bị Phong Ấn | Q | L3 1000/1000 | Ở Standby Phase của bạn, nếu bạn có lá này cùng "Tay Phải", "Tay Trái", "Chân Phải", "Chân Trái", "Phần Giữa" của Kẻ Nhảy Múa trên tay: công khai chúng, bạn thắng ván đấu. |
-| X2 | Tay Phải của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* |
-| X3 | Tay Trái của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* |
-| X4 | Chân Phải của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* |
-| X5 | Chân Trái của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* |
-| X6 | Phần Giữa của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* Phần giữa mặc quần cờ Mỹ. |
+| X1 | Vũ Công Người Brazil | Q | L3 1000/1000 | Ở Standby Phase của bạn, nếu bạn có lá này cùng "Tay Phải", "Tay Trái", "Chân Phải", "Chân Trái", "Phần Giữa" của Vũ Công Người Brazil trên tay: công khai chúng, bạn thắng ván đấu. |
+| X2 | Tay Phải của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* |
+| X3 | Tay Trái của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* |
+| X4 | Chân Phải của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* |
+| X5 | Chân Trái của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* |
+| X6 | Phần Giữa của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* Phần giữa mặc quần cờ Mỹ. |
 
 Để bộ này chơi được, các lá bốc bài và tìm bài (Tuyệt đối điện ảnh, Stonks, Còn thở là còn gỡ…) là đồng minh tự nhiên của nó; các lá này đã bị giới hạn (1 bản, tối đa 2 lá, 1 lần/lượt) để bộ Phong Ấn không đào hết bộ trong 1 lượt. Còn "Not stonks" (giờ là Bẫy Duy trì), "Rickroll", "Còn cái nịt" và "Hỏi lắm thế" là các lá khắc chế; đối thủ có 1 lượt để dùng chúng vì điều kiện thắng chỉ kiểm tra ở Standby Phase. Engine cần action `winGame`, điều kiện `handHasAll`, và trigger kích hoạt từ tay.
 

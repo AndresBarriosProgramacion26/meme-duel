@@ -1,10 +1,12 @@
 /// <reference types="vite/client" />
 // Trang Kho bài: mọi lá + mọi hệ, đọc thẳng từ docs/ lúc build (thêm file expansion mới là trang tự cập nhật).
+import { HELD } from '../src/cards/identity';
+import { fold, printMatcher } from '../src/cards/print-search';
 import { mountNav, h } from './shared';
 import './catalog.css';
 import { renderCard, kindLabel, isExtraDeck } from '../src/ui/card';
 import { buildCatalog, RARITIES, type Rarity } from '../src/ui/gacha/catalog';
-import { parseCatalog, slug, type CatCard, type CatSystem } from './data/catalog-md';
+import { parseCatalog, type CatCard, type CatSystem } from './data/catalog-md';
 import { loadCardImages, withImage } from './data/card-images';
 
 mountNav();
@@ -19,15 +21,16 @@ const files = Object.entries(mdFiles)
   .map(([path, md]) => ({ file: path.replace('../', ''), md }))
   // card-list-v1 trước, rồi expansion theo số: bản sau đè bản trước khi trùng tên
   .sort((a, b) => (a.file.includes('card-list') ? -1 : b.file.includes('card-list') ? 1 : a.file.localeCompare(b.file, 'en', { numeric: true })));
-const { systems, cards, problems, overridden } = parseCatalog(files);
+const { systems, cards: allPrints, problems, overridden } = parseCatalog(files);
+const cards = allPrints.filter(c => !HELD.has(c.id));
 
-// độ hiếm: lấy từ mô hình gacha (src/ui/gacha), so theo tên
-const rarityByName = new Map<string, Rarity>();
-for (const g of buildCatalog(files.map((f) => ({ set: f.file, md: f.md })))) rarityByName.set(slug(g.name), g.rarity);
+// Độ hiếm theo ID cố định. Hai phiên bản Sahur trùng tên nhưng khác lá.
+const rarityById = new Map<string, Rarity>();
+for (const g of buildCatalog(files.map((f) => ({ set: f.file, md: f.md })))) rarityById.set(g.id, g.rarity);
 
 
 const sysByKey = new Map(systems.map((s) => [s.key, s]));
-const rarity = (c: CatCard) => rarityByName.get(c.id);
+const rarity = (c: CatCard) => rarityById.get(c.id);
 const REPO = 'https://github.com/JameSteven404/meme-duel/blob/main/';
 const shortFile = (f: string) => f.replace(/^docs\/(cards\/)?/, '').replace(/\.md$/, '');
 
@@ -46,7 +49,6 @@ function saveUrl(): void {
 }
 
 // ---- tìm kiếm ----
-const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase();
 const plain = (c: CatCard) => [c.name, c.meme, c.text, c.pendulumText, c.flavor].filter(Boolean).join(' ').toLowerCase();
 const exactHay = new Map(cards.map((c) => [c, plain(c)]));
 const foldHay = new Map(cards.map((c) => [c, fold(plain(c))]));
@@ -54,10 +56,10 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const hasDiacritic = (s: string) => fold(s) !== s.toLowerCase();
 
 /** Khớp cả cụm, tính từ đầu một từ. Gõ có dấu → so có dấu ("hỏi" không ra "hồi"); gõ không dấu → so không dấu. */
-function queryRe(q: string): { re: RegExp; folded: boolean } {
+function queryRe(q: string) {
   const folded = !hasDiacritic(q);
   const needle = (folded ? fold(q) : q.toLowerCase()).trim().replace(/\s+/g, ' ');
-  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded };
+  return { re: new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(needle)}`, 'u'), folded, match: printMatcher(q) };
 }
 let currentQuery: ReturnType<typeof queryRe> | null = null;
 
@@ -68,8 +70,8 @@ function matches(c: CatCard): boolean {
   if (filter.kind === 'main-monster' && (c.kind !== 'monster' || isExtraDeck(c))) return false;
   if ((filter.kind === 'spell' || filter.kind === 'trap') && c.kind !== filter.kind) return false;
   if (currentQuery) {
-    const { re, folded } = currentQuery;
-    if (!re.test((folded ? foldHay : exactHay).get(c)!)) return false;
+    const { re, folded, match } = currentQuery;
+    if (!match(c.code, re.test((folded ? foldHay : exactHay).get(c)!))) return false;
   }
   return true;
 }
@@ -110,7 +112,7 @@ $('systems').replaceChildren(...systems.map(sysCard));
 const fSys = $<HTMLSelectElement>('f-sys');
 for (const s of systems) fSys.append(new Option(s.name, s.key));
 const fRar = $<HTMLSelectElement>('f-rar');
-if (rarityByName.size) for (const r of RARITIES) fRar.append(new Option(r, r));
+if (rarityById.size) for (const r of RARITIES) fRar.append(new Option(r, r));
 else fRar.hidden = true;
 
 // ---- lưới lá: vẽ một lần, lọc bằng hidden (nhanh hơn vẽ lại 800 lá) ----

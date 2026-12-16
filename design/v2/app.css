@@ -85,6 +85,7 @@
 .arc-card-head { display: flex; justify-content: space-between; align-items: start; gap: var(--md-space-8); }
 .arc-card b { line-height: var(--md-font-line-label); overflow-wrap: anywhere; }
 .arc-card-mark { flex: none; color: var(--md-color-warning); font: var(--md-font-caption); }
+.arc-card-missing { display: grid; place-items: center; background: var(--md-color-surface); color: var(--md-color-text); }
 .arc-card-art { inline-size: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--md-radius-control); border: var(--md-stroke-divider) solid transparent; }
 .arc-card-foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--md-space-4); color: var(--md-color-muted); font-size: var(--md-font-size-caption); line-height: var(--md-font-line-label); }
 .arc-card-level { color: var(--md-color-warning); }

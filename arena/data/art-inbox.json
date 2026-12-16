@@ -1,0 +1,1142 @@
+{
+  "version": 1,
+  "batch": "MD-01",
+  "rows": [
+    {
+      "no": "01",
+      "code": "AH-14",
+      "title": "Tắt thông báo",
+      "need": "Chưa chốt mẫu. Tìm ảnh chế cuộc họp vì nhóm chat báo tin liên tục. Giữ cảnh đề nghị tắt thông báo. Ghi nguồn nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "02",
+      "code": "BD12",
+      "title": "Tấm Ảnh May Mắn Của Người Hâm Mộ",
+      "need": "Cần ảnh người hâm mộ gặp đội tuyển trên chuyến bay. Tránh nhầm với loạt ảnh tại sân bay Tân Sơn Nhất năm 2019. Ghi nguồn nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "03",
+      "code": "BR-13",
+      "title": "Cá Rô Cầm Dép Lào",
+      "need": "Giữ số cũ. Bỏ qua mục này vì lá đang tạm rút khỏi bộ chơi.",
+      "category": "reserved"
+    },
+    {
+      "no": "04",
+      "code": "BR-20",
+      "title": "Gen Alpha Gào Thét",
+      "need": "Tìm bản chế iPad Kid gào lên khi máy tính bảng bị lấy lại. Cần nhìn ra phản ứng và chiếc máy. Bản cũ là áp phích trong lớp.",
+      "category": "missing"
+    },
+    {
+      "no": "05",
+      "code": "CE1-BR1",
+      "title": "Bobrito Bandito",
+      "need": "Cần đúng meme hải ly Bobrito Bandito. Giữ cả mặt và dáng để nhận ra nhân vật, tránh ảnh hải ly thông thường.",
+      "category": "missing"
+    },
+    {
+      "no": "06",
+      "code": "CK-E5",
+      "title": "Anti-fan cứng",
+      "need": "Chưa chốt mẫu Anti-fan cứng. Tìm ảnh chế có đúng câu đáp. Ghi nguồn bài đăng nếu có. Ảnh game thủ cầm tay cầm chưa đủ căn cứ.",
+      "category": "missing"
+    },
+    {
+      "no": "07",
+      "code": "CW5",
+      "title": "Usagi Cướp Đồ Ăn",
+      "need": "Tra “Usagi His Greed Sickens Me”. Ưu tiên bản chế Usagi giành bánh quy hình thú của Chiikawa ở tập 9. Giữ cả câu trêu nếu đã có sẵn trên ảnh.",
+      "category": "missing"
+    },
+    {
+      "no": "08",
+      "code": "GS-E2",
+      "title": "Thầy Ba Xin Pelu Đừng Phán Nữa",
+      "need": "Tìm ảnh chụp bình luận Thầy Ba xin Pelu đừng phán sau khi Lowkey bốc trúng Damwon năm 2019. Xin ẩn tài khoản và ảnh đại diện.",
+      "category": "missing"
+    },
+    {
+      "no": "09",
+      "code": "GS2",
+      "title": "Lee Sin Solo Tryndamere",
+      "need": "Tìm cảnh PewPew vừa thắng Tryndamere bằng Lee Sin, lúc hô “Bố mày lại sợ mày quá”. Ưu tiên đúng khung phản ứng trong clip.",
+      "category": "missing"
+    },
+    {
+      "no": "10",
+      "code": "GS11",
+      "title": "Thú Tượng Thạch Trái Cây",
+      "need": "Chọn ảnh trận Phong Vũ Buffalo gặp Vega Squadron lúc bình luận viên gọi Thú Tượng Thạch Giáp là “Thú tượng thạch trái cây”. Ghi nguồn và mốc nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "11",
+      "code": "HY-E5",
+      "title": "Proxy Belle Và Wise",
+      "need": "Tìm bản chế Belle và Wise cố giấu danh tính Phaethon, bị lộ vì logo tiệm băng đĩa trên Eous. Tra “New Eridu’s Worst Kept Secret”.",
+      "category": "missing"
+    },
+    {
+      "no": "12",
+      "code": "HY8",
+      "title": "Sparkle Là Goat",
+      "need": "Tra “Sparkle Best Wingwoman” sau màn pháo hoa Penacony. Giữ chi tiết ghép đôi Firefly và Nhà Khai Phá, tránh ảnh chân dung đơn lẻ.",
+      "category": "missing"
+    },
+    {
+      "no": "13",
+      "code": "JJ5",
+      "title": "Câu Tiếp Theo Của Ngươi Là…",
+      "need": "Giữ cả mặt Joseph lẫn phụ đề khoảnh khắc đoán trước câu đáp. Tra “Your Next Line Is…”. Ảnh cũ có lời thoại khác.",
+      "category": "missing"
+    },
+    {
+      "no": "14",
+      "code": "MM-08",
+      "title": "Mèo Đẩy Ly Khỏi Bàn",
+      "need": "Cần ảnh mèo đẩy ly khỏi bàn. Vật trong ảnh cũ là búp bê.",
+      "category": "missing"
+    },
+    {
+      "no": "15",
+      "code": "MM-11",
+      "title": "Mèo Lắc Đầu Theo Nhạc",
+      "need": "Tìm CatJAM hay Vibing Cat. Cần rõ mặt mèo Minette đang gật gù theo nhạc, giữ nguyên tai và cằm.",
+      "category": "missing"
+    },
+    {
+      "no": "16",
+      "code": "MM-E3",
+      "title": "Mèo Xoay Vô Cực",
+      "need": "Tìm mèo Ethel xoay trong OIIA. Cần đầy đủ thân mèo ở góc khác MM-02. Bản cũ gần như chỉ có phông xanh.",
+      "category": "missing"
+    },
+    {
+      "no": "17",
+      "code": "MN1",
+      "title": "Đấm Cây",
+      "need": "Cần góc nhìn người chơi Minecraft vừa đấm thân cây, thấy tay và vết nứt. Ảnh cũ là cửa sổ chế tạo.",
+      "category": "missing"
+    },
+    {
+      "no": "18",
+      "code": "PJ3",
+      "title": "Shizuku Lạc Đường",
+      "need": "Tìm “Shizuku Gets Lost” khi Shizuku cầm bản đồ mà vẫn lạc. Xin ẩn tên tài khoản và tuyến xe cá nhân.",
+      "category": "missing"
+    },
+    {
+      "no": "19",
+      "code": "PN22",
+      "title": "Mày Đã Kích Hoạt Bài Bẫy Của Tao!",
+      "need": "Tìm bản chế “You Just Activated My Trap Card!” có cả câu hô và phản ứng lật bẫy. Ảnh cũ là khung trống.",
+      "category": "missing"
+    },
+    {
+      "no": "20",
+      "code": "SV-17",
+      "title": "Qua Môn",
+      "need": "Chưa xác định mẫu Qua Môn. Tìm ảnh chế sinh viên mừng đỗ. Ghi nguồn nếu có. Xin che tên, ảnh thẻ và số chứng chỉ.",
+      "category": "missing"
+    },
+    {
+      "no": "21",
+      "code": "TB-E1",
+      "title": "Thỏ Bảy Màu Và Én Xanh",
+      "need": "Tìm bản chế ghép nhãn dán Thỏ Bảy Màu và Én Xanh. Chọn một ảnh có đủ lời thoại của cả hai. Ảnh bìa cũ có nhiều nhân vật.",
+      "category": "missing"
+    },
+    {
+      "no": "22",
+      "code": "TB21",
+      "title": "Ai Rồi Cũng Khác",
+      "need": "Chọn một ảnh chế có đủ hai vế ngày ấy và bây giờ cùng dòng “Ai rồi cũng khác” để thấy rõ sự thay đổi.",
+      "category": "missing"
+    },
+    {
+      "no": "23",
+      "code": "TL-05",
+      "title": "Sao kê",
+      "need": "Tìm bản chế check VAR sao kê sau bão Yagi, thấy chênh lệch số tiền. Xin che tên, tài khoản, mã QR và thông tin cơ quan.",
+      "category": "missing"
+    },
+    {
+      "no": "24",
+      "code": "TN14",
+      "title": "Khoe Profile Trong Một Bức Ảnh",
+      "need": "Tìm trào lưu xếp các dòng giới thiệu quanh chân dung. Ưu tiên bản chế vui, đã ẩn liên hệ và các dữ liệu riêng.",
+      "category": "missing"
+    },
+    {
+      "no": "25",
+      "code": "US13",
+      "title": "Hoá Đơn Viện Phí",
+      "need": "Tìm bản chế “American Hospital Bills” có số tiền và câu đùa. Xin che tên người bệnh, số hồ sơ, mã vạch và địa chỉ.",
+      "category": "missing"
+    },
+    {
+      "no": "26",
+      "code": "VC16",
+      "title": "World is Mine",
+      "need": "Tìm đúng bản chế World is Mine. Thử tra Another World is Mine, giữ đủ chi tiết phân biệt với ảnh mô hình hoặc ca khúc khác.",
+      "category": "missing"
+    },
+    {
+      "no": "27",
+      "code": "MN-E4",
+      "title": "Server Lâu Đời Nhất",
+      "need": "Tìm bản nhại FitMC giới thiệu 2b2t. Giữ trọn câu có chữ “anarchy” và cảnh máy chủ. Ảnh cũ chỉ có dải chữ 618 × 82.",
+      "category": "replacement"
+    },
+    {
+      "no": "28",
+      "code": "F1-18",
+      "title": "Toto Đập Bàn",
+      "need": "Cần khung hình rõ bàn tay, mặt và mặt bàn đúng lúc Toto đập bàn. Ảnh hiện tại rộng 310 px và bị nhòe.",
+      "category": "replacement"
+    },
+    {
+      "no": "29",
+      "code": "SV-04",
+      "title": "80 Chữ Ký, 35 Sinh Viên",
+      "need": "Tìm Teacher Tom với câu lớp 35 sinh viên có tới 80 chữ ký điểm danh. Cần trọn câu và hình rõ hơn bản 200 × 150.",
+      "category": "replacement"
+    },
+    {
+      "no": "30",
+      "code": "SV-13",
+      "title": "Học Lại",
+      "need": "Cần đúng tờ bài thi điểm F trong mẫu Failed Exam, có nền thật hoặc trong suốt thật. Bản cũ nhỏ, dính ô caro.",
+      "category": "replacement"
+    },
+    {
+      "no": "31",
+      "code": "CP48",
+      "title": "Ôi Không…",
+      "need": "Tìm bản Creeper, Aw Man gắn với bài Revenge. Cần ảnh còn nguyên phông hoặc trong suốt thật, tránh nền ô caro dính trong ảnh.",
+      "category": "replacement"
+    },
+    {
+      "no": "32",
+      "code": "CKG1",
+      "title": "Đưa Tiền Đây",
+      "need": "Ưu tiên ảnh Sangtraan có trọn dòng chữ vàng “Đưa tiền đây”. Nếu có video gốc, dùng “Ghi nguồn” để thêm liên kết và mốc.",
+      "category": "replacement"
+    },
+    {
+      "no": "33",
+      "code": "US5",
+      "title": "Dùng Chuối Để So Sánh",
+      "need": "Cần thấy trọn vật mẫu và quả chuối, rõ hơn bản rộng 350 px.",
+      "category": "replacement"
+    },
+    {
+      "no": "34",
+      "code": "VC31",
+      "title": "Just Be Friends",
+      "need": "Cần khung rộng đủ phần mặt bên phải, đừng phóng to hoặc cắt trước.",
+      "category": "replacement"
+    },
+    {
+      "no": "35",
+      "code": "RL3",
+      "title": "Tung Tung Tung Sahur",
+      "need": "Cần Tung Tung Tung Sahur ở trạm gác. Giữ toàn thân và phần chữ ở rìa, chọn góc khác lá BR-03.",
+      "category": "replacement"
+    },
+    {
+      "no": "36",
+      "code": "US21",
+      "title": "Đừng Gọi Xe Cứu Thương!",
+      "need": "Ảnh chế chi phí xe cứu thương ở Mỹ, có lời “Don’t call an ambulance”. Tránh ảnh xe y tế.",
+      "category": "missing",
+      "preview": false
+    },
+    {
+      "no": "37",
+      "code": "PT5",
+      "title": "Thí Chủ Né Ra",
+      "need": "Tìm bản Đường Tăng cầm gạch có câu “Thí chủ né ra”. Chọn bản không có câu chửi bên dưới và giữ nguyên lời gốc.",
+      "category": "replacement",
+      "preview": false
+    },
+    {
+      "no": "38",
+      "code": "JJ-E2",
+      "title": "Star Platinum: ORA ORA ORA",
+      "need": "Tìm cảnh Star Platinum tung loạt đấm “ORA ORA ORA”, thấy rõ mặt và các nắm tay. Tránh dùng lại khung có vệt sáng vàng của JJ9.",
+      "category": "replacement"
+    },
+    {
+      "no": "39",
+      "code": "MN-E5",
+      "title": "Speedrunner",
+      "need": "Tìm bản nhại Minecraft Manhunt có Dream mặc đồ xanh, mặt cười trắng, đang chạy trốn. Màn đua tính giờ Any% dành cho MN15.",
+      "category": "replacement"
+    },
+    {
+      "no": "40",
+      "code": "N14",
+      "title": "Nani?!",
+      "need": "Tìm cận mặt nhân vật đầu trọc sửng sốt đáp “Nani?!”. Lấy riêng ô phản ứng bên dưới, tránh ghép cả ô nhân vật chỉ tay ở N13.",
+      "category": "replacement"
+    },
+    {
+      "no": "41",
+      "code": "CK-11",
+      "title": "Cà khịa",
+      "need": "Tìm biến thể Mocking SpongeBob cúi người nhại lời, khác khung đội mũ trắng trên nền xanh ở CP2. Ưu tiên ảnh không phụ đề.",
+      "category": "replacement"
+    },
+    {
+      "no": "42",
+      "code": "SV-18",
+      "title": "Tạch Môn",
+      "need": "Cần bản chế thực sự được chia sẻ về lúc biết mình tạch môn. Bỏ ảnh điểm 0 tạo bằng Gemini. Hãy che tên và mã sinh viên.",
+      "category": "missing"
+    },
+    {
+      "no": "43",
+      "code": "CKG-E5",
+      "title": "Winner Winner Chicken Dinner!",
+      "need": "Tìm màn thắng PUBG có nguyên dòng “Winner Winner Chicken Dinner!” hoặc bản chế dựa trên màn đó. Che tên tài khoản.",
+      "category": "missing"
+    },
+    {
+      "no": "44",
+      "code": "F1-19",
+      "title": "Is That Glock?",
+      "need": "Cần khoảnh khắc Hamilton vượt Glock ở cuối chặng Brazil 2008, hoặc meme ghi “Is that Glock?”. Ảnh ở buổi thử xe bị nhầm sự kiện.",
+      "category": "missing"
+    },
+    {
+      "no": "45",
+      "code": "LL12",
+      "title": "Code Mì Ống Của Riot",
+      "need": "Tìm bản chế Riot Spaghetti Code có trò đùa về lỗi game và mì sợi. Con sóc bám vách băng thuộc một meme khác.",
+      "category": "missing"
+    },
+    {
+      "no": "46",
+      "code": "LL15",
+      "title": "gg ez",
+      "need": "Tìm ảnh chế khung chat cuối trận Liên Minh, đọc rõ “gg ez”. Che tên và mã người chơi. Tránh nhầm với đoạn chat xin rương S+.",
+      "category": "missing"
+    },
+    {
+      "no": "47",
+      "code": "OP14",
+      "title": "The One Piece Is Real!",
+      "need": "Tìm bản chế Râu Trắng hét “The One Piece Is Real!”. Giữ câu nói, dùng ảnh phù hợp mọi lứa tuổi.",
+      "category": "missing"
+    },
+    {
+      "no": "48",
+      "code": "AH-E5",
+      "title": "Hội Đồng Không Ai Hỏi",
+      "need": "Tìm “Me and the Boys Trying to Find Who Asked” có cả nhóm đi tìm người đã hỏi, như bản Stardust Crusaders. Cảnh Jurassic Park thuộc AH-06.",
+      "category": "missing"
+    },
+    {
+      "no": "49",
+      "code": "BD1",
+      "title": "Quang Hải Đang Làm Thơ Trên Sân Cỏ",
+      "need": "Tìm ảnh chế câu “Quang Hải đang làm thơ trên sân cỏ” của Tạ Biên Cương, đã được nhắc từ năm 2015. Ghi nguồn pha bóng nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "50",
+      "code": "BD2",
+      "title": "Treo Bóng Kiểu Lá Vàng Rơi",
+      "need": "Tìm bản chế “treo bóng theo kiểu lá vàng rơi” có cả vế “nhìn anh đá, tôi muốn làm thơ”. Cú sút Thường Châu thuộc BD3.",
+      "category": "missing"
+    },
+    {
+      "no": "51",
+      "code": "BD11",
+      "title": "Xin Cảm Ơn, Việt Nam Vô Địch",
+      "need": "Chọn ảnh HLV Kim Sang-sik nói “Xin cảm ơn, Việt Nam vô địch” cuối cuộc phỏng vấn sau bán kết lượt về gặp Malaysia. Ghi nguồn và mốc nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "52",
+      "code": "N1",
+      "title": "Thả Haha",
+      "need": "Tìm ảnh chế thả Haha để cà khịa. Cần thấy ngữ cảnh và biểu cảm Haha, che tên tài khoản.",
+      "category": "missing"
+    },
+    {
+      "no": "53",
+      "code": "N5",
+      "title": "Thắng Đời",
+      "need": "Tìm bản chế ghi tỉ số bản thân dẫn đời 1–0. Ưu tiên cùng kiểu chữ với N6.",
+      "category": "missing"
+    },
+    {
+      "no": "54",
+      "code": "N6",
+      "title": "Thua Đời",
+      "need": "Tìm bản chế ghi tỉ số đời dẫn bản thân 1–0. Ưu tiên cùng kiểu chữ với N5.",
+      "category": "missing"
+    },
+    {
+      "no": "55",
+      "code": "PN3",
+      "title": "Tam Giác Biết Tuốt",
+      "need": "Tìm bản chế “Illuminati Confirmed” có cả lời đùa lẫn con mắt trong tam giác. Tránh ảnh chỉ có biểu tượng.",
+      "category": "missing"
+    },
+    {
+      "no": "56",
+      "code": "PN6",
+      "title": "Cấm Sủa Bậy",
+      "need": "Tìm bản chế có nguyên câu “Cấm sủa bậy”. Nếu gặp bản in hãy lấy phần meme, tránh lẫn khung thẻ của game khác.",
+      "category": "missing"
+    },
+    {
+      "no": "57",
+      "code": "PN13",
+      "title": "Thắt Lưng Và Dép Lào",
+      "need": "Tìm bản “Who Would Win?” so dép của mẹ với thắt lưng của bố. Giữ cả hai vật trong ảnh, tránh cảnh người bị đánh thật.",
+      "category": "missing"
+    },
+    {
+      "no": "58",
+      "code": "CW-E2",
+      "title": "Chiikawa Nổi Giận",
+      "need": "Cần một biến thể Angry Chiikawa, mặt cau có và có dấu giận. Giữ trọn biểu cảm và chữ, tránh cảnh mưa tập 32.",
+      "category": "missing"
+    },
+    {
+      "no": "59",
+      "code": "CW2",
+      "title": "Nantoka Nare! (Rồi Sẽ Ổn Thôi!)",
+      "need": "Tìm khung Hachiware hô なんとかなれーッ, hoặc bản chế giữ cả câu. Ưu tiên hình rõ miệng và chữ.",
+      "category": "missing"
+    },
+    {
+      "no": "60",
+      "code": "CW26",
+      "title": "Kurimanju Và Cốc Bia",
+      "need": "Tìm “Chiikawa Beer Meme” có Kurimanju cầm cốc bia, câu hỏi “How are you feeling today?” và đáp “Beer!!!”. Tránh tranh ghi cấm đăng lại.",
+      "category": "missing"
+    },
+    {
+      "no": "61",
+      "code": "HY4",
+      "title": "Silver Wolf Hack Game",
+      "need": "Tìm ảnh chế Silver Wolf sửa bảng tin hoặc gửi thư “Send It All Out!” tặng 10 Nhiên Liệu ngày 17/6/2023. Che mã người chơi.",
+      "category": "missing"
+    },
+    {
+      "no": "62",
+      "code": "MN14",
+      "title": "Ghast Khóc",
+      "need": "Tìm ảnh chế Ghast thường khóc ở Nether, như câu đố nước đã bốc hơi sao còn nước mắt. Tránh hình ghép Dried Ghast với Happy Ghast.",
+      "category": "missing"
+    },
+    {
+      "no": "63",
+      "code": "NR18",
+      "title": "Tiên Nhân Cóc Jiraiya Giá Lâm!",
+      "need": "Tìm “Jiraiya Introducing” lúc Jiraiya tạo dáng kịch kabuki, xưng danh Tiên Nhân Cóc. Giữ cả người và lời chào, tránh cận cảnh chuỗi hạt.",
+      "category": "missing"
+    },
+    {
+      "no": "64",
+      "code": "OP23",
+      "title": "Oda Nghỉ Tuần",
+      "need": "Tìm meme “Break Week” hoặc “One Piece is on break next week”. Giữ dòng thông báo nghỉ.",
+      "category": "missing"
+    },
+    {
+      "no": "65",
+      "code": "OP30",
+      "title": "Gear 5 Mắt Lồi",
+      "need": "Tìm “Awooga Luffy” trong tập 1071 của One Piece. Giữ trọn gương mặt Gear 5 lúc mắt và lưỡi bật ra, tránh cảnh chống cằm.",
+      "category": "missing"
+    },
+    {
+      "no": "66",
+      "code": "PK12",
+      "title": "Bóng Rung Ba Lần Rồi Vỡ",
+      "need": "Tìm bản Surprised Pikachu có hai vế “Pokeball shakes 3 times” và “Pokemon breaks out”. Giữ mặt Pikachu há hốc và cả hai dòng chữ.",
+      "category": "missing"
+    },
+    {
+      "no": "67",
+      "code": "TG-13",
+      "title": "Lễ cúng deadline",
+      "need": "Tìm ảnh chế sinh viên cúng deadline, cần có hạn nộp bài hay chữ trên meme. Tránh ảnh thờ cúng gia đình.",
+      "category": "missing"
+    },
+    {
+      "no": "68",
+      "code": "CE1-MX-E1",
+      "title": "Buổi Live 24 Giờ",
+      "need": "Tìm ảnh chế Độ Mixi live liên tục 24 giờ. Ghi nguồn buổi phát nếu có để đối chiếu thời lượng. Che phần chat và thông tin người xem.",
+      "category": "missing"
+    },
+    {
+      "no": "69",
+      "code": "CE1-NG1",
+      "title": "Thắng Ngọt Meme P.3",
+      "need": "Tìm ảnh từ bài đăng ghi rõ “Thắng Ngọt Meme P.3”. Nếu có, ghi nguồn dẫn đến đúng phần 3. Chỉ áo sọc hay mũ cá cam thì chưa nhận ra P.3.",
+      "category": "missing"
+    },
+    {
+      "no": "70",
+      "code": "CS16",
+      "title": "Headshot!",
+      "need": "Tìm ảnh chế FPS Doug trong loạt hài Pure Pwnage lúc reo “Boom, Headshot!”. Giữ biểu cảm và câu nói, tránh bảng so sánh biểu tượng.",
+      "category": "missing"
+    },
+    {
+      "no": "71",
+      "code": "F1-12",
+      "title": "Bỏ Đua Đi Du Thuyền",
+      "need": "Tìm khung Kimi Räikkönen lên du thuyền sau khi bỏ chặng Monaco 2006. Giữ cảnh thuyền và tay đua.",
+      "category": "missing"
+    },
+    {
+      "no": "72",
+      "code": "F1-16",
+      "title": "Is It Hammer Time?",
+      "need": "Tìm bản chế lời hỏi “Is it hammer time?” với câu trả lời “We are checking”. Giữ trọn hai vế.",
+      "category": "missing"
+    },
+    {
+      "no": "73",
+      "code": "F1-21",
+      "title": "Vòng Phân Hạng",
+      "need": "Tìm meme F1 đùa chuyện trễ giờ bằng góc nhìn từ buồng lái khi chạy phân hạng. Ưu tiên khung còn tên chặng và thời gian một vòng.",
+      "category": "missing"
+    },
+    {
+      "no": "74",
+      "code": "F1-24",
+      "title": "Mazespin",
+      "need": "Tìm bản chế Mazespin lúc xoay xe ở Haas, hoặc cảnh trao con quay. Ảnh chạy thử ở Force India sai mùa.",
+      "category": "missing"
+    },
+    {
+      "no": "75",
+      "code": "F1-26",
+      "title": "Steiner Trượt Băng",
+      "need": "Tìm ảnh Guenther Steiner trượt băng cùng Montréal Canadiens trước chặng Canada 2023. Giữ rõ mặt và sân băng. Ghi nguồn bản chế nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "76",
+      "code": "LL8",
+      "title": "Kéo Trượt Rồi",
+      "need": "Tìm bản chế Blitzcrank kéo hụt, như “I miss a hook, my team flames me”. Giữ phản ứng của đồng đội hoặc câu đùa, che tên trong chat.",
+      "category": "missing"
+    },
+    {
+      "no": "77",
+      "code": "LL13",
+      "title": "Rengar Nhảy Từ Bụi",
+      "need": "Tìm bản chế Rengar lao ra từ bụi. Cần thấy bụi và mục tiêu trong cùng cảnh.",
+      "category": "missing"
+    },
+    {
+      "no": "78",
+      "code": "NG4",
+      "title": "Khá Khen Ông Trời",
+      "need": "Tìm bản chế “Khá khen ông trời” theo Mếu Máo của Ngọt. Trang bằng khen đang kể chuyện khác.",
+      "category": "missing"
+    },
+    {
+      "no": "79",
+      "code": "TN10",
+      "title": "Sơn Tùng Cũng Phải Xuống Đường Marketing Nhạc",
+      "need": "Tìm bản chế Sơn Tùng M-TP xuống phố đi bộ Nguyễn Huệ quảng bá Supercar ngày 29/11/2026. Ưu tiên bản có lời đùa “xuống đường marketing”.",
+      "category": "missing"
+    },
+    {
+      "no": "80",
+      "code": "TN13",
+      "title": "Thả Tim Bằng Cơ Bắp",
+      "need": "Tìm ảnh trào lưu Bicep Heart, bàn tay cạnh bắp tay tạo khoảng trống hình tim.",
+      "category": "missing"
+    },
+    {
+      "no": "81",
+      "code": "US19",
+      "title": "Đảo Nợ Là Stonks",
+      "need": "Tìm biến thể Stonks có Meme Man trước bảng chứng khoán và lời đùa về đảo nợ. Tránh ảnh chỉ có đồng hồ nợ công. Ghi nguồn nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "82",
+      "code": "US22",
+      "title": "Bạn Muốn Tip Bao Nhiêu?",
+      "need": "Tìm bản chế “Tip Screen” có màn hình chọn phần trăm tiền boa quay về phía khách. Che thông tin thanh toán.",
+      "category": "missing"
+    },
+    {
+      "no": "83",
+      "code": "DD16",
+      "title": "Rất Mạn Diệu 很曼妙",
+      "need": "Tìm ảnh có cả câu hỏi về dáng váy và câu đáp “不知道，我的身材很曼妙”. Che tên và mã đơn hàng. Tránh bản vẽ lại có dấu Doubao.",
+      "category": "missing"
+    },
+    {
+      "no": "84",
+      "code": "CKG10",
+      "title": "Tôi Nhận Ra Mình Dễ Bị Lợi Dụng… Bỗng Nhớ Ra Mình Vô Dụng",
+      "need": "Tìm ảnh đủ hai vế ‘dễ bị lợi dụng’ và ‘vô dụng’. Cắt phần chat, mã QR và tên riêng trước khi gửi.",
+      "category": "missing"
+    },
+    {
+      "no": "85",
+      "code": "CKG16",
+      "title": "Idol Giới Trẻ À",
+      "need": "Tìm ảnh chế của cộng đồng Sangtraan có câu “Idol giới trẻ à?”. Ghi liên kết bài đăng công khai nếu có. Tránh ảnh tự chụp trước gương.",
+      "category": "missing"
+    },
+    {
+      "no": "86",
+      "code": "MM-E5",
+      "title": "Mèo Đen Về Nhà",
+      "need": "Tìm khung mèo đen Pépito chui qua cửa kèm dòng “Pépito is back home”. Giữ lời báo về nhà, tránh nhầm với lúc đi ra. Che dữ liệu riêng.",
+      "category": "missing"
+    },
+    {
+      "no": "87",
+      "code": "CE1-CKG-E1",
+      "title": "Gà Chiên Vàng",
+      "need": "Cần bản chế dùng gà rán để nói về Chicken Gang. Tấm chụp món ăn đơn thuần chưa đủ nhận ra trò đùa.",
+      "category": "missing"
+    },
+    {
+      "no": "88",
+      "code": "N20",
+      "title": "Một Con Khỉ Đột",
+      "need": "Tìm bản chế “100 Men vs. 1 Gorilla” lấy khỉ đột làm nhân vật chính. Ưu tiên góc nhìn của nó, giữ lời đùa. Cảnh so cả hai phía thuộc số 108.",
+      "category": "missing"
+    },
+    {
+      "no": "89",
+      "code": "BR-E6",
+      "title": "Anh Em Ném Bom",
+      "need": "Tìm bản chế ghép đôi Bombombini Gusini và Bombardiro Crocodilo. Cần có cả ngỗng và cá sấu.",
+      "category": "missing"
+    },
+    {
+      "no": "90",
+      "code": "LC2",
+      "title": "Mèo Của Tổng Tài",
+      "need": "Tìm ảnh chế tổng tài lạnh lùng chỉ cười với mèo. Giữ cả hai biểu cảm hoặc câu đùa. Tránh chân dung mèo ở triển lãm. Ghi nguồn nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "91",
+      "code": "LC4",
+      "title": "Brainrot Bàn Phím",
+      "need": "Tìm ảnh bàn phím mất phím 6 và 7 kèm lời đùa gõ “67” tới bật phím. Giữ chỗ khuyết, tránh ảnh cậu bé hô 6–7 của TL-06.",
+      "category": "missing"
+    },
+    {
+      "no": "92",
+      "code": "LC5",
+      "title": "Sinh Viên Nuôi Mèo",
+      "need": "Tìm bản chế mèo nằm chắn vở lúc sinh viên ôn thi, như “No studying. Only pets”. Giữ câu đùa về việc học, tránh ảnh mèo ngủ thiếu chữ.",
+      "category": "missing"
+    },
+    {
+      "no": "93",
+      "code": "PN29",
+      "title": "Bạt Tai Thập Bát Chưởng",
+      "need": "Tìm lá chế “Bạt Tai Thập Bát Chưởng”, ưu tiên phần ảnh gốc và tên chiêu đọc rõ.",
+      "category": "missing"
+    },
+    {
+      "no": "94",
+      "code": "PN17",
+      "title": "Chiến Tranh Meme",
+      "need": "Tìm bản Doge đếm đến bốn rồi tuyên chiến bằng meme, hoặc bản tuyên chiến dùng bài bẫy. Giữ trọn câu chốt để phân biệt với số 19.",
+      "category": "missing"
+    },
+    {
+      "no": "95",
+      "code": "CE1-CKG5",
+      "title": "Chuồng Gà",
+      "need": "Tìm ảnh chế “Chuồng Gà” trong cộng đồng Trại Gà Ngố của Sangtraan. Ghi liên kết bài đăng gốc nếu có. Tránh ảnh chụp chuồng gà thật.",
+      "category": "missing"
+    },
+    {
+      "no": "96",
+      "code": "SV-16",
+      "title": "Cô Ơi Em Ốm",
+      "need": "Ảnh chế xin cô nghỉ học với câu “Cô ơi em ốm”, che tên lớp và tài khoản. Tránh ảnh nhiệt kế.",
+      "category": "missing"
+    },
+    {
+      "no": "97",
+      "code": "LL10",
+      "title": "Ezreal Mains",
+      "need": "Tìm “Ezreal Players Never Auto Attack” trêu người chơi mải dùng Q quên đánh thường. Giữ lời đùa, tránh tranh Ezreal đứng một mình.",
+      "category": "missing"
+    },
+    {
+      "no": "98",
+      "code": "CS13",
+      "title": "Full Buy",
+      "need": "Tìm “Eco Round but Teammate Full Buy”. Giữ cảnh cả đội hô tiết kiệm, riêng một người đã mua đủ đồ, cùng lời trêu hoặc phản ứng.",
+      "category": "missing"
+    },
+    {
+      "no": "99",
+      "code": "PN15",
+      "title": "Gạch Việt Nam Chất Lượng Cao",
+      "need": "Tìm thẻ “Gạch Việt Nam”. Cụm “chất lượng cao” nằm ở thẻ sư phụ cầm gạch trong cùng bộ. Cần bản gốc xác nhận cả hai cụm trên cùng thẻ.",
+      "category": "missing"
+    },
+    {
+      "no": "100",
+      "code": "MM-13",
+      "title": "Gọi Mãi Không Thèm Quay Lại",
+      "need": "Tìm “cat reaction chip bag vs name call”. Mèo vẫn ngủ khi nghe gọi tên, chú ý khi túi đồ ăn sột soạt. Cần xác nhận đúng bản hai ô.",
+      "category": "missing"
+    },
+    {
+      "no": "101",
+      "code": "MM-12",
+      "title": "Hoàng Thượng Ngủ Trưa",
+      "need": "Tìm ảnh chế mèo vừa ngủ 16 tiếng đã đòi chợp mắt thêm. Chưa rõ bản nào ứng với tên lá, cần ảnh gốc có câu đùa.",
+      "category": "missing"
+    },
+    {
+      "no": "102",
+      "code": "AE-12",
+      "title": "Kèo nhậu",
+      "need": "Tìm ảnh chế “Nay có kèo không?” trong loạt rủ nhậu. Chưa rõ bản gốc của lá, cần thấy lời rủ hoặc lời từ chối hài hước.",
+      "category": "missing"
+    },
+    {
+      "no": "103",
+      "code": "PN1",
+      "title": "OK.",
+      "need": "Tìm “Saitama OK” với gương mặt tỉnh bơ và chữ OK. Nếu là thẻ chế có lời kích hoạt, cần bản gốc để xác nhận đúng mẫu.",
+      "category": "missing"
+    },
+    {
+      "no": "104",
+      "code": "MM-14",
+      "title": "Pate Thưởng",
+      "need": "Tìm ảnh chế sen mang pa tê dỗ mèo hoặc dọa cắt thưởng pa tê cuối tháng. Chưa rõ bản nào đúng với lá, cần giữ trọn câu đùa.",
+      "category": "missing"
+    },
+    {
+      "no": "105",
+      "code": "SV-15",
+      "title": "Phao Thi",
+      "need": "Chưa rõ mẫu “Phao Thi”. Nếu là chuyện cô giáo đọc tờ giấy chi chít chữ, cần ảnh chế có cả phần bất ngờ sau khi đọc.",
+      "category": "missing"
+    },
+    {
+      "no": "106",
+      "code": "SV-02",
+      "title": "Sinh Viên Cày Đêm",
+      "need": "Tìm ảnh chế sinh viên mắt thâm quầng vì ôn thi tới sáng. Chưa rõ mẫu gốc, cần giữ lời đùa về đêm thức trắng.",
+      "category": "missing"
+    },
+    {
+      "no": "107",
+      "code": "PN14",
+      "title": "Thượng Phương Bảo Kiếm",
+      "need": "Tìm bản chế Thượng Phương Bảo Kiếm có tên trên ảnh, không dùng ảnh trưng bày bảo tàng.",
+      "category": "missing"
+    },
+    {
+      "no": "108",
+      "code": "N19",
+      "title": "100 Người Đấu 1 Khỉ Đột",
+      "need": "Ảnh chế tranh luận 100 người đấu 1 khỉ đột, giữ cả hai phía hoặc câu hỏi. Tránh ảnh khỉ riêng lẻ.",
+      "category": "missing"
+    },
+    {
+      "no": "109",
+      "code": "N18",
+      "title": "Bay Màu",
+      "need": "Ảnh chế nhân vật biến mất với câu “Bay màu”. Không dùng ảnh cục tẩy.",
+      "category": "missing"
+    },
+    {
+      "no": "110",
+      "code": "N12",
+      "title": "Clanker",
+      "need": "Tìm ảnh chế có nhân vật gọi robot là “clanker” để trêu chọc. Giữ cả robot và lời thoại để thấy ai đang bị gọi.",
+      "category": "missing"
+    },
+    {
+      "no": "111",
+      "code": "N10",
+      "title": "Cơm Nước Gì Chưa Người Đẹp?",
+      "need": "Khung “Cơm nước gì chưa người đẹp?” của Nghi Khùn hoặc bản chế có chữ. Không dùng ảnh mâm cơm.",
+      "category": "missing"
+    },
+    {
+      "no": "112",
+      "code": "LL9",
+      "title": "Demacia!",
+      "need": "Tra “Garen Demacia ult sound”. Chọn ảnh chế có Garen và phụ đề tiếng hô “Demacia!”. Ghi nguồn và mốc video nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "113",
+      "code": "US10",
+      "title": "Đơn Vị Tự Do",
+      "need": "Tìm “Freedom Units” hoặc “WTF is a kilometer?”. Giữ trọn câu đùa về cách người Mỹ đo lường và phần so sánh với hệ mét nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "114",
+      "code": "N11",
+      "title": "Fen Ơi",
+      "need": "Ảnh phản ứng gọi bạn “Fen ơi” có chữ. Không dùng ảnh chạm tay thông thường.",
+      "category": "missing"
+    },
+    {
+      "no": "115",
+      "code": "US6",
+      "title": "Florida Man",
+      "need": "Tìm “Florida Man” dạng tiêu đề báo. Giữ hai chữ mở đầu và hành động kỳ quặc phía sau. Có thể đối chiếu ảnh 1388064 trên Know Your Meme.",
+      "category": "missing"
+    },
+    {
+      "no": "116",
+      "code": "US-E4",
+      "title": "Họ Không Thể Cản Tất Cả Chúng Ta",
+      "need": "Meme “They can’t stop all of us” của Storm Area 51, có câu rủ rê hoặc cảnh diễn lại trò chạy. Tránh ảnh bảng quảng cáo.",
+      "category": "missing"
+    },
+    {
+      "no": "117",
+      "code": "SV-03",
+      "title": "Học Đến Khi Tan Đá",
+      "need": "Meme hoặc khung thử thách học đến khi đá tan có cả góc học và cốc đá. Tránh ảnh viên đá đơn lẻ.",
+      "category": "missing"
+    },
+    {
+      "no": "118",
+      "code": "SV-12",
+      "title": "Nộp Bài Lúc 23:59",
+      "need": "Meme nộp bài sát giờ 23:59, có dấu hiệu nộp bài. Không dùng ảnh đồng hồ trống.",
+      "category": "missing"
+    },
+    {
+      "no": "119",
+      "code": "N17",
+      "title": "NPC",
+      "need": "Tìm “NPC streaming” trên TikTok. Chọn khung người phát lặp lời hoặc động tác khi nhận quà, giữ biểu tượng quà và che tên người xem.",
+      "category": "missing"
+    },
+    {
+      "no": "120",
+      "code": "PN7",
+      "title": "Rơi Não",
+      "need": "Tìm “You Dropped Your Brain” hoặc thẻ “Bạn rớt não nè”. Giữ cả bàn tay chìa bộ não ra trả và câu trêu người vừa nói hớ.",
+      "category": "missing"
+    },
+    {
+      "no": "121",
+      "code": "VT22",
+      "title": "Unicorn",
+      "need": "Tìm “Pekora addresses the unicorns in chat” trong cộng đồng Hololive. Giữ lời nhắc tới nhóm fan “unicorns” và che tên người xem.",
+      "category": "missing"
+    },
+    {
+      "no": "122",
+      "code": "MN9",
+      "title": "Rơi Vào Lava Mất Hết Đồ",
+      "need": "Tìm ảnh chế Minecraft rơi vào dung nham ở Nether rồi mất sạch đồ. Giữ lời than mất đồ hoặc kim cương, cùng cảnh rơi nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "123",
+      "code": "MM-16",
+      "title": "Cơn Điên 3 Giờ Sáng",
+      "need": "Meme My Cat at 3 AM, cần đồng hồ, chữ 3 giờ sáng hay phản ứng mất ngủ. Tránh ảnh mèo chạy nhòe ban ngày.",
+      "category": "missing"
+    },
+    {
+      "no": "124",
+      "code": "MM-18",
+      "title": "Gọi Sen",
+      "need": "Ảnh chế mèo gọi “sen”, giữ tiếng gọi hoặc câu lệnh của mèo. Tránh ảnh mèo con há miệng đơn lẻ.",
+      "category": "missing"
+    },
+    {
+      "no": "125",
+      "code": "MM-20",
+      "title": "Sen Hầu Hạ",
+      "need": "Ảnh chế sen phục vụ hoàng thượng có câu hài về đổi vai chủ và thú cưng. Tránh ảnh vuốt mèo.",
+      "category": "missing"
+    },
+    {
+      "no": "126",
+      "code": "PN19",
+      "title": "Phản Dame",
+      "need": "Lá chế phản dame Việt Nam có hành động bật ngược hoặc chữ Phản dame, tránh ảnh chụp mèo soi gương.",
+      "category": "missing"
+    },
+    {
+      "no": "127",
+      "code": "CE1-F1-4",
+      "title": "Rain Master",
+      "need": "Tra “Hamilton Rain Master British GP 2008”. Đã rõ chặng đua dưới mưa, chưa rõ bản chế. Giữ lời đùa. Nếu có, ghi nguồn gắn với Hamilton.",
+      "category": "missing"
+    },
+    {
+      "no": "128",
+      "code": "CKG11",
+      "title": "I Have Two Sides",
+      "need": "Tìm bản “I have two sides”. Bên trái là You Look Lonely, bên phải là người đeo kính trước micro dưới ánh tím. Giữ đủ chữ “s” cuối.",
+      "category": "replacement"
+    },
+    {
+      "no": "129",
+      "code": "CE1-MM1",
+      "title": "Chipi Chipi Chapa Chapa",
+      "need": "Đối chiếu GIF 8b0id2 trên Imgflip. Chọn một ảnh tĩnh rõ hơn từ cảnh mèo lắc đầu theo Dubidubidu của Christell. Giữ trọn chữ nếu có.",
+      "category": "replacement"
+    },
+    {
+      "no": "130",
+      "code": "F1-29",
+      "title": "Bono, My Tyres Are Gone",
+      "need": "Tìm bản đầy đủ có Hamilton ôm đầu bên xe số 44, chữ TYRES đỏ trên nền đen. Giữ trọn câu “My tyres are gone” ở mép phải.",
+      "category": "replacement"
+    },
+    {
+      "no": "131",
+      "code": "PK18",
+      "title": "Ditto Biến Hình",
+      "need": "Tìm “Ditto, Transform Into This!”. Chọn một ảnh đủ ba ô gồm Ditto, hình Dratini trong sách mà Jessie chỉ và cuốn sách có mặt cười của Ditto.",
+      "category": "replacement"
+    },
+    {
+      "no": "132",
+      "code": "PN25",
+      "title": "Chống Rickroll",
+      "need": "Tìm bản chế Rick Roll Protection hoặc Unrick-roll. Cần thấy chi tiết chặn Rickroll. Ảnh ca sĩ trên sân khấu thiếu phần chốt.",
+      "category": "missing"
+    },
+    {
+      "no": "133",
+      "code": "RL-E1",
+      "title": "The Future Is Now, Old Man",
+      "need": "Đã có đúng Dewey và câu “The future is now, old man”. Nếu có bản cùng khoảnh khắc rõ hơn, giữ vành rổ và phụ đề.",
+      "category": "replacement"
+    },
+    {
+      "no": "134",
+      "code": "PT11",
+      "title": "Nước Đi Hay Đấy",
+      "need": "Cần bản chế câu “Nước đi hay đấy” từ tiểu phẩm Chuyện đánh cờ của BLVCK Vines. Giữ gương mặt và phần chữ nếu có. Ảnh quân hậu thuộc kênh khác.",
+      "category": "missing"
+    },
+    {
+      "no": "135",
+      "code": "PJ21",
+      "title": "Rớt Combo Ở Nốt Cuối",
+      "need": "Tìm ảnh chế rớt Full Combo ngay nốt cuối của bài nhạc. Cần thấy MISS hoặc GOOD và vị trí cuối bản. Ảnh Emu cũ còn hiện COMBO 31 và nhiều nốt phía trước.",
+      "category": "missing"
+    },
+    {
+      "no": "136",
+      "code": "NR16",
+      "title": "Killer B: Ya Fool!",
+      "need": "Cần khung rõ của Killer B đang rap và câu “Ya fool, ya fool!”. Tránh khung bị chồng hình hoặc phụ đề của câu rap khác.",
+      "category": "missing"
+    },
+    {
+      "no": "137",
+      "code": "CN1",
+      "title": "Đại Sư Huynh, Sư Phụ Bị Yêu Quái Bắt Đi Rồi! 大师兄，师父被妖怪抓走了",
+      "need": "Cần bản chế Sa Tăng báo đại sư huynh rằng sư phụ đã bị yêu quái bắt đi. Giữ nét mặt hốt hoảng và câu báo tin.",
+      "category": "missing"
+    },
+    {
+      "no": "138",
+      "code": "JJ-E5",
+      "title": "Gold Experience Requiem",
+      "need": "Tìm khung chế Gold Experience Requiem nói “You will never reach the truth” hoặc bản Việt. Giữ trọn câu, tránh ảnh có lời thoại khác.",
+      "category": "missing"
+    },
+    {
+      "no": "139",
+      "code": "TN11",
+      "title": "Được Rồi Đi Thôi",
+      "need": "Tìm bản chế đổi trang phục theo bài Siren. Chọn ảnh tĩnh lúc chuyển cảnh theo lời RZ Mas gọi tlinh lên đồ. Ghi nguồn và mốc nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "140",
+      "code": "US7",
+      "title": "Yeehaw! 🤠",
+      "need": "Tìm “You’ve yee’d your last haw” hoặc bản chế cao bồi chơi chữ yee và haw. Giữ đủ cả hai vế để đọc được câu chốt.",
+      "category": "missing"
+    },
+    {
+      "no": "141",
+      "code": "F1-30",
+      "title": "Blue Flags!",
+      "need": "Tìm ảnh chế Vettel gọi “Blue flags!” trên radio. Ưu tiên chữ lặp hoặc khung có phụ đề từ bản nhạc chế. Tránh ảnh chỉ có bảng đèn số 99.",
+      "category": "missing"
+    },
+    {
+      "no": "142",
+      "code": "CE1-F1-1",
+      "title": "Get In There, Lewis!",
+      "need": "Tìm khung chế câu “Get in there, Lewis!” của Bono khi Hamilton thắng chặng. Giữ lời gọi và phản ứng trong xe hoặc tại pit.",
+      "category": "missing"
+    },
+    {
+      "no": "143",
+      "code": "CE1-F1-2",
+      "title": "Valtteri, It's James",
+      "need": "Tìm bản chế “Valtteri, it’s James” về Bottas phải nhường vị trí. Ưu tiên khung có câu mở radio và phản ứng của tay đua.",
+      "category": "missing"
+    },
+    {
+      "no": "144",
+      "code": "MX1",
+      "title": "Hí Anh Em",
+      "need": "Tìm mẫu “Hí anh em” mở đầu thông báo nghỉ live của Độ Mixi. Giữ lời chào và lý do xin nghỉ. Che tên, ảnh và bình luận của khán giả.",
+      "category": "missing"
+    },
+    {
+      "no": "145",
+      "code": "MX13",
+      "title": "Vui Vẻ Không Quạu Nha",
+      "need": "Tìm ảnh chế Độ Mixi với câu “Vui vẻ không quạu nha”. Ghi nguồn nếu có để xác nhận tình huống. Chưa rõ ai khởi xướng.",
+      "category": "missing"
+    },
+    {
+      "no": "146",
+      "code": "MX14",
+      "title": "Chúng Tôi Không Làm Gì Sai Cả",
+      "need": "Mới thấy “Chúng tôi không làm gì sai cả” trong tuyển tập câu nói. Chọn ảnh chế hoặc khung Độ Mixi nói đúng câu. Ghi nguồn và mốc nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "147",
+      "code": "MX15",
+      "title": "Kệ Đi",
+      "need": "Chưa xác minh cảnh Độ Mixi nói “Kệ đi!”. Tìm ảnh chế hoặc khung có câu chốt. Nếu có, ghi nguồn và mốc bắt đầu tình huống.",
+      "category": "missing"
+    },
+    {
+      "no": "148",
+      "code": "MX16",
+      "title": "Nghèo Nhưng Không Hèn",
+      "need": "Câu “Nghèo nhưng không hèn” đã có từ trước. Tìm ảnh chế hoặc khung hình Độ Mixi có trọn câu. Ghi nguồn và mốc nếu có để đối chiếu.",
+      "category": "missing"
+    },
+    {
+      "no": "149",
+      "code": "MX17",
+      "title": "Âu Mài Gót",
+      "need": "Mới thấy “Âu mài gót!” trong danh sách câu nói. Tìm ảnh phản ứng của Độ Mixi hoặc ảnh chế có lời nhại này. Ghi nguồn và mốc nếu có.",
+      "category": "missing"
+    },
+    {
+      "no": "150",
+      "code": "MX-E5",
+      "title": "Hí Anh Em, Hẹn Mai Live",
+      "need": "Tìm thông báo nghỉ của Độ Mixi mở đầu “Hí anh em” và hẹn gặp tối mai. Chưa xác nhận đúng chữ “hẹn mai live”. Che thông tin người xem.",
+      "category": "missing"
+    },
+    {
+      "no": "151",
+      "code": "F1-8",
+      "title": "Plan B",
+      "need": "Chọn ảnh có câu “We are thinking of Plan B” của Riccardo Adami trên radio Ferrari và phản ứng của Carlos Sainz để phân biệt với F1-7.",
+      "category": "missing"
+    },
+    {
+      "no": "152",
+      "code": "BR-16",
+      "title": "Thử Thách Đọc Tên Brainrot",
+      "need": "Tìm thử thách đọc tên Italian Brainrot có cá mập đi giày. Cần khung có câu hỏi hoặc điểm số. Chưa rõ bản gốc, ảnh lẻ trùng BR-01.",
+      "category": "replacement"
+    },
+    {
+      "no": "153",
+      "code": "F1-7",
+      "title": "We Are Checking",
+      "need": "Cần khung có “We are checking” trên radio của Ferrari hoặc bản chế đúng câu trả lời này. Hình dừng pit chỉ cho biết đội.",
+      "category": "replacement"
+    },
+    {
+      "no": "154",
+      "code": "F1-2",
+      "title": "Box, Box",
+      "need": "Tìm bản chế lời gọi “Box, box!” qua radio, giữ phần chữ hoặc phản ứng của tay đua. Ưu tiên bản đã được dùng lại.",
+      "category": "replacement"
+    },
+    {
+      "no": "155",
+      "code": "JJ27",
+      "title": "Dojyaaa~n",
+      "need": "Tìm khung Funny Valentine mặc đồ hồng, dang hai tay giữa mảnh kính vỡ. Giữ trọn bóng thoại “Dojyaaan!” ở phía trên.",
+      "category": "replacement"
+    },
+    {
+      "no": "156",
+      "code": "VT9",
+      "title": "I'm a Fox, Not a Cat",
+      "need": "Cần khung Shirakami Fubuki đính chính mình là cáo khi bị gọi nhầm là mèo. Giữ dấu X hoặc phụ đề “I’m a fox, not a cat”. Bức mở tay là mẫu My Little PogChamp.",
+      "category": "missing"
+    },
+    {
+      "no": "157",
+      "code": "MN15",
+      "title": "Speedrun Any%",
+      "need": "Tìm “Minecraft Any% Dream” dạng ảnh chế đang chạy đua với thời gian. Cần thấy đồng hồ hoặc kết quả, tránh lặp ảnh đại diện ở MN-E5.",
+      "category": "replacement"
+    },
+    {
+      "no": "158",
+      "code": "LK-16",
+      "title": "Quay đầu là bờ",
+      "need": "Homer lùi vào bụi cây đã có ở CP44. Chưa xác nhận bản Việt “Quay đầu là bờ”. Tìm ảnh chế có cảnh rút lui và câu chốt. Ghi nguồn nếu có.",
+      "category": "replacement"
+    },
+    {
+      "no": "159",
+      "code": "BR-15",
+      "title": "Bảy Câu Prompt",
+      "need": "Tìm bản chế nhắc Noxa dùng bảy câu lệnh trong 15 phút để tạo Tung Tung Tung Sahur. Đã rõ câu chuyện, cần xác nhận bản chế cụ thể.",
+      "category": "replacement"
+    },
+    {
+      "no": "160",
+      "code": "VT4",
+      "title": "Doog",
+      "need": "Tìm “Inugami Korone DOOG” từ buổi chơi DOOM. Giữ chữ DOOG hoặc dấu hiệu trò chơi để thấy cách ghép DOOM với dog.",
+      "category": "replacement"
+    },
+    {
+      "no": "161",
+      "code": "RL25",
+      "title": "Meme Mà Sẽ Khiến Cho Kênh Bạn Bay Màu (Đúng Theo Nghĩa Đen)",
+      "need": "Đã rõ mẫu Thanos búng tay, chưa rõ bản chế kênh bay màu. Tìm ảnh có cả kênh và cú biến mất để phân biệt với CP8. Ghi nguồn nếu có.",
+      "category": "replacement"
+    },
+    {
+      "no": "162",
+      "code": "RL6",
+      "title": "Nhà Ráng Tạo Nội Dung",
+      "need": "Tìm ảnh chụp bài đăng, ảnh chế hoặc khung hình gốc có câu “nhà ráng tạo nội dung”. Giữ chữ ráng và ngữ cảnh. Tránh ảnh cá nhân không liên quan.",
+      "category": "missing"
+    }
+  ]
+}

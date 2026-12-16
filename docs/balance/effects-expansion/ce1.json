@@ -415,7 +415,7 @@
   },
   {
     "id": "meo-den-di-ngang-duong",
-    "name": "Mèo Đen Đi Ngang Đường",
+    "name": "Oh No Black Cat",
     "kind": "trap",
     "subtype": "normal",
     "text": "Khi quái đối thủ tuyên bố tấn công: vô hiệu đòn tấn công, rồi tung 1 đồng xu. Ngửa: quái đó -500 ATK vĩnh viễn (\"xui\").",
@@ -535,7 +535,7 @@
   },
   {
     "id": "di-hoc-muon-bi-ghi-ten",
-    "name": "Đi Học Muộn Bị Ghi Tên",
+    "name": "Đi Học Muộn Một Phút",
     "kind": "monster",
     "monsterType": "effect",
     "level": 3,
@@ -1113,7 +1113,7 @@
   },
   {
     "id": "toc-truong-tu-ti-voi-hinh-anh",
-    "name": "Tộc Trưởng Tự Ti Với Hình Ảnh",
+    "name": "Độ Mixi Mặc Vest",
     "kind": "monster",
     "monsterType": "effect",
     "level": 2,
@@ -1271,7 +1271,7 @@
   },
   {
     "id": "jett-tran-dance",
-    "name": "Jett Trần Dance",
+    "name": "Jett Biên Hòa",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,
@@ -2008,7 +2008,7 @@
   },
   {
     "id": "pekodam",
-    "name": "Pekodam",
+    "name": "Pekora – Pardun?",
     "kind": "spell",
     "subtype": "continuous",
     "text": "1 lần/lượt: khi một Token bất kỳ trên sân bị phá, đặt 1 Stream và hồi 200 LP.",
@@ -2053,7 +2053,7 @@
   },
   {
     "id": "mogu-mogu",
-    "name": "Mogu Mogu",
+    "name": "Okayu Ôm Korone",
     "kind": "monster",
     "monsterType": "effect",
     "level": 3,
@@ -2085,7 +2085,7 @@
   },
   {
     "id": "wah",
-    "name": "WAH!",
+    "name": "Ninomae Ina’nis Drake Meme",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,
@@ -2152,7 +2152,7 @@
   },
   {
     "id": "kikkeriki",
-    "name": "Kikkeriki",
+    "name": "Takanashi Kiara",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,

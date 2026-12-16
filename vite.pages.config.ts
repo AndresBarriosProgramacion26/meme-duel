@@ -1,5 +1,7 @@
 // Build bản chơi thử (thư mục design/) để đưa lên GitHub Pages.
 import { defineConfig } from 'vite';
+import { publishedCards } from './scripts/arena/pages-art.mjs';
+import { publishedCatalog } from './scripts/arena/pages-catalog.ts';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
@@ -16,14 +18,22 @@ function htmlPages(dir: string): Record<string, string> {
   return out;
 }
 
-export default defineConfig({
-  root,
-  base: process.env.PAGES_BASE ?? '/meme-duel/',
-  // Ảnh lá bài nằm ở public/cards/ (gốc repo), dùng chung cho mọi trang.
-  publicDir: resolve(import.meta.dirname, 'public'),
-  build: {
-    outDir: resolve(import.meta.dirname, 'dist-pages'),
-    emptyOutDir: true,
-    rollupOptions: { input: htmlPages(root) },
-  },
+export default defineConfig(({ mode }) => {
+  // Only the local review tool needs access to unpublished candidates.
+  const reviewing = mode === 'authoring-local';
+  const input = htmlPages(root);
+  if (!reviewing) delete input['images-review'];
+  return {
+    root,
+    base: process.env.PAGES_BASE ?? '/meme-duel/',
+    publicDir: resolve(import.meta.dirname, 'public'),
+    plugins: reviewing ? [] : [publishedCards(import.meta.dirname), publishedCatalog(import.meta.dirname)],
+    worker: { plugins: () => reviewing ? [] : [publishedCatalog(import.meta.dirname)] },
+    build: {
+      copyPublicDir: reviewing,
+      outDir: resolve(import.meta.dirname, reviewing ? 'arena/out/authoring-local' : 'dist-pages'),
+      emptyOutDir: true,
+      rollupOptions: { input },
+    },
+  };
 });

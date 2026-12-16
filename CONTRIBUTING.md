@@ -1,48 +1,76 @@
 # Đóng góp cho Meme Duel
 
-🇻🇳 Tiếng Việt · 🇬🇧 [English](CONTRIBUTING.en.md)
+Tiếng Việt · [English](CONTRIBUTING.en.md) · [Chơi thử](README.md) · [Luật](docs/rust/LUAT.md)
 
-> **Kho bài đang tạm đóng băng** (khoảng 1.340 lá) để cân bằng và đánh bóng. Ý tưởng lá hay hệ mới vẫn có thể mở issue để xét khi mở lại.
+Bạn có thể góp một câu thoại, chỉ ra một lá quá mạnh hoặc thử hẳn một cơ chế mới. Nếu chưa quen Git, hãy [mở đề xuất](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md). Dùng mã lá in trên thẻ để mọi người tìm đúng phiên bản.
 
-Cảm ơn bạn ghé qua! Mọi kiểu đóng góp đều quý: meme mới, lá bài, hệ mới, chỉnh cân bằng, sửa luật, giao diện, hoạt ảnh, dịch, báo lỗi.
+## Mở xưởng thẻ
 
-## Bắt đầu nhanh
+Dùng [Meme Duel Studio](studio/README.md) độc lập để thử thay chỉ số, cách gọi và hiệu ứng. **Đề xuất lá mới** dùng một mã làm mẫu. Ghi tên meme gốc, đưa ví dụ cộng đồng sử dụng và nêu tình huống phản đòn. Đính kèm JSON khi mở đề xuất. Giữ ảnh chưa rõ quyền và clip cá nhân ngoài kho công khai. Người duyệt dùng `node studio/review.mjs ten-tep.json` để chạy lại thử nghiệm từ mã nguồn đã kiểm tra.
 
-1. Fork repo, tạo nhánh mới: `git checkout -b ten-viec-cua-ban`.
-2. `npm install`, sau đó `npm test` để chắc mọi thứ đang xanh.
-3. Sửa, commit, push lên fork của bạn, rồi mở Pull Request vào `main`.
+### Bắt đầu bằng một meme đã có thật
 
-Việc lớn như hệ mới, đổi luật hay đổi giao diện lớn thì nên mở issue bàn trước, để khỏi làm trùng hoặc phải làm lại.
+Trước khi tạo thẻ, tìm cả tên từng dùng lẫn tên quốc tế. Chẳng hạn **Kẻ Nhảy Múa** trả về sáu mảnh, còn **Ricardo Milos** có thêm US18. Khi đề xuất đổi tên, giữ mã, hình và ván cũ. Đưa tên cũ vào [danh sách tra cứu](arena/data/print-aliases.json) và bổ sung phép thử tìm có dấu, không dấu và theo từng mã. Một cách gọi khác của cùng câu đùa có thể chỉ cần thêm tên tra cứu.
 
-## Thêm lá bài / hệ mới
+Gắn một nguồn giúp nhận ra bản gốc và một lần cộng đồng dùng lại meme. Ghi mốc nếu đó là video. Nêu chi tiết cần nhìn thấy trên mặt in. Khi chưa có đúng ảnh, gửi nguồn hoặc quy tắc trước và để trống ô ảnh. [Cách gửi theo số](docs/rust/NHAN-ANH.md) cho phép chọn nhiều tệp một lần. Việc dán đường dẫn vào Studio hay lưu ZIP trên máy chưa gửi đề xuất cho ai.
 
-1. **Kiểm tra trùng trước:** tra [`docs/cards/meme-registry.md`](docs/cards/meme-registry.md). Meme đã có rồi thì đừng làm lá mới cho meme đó, hãy đề xuất sửa lá cũ.
-2. **Viết lá theo đúng bảng** như trong [`docs/card-list-v1.md`](docs/card-list-v1.md): Tên | Loại | Chỉ số | Hiệu ứng | Meme gốc. Lá mới đặt trong một file `docs/cards/expansion-XX.md` mới, hoặc thêm vào file mở rộng hiện có.
-3. **Hiệu ứng phải viết được bằng định dạng dữ liệu**, xem mục 7 của [spec](docs/superpowers/specs/2026-12-01-meme-duel-design.md): trigger / action / condition / static. Nếu cần action mới thì ghi rõ trong PR.
-4. **Chỉ số theo ngân sách:** quái không hiệu ứng có ATK+DEF ≈ 450 × sao. Lá có hiệu ứng thì giảm chỉ số tương ứng, xem [`docs/balance/`](docs/balance/).
-5. **Cập nhật `meme-registry.md`** cho meme bạn vừa dùng.
-6. **Kèm ảnh luôn:** mỗi lá mới cần 1–3 ảnh ứng viên của đúng meme đó, đặt ở `public/cards/_candidates/<id-lá>-<n>.webp` (WebP, rộng 840px, ≤250KB), kèm link nguồn trong `manifest-<tên-file>.json` cùng thư mục. Ảnh được duyệt trên trang `images-review.html` rồi mới gắn chính thức.
+## Từ ý tưởng đến lá chính thức
 
-Hệ mới nên có khoảng 20 lá Main Deck và 5 lá Extra Deck, có lối chơi riêng, gắn với một kiểu triệu hồi chính, và có ít nhất 2 lá nối với hệ khác.
+1. **Tìm ý tưởng gần nhất** trong Kho bài hoặc [danh sách mã](arena/data/rules.tsv). Nếu đã có cùng meme, mô tả điểm muốn sửa và một tình huống mà phiên bản cũ xử lý chưa tốt. Một lá hoàn toàn mới vẫn có thể thử ở dạng bản nháp.
+2. **Viết một nước đi cụ thể.** Nêu tên, loại, điều kiện, chi phí, mục tiêu, thời điểm xử lý, giới hạn mỗi lượt và điều gì xảy ra khi mất mục tiêu. Cho một ví dụ phối hợp và một cơ hội chặn. Chỉ số đề xuất có thể để trống.
+3. **Thử trên nhánh riêng.** Gửi bản nháp kèm nguồn tham khảo và cách lặp lại tình huống. Có thể đóng góp luật trước khi có ảnh. Nêu rõ cơ chế nào cần viết thêm thay vì gắn nhãn một hiệu ứng có hành vi khác.
+4. **Đội phát triển quyết định cân bằng.** Thành viên phụ trách luật kiểm tra cả hai lượt đi trước, bài trùng, vòng lặp, thông tin ẩn và các cặp bộ dễ áp đảo. Ghi mã phiên bản, bộ đối thủ, số ván, hạt giống và chỉ số trước/sau theo [cách đo của đội](docs/rust/CAN-BANG.md). Thắng vài ván với máy chưa đủ để kết luận.
+5. **Đưa vào kho chính thức** bằng thay đổi dữ liệu có kiểm thử và đánh giá của người bảo trì. Bản nháp, kết quả mô phỏng và tệp đính kèm đều không tự sửa kho trò chơi. Để hoàn tác, giữ mã ổn định, ghi lại thay đổi và kiểm tra bản lưu cũ.
 
-## Quy tắc nội dung
+Ví dụ về đề xuất có thể xét ngay
 
-Vui là chính, nhưng:
+> Khi quái cùng hệ vừa rời sân vì giao tranh, trả 500 LP để gọi một quái cấp 3 trở xuống từ mộ ở thế thủ. Mỗi tên lá chỉ dùng một lần mỗi lượt. Nếu mục tiêu rời mộ trước lúc xử lý thì không gọi quái. Có thể phối hợp với lá cần nguyên liệu. Đối thủ có thể loại mục tiêu khỏi mộ.
 
-- **Không** làm lá mà câu đùa dựa trên chủng tộc, sắc tộc hoặc chế độ nô lệ.
-- **Không** nhắm vào cá nhân bình thường (người không nổi tiếng). Meme về người nổi tiếng thì đùa vào câu nói hay khoảnh khắc đã thành meme, không bịa chuyện xấu về họ.
-- Meme về người có án tích: được dùng câu nói hoặc hình ảnh đã thành meme, nhưng **không** lấy tội danh hay nạn nhân làm trò cười, và **không** cổ vũ hành vi phạm tội.
-- Ảnh meme đặt ở `public/cards/<id-lá>.webp` (WebP, rộng 840px, ≤250KB), và **phải ghi nguồn** trong `public/cards/CREDITS.md`. Dự án phi lợi nhuận, dùng ảnh ở mức meme chế; nếu chủ sở hữu yêu cầu gỡ ảnh nào thì sẽ gỡ ngay. Không đưa ảnh khiêu dâm, ảnh máu me thật, hay ảnh của người bình thường không nổi tiếng.
+## Ảnh và nội dung
 
-PR vi phạm các quy tắc trên sẽ được nhờ sửa, hoặc bị đóng.
+- Giữ được chất hài khi người đọc ở một nước khác. Tránh chuyện đùa dựa trên chủng tộc, sắc tộc, chế độ nô lệ hoặc miệt thị một nhóm.
+- Không nhắm vào cá nhân bình thường hay bịa chuyện về người nổi tiếng. Nếu nhắc một vụ việc, đừng chế giễu nạn nhân, lấy tội danh làm trò cười hay cổ vũ phạm tội.
+- Không gửi ảnh khiêu dâm, máu me thật hay hình của người riêng tư. Chỉ gửi ảnh bạn có quyền chia sẻ. Nếu chưa rõ quyền, gửi đường dẫn và mô tả. Ghi tác giả, trang gốc, điều khoản và phần đã chỉnh. Có thể báo sai nguồn hoặc yêu cầu gỡ bằng mã lá.
+- Giữ tệp gốc. Ưu tiên đủ mặt, câu chữ và chi tiết gây cười. Ghi vị trí muốn căn trong khung vuông. Không vẽ lại chủ thể, kéo giãn hay chèn mép nhòe để lấp khung. Xem [hướng dẫn tìm và duyệt ảnh](scripts/images/README.md).
 
-## Code
+## Làm việc với mã nguồn
 
-- TypeScript strict, không dùng framework UI.
-- `src/engine/` là luật thuần: không DOM, không mạng, tất định theo seed (không gọi `Math.random`).
-- Sửa luật thì kèm test trong `tests/engine/` mô tả đúng tình huống theo luật Yu-Gi-Oh gốc.
-- Trước khi mở PR, chạy `npm test && npm run typecheck`.
+Tạo nhánh từ `rust/arena` cho bản Windows. Bản web cũ trên `main` có hệ luật riêng. Hãy chọn đúng nhánh đích khi mở PR. Mỗi PR nên giải quyết một thay đổi có thể thử và hoàn tác độc lập.
 
-## Báo lỗi
+| Muốn sửa | Đọc và kiểm tra |
+|---|---|
+| Hiệu ứng, loại và chi phí | [Gán hiệu ứng](arena/data/rules.tsv), [kỹ năng](arena/core/src/skills.rs), [phân giải](arena/core/src/resolve.rs). Kiểm tra cả nước hợp lệ, nước bị cấm và nước phản ứng. |
+| Bộ mẫu và bot | [Bộ mẫu](arena/data/presets.json), [chiến thuật](arena/data/strategy.tsv), [bot](docs/rust/BOT.md). So với cùng bộ, thứ tự và seed. |
+| Trận đấu, lưu ván và mạng | [Góc nhìn](arena/core/src/view.rs), [phòng hai người](arena/room/README.md). Lõi Rust chỉ nhận quyết định hợp lệ, phát lại được từ seed. Không cho bot hay máy khách đọc tay đối thủ. |
+| Hiển thị, âm thanh và chuyển động | [Client](unity/MemeDuel/Assets/Scripts/Client/), [tranh](unity/MemeDuel/Assets/Scripts/Illustrations/). Kiểm tra cửa sổ nhỏ, giảm chuyển động và tắt tiếng. Kèm ảnh so sánh không chứa dữ liệu cá nhân. |
+| Web | [Mã nguồn](src/), [kiểm thử](tests/). TypeScript strict. Luật thuần trong `src/engine/` không phụ thuộc DOM, mạng hay `Math.random`. |
 
-Mở issue bằng mẫu **"Báo lỗi"**, ghi: bạn làm gì, kết quả mong đợi, kết quả thực tế. Kèm ảnh chụp hoặc chuỗi thao tác nếu có.
+Chạy các lệnh liên quan ở thư mục gốc. Rust ổn định và Cargo đủ để sửa luật. [README](README.md) hướng dẫn dựng Windows.
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace --release
+cargo run --release --locked -p meme-duel-core --example album_lines -- --check
+```
+
+Dữ liệu dùng chung và giao diện web cần Node.js 24 trở lên. Kiểm thử ảnh dùng thêm `ffmpeg` và `ffprobe` trong PATH.
+
+```sh
+npm ci
+node scripts/arena/export.mjs --check
+node scripts/arena/sources.mjs --inputs-only
+node --test scripts/images/*.test.mjs
+npm run typecheck
+npm test
+```
+
+Giữ `.meta` của Unity cùng tệp nguồn. Tạo lại tệp sinh tự động từ nguồn. Đặt bản thử riêng ở `arena/local/` và bản dựng ở `arena/out/`. Không commit khóa, mã mời, bản lưu thật, ảnh chưa rõ quyền hoặc nhật ký có đường dẫn riêng.
+
+## Tự kiểm trước khi gửi
+
+[Chọn phép thử theo phần mình vừa sửa](docs/rust/QA.md). Nếu đổi ảnh hoặc điều kiện lọc kho, đo cả lần mở ngay từ sảnh và lần mở sau khi đọc menu. Nếu sửa mạng, thử hai vai chủ, khách và một lần nối lại. Trong báo cáo, tách kết quả hai tiến trình trên cùng máy khỏi thử nghiệm hai máy riêng.
+
+## Báo lỗi và đánh giá
+
+[Viết báo lỗi](https://github.com/JameSteven404/meme-duel/issues/new?template=bao-loi.md) với phiên bản, mã lá, bộ bài, bước lặp lại và kết quả mong đợi. Nếu lỗi làm lộ dữ liệu, dùng mục báo cáo riêng trong Security nếu có. Chỉ mô tả tác động chung ở nơi công khai. Khi gửi PR, ghi lệnh đã chạy, kiểm thử còn thiếu và cách kiểm lại. Mã và nội dung chữ đóng góp theo [giấy phép dự án](LICENSE). Phông chữ, ảnh và âm thanh cần điều khoản riêng phù hợp.

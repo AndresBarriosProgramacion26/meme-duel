@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 // Bộ bài mẫu cho bản chơi thử: chỉ gồm lá đã qua validator và chạy được trong engine.
+import { HELD } from '../cards/identity';
 import raw from '../../docs/balance/effects-v1.json';
 import { HIDDEN_SYSTEMS, isHidden, REMOVED } from '../cards/hidden';
 import type { CardDef } from '../cards/schema';
@@ -348,7 +349,8 @@ function build(tag: string, variety = false, supportTags: string[] = [], db = CA
     tag !== 'hoi-ae' || id !== 'dong-nhu-kien' || index === extraCandidates.indexOf(id)).slice(0, 15);
   const extra = useRankFourSupport.has(tag) ? [...themed.slice(0, 12), ...rankFourSupport] : themed;
   const preferred = sampleExtraDecks[tag];
-  if (!preferred) return { main, extra };
+  const playable = main.map(id => HELD.get(id) ?? id);
+  if (!preferred) return { main: playable, extra };
 
   const remaining = preferred.filter(id => db[id]);
   // Bù ô Extra bị trống bằng quái Extra còn chơi được của hệ.
@@ -357,7 +359,7 @@ function build(tag: string, variety = false, supportTags: string[] = [], db = CA
     const copiesInDeck = remaining.filter(cardId => cardId === id).length;
     if (copiesInDeck < (db[id].limit ?? 3)) remaining.push(id);
   }
-  return { main, extra: remaining };
+  return { main: playable, extra: remaining };
 }
 
 export interface SampleDeck { id: string; name: string; tag: string; list: DeckList }

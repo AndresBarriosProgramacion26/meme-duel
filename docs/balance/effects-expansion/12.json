@@ -157,7 +157,7 @@
   },
   {
     "id": "toi-la-ai-toi-dang-o-dau-toi-dang-lam-gi",
-    "name": "Tôi Là Ai? Tôi Đang Ở Đâu? Tôi Đang Làm Gì? 我是谁我在哪我要干什么",
+    "name": "Tôi Là Ai? Tôi Đang Ở Đâu? 我是谁我在哪",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "gio",
@@ -427,7 +427,7 @@
   },
   {
     "id": "an-thit-duong-tang-truong-sinh-bat-lao",
-    "name": "Ăn Thịt Đường Tăng Trường Sinh Bất Lão",
+    "name": "Ngộ Không Lui Ra, Một Mình Vi Sư Là Đủ!",
     "kind": "spell",
     "subtype": "normal",
     "tags": [

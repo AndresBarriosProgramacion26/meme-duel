@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src blob:; script-src 'sha256-{{HASH}}'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Gom ảnh · Meme Duel · {{BATCH}}</title>
+<link rel="icon" href="{{MARK}}">
+<style>{{STYLE}}</style>
+</head>
+<body>
+<a class="skip" href="#catalog">Tới danh sách ảnh</a>
+<header class="wrap top">
+    <img class="brand" src="{{BRAND}}" alt="Meme Duel">
+    <span class="batch">Đợt {{BATCH}}</span>
+    <span class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z M8 12l3 3 5-6"/></svg>
+        <span>Chạy ngoại tuyến</span></span>
+</header>
+<main class="wrap">
+    <noscript>Hãy bật JavaScript để chọn ảnh. Bạn cũng có thể đọc Danh-sach-anh.csv rồi tự đặt số và nén ảnh.</noscript>
+    <section class="hero" aria-labelledby="title">
+        <div class="intro">
+            <h1 id="title">Gom ảnh <em>cho bộ bài</em></h1>
+            <p>Đã đánh số ảnh? <strong>Nén thành một tệp ZIP rồi gửi thẳng</strong> cho đội Meme Duel. Bạn cũng có thể dùng trang này để kiểm tra và đóng gói.</p>
+            <button id="guide" type="button" class="link">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></svg>
+                Cách đặt số và gửi ảnh
+            </button>
+        </div>
+        <div id="drop">
+            <div class="deck" aria-hidden="true"><i></i><i></i><i><img src="{{MARK}}" alt=""></i></div>
+            <h2><span class="desktop-text">Kéo ảnh hoặc thư mục vào đây</span><span class="touch-text">Thêm ảnh từ máy</span></h2>
+            <div class="buttons">
+                <button class="primary" type="button" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-4 3 2 4-5 5 6"/></svg>Chọn nhiều ảnh</button>
+                <button type="button" id="folder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5h7l2 3h9v11H3Z M3 11h18"/></svg>Chọn thư mục</button>
+            </div>
+            <small>JPG, PNG, WebP · 20 MiB mỗi ảnh · 256 MiB mỗi gói</small>
+            <input hidden type="file" id="files" accept=".jpg,.jpeg,.png,.webp,.mp4,image/jpeg,image/png,image/webp,video/mp4" multiple>
+            <input hidden type="file" id="folders" multiple webkitdirectory>
+            <input hidden type="file" id="single" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+        </div>
+    </section>
+    <section id="clip" aria-labelledby="clip-title">
+        <div><h2 id="clip-title">X1 · Vũ Công Người Brazil <small>Tùy chọn</small></h2>
+            <p id="film-label">Chỉ đính kèm MP4 của vũ công đeo khăn đỏ, tối đa 64 MiB. Nếu tự nén ZIP, đặt X1.mp4 cạnh các ảnh đánh số.</p>
+        </div>
+        <input type="file" id="video" hidden accept=".mp4,video/mp4">
+        <button id="add-film" type="button" aria-describedby="film-label">Đính kèm clip</button>
+        <button id="show-timing" type="button" hidden aria-expanded="false" aria-controls="timing">Căn nhịp ra đòn</button>
+        <button id="remove-film" type="button" hidden>Bỏ clip</button>
+    </section>
+    <section id="timing" hidden aria-labelledby="timing-title">
+        <div id="monitor"></div>
+        <div class="control">
+            <h2 id="timing-title">Chọn lúc chạm đòn</h2>
+            <p>Chọn khung từ giây 0,300 để khớp cú đánh ở giây 8 của cảnh thắng. Chỉ mốc bạn đánh dấu mới đi cùng tệp gốc.</p>
+            <p id="clock-note" role="status"></p>
+            <div id="adjust" hidden>
+                <div class="timing-row"><button id="toggle-film" type="button">Phát</button>
+                <label for="time-film">Thời gian trong clip</label><output id="clock" for="time-film"></output></div>
+                <input id="time-film" type="range" min="0" max="1" step="1" value="0">
+                <div class="timing-row"><button id="back-film" type="button">−33 ms</button><button id="next-film" type="button">+33 ms</button>
+                <button id="mark-film" class="primary" type="button">Đánh dấu cú đánh</button></div>
+                <div class="timing-row"><button id="test-film" type="button">Xem đoạn đã chọn</button><button id="reset-film" type="button">Bỏ mốc</button></div>
+                <small>Khung xem tắt tiếng. Tệp gửi đi vẫn giữ âm thanh gốc.</small>
+            </div>
+        </div>
+    </section>
+    <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
+    <section id="pending" hidden aria-labelledby="pending-title">
+        <div class="line">
+            <h2 id="pending-title" tabindex="-1">Cần bạn chọn lại</h2>
+            <button id="suggest" type="button">Xếp ảnh chưa có số</button>
+        </div>
+        <p>Chọn đúng số cho từng ảnh hoặc bỏ ảnh không dùng. Mỗi số chỉ nhận một ảnh.</p>
+        <ul id="queue" class="rows"></ul>
+    </section>
+    <section id="catalog" aria-labelledby="list-title">
+        <div class="line">
+            <h2 id="list-title" tabindex="-1">Danh sách cần ảnh <span class="count">{{COUNT}}</span></h2>
+            <label class="search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
+                <input type="search" id="search" placeholder="Tìm số, mã, tên lá hoặc meme" aria-label="Tìm số, mã, tên lá hoặc meme">
+            </label>
+        </div>
+        <div class="line filters">
+            <div role="group" aria-label="Lọc danh sách" id="filters">
+                <button type="button" data-mode="all" aria-pressed="true">Tất cả</button>
+                <button type="button" data-mode="empty" aria-pressed="false">Còn trống</button>
+                <button type="button" data-mode="ready" aria-pressed="false">Đã chọn</button>
+                <button type="button" data-mode="warn" aria-pressed="false">Cần xem</button>
+            </div>
+            <button type="button" class="link muted" id="clear" hidden>Bỏ tất cả</button>
+        </div>
+        <p class="helper" id="rules"><b>{{GROUPS}}</b> Mỗi số một ảnh tĩnh, ví dụ 01.jpg hoặc 04_ten.png. Bấm Ghi nguồn nếu có liên kết hoặc mốc video. Thiếu số nào cứ để trống.</p>
+        <span class="sr" id="results" aria-live="polite"></span>
+        <ul class="rows" id="rows"></ul>
+        <p id="empty" hidden>Không có lá phù hợp. <button class="link" id="reset" type="button">Xem tất cả</button></p>
+    </section>
+    <footer>
+        <img src="{{MARK}}" alt="">
+        <p>Đóng hoặc tải lại trang sẽ xóa lựa chọn, nguồn và mốc chưa xuất. Hãy kiểm tra tệp ZIP trong mục tải xuống trước khi rời trang. Ảnh gốc có thể chứa vị trí và thông tin máy ảnh.</p>
+        <button type="button" id="back" class="link">Lên đầu</button>
+    </footer>
+</main>
+<div class="bar">
+    <div class="wrap line">
+        <div class="progress">
+            <b id="total">Đã chọn 0 / {{SLOTS}}</b>
+            <progress id="meter" max="{{SLOTS}}" value="0" aria-labelledby="total"></progress>
+        </div>
+        <div id="next">
+            <span id="capacity" hidden></span>
+            <span id="size">Có một ảnh là gửi được.</span>
+            <button class="link" type="button" id="fix" hidden></button>
+        </div>
+        <button class="primary" type="button" id="save" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Tải tệp ZIP</button>
+    </div>
+</div>
+<dialog id="dialog" aria-labelledby="modal-title">
+    <div class="line">
+        <h2 id="modal-title"></h2>
+        <button type="button" id="close" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <div id="content"></div>
+    <div class="actions"><button id="cancel" type="button">Quay lại</button><button type="button" class="primary" id="confirm">Đồng ý</button></div>
+</dialog>
+<template id="help">
+    <ol>
+        <li><strong>Đối chiếu số trên trang.</strong> {{GROUPS}} Tên <b>1.jpg</b>, <b>01_ten.png</b> và <b>01/anh.webp</b> đều chỉ lá 01. Tên ảnh và tên thư mục nếu cùng có số, hãy dùng cùng một số.</li>
+        <li><strong>Mỗi số một ảnh tĩnh.</strong> Nếu chỉ có 01 và 04, cứ giữ nguyên hai số đó. Bỏ qua số giữ chỗ. Ưu tiên đúng meme, đủ chữ và mặt, cạnh ngắn từ 600 px.</li>
+        <li><strong>Dùng số thứ tự ở cột đầu.</strong> Mã lá và các con số trong tên meme giúp đối chiếu. Nếu tên tệp dễ nhầm, đổi thành số thứ tự kèm đuôi ảnh hoặc chọn số trên trang.</li>
+        <li><strong>Ghi nguồn nếu có.</strong> Bấm Ghi nguồn bên ảnh đã chọn để điền tên tác giả, đường dẫn công khai hoặc mốc phim như 05:01. Chỉ mục X1 nhận một MP4 của vũ công đeo khăn đỏ. Các số còn lại nhận ảnh tĩnh.</li>
+        <li><strong>Chọn cách gửi.</strong> Nén các ảnh đã đánh số thành một tệp ZIP hoặc dùng trang này. Có thể kéo nhiều thư mục cùng lúc. Nếu ảnh chưa có số, tự chọn lá hoặc xem trước cách xếp theo tên. Chọn đúng danh sách ưu tiên hoặc cả các số tùy chọn trước khi xác nhận.</li>
+        <li><strong>Kiểm tra rồi gửi tệp ZIP cho đội.</strong> Trang giữ nguyên nội dung ảnh, kể cả thông tin máy ảnh và vị trí nếu có. Chỉ chia sẻ ảnh được phép dùng, không gửi thông tin riêng tư.</li>
+    </ol>
+    <p>Trang không tự gửi ảnh hay lưu nháp. Nếu còn thay đổi chưa xuất, trình duyệt có thể nhắc bạn trước khi rời trang. Sau khi sửa số, nguồn hoặc mốc, hãy tạo ZIP mới và kiểm tra tệp vừa tải.</p>
+    <p>Nếu tự nén, chỉ cần các ảnh theo số. Nếu có, ghi kèm số ảnh, nguồn, mốc video và quyền sử dụng trong tin nhắn gửi ZIP.</p>
+</template>
+<template id="fonts">{{LICENSE}}</template>
+<script type="module">{{JS}}</script>
+</body>
+</html>

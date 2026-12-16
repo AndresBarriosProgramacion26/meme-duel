@@ -20,12 +20,14 @@ const ARCH = {
   'trung-lap': { attribute: 'gio', race: 'Cư Dân Mạng' },
   'phong-an': { attribute: 'bong-toi', race: 'Cư Dân Mạng' },
 };
+const titles = new Map(Object.entries(JSON.parse(readFileSync(here('../../src/cards/meme-titles.json'), 'utf8'))));
 const CARDS = [];
 let SECTION = '';
 const sec = (s) => { SECTION = s; };
 // meta: { code, p: items, b: budgetOverride, was: {atk,def,p,text}, why, md: [[from,to],...], note }
 function add(def, meta) {
   def.id ??= slug(def.name);
+  def.name = titles.get(def.id) ?? def.name;
   if (CARDS.some((c) => c.def.id === def.id)) throw new Error('trùng id ' + def.id);
   CARDS.push({ def, meta: { section: SECTION, ...meta } });
 }
@@ -630,16 +632,16 @@ ex('Q20', 'Gigachad', TL, 'xyz', { rank: 4 }, 2700, 2200, { xyz: { level: 4, cou
 sec('Phong Ấn');
 const PA = ['phong-an'];
 const PIECES = ['tay-phai-cua-ke-nhay-mua', 'tay-trai-cua-ke-nhay-mua', 'chan-phai-cua-ke-nhay-mua', 'chan-trai-cua-ke-nhay-mua', 'phan-giua-cua-ke-nhay-mua'];
-mon('X1', 'Kẻ Nhảy Múa Bị Phong Ấn', PA, 3, 1000, 1000, [
+mon('X1', 'Vũ Công Người Brazil', PA, 3, 1000, 1000, [
   { type: 'trigger', from: 'hand', when: W('standby', ME), condition: { handHasAll: ['ke-nhay-mua-bi-phong-an', ...PIECES] }, actions: [{ type: 'revealHand', side: ME }, A.win()] },
 ], { noBudget: true, p: [P.x('thắng đặc biệt', 0)],
-  why: 'Thắng "ngay khi" đủ 5 lá cho phép bốc–tìm liên tục trong 1 lượt rồi thắng, đối thủ không kịp đáp. Chỉ kiểm tra ở Standby Phase của bạn: đối thủ có 1 lượt để phá tay (Còn cái nịt, Not stonks, Hỏi lắm thế). Kèm: Tuyệt đối điện ảnh 1 bản, Stonks tối đa 2, Còn thở là còn gỡ / Nghỉ việc 1 lần/lượt, Thôi xong chỉ bốc khi có lá Toang. Bổ sung (theo bộ meme gốc "Ricardo the Forbidden One" có 6 lá): thêm mảnh thứ 6 "Phần Giữa của Kẻ Nhảy Múa", cần đủ 6 lá. Xác suất đã thấy đủ 6 mảnh sau 25 lá đầu bộ (40 lá) ≈ 4,6%, so với ≈ 8% khi 5 mảnh: bộ chậm gần gấp đôi, nhưng KHÔNG nới các lá tìm/bốc bài, vì chúng là lá chung và nới sẽ giúp mọi hệ. Bộ Phong Ấn được giữ là bộ vui, ít khi thắng.',
+  why: 'Thắng "ngay khi" đủ 5 lá cho phép bốc–tìm liên tục trong 1 lượt rồi thắng, đối thủ không kịp đáp. Chỉ kiểm tra ở Standby Phase của bạn: đối thủ có 1 lượt để phá tay (Còn cái nịt, Not stonks, Hỏi lắm thế). Kèm: Tuyệt đối điện ảnh 1 bản, Stonks tối đa 2, Còn thở là còn gỡ / Nghỉ việc 1 lần/lượt, Thôi xong chỉ bốc khi có lá Toang. Bổ sung (theo bộ meme gốc "Ricardo the Forbidden One" có 6 lá): thêm mảnh thứ 6 "Phần Giữa của Vũ Công Người Brazil", cần đủ 6 lá. Xác suất đã thấy đủ 6 mảnh sau 25 lá đầu bộ (40 lá) ≈ 4,6%, so với ≈ 8% khi 5 mảnh: bộ chậm gần gấp đôi, nhưng KHÔNG nới các lá tìm/bốc bài, vì chúng là lá chung và nới sẽ giúp mọi hệ. Bộ Phong Ấn được giữ là bộ vui, ít khi thắng.',
   md: [['dưới đây trên tay (công khai chúng), **bạn thắng ván đấu**.', 'dưới đây trên tay (công khai chúng), **bạn thắng ván đấu**. *(Bộ meme gốc có 6 lá, gồm cả "Phần Giữa".)*'], ['## 8. Bộ BỊ PHONG ẤN — Thắng đặc biệt kiểu Exodia (5 lá)', '## 8. Bộ BỊ PHONG ẤN — Thắng đặc biệt kiểu Exodia (6 lá)'], ['nếu bạn có đủ cả 5 lá dưới đây', 'nếu bạn có đủ cả 6 lá dưới đây'],
-    ['"Chân Phải", "Chân Trái" của Kẻ Nhảy Múa trên tay: công khai chúng', '"Chân Phải", "Chân Trái", "Phần Giữa" của Kẻ Nhảy Múa trên tay: công khai chúng'],
-    ['| X5 | Chân Trái của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* |', '| X5 | Chân Trái của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* |\n| X6 | Phần Giữa của Kẻ Nhảy Múa | QT | L1 200/300 | *(Mảnh phong ấn.)* Phần giữa mặc quần cờ Mỹ. |'],
-    ['Tổng: **165 lá** (5 hệ × 25 lá + 15 lá trung lập + 20 lá meme quốc tế + 5 mảnh Bị Phong Ấn)', 'Tổng: **166 lá** (5 hệ × 25 lá + 15 lá trung lập + 20 lá meme quốc tế + 6 mảnh Bị Phong Ấn)']] }, { limit: 1 });
-for (const [code, name] of [['X2', 'Tay Phải của Kẻ Nhảy Múa'], ['X3', 'Tay Trái của Kẻ Nhảy Múa'], ['X4', 'Chân Phải của Kẻ Nhảy Múa'], ['X5', 'Chân Trái của Kẻ Nhảy Múa'], ['X6', 'Phần Giữa của Kẻ Nhảy Múa']])
-  mon(code, name, PA, 1, 200, 300, [], { noBudget: true, p: [] }, { limit: 1 });
+    ['"Chân Phải", "Chân Trái" của Vũ Công Người Brazil trên tay: công khai chúng', '"Chân Phải", "Chân Trái", "Phần Giữa" của Vũ Công Người Brazil trên tay: công khai chúng'],
+    ['| X5 | Chân Trái của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* |', '| X5 | Chân Trái của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* |\n| X6 | Phần Giữa của Vũ Công Người Brazil | QT | L1 200/300 | *(Mảnh phong ấn.)* Phần giữa mặc quần cờ Mỹ. |'],
+    ['Tổng: **165 lá** (5 hệ × 25 lá + 15 lá trung lập + 20 lá meme quốc tế + 5 mảnh Bị Phong Ấn)', 'Tổng: **166 lá** (5 hệ × 25 lá + 15 lá trung lập + 20 lá meme quốc tế + 6 mảnh Bị Phong Ấn)']] }, { id: 'ke-nhay-mua-bi-phong-an', limit: 1 });
+for (const [code, name] of [['X2', 'Tay Phải của Vũ Công Người Brazil'], ['X3', 'Tay Trái của Vũ Công Người Brazil'], ['X4', 'Chân Phải của Vũ Công Người Brazil'], ['X5', 'Chân Trái của Vũ Công Người Brazil'], ['X6', 'Phần Giữa của Vũ Công Người Brazil']])
+  mon(code, name, PA, 1, 200, 300, [], { noBudget: true, p: [] }, { id: PIECES[Number(code.slice(1)) - 2], limit: 1 });
 
 // ───────────────────────── Kiểm tra theo kế hoạch engine (Task 2) ─────────────────────────
 const KNOWN = {

@@ -212,7 +212,7 @@
   },
   {
     "id": "toi-chi-ra-ngoai-mua-xi-dau",
-    "name": "Tôi Chỉ Ra Ngoài Mua Xì Dầu 打酱油",
+    "name": "Đi Ngang Bán Xì Dầu 路过卖酱油",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "wind",
@@ -270,7 +270,7 @@
   },
   {
     "id": "nhom-chat-dau-do",
-    "name": "Nhóm Chat Đấu Đồ 斗图群",
+    "name": "Nào, Cùng Làm Tổn Thương Nhau! 来啊！互相伤害",
     "kind": "spell",
     "subtype": "field",
     "tags": [

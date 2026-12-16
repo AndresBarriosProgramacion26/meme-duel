@@ -1,0 +1,11 @@
+# Maintainers review changes that can affect legal moves, balance or generated data.
+/arena/core/               @JameSteven404
+/arena/room/               @JameSteven404
+/arena/lan/                @JameSteven404
+/arena/data/               @JameSteven404
+/studio/                   @JameSteven404
+/src/engine/               @JameSteven404
+/src/game/decks.ts         @JameSteven404
+/src/cards/                @JameSteven404
+/scripts/arena/export.mjs  @JameSteven404
+/.github/                  @JameSteven404

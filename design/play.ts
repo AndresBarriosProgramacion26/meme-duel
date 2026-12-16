@@ -1,5 +1,5 @@
 // Bản chơi thử: đấu bot bằng engine thật. Bố cục và style mượn của màn Trận đấu (duel.css, chỉ import, không sửa).
-// Dữ liệu lấy từ src/game (createMatch + bộ bài mẫu), vẽ lá bằng renderCard, ảnh chính thức trước, ảnh ứng viên sau.
+// Dữ liệu lấy từ src/game (createMatch + bộ bài mẫu), vẽ lá bằng renderCard, chỉ dùng ảnh đã duyệt.
 //
 // Hiệu năng (design/PERF.md): khung bàn dựng một lần; phần tử lá được giữ lại theo "chữ ký" trạng thái (đổi mới tạo lại,
 // vì renderCard còn phải đo chữ); mỗi khung chỉ thay ô có lá đổi; chọn lá / rê chuột chỉ đổi class, không vẽ lại.
@@ -8,6 +8,7 @@ import { measuredLength } from './tokens/runtime';
 import './duel.css';
 import './play.css';
 import { renderCard, fitCards, fromCardDef, kindLabel, type CardView, type CardDefLike, type RenderOpts } from '../src/ui/card';
+import { publishedImage } from '../src/cards/published-art';
 import { describeCard } from '../src/cards/describe';
 import type { CardDef } from '../src/cards/schema';
 import { BOT_LEVELS, DEFAULT_BOT_LEVEL } from '../src/bot/levels';
@@ -39,31 +40,18 @@ const $ = (id: string) => document.getElementById(id)!;
 const PHASE_VI: Record<Phase, string> = { draw: 'Rút bài', standby: 'Chờ', main1: 'Chính 1', battle: 'Chiến đấu', main2: 'Chính 2', end: 'Kết thúc' };
 
 // ---------- dữ liệu lá ----------
-const images = new Map<string, { src: string; meme?: string }>();
 const views = new Map<string, CardView>();
 const nameOf = (id: string) => DB[id]?.name;
-// Ảnh chính thức public/cards/<id>.webp thắng ảnh ứng viên. Glob không eager: lúc build chỉ lấy danh sách tên file.
-const OFFICIAL = new Set(Object.keys(import.meta.glob('../public/cards/*.webp')).map((p) => p.split('/').pop()!.replace(/\.webp$/, '')));
 function cardView(def: CardDef): CardView {
   let cv = views.get(def.id);
   if (!cv) {
     cv = fromCardDef(def as unknown as CardDefLike, describeCard(def, nameOf));
-    const img = OFFICIAL.has(def.id) ? { src: `${import.meta.env.BASE_URL}cards/${def.id}.webp`, meme: images.get(def.id)?.meme } : images.get(def.id);
-    if (img) cv = { ...cv, image: img.src, meme: img.meme };
+    cv.image = publishedImage(def.id, import.meta.env.BASE_URL);
     views.set(def.id, cv);
   }
   return cv;
 }
 const BACK = cardView(Object.values(CARD_DB)[0]!); // mặt sau: renderCard chỉ cần một lá bất kỳ
-void fetch(`${import.meta.env.BASE_URL}cards/_candidates/index.json`)
-  .then((r) => (r.ok ? r.json() : {}))
-  .then((idx: Record<string, { file: string | null; meme?: string }>) => {
-    for (const [id, e] of Object.entries(idx)) if (e.file) images.set(id, { src: `${import.meta.env.BASE_URL}cards/_candidates/${e.file}`, meme: e.meme });
-    views.clear(); // chữ ký lá đã chứa đường dẫn ảnh
-    if (shown) void scheduleRender();
-    else renderSetup();
-  })
-  .catch(() => {}); // không có ảnh vẫn chơi được
 
 // ---------- trạng thái trang ----------
 interface Frame { mv: MatchView; events: GameEvent[]; stats: Record<number, { atk: number; def: number }> }

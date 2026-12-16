@@ -1,5 +1,6 @@
 // Logic gacha thuần (không DOM): pack, tỉ lệ, bảo hiểm, finish, ví, bộ sưu tập, chế tạo.
 // Số liệu và lý do: docs/gacha/DESIGN.md. Không có thanh toán tiền thật: mọi tiền tệ chỉ nhận qua chơi.
+import { RENAMED_IDS, PENDING_ART, HELD } from '../../cards/identity';
 import { HIDDEN_SYSTEMS } from '../../cards/hidden';
 import type { GachaCard, Rarity } from './catalog';
 
@@ -41,6 +42,10 @@ export const EARN = { win: 20, loss: 10, firstWin: 50, mission: 30, duelCapPerDa
 // ─────────── Pack ───────────
 export interface PackDef { id: string; name: string; blurb: string; hue: number; filter: (c: GachaCard) => boolean }
 
+// Dùng cùng điều kiện cho mặt gói, số lá hiển thị và kết quả mở.
+const canDrop = (c: GachaCard) => !HELD.has(c.id) && !PENDING_ART.has(c.code);
+const packOffer = (p: PackDef): PackDef => ({ ...p, filter: c => canDrop(c) && p.filter(c) });
+
 const SETS: [string, string, string, number][] = [
   ['v1', 'Gói Gốc', '165 lá đầu tiên: 5 hệ Việt, meme quốc tế, Bị Phong Ấn', 42],
   ['exp-01', 'Bốn Hệ Mới', 'Brainrot, Mèo Meme, Sinh Viên, Tổng Tài', 280],
@@ -55,21 +60,25 @@ const ARCHS: [string, string, number][] = [
 export const PACKS: PackDef[] = [
   ...SETS.map(([set, name, blurb, hue]) => ({ id: `set:${set}`, name, blurb, hue, filter: (c: GachaCard) => c.set === set })),
   ...ARCHS.filter(([tag]) => !HIDDEN_SYSTEMS.has(tag)).map(([tag, name, hue]) => ({ id: `he:${tag}`, name: `Hệ ${name}`, blurb: `Chỉ lá mang tag ${name}`, hue, filter: (c: GachaCard) => c.tags.includes(tag) })),
-];
+].map(packOffer);
 
 /** Pack cho toàn kho: 1 gói Tổng Hợp + 1 gói cho mỗi hệ đủ lớn (≥ 12 lá), hệ đông lá đứng trước. `PACKS` ở trên giữ cho mã cũ (economy). */
 export function packsFor(catalog: GachaCard[], names: Map<string, string>): PackDef[] {
+  // Một hệ đủ 12 lá vẫn có gói riêng khi vài lá chơi được đang chờ ảnh.
   const count = new Map<string, number>();
-  for (const c of catalog) if (c.tags[0]) count.set(c.tags[0], (count.get(c.tags[0]) ?? 0) + 1);
+  for (const c of catalog) {
+    const tag = c.tags[0];
+    if (tag && !HELD.has(c.id)) count.set(tag, (count.get(tag) ?? 0) + 1);
+  }
   const hue = (t: string) => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
   const he = [...count].filter(([t, n]) => n >= 12 && t !== 'phong-an').sort((a, b) => b[1] - a[1]);
   return [
-    { id: 'all', name: 'Gói Tổng Hợp', blurb: `Cả kho ${catalog.length} lá, mọi hệ`, hue: 42, filter: () => true },
+    { id: 'all', name: 'Gói Tổng Hợp', blurb: `Gồm ${catalog.filter(canDrop).length} lá thuộc mọi hệ`, hue: 42, filter: () => true },
     ...he.map(([t]) => {
       const name = names.get(t) ?? t;
       return { id: `he:${t}`, name: `Hệ ${name}`, blurb: `Chỉ lá hệ ${name}`, hue: hue(t), filter: (c: GachaCard) => c.tags.includes(t) };
     }),
-  ];
+  ].map(packOffer);
 }
 
 export interface Pull { card: GachaCard; finish: Finish; isNew: boolean }
@@ -119,7 +128,7 @@ const isExtra = (c: GachaCard) => ['fusion', 'synchro', 'xyz', 'link'].includes(
 
 /** Bộ 40 lá Main + Extra không UR của 1 hệ: N ×3, R ×2, SR ×1, lấy bậc thấp trước tới khi đủ 40. Không có UR để gacha vẫn còn ý nghĩa. */
 export function starterDeck(catalog: GachaCard[], tag: string): Map<string, number> {
-  const pool = catalog.filter((c) => c.tags.includes(tag) && c.rarity !== 'UR');
+  const pool = catalog.filter((c) => canDrop(c) && c.tags.includes(tag) && c.rarity !== 'UR');
   const order: Rarity[] = ['N', 'R', 'SR'];
   const deck = new Map<string, number>();
   let main = 0;
@@ -138,10 +147,12 @@ export function starterDeck(catalog: GachaCard[], tag: string): Map<string, numb
   return deck;
 }
 
-/** Nhận bộ khởi đầu. Trả false nếu đã nhận rồi. */
+/** Chỉ tính lượt nhận khi bộ khởi đầu có lá để trao. */
 export function claimStarter(s: SaveData, catalog: GachaCard[], tag: string): boolean {
   if (s.starter) return false;
-  for (const [id, n] of starterDeck(catalog, tag)) add(s, id, 'base', n);
+  const deck = starterDeck(catalog, tag);
+  if (!deck.size) return false;
+  for (const [id, n] of deck) add(s, id, 'base', n);
   s.starter = tag;
   return true;
 }
@@ -157,7 +168,9 @@ export const copies = (s: SaveData, id: string) => Object.values(s.cards[id] ?? 
 /** Mở 1 pack: trừ Like, cập nhật pity và bộ sưu tập. Trả null nếu không đủ Like. */
 export function openPack(s: SaveData, pack: PackDef, catalog: GachaCard[], rng: Rng = Math.random): Pull[] | null {
   if (s.likes < PACK_PRICE) return null;
-  const pool = catalog.filter(pack.filter);
+  // Có thể nhận PackDef riêng do người gọi truyền vào.
+  const pool = catalog.filter(c => canDrop(c) && pack.filter(c));
+  if (!pool.length) return null;
   s.likes -= PACK_PRICE;
   s.opened++;
   s.pity.sinceSR++;
@@ -188,7 +201,7 @@ function add(s: SaveData, id: string, f: Finish, n = 1) {
 
 /** Phá 1 bản (finish chỉ định). */
 export function dismantle(s: SaveData, c: GachaCard, f: Finish): boolean {
-  if (!(s.cards[c.id]?.[f])) return false;
+  if (HELD.has(c.id) || !s.cards[c.id]?.[f]) return false;
   add(s, c.id, f, -1);
   s.dust += Math.round(DUST_FROM[c.rarity] * FINISH_DUST_MUL[f]);
   return true;
@@ -196,7 +209,7 @@ export function dismantle(s: SaveData, c: GachaCard, f: Finish): boolean {
 
 /** Tạo 1 bản (finish do may rủi như mở pack). */
 export function craft(s: SaveData, c: GachaCard, rng: Rng = Math.random): Finish | null {
-  if (s.dust < DUST_COST[c.rarity] || copies(s, c.id) >= MAX_COPIES) return null;
+  if (HELD.has(c.id) || s.dust < DUST_COST[c.rarity] || copies(s, c.id) >= MAX_COPIES) return null;
   s.dust -= DUST_COST[c.rarity];
   const f = rollFinish(c.rarity, rng);
   add(s, c.id, f);
@@ -207,6 +220,7 @@ export function craft(s: SaveData, c: GachaCard, rng: Rng = Math.random): Finish
 export function dismantleExtras(s: SaveData, catalog: GachaCard[]): number {
   const before = s.dust;
   for (const c of catalog) {
+    if (HELD.has(c.id)) continue;
     for (const f of FINISHES) {
       while (copies(s, c.id) > MAX_COPIES && s.cards[c.id]?.[f]) dismantle(s, c, f);
     }
@@ -271,5 +285,4 @@ export function parseSave(text: string): SaveData {
   return { ...fresh(), ...d, pity: { ...fresh().pity, ...d.pity }, day: { ...fresh().day, ...d.day } };
 }
 
-/** Id lá đã đổi (2026-12-01, khớp ID_ALIAS của catalog): bản lưu cũ được chuyển khi đọc. Giữ đồng bộ với owned.ts. */
-export const RENAMED_IDS: Record<string, string> = { '': 'gogogogo', 'thi-2': 'thi-mat-cuoi' };
+export { RENAMED_IDS } from '../../cards/identity';

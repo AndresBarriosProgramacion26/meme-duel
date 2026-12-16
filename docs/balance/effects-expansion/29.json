@@ -564,10 +564,10 @@
   },
   {
     "id": "quan-dui-co-my",
-    "name": "Quần Đùi Cờ Mỹ",
+    "name": "Ricardo Milos (Trang Bị)",
     "kind": "spell",
     "subtype": "equip",
-    "text": "Trang bị cho 1 quái: +300 ATK. Nếu quái được trang bị là \"Kẻ Nhảy Múa Bị Phong Ấn\" hoặc lá \"…của Kẻ Nhảy Múa\": nó không bị phá bởi chiến đấu. Khi lá này vào mộ: thêm 1 lá có \"Kẻ Nhảy Múa\" trong tên từ mộ lên tay, rồi nhận 2 Hoá Đơn. Liên kết Murica × Phong Ấn (X1).",
+    "text": "Trang bị cho 1 quái: +300 ATK. Nếu quái được trang bị là \"Vũ Công Người Brazil\" hoặc lá \"…của Vũ Công Người Brazil\": nó không bị phá bởi chiến đấu. Khi lá này vào mộ: thêm 1 lá có \"Vũ Công Người Brazil\" trong tên từ mộ lên tay, rồi nhận 2 Hoá Đơn. Liên kết Murica × Phong Ấn (X1).",
     "tags": [
       "murica"
     ],

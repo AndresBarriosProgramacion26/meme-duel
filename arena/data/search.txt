@@ -1,0 +1,25 @@
+extra|bộ phụ|extra deck
+main|bộ chính|main deck
+quickplay|phép nhanh|quick play|quickplay
+field|phép sân|field spell
+equip|phép trang bị|trang bị|equip
+counter|bẫy phản công|phản công|counter
+effect|quái hiệu ứng|hiệu ứng|effect
+continuous|liên tục|continuous
+normal|thường|normal
+ritual|nghi lễ|ritual
+synchro|đồng bộ|synchro
+fusion|dung hợp|fusion
+link|link
+xyz|xyz
+pendulum|con lắc|pendulum
+tuner|tuner
+monster|quái thú|quái|monster
+spell|phép|spell
+trap|bẫy|trap
+speed|tốc độ|speed
+level|cấp|level
+rank|hạng|rank
+scale|thang|scale
+atk|công|atk
+def|thủ|def

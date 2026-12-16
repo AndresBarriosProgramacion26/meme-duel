@@ -177,7 +177,7 @@
   },
   {
     "id": "ua-alo",
-    "name": "Ủa alo?",
+    "name": "Unsettled Tom",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "anh-sang",
@@ -222,7 +222,7 @@
   },
   {
     "id": "khum-quan-tam",
-    "name": "Khum quan tâm",
+    "name": "Thấy Chưa, Chẳng Ai Quan Tâm",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "anh-sang",
@@ -244,7 +244,7 @@
   },
   {
     "id": "dang-soan-tin",
-    "name": "Đang soạn tin…",
+    "name": "Chờ Tin Nhắn Đến Hóa Xương",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "anh-sang",
@@ -323,7 +323,7 @@
   },
   {
     "id": "thue-bao-quy-khach",
-    "name": "Thuê bao quý khách…",
+    "name": "Sad Pablo Escobar",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "anh-sang",
@@ -359,7 +359,7 @@
   },
   {
     "id": "hoi-gi-noi-nay",
-    "name": "Hỏi gì nói nấy",
+    "name": "Ai Hỏi Mà Mày Trả Lời?",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "anh-sang",
@@ -443,7 +443,7 @@
   },
   {
     "id": "ai-muon",
-    "name": "Ai mượn?",
+    "name": "Y U NO",
     "kind": "trap",
     "subtype": "normal",
     "tags": [
@@ -500,7 +500,7 @@
   },
   {
     "id": "block",
-    "name": "Block",
+    "name": "Moe Tống Barney Ra Khỏi Quán",
     "kind": "spell",
     "subtype": "quickplay",
     "tags": [
@@ -562,7 +562,7 @@
   },
   {
     "id": "che-do-khong-lam-phien",
-    "name": "Chế độ không làm phiền",
+    "name": "The Silent Protector",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -587,7 +587,7 @@
   },
   {
     "id": "phong-chat-bi-khoa",
-    "name": "Phòng chat bị khoá",
+    "name": "Dr. Evil – Zip It!",
     "kind": "spell",
     "subtype": "field",
     "tags": [
@@ -669,7 +669,7 @@
   },
   {
     "id": "im-lang-la-vang",
-    "name": "Im lặng là vàng",
+    "name": "Silence Crab",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -696,7 +696,7 @@
   },
   {
     "id": "seen-9-gio-truoc",
-    "name": "Seen 9 giờ trước",
+    "name": "Left on Read",
     "kind": "monster",
     "monsterType": "link",
     "attribute": "anh-sang",
@@ -759,7 +759,7 @@
   },
   {
     "id": "rep-tin-nhan",
-    "name": "Rep tin nhắn",
+    "name": "Boy and Girl Texting",
     "kind": "monster",
     "monsterType": "link",
     "attribute": "anh-sang",
@@ -806,7 +806,7 @@
   },
   {
     "id": "ai-hoi-bo-truong",
-    "name": "Ai Hỏi – Bộ Trưởng",
+    "name": "Colonel Toad",
     "kind": "monster",
     "monsterType": "link",
     "attribute": "anh-sang",
@@ -1263,7 +1263,7 @@
   },
   {
     "id": "gay-ong-dap-lung-ong",
-    "name": "Gậy ông đập lưng ông",
+    "name": "Baton Roue",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "bong-toi",
@@ -1296,7 +1296,7 @@
   },
   {
     "id": "chon-sai-nen-van-minh",
-    "name": "Chọn sai nền văn minh",
+    "name": "He Chose… Poorly",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "bong-toi",
@@ -1452,7 +1452,7 @@
   },
   {
     "id": "gay-som",
-    "name": "Gáy sớm",
+    "name": "Putting on Clown Makeup",
     "kind": "trap",
     "subtype": "counter",
     "tags": [
@@ -1499,7 +1499,7 @@
   },
   {
     "id": "luon-leo",
-    "name": "Lươn lẹo",
+    "name": "Anthony Adams Rubbing Hands Together",
     "kind": "trap",
     "subtype": "normal",
     "tags": [
@@ -1567,7 +1567,7 @@
   },
   {
     "id": "plot-armor",
-    "name": "Plot armor",
+    "name": "Neo Stopping Bullets",
     "kind": "spell",
     "subtype": "quickplay",
     "tags": [
@@ -2468,7 +2468,7 @@
   },
   {
     "id": "livestream-flex",
-    "name": "Livestream flex",
+    "name": "You Get a Car!",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -2533,7 +2533,7 @@
   },
   {
     "id": "lam-gi-kho-coi-vay-troi",
-    "name": "Làm gì khó coi vậy trời",
+    "name": "Side Eyeing Chloe",
     "kind": "trap",
     "subtype": "normal",
     "tags": [
@@ -2561,7 +2561,7 @@
   },
   {
     "id": "group-anti-fan",
-    "name": "Group anti-fan",
+    "name": "Angry Mob",
     "kind": "spell",
     "subtype": "field",
     "tags": [
@@ -2601,7 +2601,7 @@
   },
   {
     "id": "mai-dinh",
-    "name": "Mãi đỉnh",
+    "name": "Đỉnh Kout!!!",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -2772,7 +2772,7 @@
   },
   {
     "id": "con-cai-nit-toi-thuong",
-    "name": "Còn cái nịt Tối Thượng",
+    "name": "Tham Lam, Ngu Dốt, Còn Cái Nịt",
     "kind": "monster",
     "monsterType": "fusion",
     "attribute": "lua",
@@ -2861,7 +2861,7 @@
   },
   {
     "id": "bao-thu-vo-doi",
-    "name": "Báo thủ vô đối",
+    "name": "Joker Đốt Tiền",
     "kind": "monster",
     "monsterType": "fusion",
     "attribute": "lua",
@@ -3330,7 +3330,7 @@
   },
   {
     "id": "vo-tri",
-    "name": "Vô tri",
+    "name": "Where Banana",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "nuoc",
@@ -3520,7 +3520,7 @@
   },
   {
     "id": "qua-la-met-moi",
-    "name": "Quá là mệt mỏi",
+    "name": "I’m Tired, Boss",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -3637,7 +3637,7 @@
   },
   {
     "id": "mat-ngu",
-    "name": "Mất ngủ",
+    "name": "Brain Before Sleep",
     "kind": "trap",
     "subtype": "continuous",
     "tags": [
@@ -4001,7 +4001,7 @@
   },
   {
     "id": "goi-hoi",
-    "name": "Gọi hội",
+    "name": "Apes Together Strong",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "dat",
@@ -4079,7 +4079,7 @@
   },
   {
     "id": "dai-dai-di",
-    "name": "Đại đại đi",
+    "name": "Just Do It!",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "dat",
@@ -4293,7 +4293,7 @@
   },
   {
     "id": "thang-ban-than",
-    "name": "Thằng bạn thân",
+    "name": "Có Gì Hài Hơn 24? 25!",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "dat",
@@ -4332,7 +4332,7 @@
   },
   {
     "id": "tap-hop-anh-em",
-    "name": "Tập hợp anh em",
+    "name": "Avengers… Assemble!",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -4432,7 +4432,7 @@
   },
   {
     "id": "anh-em-chi-cot",
-    "name": "Anh em chí cốt",
+    "name": "Tụi Mình Vừa Thành Bạn Thân À?",
     "kind": "spell",
     "subtype": "quickplay",
     "tags": [
@@ -4473,7 +4473,7 @@
   },
   {
     "id": "danh-hoi-dong",
-    "name": "Đánh hội đồng",
+    "name": "Angry Mob Simpsons",
     "kind": "trap",
     "subtype": "normal",
     "tags": [
@@ -4551,7 +4551,7 @@
   },
   {
     "id": "group-zalo-100-nguoi",
-    "name": "Group Zalo 100 người",
+    "name": "Hóng Chuyện Trong Nhóm Chat",
     "kind": "spell",
     "subtype": "continuous",
     "tags": [
@@ -4576,7 +4576,7 @@
   },
   {
     "id": "di-dau-cung-co-nhau",
-    "name": "Đi đâu cũng có nhau",
+    "name": "Hakuna Matata",
     "kind": "spell",
     "subtype": "normal",
     "tags": [
@@ -4648,7 +4648,7 @@
   },
   {
     "id": "anh-em-bon-be",
-    "name": "Anh em bốn bể",
+    "name": "Avengers – Portals",
     "kind": "trap",
     "subtype": "continuous",
     "tags": [
@@ -4665,7 +4665,7 @@
   },
   {
     "id": "dong-nhu-kien",
-    "name": "Đông như kiến",
+    "name": "Đi Bão AFF Cup 2018",
     "kind": "monster",
     "monsterType": "xyz",
     "attribute": "dat",
@@ -4732,7 +4732,7 @@
   },
   {
     "id": "hoi-anh-em-cot-cheo",
-    "name": "Hội Anh Em Cột Chèo",
+    "name": "Không Gì Mạnh Hơn Gia Đình",
     "kind": "monster",
     "monsterType": "xyz",
     "attribute": "dat",
@@ -4782,7 +4782,7 @@
   },
   {
     "id": "dai-ca-khu-pho",
-    "name": "Đại ca khu phố",
+    "name": "The Godfather",
     "kind": "monster",
     "monsterType": "xyz",
     "attribute": "dat",
@@ -4846,7 +4846,7 @@
   },
   {
     "id": "ae-minh-cu-the-thoi",
-    "name": "Ae mình cứ thế thôi",
+    "name": "Anh Em Mình Cứ Thế Thôi, Hẹ Hẹ Hẹ Hẹ",
     "kind": "monster",
     "monsterType": "xyz",
     "attribute": "dat",
@@ -4902,7 +4902,7 @@
   },
   {
     "id": "tiec-tat-nien",
-    "name": "Tiệc tất niên",
+    "name": "Gatsby Nâng Ly",
     "kind": "monster",
     "monsterType": "xyz",
     "attribute": "dat",
@@ -5048,7 +5048,7 @@
   },
   {
     "id": "goi-dong-bon",
-    "name": "Gọi đồng bọn",
+    "name": "News Team, Assemble!",
     "kind": "spell",
     "subtype": "normal",
     "text": "Thêm 1 quái có tag hệ từ 4 sao trở xuống từ bộ lên tay. Bộ bài chỉ được có tối đa 1 bản lá này.",
@@ -6375,7 +6375,7 @@
   },
   {
     "id": "ke-nhay-mua-bi-phong-an",
-    "name": "Kẻ Nhảy Múa Bị Phong Ấn",
+    "name": "Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "bong-toi",
@@ -6419,7 +6419,7 @@
   },
   {
     "id": "tay-phai-cua-ke-nhay-mua",
-    "name": "Tay Phải của Kẻ Nhảy Múa",
+    "name": "Tay Phải của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6435,7 +6435,7 @@
   },
   {
     "id": "tay-trai-cua-ke-nhay-mua",
-    "name": "Tay Trái của Kẻ Nhảy Múa",
+    "name": "Tay Trái của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6451,7 +6451,7 @@
   },
   {
     "id": "chan-phai-cua-ke-nhay-mua",
-    "name": "Chân Phải của Kẻ Nhảy Múa",
+    "name": "Chân Phải của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6467,7 +6467,7 @@
   },
   {
     "id": "chan-trai-cua-ke-nhay-mua",
-    "name": "Chân Trái của Kẻ Nhảy Múa",
+    "name": "Chân Trái của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",
@@ -6483,7 +6483,7 @@
   },
   {
     "id": "phan-giua-cua-ke-nhay-mua",
-    "name": "Phần Giữa của Kẻ Nhảy Múa",
+    "name": "Phần Giữa của Vũ Công Người Brazil",
     "kind": "monster",
     "monsterType": "normal",
     "attribute": "bong-toi",

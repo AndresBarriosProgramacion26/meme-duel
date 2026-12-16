@@ -37,6 +37,17 @@ test('đổi bài ẩn và thứ tự bộ mà không đổi góc nhìn thì c�
   expect(worlds.every(world => world.cards[uid(s, 0, 'mmz')].defId === 'thi')).toBe(true);
 });
 
+test('bot không đoán lá tạm rút cho bài chưa lộ', () => {
+  const hidden = 'banh-mi-ten-lua';
+  const card: CardDef = { id: hidden, name: 'Lá cũ', kind: 'monster', monsterType: 'normal',
+    level: 4, atk: 1000, def: 500, effects: [], tags: [] };
+  const s = scenario({ db: [card], p1: { hand: [hidden] } });
+  const view = viewFor(s, 0);
+  const guess = model(view, 0, { [hidden]: card }, 7);
+  expect(guess.cards[uid(s, 1, 'hand')].defId).not.toBe(hidden);
+  expect(model(viewFor(s, 1), 1, { [hidden]: card }, 7).cards[uid(s, 1, 'hand')].defId).toBe(hidden);
+});
+
 test('thế bài giả giữ tên lá mà người chơi được phép tìm trong bộ', () => {
   const s = scenario({ p0: { deck: ['vo-tri', 'thi'] } });
   const known = uid(s, 0, 'deck', 1);

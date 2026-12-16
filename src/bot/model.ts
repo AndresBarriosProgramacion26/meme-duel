@@ -1,3 +1,4 @@
+import { HELD } from '../cards/identity';
 import type { CardDef } from '../cards/schema';
 import { nextRandom, shuffle } from '../engine/rng';
 import { emptyGame, newCard } from '../engine/setup';
@@ -47,7 +48,8 @@ function candidates(defs: CardDef[]): Candidates {
 function sampleCandidates(view: PlayerView, db: Catalogue, random: () => number): Guess {
   let pool = pools.get(db);
   if (!pool) {
-    const defs = Object.keys(db).sort().map(id => db[id]);
+    // Kho vẫn chứa mã cũ để đọc lịch sử. Bot chỉ đoán lá được phép vào ván mới.
+    const defs = Object.keys(db).filter(id => !HELD.has(id)).sort().map(id => db[id]);
     pool = {
       main: candidates(defs.filter(d => !isExtraDeckMonster(d))),
       monsters: candidates(defs.filter(d => d.kind === 'monster' && !isExtraDeckMonster(d))),

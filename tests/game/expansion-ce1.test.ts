@@ -87,7 +87,7 @@ test('CE1 CKG: Jett triệu hồi một mình không sinh Gà Chiên', () => {
   expect(summoned.players[0].mmz.filter(uid => uid !== null)).toHaveLength(1);
 });
 
-test('Sangtraan Đại Ca cần ít nhất ba quái CKG 4 sao', () => {
+test('Absolute Sangtraan cần ít nhất ba quái CKG 4 sao', () => {
   const extra = ['sangtraan-dai-ca'];
   const two = [{ id: 'jett-tran-dance' }, { id: 'ganh-team-valorant' }];
   const recognize = (s: ReturnType<typeof scenario>) => legalActions(s, 0)
@@ -145,7 +145,7 @@ test('CE1 F1: Pit Stop xóa counter lốp rồi Get In There cho tay đua đánh
   expect(legalActions(s, 0)).toContainEqual({ type: 'attack', attacker: driver, target: second });
 });
 
-test('CE1 VTuber: Scale Peko và Kikkeriki gọi Pendulum Mogu để hồi LP', () => {
+test('CE1 VTuber dùng thang của Pekora và Kiara để gọi cặp OkaKoro hồi LP', () => {
   let s = scenario({ db, p0: { stz: [{ id: 'peko-peko' }, null, null, null, { id: 'kikkeriki' }], hand: ['mogu-mogu'] } });
   const mogu = uid(s, 0, 'hand');
   s = act(s, 0, { type: 'pendulumSummon' });

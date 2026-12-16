@@ -1,0 +1,99 @@
+name: Arena checks
+
+on:
+  push:
+    branches: [rust/arena]
+  pull_request:
+    branches: [main, rust/arena]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arena-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check workspace
+        run: |
+          rustup show active-toolchain
+          cargo fmt --all -- --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace --release
+          cargo test --locked -p meme-duel-lan --example lan_peer --release
+          cargo run --release --locked -p meme-duel-core --example album_lines -- --check
+      - name: Replay lessons, story, showcase and archived guidance on Linux
+        run: |
+          cargo build --release --locked -p meme-duel-core
+          python3 scripts/arena/practice.py --check
+          python3 scripts/arena/check-story.py
+          python3 scripts/arena/showcase.py --check
+          python3 scripts/arena/check-saves.py "$(git rev-parse HEAD)"
+  catalog:
+    runs-on: ubuntu-latest
+    # A cold hosted mirror can take over 15 minutes to fetch the codecs.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install ffmpeg and ffprobe for image fixtures
+        run: |
+          if ! { ffmpeg -version && ffprobe -version; } >/dev/null 2>&1; then
+            sudo apt-get -o Acquire::Retries=3 update -qq
+            sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+      - run: npm ci
+      - run: node scripts/arena/titles.mjs --check
+      - run: node scripts/arena/export.mjs --check
+      - run: node scripts/arena/sources.mjs --inputs-only
+      - run: node scripts/arena/web-frames.mjs
+      - run: node --test scripts/arena/review.test.mjs scripts/arena/performance.test.mjs scripts/arena/balance-book.test.mjs scripts/arena/balance-replay.test.mjs
+      - run: node scripts/arena/balance-book.mjs
+      - run: node experiments/rooms/cost/verify.mjs
+      - run: node --test scripts/images/*.test.mjs
+      - run: npm run typecheck
+      - run: npm test
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - name: Check the isolated editor and Rust worker
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo fmt --manifest-path studio/sim/Cargo.toml -- --check
+          cargo clippy --locked --manifest-path studio/sim/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path studio/sim/Cargo.toml --release
+          npm run studio -- --zip
+          node studio/sim/tests/wasm.mjs --all
+          node studio/test/packet.mjs
+      - name: Open the offline application and replay an export
+        run: |
+          npx playwright install chromium-headless-shell
+          node studio/test/browser.mjs
+      - name: Verify the public gallery, archived cards and legacy holdings
+        run: |
+          npx vite build --config vite.pages.config.ts
+          node scripts/arena/check-pages.mjs
+          node scripts/arena/check-held-web.mjs dist-pages

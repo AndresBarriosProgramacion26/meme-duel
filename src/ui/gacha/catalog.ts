@@ -3,6 +3,7 @@
 // design/gacha/gen-rarity.mjs dùng cùng file này (Node chạy thẳng .ts) để sinh bảng độ hiếm trong DESIGN.md.
 // shortcut: đọc bảng Markdown thay cho dữ liệu CardDef của engine; khi src/cards có đủ 402 lá thì đổi sang đó.
 // File này cố ý không import tương đối (chỉ `import type`) để Node chạy được không cần bundler.
+import { catalogIdentity, CROSSOVER_TAGS, printedTitle } from '../../cards/identity';
 import { isHidden } from '../../cards/hidden';
 import type { CardView, LinkArrow } from '../card/types';
 
@@ -141,7 +142,7 @@ export function parseCardMarkdown(md: string, set: string): Raw[] {
     const t = typeAndStats(get('Loại'), get('Chỉ số'));
     if (!t) continue;
     const name = clean(get('Tên'));
-    const tags = tagsIn(get('Hệ') + ' ' + get('Nối') + ' ' + get('Loại'));
+    const tags = CROSSOVER_TAGS.get(clean(cells[0]!))?.slice() ?? tagsIn(get('Hệ') + ' ' + get('Nối') + ' ' + get('Loại'));
     if (!tags.length || tags[0] === 'trung-lap') {
       const fromSection = secTag || tagsIn(section)[0];
       if (fromSection && !tags.includes(fromSection)) tags.unshift(fromSection);
@@ -279,22 +280,17 @@ const OLD_NAMES: Record<string, string> = {
 };
 
 /** Gộp mọi file: trùng id thì giữ bản sau (expansion sửa tên đè lên). */
-/** Tên lá trùng slug với lá khác: id cố định, khớp kho ảnh và ID_ALIAS của design/data/catalog-md.ts (màn Xây bộ). */
-const ID_ALIAS: Record<string, string> = {
-  'thì? :)': 'thi-mat-cuoi',
-  'ゴゴゴゴ': 'gogogogo',
-  'we look like a bunch of w*nkers': 'we-look-like-a-bunch-of-wnkers',
-};
-
 export function buildCatalog(files: { set: string; md: string }[], scoresMd: string[] = []): GachaCard[] {
   const scores = new Map<string, ScoreInfo>();
   for (const md of scoresMd) for (const [k, v] of parseScores(md)) scores.set(k, v);
   const byId = new Map<string, GachaCard>();
   for (const f of files) for (const raw of parseCardMarkdown(f.md, f.set)) {
     // tên không có chữ Latin thì slug rỗng: dùng mã lá (giống catalog-md.ts)
-    let id = ID_ALIAS[raw.name.trim().toLowerCase()] ?? (raw.id || `la-${slug(raw.code)}`);
+    let id = catalogIdentity(raw.name, raw.code, raw.id || `la-${slug(raw.code)}`);
     for (let n = 2; byId.has(id) && byId.get(id)!.code !== raw.code; n++) id = `${raw.id}-${n}`;
-    byId.set(id, rate({ ...raw, id }, scores));
+    const card = rate({ ...raw, id }, scores);
+    card.name = printedTitle(id, card.name);
+    byId.set(id, card);
   }
   const cards = [...byId.values()].filter((c) => !isHidden(c));
   // Mỗi hệ có ít nhất 1 UR, để pack hệ và bảo hiểm UR luôn có lá UR thật: nâng lá điểm cao nhất (hoà thì lá Extra, ATK cao).

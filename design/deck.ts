@@ -3,6 +3,7 @@ import './screens.css';
 import { renderCard, TAGS, isExtraDeck, frameOf, kindLabel, type CardView } from '../src/ui/card';
 import { parseCatalog } from './data/catalog-md';
 import { attachImages } from './data/card-images';
+import { HELD } from '../src/cards/identity';
 import { ownedCopies, deckLimit, MAX_COPIES } from '../src/ui/gacha/owned';
 
 mountNav();
@@ -14,7 +15,7 @@ const CARDS: CardView[] = parseCatalog(
     .map(([path, md]) => ({ file: path.replace('../', ''), md }))
     .sort((a, b) => (a.file.includes('card-list') ? -1 : b.file.includes('card-list') ? 1 : a.file.localeCompare(b.file, 'en', { numeric: true }))),
 ).cards;
-// Phải sở hữu lá mới xây bộ được (docs/gacha/DESIGN.md mục 0): tối đa min(3, số bản đang có).
+// Giữ số bản đã có khi lá tạm rút. Chỉ cho chọn lại khi lá được mở.
 const owned = ownedCopies();
 const limit = (c: CardView) => deckLimit(owned, c.id);
 /** Vẽ tối đa chừng này lá trong thư viện; kho 1300+ lá vẽ hết sẽ chậm. */
@@ -33,7 +34,7 @@ const FRAME_COLOR: Record<string, string> = {
 const $ = (id: string) => document.getElementById(id)!;
 
 function matches(c: CardView): boolean {
-  if (filter.own && owned(c.id) === 0) return false;
+  if ((filter.own || HELD.has(c.id)) && owned(c.id) === 0) return false;
   if (filter.q && !c.name.toLowerCase().includes(filter.q.toLowerCase())) return false;
   if (filter.tags.size && !c.tags.some((t) => filter.tags.has(t))) return false;
   if (filter.kind === 'extra' ? !isExtraDeck(c) : filter.kind && c.kind !== filter.kind) return false;
@@ -48,6 +49,7 @@ const total = (extra: boolean) => CARDS.filter((c) => isExtraDeck(c) === extra).
 function add(c: CardView, d: number): void {
   const cur = deck.get(c.id) ?? 0;
   // nói rõ vì sao không thêm được, thay vì im lặng
+  if (d > 0 && HELD.has(c.id)) return note(`“${c.name}” đang tạm rút. Hãy chọn lá khác.`, true);
   if (d > 0 && cur >= MAX_COPIES) return note(`"${c.name}" đã đủ ${MAX_COPIES} bản.`, true);
   if (d > 0 && cur >= limit(c))
     return note(limit(c) ? `Bạn chỉ có ${limit(c)} bản "${c.name}". Mở pack hoặc tạo bằng Bụi để có thêm.` : `Bạn chưa có "${c.name}". Mở pack hoặc tạo bằng Bụi ở Cửa hàng.`, true);
@@ -87,7 +89,8 @@ function preview(c: CardView): void {
   box.dataset.id = c.id;
   const info = h(`<div class="preview-info"><b></b><small>${kindLabel(c)}</small><p></p></div>`);
   info.querySelector('b')!.textContent = c.name;
-  info.querySelector('p')!.textContent = c.text ?? c.flavor ?? '';
+  const status = HELD.has(c.id) ? `Tạm rút · Đang có ${owned(c.id)} bản. Chưa thể thêm vào bộ. ` : '';
+  info.querySelector('p')!.textContent = status + (c.text ?? c.flavor ?? '');
   box.replaceChildren(renderCard(c, { size: 'lg' }), info);
 }
 
@@ -101,14 +104,16 @@ function meter(el: HTMLElement, label: string, n: number, min: number, max: numb
 function libItem(c: CardView): HTMLElement {
   const n = deck.get(c.id) ?? 0;
   const lim = limit(c);
+  const held = HELD.has(c.id);
   const item = h(`<div class="lib-item" tabindex="0" role="button" data-id="${c.id}">
       <div class="lib-ctrl">
         <button type="button" class="lib-btn" data-d="-1" aria-label="Bớt 1" ${n === 0 ? 'disabled' : ''}>−</button>
-        <span class="lib-count ${n >= lim && lim ? 'is-full' : ''}">${lim ? `${n}/${lim}` : '🔒 chưa có'}</span>
+        <span class="lib-count ${n >= lim && lim ? 'is-full' : ''}">${held ? 'Tạm rút' : lim ? `${n}/${lim}` : '🔒 chưa có'}</span>
         <button type="button" class="lib-btn" data-d="1" aria-label="Thêm 1" ${n >= lim ? 'disabled' : ''}>+</button>
       </div>
     </div>`);
-  item.setAttribute('aria-label', lim ? `${c.name}: ${n}/${lim} bản trong bộ (đang có ${owned(c.id)}). Enter để thêm, Delete để bớt.` : `${c.name}: chưa sở hữu.`);
+  item.setAttribute('aria-label', held ? `${c.name} đang tạm rút. Bạn có ${owned(c.id)} bản.`
+    : lim ? `${c.name}: ${n}/${lim} bản trong bộ (đang có ${owned(c.id)}). Enter để thêm, Delete để bớt.` : `${c.name}: chưa sở hữu.`);
   // lá chưa có: làm xám từ ô bọc bên ngoài, không đụng CSS của khung lá
   const wrap = document.createElement('div');
   if (!lim) wrap.style.filter = 'grayscale(1) brightness(.5)';

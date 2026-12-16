@@ -200,12 +200,12 @@ Phiên "dedup" sở hữu file này. Cập nhật lần cuối: 2026-12-02 · Ng
 | "Stonks" | Q18 | Stonks | Hội AE | card-list-v1.md |
 | "Not stonks" | Q19 | Not stonks | Trung lập | card-list-v1.md |
 | Gigachad | Q20 | Gigachad | Trung lập | card-list-v1.md |
-| X the Forbidden One (bộ mảnh phong ấn) | X1 | Kẻ Nhảy Múa Bị Phong Ấn | Phong Ấn | card-list-v1.md |
-| X the Forbidden One (bộ mảnh phong ấn) | X2 | Tay Phải của Kẻ Nhảy Múa | Phong Ấn | card-list-v1.md |
-| X the Forbidden One (bộ mảnh phong ấn) | X3 | Tay Trái của Kẻ Nhảy Múa | Phong Ấn | card-list-v1.md |
-| X the Forbidden One (bộ mảnh phong ấn) | X4 | Chân Phải của Kẻ Nhảy Múa | Phong Ấn | card-list-v1.md |
-| X the Forbidden One (bộ mảnh phong ấn) | X5 | Chân Trái của Kẻ Nhảy Múa | Phong Ấn | card-list-v1.md |
-| X the Forbidden One (bộ mảnh phong ấn) | X6 | Phần Giữa của Kẻ Nhảy Múa | Phong Ấn | card-list-v1.md |
+| X the Forbidden One (bộ mảnh phong ấn) | X1 | Vũ Công Người Brazil | Phong Ấn | card-list-v1.md |
+| X the Forbidden One (bộ mảnh phong ấn) | X2 | Tay Phải của Vũ Công Người Brazil | Phong Ấn | card-list-v1.md |
+| X the Forbidden One (bộ mảnh phong ấn) | X3 | Tay Trái của Vũ Công Người Brazil | Phong Ấn | card-list-v1.md |
+| X the Forbidden One (bộ mảnh phong ấn) | X4 | Chân Phải của Vũ Công Người Brazil | Phong Ấn | card-list-v1.md |
+| X the Forbidden One (bộ mảnh phong ấn) | X5 | Chân Trái của Vũ Công Người Brazil | Phong Ấn | card-list-v1.md |
+| X the Forbidden One (bộ mảnh phong ấn) | X6 | Phần Giữa của Vũ Công Người Brazil | Phong Ấn | card-list-v1.md |
 | Tralalero Tralala [S1][S2] | BR-01 | Tralalero Tralala | Brainrot | expansion-01.md |
 | Bombardiro Crocodilo [S1][S2] | BR-02 | Bombardiro Crocodilo | Brainrot | expansion-01.md |
 | Tung Tung Tung Sahur [S1][S3] | BR-03 | Tung Tung Tung Sahur | Brainrot | expansion-01.md |
@@ -1371,7 +1371,7 @@ Phiên "dedup" sở hữu file này. Cập nhật lần cuối: 2026-12-02 · Ng
 | Walmart, "cái gì cũng có", mua trả góp bằng thẻ [KĐ] | US15 | Quẹt Thẻ Ở Walmart | Murica | expansion-29.md |
 | Ảnh nhân viên giẫm lên rau diếp (4chan, 2012), câu "Number 15: Burger King foot lettuce" [K2] | US16 | Burger King Foot Lettuce | Murica | expansion-29.md |
 | Sự kiện đùa "Storm Area 51" (20/9/2019), "Naruto run nhanh hơn đạn" [K4] | US17 | Storm Area 51: Họ Không Thể Cản Tất Cả Chúng Ta | Murica | expansion-29.md |
-| Quần đùi cờ Mỹ của Ricardo Milos, đã là X1 "Kẻ Nhảy Múa Bị Phong Ấn" [KĐ] | US18 | Quần Đùi Cờ Mỹ | Murica | expansion-29.md |
+| Quần đùi cờ Mỹ của Ricardo Milos, đã là X1 "Vũ Công Người Brazil" [KĐ] | US18 | Quần Đùi Cờ Mỹ | Murica | expansion-29.md |
 | "Stonks" đã là Q18. Lá này nhắc tên, không dùng lại câu meme. | US19 | Đảo Nợ Là Stonks | Murica | expansion-29.md |
 | "Karen" và câu "Can I speak to the manager?" [KĐ] | US20 | Cho Tôi Gặp Quản Lý! | Murica | expansion-29.md |
 | Meme "đừng gọi xe cứu thương, tôi không trả nổi" về chi phí y tế Mỹ [KĐ] | US21 | Đừng Gọi Xe Cứu Thương! | Murica | expansion-29.md |

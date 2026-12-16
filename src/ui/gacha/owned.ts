@@ -1,9 +1,8 @@
 // Cho màn Xây bộ: "phải sở hữu lá" (DESIGN.md mục 0, người dùng chốt). Đọc bộ sưu tập gacha trong localStorage.
-// Không import tương đối ngoài type để file nhẹ, màn nào cũng gắn được. Id lá = slug tên lá (giống catalog-md.ts / catalog.ts).
+import { HELD, RENAMED_IDS as RENAMED } from '../../cards/identity';
 
 export const SAVE_KEY = 'meme-duel:gacha:v1';
 export const MAX_COPIES = 3;
-const RENAMED: Record<string, string> = { '': 'gogogogo', 'thi-2': 'thi-mat-cuoi' };
 
 /** Đọc số bản đang có theo id (cộng mọi finish). Không có save / localStorage bị chặn → mọi lá 0 bản. */
 export function ownedCopies(store: Pick<Storage, 'getItem'> | null = safeStorage()): (id: string) => number {
@@ -18,8 +17,9 @@ export function ownedCopies(store: Pick<Storage, 'getItem'> | null = safeStorage
   return (id) => sum(cards[id]) + (old.has(id) ? sum(cards[old.get(id)!]) : 0);
 }
 
-/** Số bản tối đa được bỏ vào bộ: min(3, số bản đang có). */
-export const deckLimit = (owned: (id: string) => number, id: string) => Math.min(MAX_COPIES, owned(id));
+/** Bản đã có của lá tạm rút vẫn được đếm trong bộ sưu tập. */
+export const deckLimit = (owned: (id: string) => number, id: string) =>
+  HELD.has(id) ? 0 : Math.min(MAX_COPIES, owned(id));
 
 function safeStorage(): Storage | null {
   try { return localStorage; } catch { return null; }

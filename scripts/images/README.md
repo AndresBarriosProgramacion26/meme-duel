@@ -21,20 +21,53 @@ Kết quả **Căn ảnh chính thức** cũng xuất trong file này. Khi đợ
 
 `review-hints.json` lưu theo id lá. Mỗi dòng gợi ý có `file`, `confidence` (`high`, `medium` hoặc `low`), `reason` và `crop` nếu cần. Khi rà, xem ảnh gốc và bản cắt giữa, đối chiếu dòng meme trong tài liệu bài, rồi so pHash với ảnh của các lá khác. Trang bỏ qua gợi ý nếu file đã biến mất hoặc bị loại.
 
-## Phiên mở rộng tự thêm ứng viên
-- **Ảnh:** đặt ở `public/cards/_candidates/<id>-<n>.webp`, với n = 1..3, ảnh tốt nhất là số 1. Chuẩn ảnh:
-  - WebP rộng ≤ 840px, giữ tỉ lệ, không crop, không phóng to;
-  - quality 85–90, ≤ ~250KB;
-  - đã kiểm magic bytes là JPEG/PNG/GIF/WEBP.
-- **Manifest:** mỗi file bài một manifest `public/cards/_candidates/manifest-expansion-XX.json`.
+## Tìm đúng ảnh và đưa vào hàng duyệt
 
-Cách dễ nhất là dùng script, nó lo tải, kiểm tra, chuyển đổi và ghi manifest:
+Mặc định `fetch.mjs` chỉ xếp hạng các URL trong hồ sơ nghiên cứu có sẵn. Lệnh đầu chạy ngoại tuyến, không tạo tệp. Lệnh thứ hai tải tối đa ba ứng viên đạt yêu cầu cho mỗi lá vào hàng duyệt. Thêm `--replace` để tìm phương án thay ảnh đã có. Việc gắn ảnh chính thức vẫn cần file duyệt và kiểm SHA-256 như trên.
 
-    node scripts/images/fetch.mjs <cards.json> <research-dir> <raw-dir-ngoài-repo> manifest-expansion-XX.json
+```sh
+node scripts/images/fetch.mjs cards.json research --json
+node scripts/images/fetch.mjs cards.json research ../anh-goc manifest.zzz-review.json p --download
+node --test scripts/images/fetch.test.mjs scripts/images/apply-approved.test.mjs
+```
 
-- `cards.json`: `[{ code, meme, system, file, view: CardView }]`. `view` là dữ liệu vẽ lá (`src/ui/card/types.ts`), tối thiểu `{ id, name, kind, tags: [] }`.
-- `research-dir/out*-*.json`: `[{ id, code, origin, candidates: [{ url, page, context, license, note, width, height, seen }], skip }]`.
+Dùng Node có hỗ trợ tệp TypeScript của dự án. Tải ảnh và chạy bộ thử cần `ffmpeg` cùng `ffprobe`. Để thư mục ảnh gốc ngoài repo. Tên manifest phải xếp sau hoặc trùng tên đợt gần nhất của lá. Có thể giữ nguyên dạng đối số cũ `cards.json research-dir raw-dir [manifest-name] [tag]` và thêm `--download` khi muốn tải.
 
+**Danh sách lá** nhận mảng như dưới đây hoặc đối tượng có mảng `cards` như `arena/data/source.json`. Khi đổi tên lá, `id` giữ định danh hiện tại còn `assetId` lấy theo `src/cards/art-ids.json` hoặc `original.art`. Các đợt duyệt và credit vẫn dùng `assetId`. Tên meme trong lịch sử chỉ được dùng bổ sung nếu khớp cả định danh ảnh, mã và tên. Thêm `aliases` cho các cách gọi đúng, `exclude` cho cụm dễ nhận nhầm.
+
+```json
+[{
+  "code": "MM-01", "meme": "Huh Cat", "aliases": ["Confused Cat"], "exclude": ["Doge"],
+  "system": "Mèo Meme", "file": "expansion-01.md",
+  "view": { "id": "meo-ha", "name": "Mèo Hả?", "kind": "monster", "tags": [] }
+}]
+```
+
+**Hồ sơ nghiên cứu** nằm trong `research/out-*.json`, `out2-*.json`… Vòng có số lớn hơn được ưu tiên. Mỗi hàng chọn lá qua `id`, `code`, `name`, `alias` hoặc `query` chính xác. Các trường định danh phải khớp cùng một lá. Mẫu dưới dùng URL minh họa.
+
+```json
+[{
+  "id": "meo-ha", "code": "MM-01",
+  "candidates": [{
+    "url": "https://img.example.org/photo.webp", "page": "https://example.org/memes/huh-cat",
+    "title": "Huh Cat", "context": null, "width": 1200, "height": 900,
+    "author": null, "license": null, "license_url": null, "seen": false, "note": ""
+  }]
+}]
+```
+
+**Đọc kết quả** qua `--json` hoặc `fetchCandidates({ cardsPath, researchDir, rawDir, manName, tag, download, replace })`. Mỗi lá có `queries` gợi ý tìm kiếm, `candidates` xếp theo điểm và `failed` ghi lý do loại. `issues` ghi hàng chưa xác định được lá.
+
+| Trạng thái | Việc tiếp theo |
+|---|---|
+| `official` | Có ảnh hoặc credit cũ. Mặc định giữ nguyên. |
+| `needs-research` | Bổ sung hồ sơ. Nếu `queries` rỗng, thêm cách gọi riêng để phân biệt các lá trùng tên hoặc tên quá ngắn. |
+| `ready-to-fetch` | Đủ dữ liệu để thử tải. Kiểm lại nguồn trước khi dùng `--download`. |
+| `pending-review` | Có file thì đối chiếu bằng mắt trong trang duyệt. Chưa có file thì xem `skip` và `failed` để bổ sung bằng chứng. |
+
+Cần có trang nguồn hoặc ngữ cảnh riêng cùng cụm từ khớp ở tiêu đề, mô tả ảnh hoặc đường dẫn. Truy vấn và ghi chú tự khai không đủ. Ảnh thu nhỏ cần thêm xác nhận đã xem và bằng chứng ngoài đường dẫn ảnh. URL trùng, nguồn đã bị loại, ảnh hỏng và ảnh có cạnh ngắn dưới 420 px ở bản gốc hoặc bản WebP đều bị chặn. Trang nguồn dùng lại bị hạ điểm. Cạnh ngắn dưới 840 px được đánh dấu `lowRes`. Ảnh được giữ tỉ lệ, tối đa 840×1260 px và 250 KiB, không phóng to hay cắt trước.
+
+Mỗi tệp mới có `status: "pending-review"`, chỉ xuất hiện trong hàng duyệt. Chỉ mục game giữ ảnh chính thức hoặc ứng viên cũ còn hợp lệ. Bộ so trùng dùng URL và SHA-256 của cả ảnh tải về lẫn WebP. Người duyệt vẫn cần nhìn ảnh, kiểm cảnh meme, phần chữ có bị cắt và quyền sử dụng. Hai bản nén khác nhau có thể cho mã băm khác nhau.
 ## Cấu trúc manifest
 ```json
 { "cards": [ {
@@ -45,4 +78,4 @@ Cách dễ nhất là dùng script, nó lo tải, kiểm tra, chuyển đổi v�
   "skip": null
 } ] }
 ```
-`skip` là lý do khi không có ảnh. `lowRes` = cạnh ngắn của ảnh gốc < 840px.
+`skip` là lý do khi không có ảnh. `lowRes` = cạnh ngắn của ảnh gốc hoặc bản WebP dưới 840 px.

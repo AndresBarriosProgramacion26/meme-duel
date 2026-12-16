@@ -381,12 +381,12 @@ Sinh bởi `node design/gacha/gen-rarity.mjs --table` ngày 2026-12-01, toàn kh
 | Q18 | Stonks | Phép continuous | hoi-ae | **SR** | lá nền dài hạn / tốc độ nhanh, meme rất nổi |
 | Q19 | Not stonks | Bẫy continuous | — | **SR** | lá nền dài hạn / tốc độ nhanh, meme rất nổi |
 | Q20 | Gigachad | xyz R4 | — | **UR** | Extra Deck, meme rất nổi |
-| X1 | Kẻ Nhảy Múa Bị Phong Ấn | effect L3 | phong-an | **UR** | đầu Bị Phong Ấn, điều kiện thắng đặc biệt |
-| X2 | Tay Phải của Kẻ Nhảy Múa | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn: hiếm vừa để gom đủ bộ là một hành trình |
-| X3 | Tay Trái của Kẻ Nhảy Múa | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn |
-| X4 | Chân Phải của Kẻ Nhảy Múa | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn |
-| X5 | Chân Trái của Kẻ Nhảy Múa | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn |
-| X6 | Phần Giữa của Kẻ Nhảy Múa | normal L1 | phong-an | **N** | quái thường |
+| X1 | Vũ Công Người Brazil | effect L3 | phong-an | **UR** | đầu Bị Phong Ấn, điều kiện thắng đặc biệt |
+| X2 | Tay Phải của Vũ Công Người Brazil | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn: hiếm vừa để gom đủ bộ là một hành trình |
+| X3 | Tay Trái của Vũ Công Người Brazil | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn |
+| X4 | Chân Phải của Vũ Công Người Brazil | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn |
+| X5 | Chân Trái của Vũ Công Người Brazil | normal L1 | phong-an | **SR** | mảnh Bị Phong Ấn |
+| X6 | Phần Giữa của Vũ Công Người Brazil | normal L1 | phong-an | **N** | quái thường |
 
 ### exp-01
 

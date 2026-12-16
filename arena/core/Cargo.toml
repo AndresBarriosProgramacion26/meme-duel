@@ -1,0 +1,16 @@
+[package]
+name = "meme-duel-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+studio = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

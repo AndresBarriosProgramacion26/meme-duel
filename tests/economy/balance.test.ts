@@ -1,14 +1,15 @@
 // Mô phỏng cân đối kinh tế (DESIGN.md mục 5): người chơi ~1 giờ/ngày, dùng mã thật của ví và gacha.
 import { describe, expect, it } from 'vitest';
+import { HELD } from '../../src/cards/identity';
 import { buildCatalog, systemNames, type GachaCard } from '../../src/ui/gacha/catalog';
 import * as G from '../../src/ui/gacha/gacha';
 import * as W from '../../src/economy/wallet';
 import { withGachaSave } from '../../src/economy/gacha-bridge';
-// Toàn kho (~1340 lá) đọc giống design/gacha/main.ts; pack hệ lấy đúng từ G.packsFor (mọi hệ ≥12 lá).
+// Mục tiêu sưu tập chỉ tính lá còn nhận hoặc chế tạo được trong bản hiện tại.
 const MD = import.meta.glob<string>(['../../docs/card-list-v1.md', '../../docs/cards/expansion-*.md'], { query: '?raw', import: 'default', eager: true });
 const SC = import.meta.glob<string>('../../docs/balance/scores-*.md', { query: '?raw', import: 'default', eager: true });
 const files = Object.entries(MD).map(([p, md]) => ({ set: p.includes('card-list-v1') ? 'v1' : 'exp-' + p.match(/expansion-(\w+)\.md/)![1], md }));
-const catalog = buildCatalog(files, Object.values(SC));
+const catalog = buildCatalog(files, Object.values(SC)).filter(c => !HELD.has(c.id));
 const PACKS = G.packsFor(catalog, systemNames(files.map((f) => f.md)));
 /** Hệ có pack riêng và ít nhất 20 lá (bỏ mini-hệ). */
 const HE = PACKS.filter((p) => p.id.startsWith('he:')).map((p) => p.id.slice(3)).filter((t) => catalog.filter(PACKS.find((p) => p.id === 'he:' + t)!.filter).length >= 20);

@@ -47,7 +47,8 @@ console.log(`QA giao diện · ${selected.length} trang × 10 cấu hình · ${r
 
 const configFile = join(root, 'vite.pages.config.ts');
 const outDir = join(runDir, 'site');
-await build({ configFile, logLevel: 'warn', build: { outDir } });
+const mode = selected.includes('images-review.html') ? 'authoring-local' : 'production';
+await build({ configFile, mode, logLevel: 'warn', build: { outDir } });
 const built = new Set(await htmlFiles(outDir));
 for (const page of selected) {
   if (!built.has(page)) throw new Error(`Bản Pages thiếu ${page}`);

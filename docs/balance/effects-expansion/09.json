@@ -140,7 +140,7 @@
   },
   {
     "id": "kagamine-rin",
-    "name": "Kagamine Rin",
+    "name": "Rin và Len Trên Xe Lu",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "anh-sang",
@@ -367,7 +367,7 @@
   },
   {
     "id": "gumi-cuoi-ca-rot",
-    "name": "GUMI Cưỡi Cà Rốt",
+    "name": "GUMI Cà Rốt",
     "kind": "monster",
     "monsterType": "effect",
     "attribute": "anh-sang",

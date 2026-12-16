@@ -1,51 +1,63 @@
 # Meme Duel
 
-🇻🇳 [Tiếng Việt](README.md) · 🇬🇧 English
+[Tiếng Việt](README.md) · English · [Contributing](CONTRIBUTING.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Roadmap](docs/rust/LO-TRINH.md) · [Verification](docs/rust/QA.md)
 
-A **meme** card battle game for the web that follows the real Yu-Gi-Oh! rules (Master Rule). You play with friends online using a room code. Every card is a Vietnamese or international meme, and the card's effect is the meme's joke. For example, "Tôi hỏi" ("I asked") negates "Ai hỏi" ("Who asked?"), and "Thì?" ("So?") next to "Mặt cười :)" (smiley face) gets a huge ATK boost.
+Summon Mèo “Hả?”, bring out Mèo Xoay Vòng Vòng, then use both to summon Hoàng Thượng and buff the rest of the team. Meme Duel is a Vietnamese-language community card game built around global Internet jokes.
 
-> A **non-profit, open-source** project made for fun. Memes, card fixes, effects, art and UI contributions are all welcome.
+## Try it
 
-**Try it in your browser:** https://jamesteven404.github.io/meme-duel/
+The `rust/arena` branch includes **929 playable cards**, 35 starter decks, [four additional decks with verified local artwork](docs/rust/BON-BO.md), three AI difficulties and eight story episodes. The collection has one legal replay for every card, including entries awaiting art. The reference index keeps four retired codes alongside the active set, for a total of 933 records. In the Windows game, open **Kho bài → Phóng to → Xem trên sân** to watch one. Search by original meme name in **Kho bài → Gốc meme** to see why a match was made. Use **Đấu tự do → Học cách đánh** for a guided deck opening or **Chơi cốt truyện** for story mode. Press `H` for a hint and `Enter` to confirm it.
 
-## Status
+**Xem triệu hồi** shows 19 scenes from real matches. The board and four companions are 3D. The summon is a 2D presentation of the actual card or its art. Try a local AI match or use [Đấu với bạn](docs/rust/LAN.md) on a private network. Two Windows clients and a WSL Linux host paired with a Windows client have been tested on one PC. A match on two separate physical machines is still unverified. The [TypeScript prototype](design/) runs separately with `npm ci` and `npx vite design`. Its rules, saves and networking are independent.
 
-| Part | Status |
-|---|---|
-| Card pool (~1,340 cards, 30+ archetypes) | ✅ frozen for balancing: [`docs/card-list-v1.md`](docs/card-list-v1.md), [`docs/cards/`](docs/cards/), balance notes in [`docs/balance/`](docs/balance/) |
-| Rules engine (TypeScript, tested) | ✅ core rules, chain/SEGOC, Fusion, Ritual · 🚧 Synchro/Xyz · ⏳ Pendulum/Link: [`src/engine/`](src/engine/) |
-| Card frame & UI (duel, deck builder, card creator, catalog) | 🎨 being polished: [`design/`](design/), [`src/ui/`](src/ui/) |
-| Master Duel-style summon animations | 🎨 polishing: `design/fx/` |
-| Pack opening (gacha), rarities, holo finishes | ✅ prototype: `docs/gacha/`, `design/gacha/` |
-| In-game currency (no real money) | ✅ prototype: `docs/economy/` |
-| Play vs bot | 🚧 in progress: `design/play.html` |
-| Online play (PeerJS + TURN) | 🚧 in progress: `src/net/` |
-| Card art | 🖼️ under review: `design/images-review.html` |
+Open **Doi-chieu-meme.html** next to the Windows player to compare a card with its [meme references](arena/data/meme-review.json). The page tracks the identity of the meme and the quality of the picture match separately. Use **Xem triệu hồi → Clip X1 của bạn** in the Windows player to [preview and cue your own X1 MP4](docs/rust/CLIP-X1.md) for one session. Open **Gom-anh.html** for numbered replacements or to prepare one ZIP. Neither page submits files to a server.
 
-The overall design is in [`docs/superpowers/specs/2026-12-01-meme-duel-design.md`](docs/superpowers/specs/2026-12-01-meme-duel-design.md). Card text is currently Vietnamese only; translations are welcome.
+Run `node scripts/arena/balance-book.mjs` and open `arena/out/guide/Can-bang.html` for the [35-deck comparison](docs/rust/DOI-CHIEU-BOT.md). Filter by opponent, compare bot levels or inspect how a one-card swap affects the six-piece win rate. The offline viewer and notes are in Vietnamese.
 
-## Run locally
+### Find the original six pieces
 
-Requires Node 24+.
+Search **Kẻ Nhảy Múa** or **Vũ Công Người Brazil** to see X1–X6 under their current names. **Ricardo Milos** also finds the equipment card US18. Only distinct X1–X6 codes in your hand and face up on your field count towards the win. Open **Xem triệu hồi → Xem Phá Phong Ấn** to review the ending with all six original prints.
 
-```bash
-npm install
-npm test                                        # engine tests
-npx vite design                                 # UI prototypes
-npx vite build --config vite.pages.config.ts    # build the playable site
+The **Đã khớp** filter includes 649 active cards with a verified meme and a matching image. Another 133 need an image. The [numbered intake guide](docs/rust/NHAN-ANH.md) explains how to group originals and source notes into a single ZIP.
+
+## Make a proposal
+
+[Meme Duel Studio](studio/README.en.md) is a standalone offline editor. Compare a draft with its original, play paired bot trials in Rust and export a proposal for developer review. The public build leaves the art slot open for local files. Include evidence of the real meme and its reuse.
+
+## Work on the rules
+
+Stable Rust and Cargo are sufficient for these checks.
+
+```sh
+cargo test --locked -p meme-duel-core
+cargo run --locked --release -p meme-duel-core --example album_lines -- --check
 ```
 
-## Contributing
+## Build a Windows player
 
-See [CONTRIBUTING.en.md](CONTRIBUTING.en.md). The quickest way to suggest a card is to open an issue with the **"Đề xuất lá bài" (card proposal)** template. It's fine to write in English.
+Use Windows x64, PowerShell, Rust, Node.js 24 or later, Unity Editor **6000.3.30f1** and its Windows build support. Close this project in the Editor before running the batch build. From the repository root, run
 
-## Content notes
+```powershell
+npm ci
+npx playwright install chromium
+.\scripts\arena\build.ps1
+.\arena\out\Windows\MemeDuel.exe
+```
 
-- The game has dark humor and roasting. It's memes, but don't go overboard: see the content rules in CONTRIBUTING.
-- Meme images live in `public/cards/`, with sources credited in `public/cards/CREDITS.md`.
-- Names and characters belong to their owners (Konami, film and animation studios…). They appear only as non-commercial meme parody. If you own something and want a card removed, open an issue and we'll take it down.
-- This project is not affiliated with or endorsed by Konami or Yu-Gi-Oh!.
+Pass `-Unity 'path-to-Unity.exe'` for a nonstandard installation. `-StageOnly` prepares the native libraries, printed cards and assets without launching the Editor. To distribute a test build, run `.\scripts\arena\build.ps1 -ReleaseZip`. It checks a fresh staging directory and creates `arena/out/Meme-Duel-Windows.zip`. Extract the entire ZIP on each target machine. Compare the **BẢN** codes before starting a LAN match. `Choi-ngay.html` contains the offline guide.
 
-## License
+## Source map
 
-Code and text in this repo are released under the [GNU AGPL-3.0](LICENSE) license (changed from MIT on 2026-12-01 so the game can use the open-source YGOPro/EDOPro rules core). If you modify the game and run it online, you must publish your source.
+| Area | Entry points |
+|---|---|
+| Legal actions, effects, privacy and AI | [Rust core](arena/core/src/) · [Effects](arena/core/src/skills.rs) · [Private views](arena/core/src/view.rs) · [AI](docs/rust/BOT.md) |
+| Card data, deck design and balance | [Assignments](arena/data/rules.tsv) · [Decks](arena/data/presets.json) · [Strategies](arena/data/strategy.tsv) · [Benchmark](docs/rust/CAN-BANG.md) |
+| Game client | [Unity](unity/MemeDuel/Assets/Scripts/) · [Blender](arena/blender/) · [Visual identity](arena/brand/) |
+| Performance and LAN | [Measurements](docs/rust/HIEU-NANG-KHO.md) · [Tools](docs/rust/REFRAME-TOI-UU.md) · [LAN](docs/rust/LAN.md) · [Internet rooms](docs/rust/CHOI-VOI-BAN.md) |
+| Assets | [Image checks](scripts/images/README.md) · [Print layouts](arena/print/) · [Credits](docs/rust/credit/Ghi-cong.md) |
+
+## Community
+
+[Send an idea or a bug report](https://github.com/JameSteven404/meme-duel/issues/new/choose). The community can propose cards and effects. Maintainers test interactions and choose the final competitive values. See the [contributor guide](CONTRIBUTING.en.md). Keep private saves, identifying data and room codes out of public reports. For credit corrections or takedowns, include the card code and source.
+
+Project code and writing are distributed under [GNU AGPL v3](LICENSE). Fonts and images have separate credits and terms. This independent community project is unaffiliated with Konami and Yu-Gi-Oh!.

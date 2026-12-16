@@ -183,7 +183,7 @@
   },
   {
     "id": "what-was-that",
-    "name": "What Was That?!",
+    "name": "What We See / What Faker Sees",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,
@@ -777,7 +777,7 @@
   },
   {
     "id": "katarina-mains",
-    "name": "Katarina Mains",
+    "name": "Kiss Cam – My Sister",
     "kind": "monster",
     "monsterType": "effect",
     "level": 4,

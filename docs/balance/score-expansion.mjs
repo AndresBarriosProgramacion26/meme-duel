@@ -1533,7 +1533,7 @@ s('US14', 'Bữa Sáng Kiểu Mỹ', 'spell', 'normal', [P.draw(2), HD29(2)], { 
 s('US15', 'Quẹt Thẻ Ở Walmart', 'spell', 'normal', [P.search(1)]);
 s('US16', 'Burger King Foot Lettuce', 'spell', 'quickplay', [P.atkTurn(800), P.x('cấm làm nguyên liệu / vật tế 2 lượt', 300)], { note: '+20%: lá tech chống Extra Deck; chấp nhận.' });
 s('US17', 'Storm Area 51: Họ Không Thể Cản Tất Cả Chúng Ta', 'spell', 'normal', [P.x('gọi 2 quái murica từ tay (thế thủ)', 700), rep(P.ssGY(1), 0.3, 'có Naruto run'), P.x('Extra chỉ ra Synchro murica', -100), HD29(1)]);
-s('US18', 'Quần Đùi Cờ Mỹ', 'spell', 'equip', [P.atkSelf(500), rep(P.recover(1), 0.5, 'lấy lại lá "Kẻ Nhảy Múa"'), HD29(2)],
+s('US18', 'Quần Đùi Cờ Mỹ', 'spell', 'equip', [P.atkSelf(500), rep(P.recover(1), 0.5, 'lấy lại lá "Vũ Công Người Brazil"'), HD29(2)],
   { note: 'Yếu (−67%) với hệ thường. Với bộ Phong Ấn: lấy lại mảnh đối thủ đã ép bỏ (Còn cái nịt…) — giảm cách khắc chế. Chấp nhận vì tốn 2 Hoá Đơn và lá phải vào mộ; theo dõi.' });
 s('US19', 'Đảo Nợ Là Stonks', 'spell', 'normal', [P.x('xoá mọi Hoá Đơn (~3)', 540), P.x('Stonks +counter (tối đa 4) / hồi 200 mỗi Hoá Đơn', 150)], { note: '+38%: chấp nhận vì đã áp 1 bản/bộ.' });
 s('US20', 'Cho Tôi Gặp Quản Lý!', 'trap', 'counter', [P.negAny(), HD29(2)],

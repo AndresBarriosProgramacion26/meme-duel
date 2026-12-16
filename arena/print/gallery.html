@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kho bài · Meme Duel</title>
+<link rel="icon" href="cards/mark.png">
+<style>
+/*__GUIDE__*/
+header h1{border-left:1px solid var(--line);padding:3px 0 4px 24px}
+#filters{display:grid;grid-template-columns:minmax(285px,2.7fr) repeat(5,minmax(0,1fr)) auto;gap:9px;margin:20px 0 15px}
+#filters>*{width:100%;min-width:0}
+#search{padding-left:19px;background:#091732}
+#deck,#explain{border-radius:14px;background:#122447;margin:14px 0;padding:16px 21px;border-left:4px solid var(--mint);display:block}
+#deck b{display:block;color:var(--mint);font-size:16px;margin-bottom:6px}
+#deck p{font-size:14px;margin-bottom:5px}
+#deck small{color:var(--sub);font-size:13px}
+#deck button{margin:8px 10px 0 0;font-size:12px}
+#explain{background:#0c1a38;border-color:var(--sun);color:var(--sub);font-size:14px}
+#explain b{color:var(--sun)}
+#explain button{float:right;margin:-6px -11px 10px 15px}
+#toolbar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;margin:16px 0}
+#counts,#total{font-size:14px;color:var(--sub)}
+#total{font-size:18px;color:var(--cream)}
+label{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--sub);cursor:pointer}
+input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--mint);margin:0;cursor:pointer}
+.pager{justify-content:center;margin:32px auto;gap:23px;font-weight:800;font-size:15px}
+.pager button{min-width:106px}
+#shelf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;gap:23px 17px}
+#shelf button.tile{background:transparent;text-align:left;padding:0;border:none;border-radius:12px;position:relative;min-width:0;margin:0}
+.tile img,#hero{width:100%;height:auto;display:block;aspect-ratio:660/1062;border-radius:6.2% / 3.9%;box-shadow:0 8px 19px #0004}
+.tile img{transition:transform var(--ease),box-shadow var(--ease)}
+.tile:hover img,.tile:focus-visible img{transform:translateY(-4px);box-shadow:0 0 0 2px var(--mint),0 14px 24px #0008}
+.tile small{font-size:12px;display:flex;align-items:center;justify-content:space-between;color:var(--sub);padding:9px 3px 0;gap:3px;line-height:1.3}
+.tile small span{font-weight:500;text-align:right;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small b{color:var(--mint);white-space:nowrap}
+.tile small.wait b,.tile small.wait span{color:var(--sun)}
+#empty{display:grid;justify-items:center;padding:70px 5%;gap:20px}
+#empty img{width:65px}
+dialog{background:#0e1c3d;color:inherit;padding:0;max-width:min(96vw,1100px);width:100%;border:1px solid #394971;border-radius:18px;max-height:94dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#02071ded}
+body:has(dialog[open]){overflow:hidden}
+.spread{display:grid;grid-template-columns:min(41%,48vh) minmax(0,1fr);padding:26px;gap:35px;align-items:start}
+#hero{position:sticky;top:24px;align-self:center}
+.tools{justify-content:space-between;border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:21px}
+.tools b{font-size:14px;color:var(--sub);margin-right:auto}
+.tools button{min-width:48px}
+.eyebrow{display:block;color:var(--mint);font-weight:800;font-size:14px;letter-spacing:.045em;margin:0 0 13px}
+#text p,#text summary{font-size:15px}
+#text p{overflow-wrap:anywhere;line-height:1.58}
+#text h3{font-size:17px;color:var(--sun);margin:20px 0 6px}
+#text #mix{margin:13px 0 9px;font-size:14px;color:var(--sub)}
+#text #stats{font-size:14px;font-weight:bold;color:var(--sky)}
+#text #group{margin:14px 0 5px;width:100%}
+#text details{font-size:14px;border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
+#text details[open] summary{margin-bottom:10px}
+#text details p{font-size:14px;color:var(--sub)}
+#text button.deckChoice{font-size:13px;min-height:37px;padding:9px;margin:3px 6px 3px 0}
+#note{color:var(--pink)}
+@media(max-width:1330px){#shelf{grid-template-columns:repeat(6,minmax(0,1fr))}#filters{grid-template-columns:repeat(6,minmax(0,1fr))}#search{grid-column:span 6}}
+@media(max-width:1110px){#shelf{grid-template-columns:repeat(5,minmax(0,1fr))}#filters{grid-template-columns:repeat(3,minmax(0,1fr))}#search{grid-column:span 3}}
+@media(max-width:940px){#shelf{grid-template-columns:repeat(4,minmax(0,1fr))}.spread{padding:19px;gap:22px}}
+@media(max-width:760px){#shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px 11px}#filters{grid-template-columns:repeat(2,minmax(0,1fr))}#search{grid-column:span 2}#filters>*{font-size:14px}#toolbar{display:block}#counts{font-size:13px}#total{font-size:16px}#toolbar label{margin-top:9px}
+.spread{display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:14px 16px 22px}#hero{position:static;width:auto;max-width:100%;height:min(54vh,132vw);max-height:600px;object-fit:contain;box-shadow:none}
+.tools{position:sticky;top:-1px;background:#0e1c3d;padding:8px 0;gap:7px;flex-wrap:nowrap}.tools b{font-size:12px}dialog{border-radius:12px}
+#explain button{float:none;display:block;margin:0 0 10px}#text h2{font-size:26px}header h1{padding-left:13px}}
+@media(max-width:520px){#shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.tile small{font-size:11px}main{width:91%}.pager{gap:12px}.pager button{min-width:87px}.logo{width:156px}#filters select{padding:12px 8px}}
+@media(max-width:355px){#filters{display:flex;flex-direction:column}.tile small span{display:none}.tools button{padding:9px;min-width:36px}}
+@media(prefers-reduced-motion:reduce){.tile:hover img,.tile:focus-visible img{transform:none}}
+</style></head><body>
+<main>
+<header><a href="Bo-bai.html"><img class="logo" src="cards/meme-duel.svg" alt="Meme Duel"></a>
+<h1>Kho bài</h1>
+<nav><a href="Doi-chieu-meme.html">Đối chiếu meme</a><a href="Can-bo-sung-anh.html">Ảnh còn thiếu</a><a href="Nguon-anh.html">Ghi nguồn</a><a href="Choi-ngay.html">Cách chơi</a></nav>
+</header>
+<form id="filters" autocomplete="off">
+  <input type="search" id="search" placeholder="Tìm tên, mã, Link 3, Tuner…" aria-label="Tìm trong kho bài">
+  <select aria-label="Loại bài" id="kind"><option value="">Mọi loại</option></select>
+  <select aria-label="Bộ bài mẫu" id="preset"><option value="">Bộ mẫu</option></select>
+  <select aria-label="Chủ đề" id="theme"><option value="">Chủ đề</option></select>
+  <select aria-label="Vai trò" id="role"><option value="">Vai trò</option></select>
+  <select aria-label="Minh họa" id="art"><option value="">Mọi tranh</option></select>
+  <button id="reset" type="reset">Đặt lại</button>
+</form>
+<section id="deck" hidden></section>
+<section id="explain" hidden></section>
+<section id="toolbar"><div class="row" aria-live="polite"><b id="total"></b><span id="counts"></span></div><label><input type="checkbox" id="changes">Chỉ xem lá đổi loại so với bản web</label></section>
+<div id="shelf"></div>
+<div id="empty" hidden><img src="cards/mark.png" alt=""><h2>Chưa tìm thấy lá phù hợp</h2><button id="clear" class="accent">Xóa bộ lọc</button></div>
+<div class="pager"><button id="back">← Trước</button><span id="position"></span><button id="forward">Tiếp →</button></div>
+<footer><span>Bản in kèm game · Ảnh tự căn chỉ hiện trong game</span><span>Mở lá để đọc hiệu ứng và tìm những lá phối hợp.</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="name">
+<div class="spread"><img id="hero" alt=""><div id="details"><div class="row tools"><b id="number"></b>
+<button id="prev" aria-label="Lá trước">←</button><button id="next" aria-label="Lá tiếp">→</button><button id="close" aria-label="Đóng">Đóng ×</button>
+</div><div id="text"></div></div></div>
+</dialog>
+<script>
+const library=/*__LIBRARY__*/null;
+/*__SCRIPT__*/
+</script></body></html>

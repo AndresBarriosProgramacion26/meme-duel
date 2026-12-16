@@ -1,3 +1,4 @@
+import { HELD } from '../../src/cards/identity';
 import type { CardDef } from '../../src/cards/schema';
 import type { DeckList } from '../../src/engine/types';
 import { isExtraDeckMonster } from '../../src/engine/zones';
@@ -11,7 +12,7 @@ export function coverCatalogue(samples: readonly SampleDeck[], db: Readonly<Reco
   const included = new Set(samples.flatMap(deck => ids(deck.list)));
   const missing = new Map<SampleDeck, CardDef[]>();
   for (const card of Object.values(db).sort(order)) {
-    if (included.has(card.id)) continue;
+    if (HELD.has(card.id) || included.has(card.id)) continue;
     const base = samples.find(deck => card.tags.includes(deck.tag))
       ?? samples.reduce((least, deck) => (missing.get(deck)?.length ?? 0) < (missing.get(least)?.length ?? 0) ? deck : least);
     const group = missing.get(base) ?? [];
@@ -39,9 +40,11 @@ export function coverCatalogue(samples: readonly SampleDeck[], db: Readonly<Reco
 
 export const samples = DECKS;
 export const decks = coverCatalogue(samples, CARD_DB);
+const playable = Object.keys(CARD_DB).filter(id => !HELD.has(id));
 export const coverage = {
-  cards: Object.keys(CARD_DB).length,
+  cards: playable.length,
+  held: Object.keys(CARD_DB).filter(id => HELD.has(id)).sort(),
   sampleDecks: samples.map(deck => deck.id),
   variants: decks.slice(samples.length).map(deck => deck.id),
-  missing: Object.keys(CARD_DB).filter(id => !decks.some(deck => deck.list.main.includes(id) || deck.list.extra.includes(id))).sort(),
+  missing: playable.filter(id => !decks.some(deck => deck.list.main.includes(id) || deck.list.extra.includes(id))).sort(),
 };

@@ -236,12 +236,12 @@ Mã dùng theo đăng ký meme. Lá nối chéo tính một lần ở hệ chín
 | Q18 | Stonks | Hội Anh Em | Đạt | Ảnh Meme Man và bảng chứng khoán dùng đúng Stonks hoặc bản đảo nghĩa của meme. | [Know Your Meme 1](https://knowyourmeme.com/memes/stonks) · [Know Your Meme 2](https://knowyourmeme.com/memes/meme-man-wurds-stonks-edits) · [Hồ sơ](../card-list-v1.md) (dòng 242) | — |
 | Q19 | Not stonks | Trung lập | Đạt | Ảnh Meme Man và bảng chứng khoán dùng đúng Stonks hoặc bản đảo nghĩa của meme. | [Know Your Meme 1](https://knowyourmeme.com/memes/stonks) · [Know Your Meme 2](https://knowyourmeme.com/memes/meme-man-wurds-stonks-edits) · [Hồ sơ](../card-list-v1.md) (dòng 243) | — |
 | Q20 | Gigachad | Trung lập | Đạt | Ảnh đen trắng đúng chân dung được dùng cho meme GigaChad. | [Know Your Meme](https://knowyourmeme.com/memes/gigachad) · [Hồ sơ](../card-list-v1.md) (dòng 244) | — |
-| X1 | Kẻ Nhảy Múa Bị Phong Ấn | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 254) | — |
-| X2 | Tay Phải của Kẻ Nhảy Múa | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 255) | — |
-| X3 | Tay Trái của Kẻ Nhảy Múa | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 256) | — |
-| X4 | Chân Phải của Kẻ Nhảy Múa | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 257) | — |
-| X5 | Chân Trái của Kẻ Nhảy Múa | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 258) | — |
-| X6 | Phần Giữa của Kẻ Nhảy Múa | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 259) | — |
+| X1 | Vũ Công Người Brazil | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 254) | — |
+| X2 | Tay Phải của Vũ Công Người Brazil | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 255) | — |
+| X3 | Tay Trái của Vũ Công Người Brazil | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 256) | — |
+| X4 | Chân Phải của Vũ Công Người Brazil | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 257) | — |
+| X5 | Chân Trái của Vũ Công Người Brazil | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 258) | — |
+| X6 | Phần Giữa của Vũ Công Người Brazil | Phong Ấn | Chưa xác nhận | Bộ lấy ảnh cắt của cùng nhân vật để làm các mảnh thắng đặc biệt. Cần xác minh đúng bản chế ghép nhân vật với cơ chế Phong Ấn. | [Hồ sơ](../card-list-v1.md) (dòng 259) | — |
 
 ### expansion-01.md
 
