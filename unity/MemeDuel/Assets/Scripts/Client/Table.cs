@@ -180,7 +180,7 @@ namespace MemeDuel
                 if(stage.HideDraw(1,i))continue;
                 Rect card=HandLayout.Bounds(1,n,i,isReview);
                 G.Rotate(HandLayout.Angle(1,n,i),card.center);
-                Picture(card,prints.Get(-1),null,4);GUI.matrix=saved;
+                prints.DrawFace(card,-1,4);GUI.matrix=saved;
             }
             if(n>0){
                 Box(R(812+gap*.5f*n,16,40,33),Ink,7);
@@ -203,7 +203,7 @@ namespace MemeDuel
                 Box(R(r.x-3,r.y+2,r.width+11,r.height+5),C(0x03050a,.8f),9);
                 if(legal||aim||i==hover||selected)
                     Box(Inset(r,selected||aim?-4:-2),selected||aim?Sun:i==hover?Ivory:Mint,8);
-                Picture(r,prints.Get(hand[i]),null,6);
+                prints.DrawFace(r,hand[i],6);
                 if((legal||aim)&&!isReview){
                     Box(R(r.x+43,r.y-6,27,7),selected||aim?Sun:Mint,4);
                     if(aim||profile.coach){

@@ -284,6 +284,7 @@ namespace MemeDuel
             }
             OpenProbe("p1-deal");yield return Drawn;
             Verify(!stage.Busy&&!waitingForSeal&&Board.winner==1,"static seal win");
+            yield return FinishTest();
         }
     }
 }

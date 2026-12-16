@@ -36,8 +36,7 @@ namespace MemeDuel
             float turn=Shot.side==0?0:180;
             var rotation=Quaternion.AngleAxis(-22*brace+14*jab-10*recoil,strikeSide)
                 *Quaternion.Euler(0,turn-8*brace+3*jab,0);
-            PlaceActing(attacker,Shot.id,here,rotation,Mathf.Clamp01(brace*.8f+jab*1.27f),
-                1+.2f*brace+.119f*jab);
+            PlaceActing(attacker,Shot.id,here,rotation,1+.2f*brace+.119f*jab);
             if(!swung&&p>=.314f){
                 swung=true;sound?.Cue("rush",Shot.side);
             }

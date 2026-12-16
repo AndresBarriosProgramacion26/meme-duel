@@ -187,7 +187,8 @@ namespace MemeDuel
             int id=seeSource?detailPiece:inspectId;
             var card=db.cards[id];
             Sheet(R(253,46,1094,808),seeSource?"GỐC MEME":"CHI TIẾT LÁ BÀI");
-            Picture(R(290,151,414,667),seeSource?prints.Reference(id):prints.Get(id),null,17);
+            if(seeSource)Picture(R(290,151,414,667),prints.Reference(id),null,17);
+            else prints.DrawFace(R(290,151,414,667),id,17);
             float x=741;
             if(seeSource){
                 detailPiece=db.Evidence(id).Draw(x,154,538,577,db,prints,id);
@@ -272,7 +273,7 @@ namespace MemeDuel
                 var (zone,i,id,valid)=visible[k];
                 var r=R(137+168*(n%8),167+284*(n/8),141,227);
                 if(valid||Hot(r))Box(Inset(r,-5),valid?Mint:Sun,10);
-                Picture(r,prints.Get(id),null,7);
+                prints.DrawFace(r,id,7);
                 string status=valid?(zone==Zone.Grave?"Chọn đích":"Chọn gọi"):zone==Zone.High?"Thang ngửa":"Xem lá";
                 bool pending=unverified>0&&!prints.Matched(id);
                 if(pending)status=prints.PrivateArt(id)?"Ảnh riêng":prints.Pending(id)?"Chờ ảnh":"Cần đối chiếu";

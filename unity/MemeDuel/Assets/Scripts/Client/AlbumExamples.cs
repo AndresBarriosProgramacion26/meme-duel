@@ -101,7 +101,7 @@ namespace MemeDuel
             var c=db.cards[exampleId];
             bool done=Board.rev>=endStep&&!stage.Busy;
             Border(R(1298,388,277,245),Panel,Thin,14);
-            Picture(R(1312,402,81,81*Prints.FaceH/(float)Prints.FaceW),prints.Get(exampleId),null,5);
+            prints.DrawFace(R(1312,402,81,81*Prints.FaceH/(float)Prints.FaceW),exampleId,5);
             Mid(R(1402,402,159,26),c.original.code+"    /    "+(done?"KẾT QUẢ":"MỤC TIÊU"),14,Mint,Face.Bold,11);
             Text(R(1404,430,155,54),exampleLabel,16,Sun,Face.Bold,TextAnchor.MiddleCenter,true,12);
             if(Button(R(1405,490,153,40),"Đọc lá",null,true,15)){Inspect(exampleId);return;}

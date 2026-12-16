@@ -52,7 +52,7 @@ namespace MemeDuel
             Sheet(R(76,55,1448,790),"CHỌN NGUYÊN LIỆU");
             Right(R(853,79,525,40),materialOptions.Count+" / "+m.payment.Count+" nhóm hợp lệ",17,Mint);
             var preview=R(118,172,302,486);
-            Picture(preview,prints.Get(id),null,14);
+            prints.DrawFace(preview,id,14);
             if(Hit(preview,"Lá được gọi")){Inspect(id);return;}
             Text(R(122,670,299,57),print.Name,23,Ivory,Face.Smash,TextAnchor.MiddleLeft,true,15);
             Text(R(122,737,300,73),VerbLabel(proposal)+"   /   "+TargetText(proposal),17,Sun,Face.Bold,TextAnchor.UpperLeft,true,13);
@@ -71,7 +71,7 @@ namespace MemeDuel
                 float x=493+step*i;
                 float w=tall*Prints.FaceW/Prints.FaceH;
                 var rect=R(x+step*.5f-w*.5f,209+(170-tall)*.5f,w,tall);
-                Picture(rect,prints.Get(info.id),null,7);
+                prints.DrawFace(rect,info.id,7);
                 if(Hit(rect,"Đọc "+info.label)){Inspect(info.id);return;}
                 Mid(R(x,386,step-2,26),info.label,15,Sun,Face.Bold,11);
                 Text(R(x+3,417,step-8,47),db.Name(info.id),14,Ivory,Face.Bold,TextAnchor.UpperCenter,true,10);
@@ -189,7 +189,7 @@ namespace MemeDuel
                 var color=Team(link.side);
                 var rect=R(x+5,277,197,317);
                 if(Hot(rect))Box(Inset(rect,-5),color,11);
-                Picture(rect,prints.Get(link.id),null,9);
+                prints.DrawFace(rect,link.id,9);
                 Mid(R(x-4,609,217,36),(j+1)+"   /   "+(link.side==0?"BẠN":"ĐỐI THỦ"),17,color);
                 Text(R(x-4,651,217,69),db.Name(link.id),19,Ivory,Face.Bold,TextAnchor.UpperCenter,true,13);
                 if(Hit(rect,"Mắt xích "+(j+1))){Inspect(link.id);return;}

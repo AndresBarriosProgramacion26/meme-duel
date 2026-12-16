@@ -947,7 +947,8 @@ namespace MemeDuel
         {
             if (Event.current.type != EventType.Repaint) return;
             Box(R(rect.x + 4, rect.y + 7, rect.width, rect.height), C(0x010616, .72f), rect.width * .055f);
-            Picture(rect, reference ? prints.Reference(id) : prints.Get(id), null, rect.width * .055f);
+            if(reference)Picture(rect,prints.Reference(id),null,rect.width*.055f);
+            else prints.DrawFace(rect,id,rect.width*.055f);
         }
 
         // A translated CJK subtitle stays in one piece. In the narrow grid,
