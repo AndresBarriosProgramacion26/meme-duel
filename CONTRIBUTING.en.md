@@ -4,9 +4,25 @@
 [Tiếng Việt](CONTRIBUTING.md) · **English** · [日本語](docs/i18n/ja/CONTRIBUTING.md) · [한국어](docs/i18n/ko/CONTRIBUTING.md) · [简体中文](docs/i18n/zh-Hans/CONTRIBUTING.md) · [繁體中文](docs/i18n/zh-Hant/CONTRIBUTING.md) · [Español (Latinoamérica)](docs/i18n/es-419/CONTRIBUTING.md) · [Português (Brasil)](docs/i18n/pt-BR/CONTRIBUTING.md) · [Français](docs/i18n/fr/CONTRIBUTING.md) · [Deutsch](docs/i18n/de/CONTRIBUTING.md) · [Italiano](docs/i18n/it/CONTRIBUTING.md)
 <!-- /languages -->
 
-[Get started](README.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md)
+[Get started](README.en.md) · [Rules in Vietnamese](docs/rust/LUAT.md) · [Community](https://jamesteven404.github.io/meme-duel/#community) · [Discord](https://discord.gg/dYGuRfzauB) · [GitHub Discussions](https://github.com/JameSteven404/meme-duel/discussions)
 
-A suggestion can be one line of dialogue, a counterexample to a rule or an entirely new card. You can [open a proposal](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md) in English or Vietnamese. Use the code printed on a card so others can identify it across translations.
+## Choose a first contribution
+
+[Browse good first issues](https://github.com/JameSteven404/meme-duel/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or pick a template below if you have something in mind. You can write in English or Vietnamese directly on GitHub without installing Git.
+
+| What you want to do | What helps others verify it |
+|---|---|
+| [Share playtest notes](https://github.com/JameSteven404/meme-duel/issues/new?template=choi-thu.md) | Describe a confusing move or a moment you enjoyed. Have two Windows PCs? [Try hosting and reconnecting](docs/rust/QA.md#thử-trên-hai-máy-riêng). |
+| [Report a bug](https://github.com/JameSteven404/meme-duel/issues/new?template=bao-loi.md) | Version, mode, steps and result. Hide network addresses and invitation codes. |
+| [Fix a translation](https://github.com/JameSteven404/meme-duel/issues/new?template=dich-thuat.md) | Language, screen, current text and suggested wording. |
+| [Correct a source or credit](https://github.com/JameSteven404/meme-duel/issues/new?template=nguon-anh.md) | Printed card ID, original link and video timestamp if applicable. Share just the link when artwork rights are unclear. |
+| [Propose a card or effect](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md) | Original meme, a combo and a way to counter it. You can include a draft from Studio. |
+| [Discuss balance](https://github.com/JameSteven404/meme-duel/issues/new?template=can-bang.md) | Card ID, both decks, who went first and the play that tipped the match. |
+| [Change the code](#development) | Pick a specific behavior and explain how to test it before and after your change in the pull request. |
+
+The maintainers test interactions and make the final balance decisions. Ask a rules question or talk through an idea in [GitHub Discussions](https://github.com/JameSteven404/meme-duel/discussions) before drafting a proposal if you like.
+
+For card visuals, include the card ID, tilt angle and **Reduce motion** setting. You can test the [Windows build](https://github.com/JameSteven404/meme-duel/releases/latest). When replacing public SR or UR artwork, [check the subject’s foil mask](scripts/arena/foil/README.md) before submitting the change.
 
 ## Open the standalone editor
 

@@ -4,9 +4,23 @@
 **Tiếng Việt** · [English](CONTRIBUTING.en.md) · [日本語](docs/i18n/ja/CONTRIBUTING.md) · [한국어](docs/i18n/ko/CONTRIBUTING.md) · [简体中文](docs/i18n/zh-Hans/CONTRIBUTING.md) · [繁體中文](docs/i18n/zh-Hant/CONTRIBUTING.md) · [Español (Latinoamérica)](docs/i18n/es-419/CONTRIBUTING.md) · [Português (Brasil)](docs/i18n/pt-BR/CONTRIBUTING.md) · [Français](docs/i18n/fr/CONTRIBUTING.md) · [Deutsch](docs/i18n/de/CONTRIBUTING.md) · [Italiano](docs/i18n/it/CONTRIBUTING.md)
 <!-- /languages -->
 
-[Chơi thử](README.md) · [Luật](docs/rust/LUAT.md)
+[Chơi thử](README.md) · [Luật](docs/rust/LUAT.md) · [Trang cộng đồng](https://jamesteven404.github.io/meme-duel/#community) · [Discord](https://discord.gg/dYGuRfzauB) · [GitHub Discussions](https://github.com/JameSteven404/meme-duel/discussions)
 
-Bạn có thể góp một câu thoại, chỉ ra một lá quá mạnh hoặc thử hẳn một cơ chế mới. Nếu chưa quen Git, hãy [mở đề xuất](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md). Dùng mã lá in trên thẻ để mọi người tìm đúng phiên bản.
+## Chọn việc đầu tiên
+
+[Xem việc dành cho người mới](https://github.com/JameSteven404/meme-duel/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) hoặc chọn một mẫu dưới đây nếu bạn đã có ý tưởng. Bạn có thể viết tiếng Việt hoặc tiếng Anh ngay trên GitHub mà không cần cài Git.
+
+| Bạn muốn | Gửi gì để mọi người kiểm tra được |
+|---|---|
+| [Góp ý sau một ván](https://github.com/JameSteven404/meme-duel/issues/new?template=choi-thu.md) | Nêu một nước khó hiểu hoặc một điểm bạn thích. Có hai máy Windows? [Thử tạo phòng và nối lại](docs/rust/QA.md#thử-trên-hai-máy-riêng). |
+| [Báo lỗi khi chơi](https://github.com/JameSteven404/meme-duel/issues/new?template=bao-loi.md) | Phiên bản, chế độ, các bước và kết quả. Che địa chỉ mạng và mã mời. |
+| [Sửa một câu dịch](https://github.com/JameSteven404/meme-duel/issues/new?template=dich-thuat.md) | Ngôn ngữ, màn hình, nguyên văn và câu bạn đề xuất. |
+| [Sửa nguồn hoặc ghi công](https://github.com/JameSteven404/meme-duel/issues/new?template=nguon-anh.md) | Mã lá in trên thẻ, liên kết gốc và mốc thời gian nếu là video. Chỉ gửi liên kết khi chưa rõ quyền dùng ảnh. |
+| [Góp lá hoặc hiệu ứng](https://github.com/JameSteven404/meme-duel/issues/new?template=de-xuat-la-bai.md) | Meme gốc, một nước phối hợp và cách đối thủ có thể chặn. Có thể gửi kèm bản nháp từ Studio. |
+| [Góp ý cân bằng](https://github.com/JameSteven404/meme-duel/issues/new?template=can-bang.md) | Mã lá, hai bộ bài, bên đi trước và tình huống khiến trận đấu lệch hẳn. |
+| [Sửa mã nguồn](#làm-việc-với-mã-nguồn) | Chọn một hành vi cần sửa, mô tả cách kiểm tra trước và sau thay đổi trong pull request. |
+
+Đội phát triển kiểm tra tương tác và chốt cân bằng. Bạn có thể hỏi về luật hoặc bàn ý tưởng trong [GitHub Discussions](https://github.com/JameSteven404/meme-duel/discussions) trước khi viết đề xuất.
 
 Nếu bạn góp ý về cách lá hiển thị, hãy cho biết mã lá, góc kéo và bạn có bật **Giảm chuyển động** không. Có thể thử từ [bản Windows](https://github.com/JameSteven404/meme-duel/releases/latest). Khi thay ảnh công khai của SR hoặc UR, [kiểm tra vùng nhũ của chủ thể](scripts/arena/foil/README.md) trước khi gửi thay đổi.
 

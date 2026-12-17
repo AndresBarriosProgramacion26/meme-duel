@@ -14,7 +14,8 @@ Mở `http://localhost:5173/design/`. Khi repo đã có `package.json` với Vit
 
 | Trang | Nội dung |
 |---|---|
-| `design/index.html` | Mục lục + bảng mẫu ~30 lá thật từ `docs/card-list-v1.md` (cỡ lg, md) + mọi trạng thái cỡ sm |
+| `design/index.html` | Trang cộng đồng Việt / Anh, bản Windows và các lối vào bản web |
+| `design/samples.html` | Mục lục + bảng mẫu ~30 lá thật từ `docs/card-list-v1.md` (cỡ lg, md) + mọi trạng thái cỡ sm |
 | `design/duel.html` | Trận đấu, bố cục tham khảo Master Duel: sân nghiêng phối cảnh toàn màn hình, tay bài xoè ở dưới, chi tiết lá bên trái khi rê/chọn, nút pha tròn bên phải (vòng đồng hồ, bấm để chuyển pha / kết thúc lượt), LP góc dưới trái (mình) và góc trên phải (đối thủ), chain dải ngang phía trên, menu hành động nổi trên lá, banner "Lượt của bạn", nhật ký trong nút ☰, prompt chọn mục tiêu / xâu chuỗi, xem Mộ |
 | `design/home.html` | Trang chủ: tạo phòng (mã), vào phòng, bot, luật tóm tắt |
 | `design/deck.html` | Xây bộ: lọc hệ / loại / kiểu triệu hồi, đếm Main 40–60 và Extra 0–15, tối đa 3 bản |

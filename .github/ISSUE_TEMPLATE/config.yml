@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Hỏi đáp và thảo luận · Questions and ideas
+    url: https://github.com/JameSteven404/meme-duel/discussions
+    about: Hỏi luật, tìm người chơi thử hoặc bàn ý tưởng · Ask about rules, find playtesters or discuss ideas
+  - name: Discord · Meme Duel
+    url: https://discord.gg/dYGuRfzauB
+    about: Trò chuyện theo ngôn ngữ và tìm bạn chơi thử · Local chats and playtest groups

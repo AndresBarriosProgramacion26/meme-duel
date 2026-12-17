@@ -1,22 +1,32 @@
 ---
 name: Báo lỗi · Bug report
-about: Lỗi luật, giao diện, kết nối hoặc tốc độ
-title: "[Lỗi] "
+about: Lỗi khi chơi, giao diện, LAN hoặc hiệu năng · Gameplay, UI, LAN or performance issues
+title: "[Bug] "
 labels: bug
 ---
 
-### Môi trường · Environment
+<!--
+Bạn có thể viết bằng tiếng Việt hoặc tiếng Anh. Nếu tìm thấy lỗi trùng, hãy thêm cách tái hiện vào báo cáo đó.
+Write in English or Vietnamese. If the issue exists, add your reproduction steps there.
 
-Ghi phiên bản hoặc commit, chế độ, độ phân giải và hệ điều hành. Khi đấu bạn bè, ghi vai trò chủ phòng hoặc khách và số lượt.
+Che tên, địa chỉ mạng và mã phòng. Không đăng bản lưu cá nhân, khóa truy cập hay chi tiết lỗ hổng.
+Hide names, network addresses and room codes. Keep personal saves, access keys and vulnerability details private.
+-->
 
-### Các bước · Steps to reproduce
+### Chuyện gì đã xảy ra? · What happened?
 
-Kể từ lúc mở game. Thêm mã lá, bộ bài và cách triệu hồi nếu có.
+<!-- Bạn mong đợi điều gì và thực tế khác ra sao? / What did you expect and what happened instead? -->
 
-### Mong đợi và thực tế · Expected and observed
+### Cách tái hiện · Steps to reproduce
 
-Ghi rõ có tái hiện được hay không. Nếu bị giật, cho biết ở lần đầu hay mỗi lần.
+<!-- Nêu thao tác, mã lá, bộ bài, lượt và tần suất gặp lỗi nếu biết. / Include actions, card IDs, decks, turn and frequency if known. -->
 
-### Đính kèm · Optional evidence
+### Bản chơi và thiết bị · Build and device
 
-Che thông tin riêng, địa chỉ mạng và mã phòng. Không đăng bản lưu thật hay khóa truy cập. Với lỗi làm lộ dữ liệu hãy báo riêng cho người bảo trì.
+<!--
+Phiên bản hoặc commit, chế độ chơi và hệ điều hành. Với lỗi hình ảnh, thêm độ phân giải hoặc ảnh đã che thông tin riêng.
+Version or commit, game mode and OS. For display issues, add a resolution or a redacted screenshot.
+
+Nếu chơi LAN, ghi vai trò chủ phòng hoặc khách, số máy thật và hai bên có thấy cùng trạng thái không.
+For LAN, include host or guest, number of physical devices and whether both players saw the same state.
+-->

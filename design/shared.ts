@@ -9,7 +9,8 @@ const PAGES = [
   ['deck.html', 'Xây bộ'],
   ['creator.html', 'Tạo bài'],
   ['gacha/index.html', 'Mở gói'],
-  ['index.html', 'Mục lục + bảng mẫu'],
+  ['index.html', 'Community ↗'],
+  ['samples.html', 'Mục lục + bảng mẫu'],
   ['duel.html', 'Trận đấu'],
   ['qa.html', 'Kiểm tra'],
   ['frames.html', 'Khung lá'],
@@ -23,7 +24,7 @@ export function mountNav(section = ''): void {
   nav.className = 'topnav';
   nav.setAttribute('aria-label', 'Điều hướng chính');
   nav.innerHTML =
-    '<b>Meme Duel</b><div class="md-nav-links">' +
+    `<b><a href="${base}index.html">Meme Duel</a></b><div class="md-nav-links">` +
     PAGES.map(([href, label]) => `<a href="${base}${href}"${href === here ? ' aria-current="page"' : ''}>${label}</a>`).join('') + '</div>';
   // Các trang đo phông và mặt in có bộ mốc tiếng Việt cố định.
   if (!['qa.html', 'frames.html', 'text-audit.html', 'card-qa.html', 'images-review.html'].includes(here)) mountLanguage(nav);

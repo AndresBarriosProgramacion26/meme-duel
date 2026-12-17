@@ -4,15 +4,23 @@
 **Tiếng Việt** · [English](README.en.md) · [日本語](docs/i18n/ja/README.md) · [한국어](docs/i18n/ko/README.md) · [简体中文](docs/i18n/zh-Hans/README.md) · [繁體中文](docs/i18n/zh-Hant/README.md) · [Español (Latinoamérica)](docs/i18n/es-419/README.md) · [Português (Brasil)](docs/i18n/pt-BR/README.md) · [Français](docs/i18n/fr/README.md) · [Deutsch](docs/i18n/de/README.md) · [Italiano](docs/i18n/it/README.md)
 <!-- /languages -->
 
-[Tải game Windows 64 bit](https://github.com/JameSteven404/meme-duel/releases/latest) · [Chơi thử bản web](https://jamesteven404.github.io/meme-duel/home.html) · [Chơi ngay](docs/rust/CHOI-NGAY.md) · [Cách đóng góp](CONTRIBUTING.md) · [Luật v2](docs/rust/LUAT.md) · [Lộ trình](docs/rust/LO-TRINH.md) · [Bản đồ dự án](docs/BAN-DO.md)
+**Đấu bằng meme.** Gọi Mèo “Hả?” để kéo Mèo Xoay Vòng Vòng ra sân. Dùng cả hai gọi Hoàng Thượng để tăng công cho cả đàn. Meme Duel là game thẻ bài mã nguồn mở về văn hoá Internet toàn cầu, với phần luật viết bằng Rust, bản Windows dựng bằng Unity và giao diện 11 ngôn ngữ.
 
-**Đấu bằng meme.** Gọi Mèo “Hả?” để kéo Mèo Xoay Vòng Vòng ra sân, dùng cả hai để gọi Hoàng Thượng rồi xem các mèo còn lại được tăng công. Meme Duel là một game thẻ bài cộng đồng về văn hoá Internet toàn cầu, với giao diện hỗ trợ 11 ngôn ngữ. Tiếng Việt là lựa chọn ban đầu.
+**[Tải bản Windows x64](https://github.com/JameSteven404/meme-duel/releases/latest)** · [Chơi thử bản web](https://jamesteven404.github.io/meme-duel/home.html) · [Trang cộng đồng](https://jamesteven404.github.io/meme-duel/#community) · [Discord](https://discord.gg/dYGuRfzauB) · [GitHub Discussions](https://github.com/JameSteven404/meme-duel/discussions)
+
+**Cùng làm game** · [Chọn việc cho người mới](https://github.com/JameSteven404/meme-duel/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Hướng dẫn đóng góp](CONTRIBUTING.md)
+
+Bạn có thể [thử một ván LAN trên hai máy](docs/rust/QA.md#thử-trên-hai-máy-riêng), [sửa một câu dịch](https://github.com/JameSteven404/meme-duel/issues/new?template=dich-thuat.md) hoặc [tìm nguồn cho một meme](https://github.com/JameSteven404/meme-duel/issues/new?template=nguon-anh.md). Muốn thử hiệu ứng mới? Dùng [Meme Duel Studio](studio/README.md) để soạn bản nháp. Đội phát triển kiểm tra tương tác và chốt cân bằng.
+
+<img src="docs/community/field-sets.jpg" width="640" alt="Màn hình chọn bộ sân với bốn linh thú Turbo, Lân, Mực và Luna trên bệ riêng">
+
+[Chơi ngay](docs/rust/CHOI-NGAY.md) · [Luật v2](docs/rust/LUAT.md) · [Lộ trình](docs/rust/LO-TRINH.md) · [Kiểm thử](docs/rust/QA.md) · [Bản đồ dự án](docs/BAN-DO.md)
 
 ## Chơi ngay trên Windows
 
-**Bản 0.2.0** có tám linh thú và bốn bệ 3D theo sân. Vào **Linh thú → Bộ sân** để dùng trọn bộ hoặc ghép riêng. Chọn **VI · Tiếng Việt** trong sảnh để đổi ngôn ngữ. Khi đấu LAN, cả hai người cần dùng cùng bản 0.2.0.
+**Bản 0.2.0** có tám linh thú và bốn bệ 3D theo sân. Vào **Linh thú → Bộ sân** để dùng trọn bộ hoặc ghép riêng. Giao diện mặc định là tiếng Việt. Chọn **VI · Tiếng Việt** trong sảnh để đổi ngôn ngữ. Khi đấu LAN, cả hai người cần dùng cùng phiên bản.
 
-Trong **Assets** của bản phát hành, tải gói **Meme-Duel-Windows-x64** có đuôi `.zip`. Nhấp phải tệp ZIP, chọn **Extract All / Giải nén tất cả** vào một thư mục mới và đợi cửa sổ giải nén đóng. Mở **MemeDuel.exe** từ thư mục có **UnityPlayer.dll** bên cạnh. [Cách xử lý nếu thiếu tệp](docs/rust/CHOI-NGAY.md#khi-windows-báo-thiếu-unityplayerdll). Game chạy trực tiếp, không cần cài Rust hay Unity. Trong sảnh, vào **Hướng dẫn chơi** để tập ra bài hoặc **Đấu tự do → 4 bộ đủ ảnh** để chơi với máy. Khi chơi LAN, hai máy cần dùng cùng bản.
+Trong **Assets** của bản phát hành, tải gói **Meme-Duel-Windows-x64** có đuôi `.zip`. Nhấp phải tệp ZIP, chọn **Extract All / Giải nén tất cả** vào một thư mục mới và đợi cửa sổ giải nén đóng. Mở **MemeDuel.exe** từ thư mục có **UnityPlayer.dll** bên cạnh. [Cách xử lý nếu thiếu tệp](docs/rust/CHOI-NGAY.md#khi-windows-báo-thiếu-unityplayerdll). Game chạy trực tiếp, không cần cài Rust hay Unity. Trong sảnh, vào **Hướng dẫn chơi** để tập ra bài hoặc **Đấu tự do → 4 bộ đủ ảnh** để chơi với máy.
 
 ## Chọn chỗ bắt đầu
 

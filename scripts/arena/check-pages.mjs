@@ -11,6 +11,9 @@ const expectedCoatings=webCoatings(root);
 const actualCoatings=new Set();
 const board=join(root,'design/v3/art');
 const scene=new Set(readdirSync(board).filter(f=>f.endsWith('.webp')).map(f=>sha(readFileSync(join(board,f)))));
+// Only the reviewed gameplay captures and game icon belong on the landing page.
+for (const asset of ['docs/community/duel.jpg','docs/community/field-sets.jpg','arena/assets/app-icon.png'])
+  scene.add(sha(readFileSync(join(root,asset))));
 const found=new Map();
 let count=0, size=0, pages=0;
 function walk(folder, prefix='') {
