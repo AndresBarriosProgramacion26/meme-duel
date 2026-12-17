@@ -5,7 +5,7 @@
       "start": 0,
       "level": 0,
       "title": "Your first card",
-      "intro": "Each player starts with 8,000 Life Points (LP). Win by bringing your rival to 0 LP. Pick a card from your hand below, then a zone in your monster row.",
+      "intro": "Each player starts with 8,000 Life Points (LP). Win by bringing your rival to 0 LP. Summon Swole Doge first, then drag Cheems to the highlighted zone.",
       "question": "How many LP do you have right after summoning Swole Doge with 1,900 ATK on turn one?",
       "choices": [
         "1,900 LP",
@@ -23,14 +23,14 @@
           "verb": "summon",
           "code": "Q15",
           "goal": "Summon Swole Doge in your second monster zone from the left.",
-          "hint": "Select Swole Doge. Choose Normal Summon on the right and click zone 2. An upright monster is in Attack Position.",
+          "hint": "Click Swole Doge in your hand, then choose Normal Summon beside the card. The game places it automatically in Attack Position, with the card upright.",
           "result": "Swole Doge has 1,900 ATK. You used your Normal Summon for this turn. Both players still have 8,000 LP."
         },
         {
           "verb": "special",
           "code": "Q16",
           "goal": "Special Summon Cheems in your fourth monster zone from the left.",
-          "hint": "Pick Cheems, choose Special Summon • Attack on the right, then click zone 4. Swole Doge shares its theme but has a different code.",
+          "hint": "Hold the left mouse button on Cheems, drag it to the highlighted zone, and release. In the menu that appears, choose Special Summon • Attack. Swole Doge shares its theme but has a different code.",
           "result": "Cheems has 800 ATK. You now have two monsters after just one Normal Summon."
         }
       ],
