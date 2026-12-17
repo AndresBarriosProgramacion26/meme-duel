@@ -1,0 +1,18 @@
+name: Community PR signal
+run-name: 'PR #${{ github.event.number }} ${{ github.event.action }}'
+
+# Forks get neither a checkout nor secrets. The receiver treats the title as a
+# hint and checks the number, repository and head SHA against GitHub's API.
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  signal:
+    if: github.repository == 'JameSteven404/meme-duel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "PR event available to the default-branch notification workflow."
