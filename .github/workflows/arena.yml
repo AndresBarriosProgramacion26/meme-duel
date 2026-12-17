@@ -72,6 +72,10 @@ jobs:
           ffprobe -version
       - run: npm ci
       - run: node scripts/arena/community-docs.mjs
+      - name: Install isolated bot dependencies without lifecycle scripts
+        run: npm ci --prefix community/bot --ignore-scripts --no-audit --no-fund
+      - name: Test bot commands, role boundaries and GitHub notifications offline
+        run: node --test community/bot/test/*.test.mjs
       - run: node scripts/arena/titles.mjs --check
       - run: node scripts/arena/export.mjs --check
       - run: node scripts/arena/sources.mjs --inputs-only

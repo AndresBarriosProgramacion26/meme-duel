@@ -1,0 +1,44 @@
+name: Meme Duel Discord updates
+
+on:
+  issues:
+    types: [opened, reopened]
+  workflow_run:
+    workflows: ['Community PR signal']
+    types: [requested]
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  notify:
+    if: >-
+      github.repository == 'JameSteven404/meme-duel' &&
+      (github.ref == 'refs/heads/main' || github.event_name == 'release') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # workflow_run pins github.sha to the default branch. Never check out
+      # a PR head, restore its cache, download artifacts or use a release tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'release' && 'refs/heads/main' || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /community/bot/github.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Send one GitHub update
+        run: node community/bot/github.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MEME_DUEL_DISCORD_WEBHOOK: ${{ secrets.MEME_DUEL_DISCORD_WEBHOOK }}
