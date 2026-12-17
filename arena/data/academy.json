@@ -5,7 +5,7 @@
       "start": 0,
       "level": 0,
       "title": "Lá đầu tiên",
-      "intro": "LP là điểm gốc. Mỗi bên có 8.000 LP. Đưa LP đối thủ về 0 để thắng. Hãy chọn lá trên tay ở cạnh dưới màn hình rồi chọn ô ở hàng quái bên bạn.",
+      "intro": "LP là điểm gốc. Mỗi bên có 8.000 LP. Đưa LP đối thủ về 0 để thắng. Hãy gọi Swole Doge trước, rồi kéo Cheems vào ô sáng để gọi thêm.",
       "question": "Swole Doge có 1.900 công. Ngay sau khi gọi nó ở lượt đầu, bạn còn bao nhiêu LP?",
       "choices": [
         "1.900 LP",
@@ -23,14 +23,14 @@
           "verb": "summon",
           "code": "Q15",
           "goal": "Gọi Swole Doge vào ô quái thứ hai từ trái sang.",
-          "hint": "Chọn Swole Doge trên tay. Bấm Triệu hồi thường bên phải rồi nhấp ô quái 2. Lá đặt dọc là quái ở thế công.",
+          "hint": "Bấm Swole Doge trên tay, rồi bấm Triệu hồi thường cạnh lá. Game tự đặt Swole Doge ở thế công; lá đứng dọc.",
           "result": "Swole Doge có 1.900 công. Bạn vừa dùng lần gọi thường của lượt này. Cả hai bên vẫn còn 8.000 LP."
         },
         {
           "verb": "special",
           "code": "Q16",
           "goal": "Gọi đặc biệt Cheems vào ô quái thứ tư từ trái sang.",
-          "hint": "Chọn Cheems, bấm Gọi đặc biệt • Công bên phải rồi nhấp ô 4. Swole Doge cùng chủ đề và khác mã nên Cheems được ra sân.",
+          "hint": "Giữ chuột trái trên Cheems, kéo vào ô sáng rồi thả tay. Trong bảng vừa hiện, bấm Gọi đặc biệt • Công. Cheems được ra sân vì Swole Doge cùng chủ đề và khác mã.",
           "result": "Cheems có 800 công. Bạn đã có hai quái trên sân dù chỉ gọi thường một lần."
         }
       ],
